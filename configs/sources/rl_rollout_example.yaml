@@ -1,0 +1,47 @@
+# RL policy rollout -> SkillMotion source config (N4 design, see Documentation.md).
+# All paths are repo-relative. `mode: placeholder` exercises the adapter contract
+# without real policy assets; `mode: real` (N5) requires `policy.path` to exist.
+schema_version: 1
+mode: placeholder            # "placeholder" | "real"
+
+output:
+  skill_name: rl_recover_to_stand
+  library_root: skillmotion_library
+
+policy:
+  # Repo-relative path to the rollout policy checkpoint. Not required in
+  # placeholder mode; in real mode a missing file is an explicit recorded skip.
+  path: assets/policies/recover_to_stand.pt
+  format: torchscript
+
+rollout:
+  simulator: mujoco
+  model_path: assets/robots/g1/g1.xml
+  robot: g1
+  dof: 23
+  joint_order: gmt_g1_23
+  fps: 50.0
+  control_dt: 0.02
+  duration_seconds: 4.0
+  termination:
+    max_steps: 200
+    min_root_height: 0.20
+  initial_state: stand_ready
+
+recording:
+  qpos: true                 # (N, 7 + dof): root_pos + root_quat + dof_pos
+  qvel: true                 # (N, 6 + dof): root lin vel + root ang vel + dof vel
+  root_quat_order: xyzw      # stored SkillMotion convention (MuJoCo wxyz converted on record)
+  contacts: simulator        # "simulator" | "kinematic_heuristic" | "none"
+
+role:
+  skill_type: recovery
+  recovery_tag: safe_reentry
+  target_safe_state: stand_ready
+
+placeholder:
+  # Placeholder recordings hold the entry pose of an existing library entry;
+  # the exported entry is named "<skill_name>_placeholder" and is marked
+  # placeholder in source metadata, semantics, and tracker audit.
+  num_frames: 120
+  base_skill: stable_stand_bridge

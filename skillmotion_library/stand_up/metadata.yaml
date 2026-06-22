@@ -25,10 +25,9 @@ boundaries:
   entry_window_low_confidence: false
   exit_window_low_confidence: false
 semantics:
-  description: stable standing reference from walk_stand motion. Full clip is retained
-    for first integration.
-  registry_motion_file: assets/motions/walk_stand.pkl
-  registry_matching_mode: null
+  description: stable standing reference imported as SkillMotion.
+  source_motion_file: assets/motions/walk_stand.pkl
+  source_matching_mode: null
   feature_extraction:
     config:
       foot_body_indices:
@@ -50,6 +49,7 @@ semantics:
     exit_window_low_confidence: false
 tracking:
   primary_tracker: gmt_g1
+  recommended_tracker: gmt_g1
   tracker_spec: configs/trackers/gmt_g1.yaml
   playability: {}
 recovery:

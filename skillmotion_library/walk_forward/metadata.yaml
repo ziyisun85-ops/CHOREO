@@ -26,8 +26,8 @@ boundaries:
   exit_window_low_confidence: true
 semantics:
   description: forward walking reference. For 10s, use first 300 frames at 30fps.
-  registry_motion_file: assets/motions/basic_walk.pkl
-  registry_matching_mode: null
+  source_motion_file: assets/motions/basic_walk.pkl
+  source_matching_mode: null
   feature_extraction:
     config:
       foot_body_indices:
@@ -49,6 +49,7 @@ semantics:
     exit_window_low_confidence: true
 tracking:
   primary_tracker: gmt_g1
+  recommended_tracker: gmt_g1
   tracker_spec: configs/trackers/gmt_g1.yaml
   playability: {}
 recovery:

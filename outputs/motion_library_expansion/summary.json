@@ -1,0 +1,82 @@
+{
+  "updated_at": "2026-06-15",
+  "branch": "20260613",
+  "target_unique_verified_qpos_clip_skillmotions": 1000,
+  "skillmotion_entries_total": 1004,
+  "valid_qpos_clip_entries": 1001,
+  "unique_verified_usable_qpos_clip_skillmotions": 1000,
+  "target_reached": true,
+  "duplicate_valid_qpos_clip_entries_excluded": 1,
+  "new_unique_qpos_clip_entries_added_since_initial_baseline": 995,
+  "local_qpos_entries_added": 3,
+  "lafan1_fullclip_entries_added": 40,
+  "lafan1_nonoverlap_segment_entries_added": 952,
+  "remaining_gap_to_target": 0,
+  "duplicate_removal_method": "sha256(qpos.npy raw bytes + qvel.npy raw bytes)",
+  "counted_skill_count": 1000,
+  "duplicate_skills": [
+    {
+      "skill_name": "stand_up",
+      "duplicate_of": "stable_stand_bridge",
+      "reason": "identical qpos/qvel hash"
+    }
+  ],
+  "excluded_non_qpos_clip_skills": [
+    "diffusion_mdm_wave_right_hand",
+    "diffusion_wave_right_hand",
+    "rl_stabilize_stand"
+  ],
+  "batches": [
+    {
+      "name": "local_batch_20260615",
+      "source": "assets/motions/*.pkl",
+      "counted_unique_skillmotions": 3,
+      "notes": "Previously unused local GMT qpos pkl clips: dance, dance_waltz, kick_walk."
+    },
+    {
+      "name": "lafan1_g1_fullclip_external_20260615",
+      "source": "lvhaidong/LAFAN1_Retargeting_Dataset g1/*.csv",
+      "counted_unique_skillmotions": 40,
+      "notes": "Full real-source G1 CSV clips converted to gmt_g1_23 by dropping wrist DOFs."
+    },
+    {
+      "name": "lafan1_g1_nonoverlap_segments_20260615",
+      "source": "lvhaidong/LAFAN1_Retargeting_Dataset g1/*.csv",
+      "counted_unique_skillmotions": 952,
+      "window_frames": 240,
+      "overlap": "none",
+      "notes": "Non-overlapping real-source 8s windows. Each metadata.yaml records original CSV and [source_frame_start, source_frame_end)."
+    }
+  ],
+  "validation": {
+    "python scripts/validation/validate_lafan1_segment_export.py": "passed_before_generation",
+    "python scripts/segment_lafan1_csv_to_skillmotion.py --dataset-root external\\motion_sources\\datasets\\lafan1_retargeting_lvhaidong --output skillmotion_library --window-frames 240 --max-segments 952": "passed",
+    "python scripts/validation/validate_skillmotion_schema.py": "passed",
+    "python scripts/validation/validate_skillmotion_features.py": "passed",
+    "python scripts/validation/validate_choreo_suite.py": "passed",
+    "python scripts/validation/validate_task_planner_mvp.py": "passed",
+    "python scripts/plan_choreo_task.py --task walk_and_wave": "passed"
+  },
+  "license_source_notes": [
+    "lvhaidong/LAFAN1_Retargeting_Dataset is accessible and clearly licensed/documented; README states original LAFAN1 source data uses CC BY-NC-ND 4.0. Converted derivatives should not be redistributed without license review."
+  ],
+  "failed_or_excluded_sources": [
+    {
+      "source": "unitreerobotics/LAFAN1_Retargeting_Dataset",
+      "status": "blocked_previous_pass",
+      "reason": "Hugging Face dataset API and README URL returned Invalid username or password."
+    },
+    {
+      "source": "LAFAN1 mirrors on Hugging Face/GitHub",
+      "status": "not_counted",
+      "reason": "Mirrors appear to duplicate the same dataset; duplicate sources are not counted."
+    }
+  ],
+  "current_blockers": [],
+  "next_actions": [
+    "Review LAFAN1 license implications before committing or distributing converted derivatives.",
+    "Do not commit or push unless explicitly asked."
+  ],
+  "main_preserved": true,
+  "committed_or_pushed": false
+}

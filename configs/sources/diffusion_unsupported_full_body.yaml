@@ -1,0 +1,45 @@
+# Unsupported full-body diffusion request example.
+#
+# This config is intentionally blocked. It documents the correct behavior for a
+# human full-body diffusion output before CHOREO has a full-body G1 retargeter.
+schema_version: 1
+source_name: diffusion_full_body_dance_blocked
+source_type: diffusion_generated
+license: example_only
+
+model:
+  name: mdm
+  repository: https://github.com/GuyTevet/motion-diffusion-model
+  repo_dir: external/motion_sources/diffusion_models/mdm/repo
+  checkpoint_path: external/motion_sources/diffusion_models/mdm/checkpoints/humanml_enc_512_50steps/model000750000.pt
+
+generation:
+  entrypoint:
+    - external/motion_sources/diffusion_models/mdm/venv/Scripts/python.exe
+    - scripts/diffusion/generate_mdm_motion.py
+    - --text
+    - "a person dances with full body motion"
+  prompt: "a person dances with full body motion"
+
+output:
+  representation: human_joints
+  skeleton: humanml3d_22
+  fps: 20.0
+  raw_output_dir: external/motion_sources/diffusion_models/mdm/generated
+  raw_output_format: mdm_results_npy
+  skill_name: diffusion_full_body_dance_blocked
+  skillmotion_export_path: skillmotion_library/diffusion_full_body_dance_blocked
+
+role:
+  skill_type: full_body
+  recovery_tag: dynamic
+
+target_robot: unitree_g1
+retargeting:
+  retarget_profile: full_body_dance_v1
+  base_pose_skill: stable_stand_bridge
+  base_library_root: skillmotion_library
+  active_side: full_body
+  controlled_joints: []
+  output_fps: 50.0
+skillmotion_export: blocked_retarget_not_implemented

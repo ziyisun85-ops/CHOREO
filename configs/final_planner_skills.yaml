@@ -1,0 +1,523 @@
+version: 1
+generated_at: '2026-06-15'
+branch: '20260613'
+library_root: skillmotion_library
+purpose: FINAL planner-facing skills. Every entry lives in skillmotion_library/ and
+  passed BOTH single-skill GMT execution AND stand->skill->stand (stable_stand_bridge
+  -> skill -> stable_stand_bridge). This is the authoritative planner skill source.
+  This is the authoritative planner skill source for the LLM-only top-level planner.
+validation:
+  requires: single_skill_execution AND stand_entry AND stand_exit
+  source: outputs/stand_transition_validation/
+core_planner_skills:
+  walk_forward:
+    library_entry: walk_forward
+    library_root: skillmotion_library
+    fps: 29.980814325303772
+    core_planner_primitive: true
+    single_skill_validated: true
+    stand_transition_validated: true
+  kick_leg:
+    library_entry: kick_leg
+    library_root: skillmotion_library
+    fps: 29.887359198998748
+    core_planner_primitive: false
+    single_skill_validated: true
+    stand_transition_validated: true
+  crouch_down:
+    library_entry: crouch_down
+    library_root: skillmotion_library
+    fps: 59.9999885559082
+    core_planner_primitive: false
+    single_skill_validated: true
+    stand_transition_validated: true
+  stand_up:
+    library_entry: stand_up
+    library_root: skillmotion_library
+    fps: 29.932279909706544
+    core_planner_primitive: false
+    single_skill_validated: true
+    stand_transition_validated: true
+  stable_stand_bridge:
+    library_entry: stable_stand_bridge
+    library_root: skillmotion_library
+    fps: 29.932279909706544
+    core_planner_primitive: true
+    single_skill_validated: true
+    stand_transition_validated: true
+  crouchwalk_bridge:
+    library_entry: crouchwalk_bridge
+    library_root: skillmotion_library
+    fps: 29.933774834437088
+    core_planner_primitive: false
+    single_skill_validated: true
+    stand_transition_validated: true
+  kick_walk:
+    library_entry: kick_walk
+    library_root: skillmotion_library
+    fps: 29.974160206718345
+    core_planner_primitive: false
+    single_skill_validated: true
+    stand_transition_validated: true
+  dance:
+    library_entry: dance
+    library_root: skillmotion_library
+    fps: 30.0
+    core_planner_primitive: false
+    single_skill_validated: true
+    stand_transition_validated: true
+  dance_waltz:
+    library_entry: dance_waltz
+    library_root: skillmotion_library
+    fps: 33.25062034739454
+    core_planner_primitive: false
+    single_skill_validated: true
+    stand_transition_validated: true
+  rl_stabilize_stand:
+    library_entry: rl_stabilize_stand
+    library_root: skillmotion_library
+    fps: 50.0
+    core_planner_primitive: true
+    single_skill_validated: true
+    stand_transition_validated: true
+  diffusion_wave_right_hand:
+    library_entry: diffusion_wave_right_hand
+    library_root: skillmotion_library
+    fps: 50.0
+    core_planner_primitive: false
+    single_skill_validated: true
+    stand_transition_validated: true
+  diffusion_mdm_wave_right_hand:
+    library_entry: diffusion_mdm_wave_right_hand
+    library_root: skillmotion_library
+    fps: 50.0
+    core_planner_primitive: true
+    single_skill_validated: true
+    stand_transition_validated: true
+  stand_ready:
+    library_entry: stable_stand_bridge
+    library_root: skillmotion_library
+    fps: 29.932279909706544
+    core_planner_primitive: true
+    alias_of: stable_stand_bridge
+    single_skill_validated: true
+    stand_transition_validated: true
+semantic_planner_skills:
+  sem_walk_01:
+    library_entry: lafan1_g1_sem_1914_walk2_subject3_000067_000152
+    library_root: skillmotion_library
+    fps: 30.0
+    default_start_frame: 0
+    default_end_frame: null
+    group: semantic
+    single_skill_validated: true
+    stand_transition_validated: true
+    semantic_label: walk
+    tier: planner-ready
+  sem_walk_03:
+    library_entry: lafan1_g1_sem_2251_walk3_subject3_006917_007046
+    library_root: skillmotion_library
+    fps: 30.0
+    default_start_frame: 0
+    default_end_frame: null
+    group: semantic
+    single_skill_validated: true
+    stand_transition_validated: true
+    semantic_label: walk
+    tier: planner-ready
+  sem_walk_04:
+    library_entry: lafan1_g1_sem_2215_walk3_subject3_003376_003456
+    library_root: skillmotion_library
+    fps: 30.0
+    default_start_frame: 0
+    default_end_frame: null
+    group: semantic
+    single_skill_validated: true
+    stand_transition_validated: true
+    semantic_label: walk
+    tier: planner-ready
+  sem_walk_07:
+    library_entry: lafan1_g1_sem_2391_walk3_subject5_006600_006672
+    library_root: skillmotion_library
+    fps: 30.0
+    default_start_frame: 0
+    default_end_frame: null
+    group: semantic
+    single_skill_validated: true
+    stand_transition_validated: true
+    semantic_label: walk
+    tier: planner-ready
+  sem_walk_08:
+    library_entry: lafan1_g1_sem_2401_walk4_subject1_000277_000423
+    library_root: skillmotion_library
+    fps: 30.0
+    default_start_frame: 0
+    default_end_frame: null
+    group: semantic
+    single_skill_validated: true
+    stand_transition_validated: true
+    semantic_label: walk
+    tier: planner-ready
+  sem_run_01:
+    library_entry: lafan1_g1_sem_1576_sprint1_subject4_003592_003664
+    library_root: skillmotion_library
+    fps: 30.0
+    default_start_frame: 0
+    default_end_frame: null
+    group: semantic
+    single_skill_validated: true
+    stand_transition_validated: true
+    semantic_label: run
+    tier: planner-ready
+  sem_run_02:
+    library_entry: lafan1_g1_sem_1569_sprint1_subject4_002972_003044
+    library_root: skillmotion_library
+    fps: 30.0
+    default_start_frame: 0
+    default_end_frame: null
+    group: semantic
+    single_skill_validated: true
+    stand_transition_validated: true
+    semantic_label: run
+    tier: planner-ready
+  sem_run_03:
+    library_entry: lafan1_g1_sem_1197_run1_subject2_000044_000178
+    library_root: skillmotion_library
+    fps: 30.0
+    default_start_frame: 0
+    default_end_frame: null
+    group: semantic
+    single_skill_validated: true
+    stand_transition_validated: true
+    semantic_label: run
+    tier: planner-ready
+  sem_run_04:
+    library_entry: lafan1_g1_sem_1500_sprint1_subject2_004130_004256
+    library_root: skillmotion_library
+    fps: 30.0
+    default_start_frame: 0
+    default_end_frame: null
+    group: semantic
+    single_skill_validated: true
+    stand_transition_validated: true
+    semantic_label: run
+    tier: planner-ready
+  sem_run_05:
+    library_entry: lafan1_g1_sem_1532_sprint1_subject2_007349_007450
+    library_root: skillmotion_library
+    fps: 30.0
+    default_start_frame: 0
+    default_end_frame: null
+    group: semantic
+    single_skill_validated: true
+    stand_transition_validated: true
+    semantic_label: run
+    tier: planner-ready
+  sem_run_06:
+    library_entry: lafan1_g1_sem_1240_run1_subject2_005013_005071
+    library_root: skillmotion_library
+    fps: 30.0
+    default_start_frame: 0
+    default_end_frame: null
+    group: semantic
+    single_skill_validated: true
+    stand_transition_validated: true
+    semantic_label: run
+    tier: planner-ready
+  sem_run_07:
+    library_entry: lafan1_g1_sem_1320_run1_subject5_007088_007135
+    library_root: skillmotion_library
+    fps: 30.0
+    default_start_frame: 0
+    default_end_frame: null
+    group: semantic
+    single_skill_validated: true
+    stand_transition_validated: true
+    semantic_label: run
+    tier: retrieval-only
+  sem_dance_01:
+    library_entry: lafan1_g1_sem_0173_dance2_subject2_000055_000150
+    library_root: skillmotion_library
+    fps: 30.0
+    default_start_frame: 0
+    default_end_frame: null
+    group: semantic
+    single_skill_validated: true
+    stand_transition_validated: true
+    semantic_label: dance
+    tier: retrieval-only
+  sem_dance_02:
+    library_entry: lafan1_g1_sem_0366_dance2_subject4_006701_006771
+    library_root: skillmotion_library
+    fps: 30.0
+    default_start_frame: 0
+    default_end_frame: null
+    group: semantic
+    single_skill_validated: true
+    stand_transition_validated: true
+    semantic_label: dance
+    tier: retrieval-only
+  sem_dance_03:
+    library_entry: lafan1_g1_sem_0235_dance2_subject3_000126_000206
+    library_root: skillmotion_library
+    fps: 30.0
+    default_start_frame: 0
+    default_end_frame: null
+    group: semantic
+    single_skill_validated: true
+    stand_transition_validated: true
+    semantic_label: dance
+    tier: retrieval-only
+  sem_dance_04:
+    library_entry: lafan1_g1_sem_0303_dance2_subject4_000142_000191
+    library_root: skillmotion_library
+    fps: 30.0
+    default_start_frame: 0
+    default_end_frame: null
+    group: semantic
+    single_skill_validated: true
+    stand_transition_validated: true
+    semantic_label: dance
+    tier: retrieval-only
+  sem_dance_05:
+    library_entry: lafan1_g1_sem_0075_dance1_subject3_000084_000152
+    library_root: skillmotion_library
+    fps: 30.0
+    default_start_frame: 0
+    default_end_frame: null
+    group: semantic
+    single_skill_validated: true
+    stand_transition_validated: true
+    semantic_label: dance
+    tier: retrieval-only
+  sem_dance_06:
+    library_entry: lafan1_g1_sem_0114_dance2_subject1_000339_000393
+    library_root: skillmotion_library
+    fps: 30.0
+    default_start_frame: 0
+    default_end_frame: null
+    group: semantic
+    single_skill_validated: true
+    stand_transition_validated: true
+    semantic_label: dance
+    tier: retrieval-only
+  sem_dance_07:
+    library_entry: lafan1_g1_sem_0074_dance1_subject3_000043_000084
+    library_root: skillmotion_library
+    fps: 30.0
+    default_start_frame: 0
+    default_end_frame: null
+    group: semantic
+    single_skill_validated: true
+    stand_transition_validated: true
+    semantic_label: dance
+    tier: retrieval-only
+  sem_dance_08:
+    library_entry: lafan1_g1_sem_0367_dance2_subject5_000000_000108
+    library_root: skillmotion_library
+    fps: 30.0
+    default_start_frame: 0
+    default_end_frame: null
+    group: semantic
+    single_skill_validated: true
+    stand_transition_validated: true
+    semantic_label: dance
+    tier: retrieval-only
+  sem_jump_01:
+    library_entry: lafan1_g1_sem_1065_jumps1_subject2_000031_000149
+    library_root: skillmotion_library
+    fps: 30.0
+    default_start_frame: 0
+    default_end_frame: null
+    group: semantic
+    single_skill_validated: true
+    stand_transition_validated: true
+    semantic_label: jump
+    tier: runtime-review-needed
+  sem_jump_02:
+    library_entry: lafan1_g1_sem_1067_jumps1_subject2_000188_000284
+    library_root: skillmotion_library
+    fps: 30.0
+    default_start_frame: 0
+    default_end_frame: null
+    group: semantic
+    single_skill_validated: true
+    stand_transition_validated: true
+    semantic_label: jump
+    tier: runtime-review-needed
+  sem_jump_03:
+    library_entry: lafan1_g1_sem_1000_jumps1_subject1_000044_000155
+    library_root: skillmotion_library
+    fps: 30.0
+    default_start_frame: 0
+    default_end_frame: null
+    group: semantic
+    single_skill_validated: true
+    stand_transition_validated: true
+    semantic_label: jump
+    tier: runtime-review-needed
+  sem_jump_04:
+    library_entry: lafan1_g1_sem_1129_jumps1_subject5_000000_000049
+    library_root: skillmotion_library
+    fps: 30.0
+    default_start_frame: 0
+    default_end_frame: null
+    group: semantic
+    single_skill_validated: true
+    stand_transition_validated: true
+    semantic_label: jump
+    tier: runtime-review-needed
+  sem_jump_05:
+    library_entry: lafan1_g1_sem_1188_jumps1_subject5_006463_006501
+    library_root: skillmotion_library
+    fps: 30.0
+    default_start_frame: 0
+    default_end_frame: null
+    group: semantic
+    single_skill_validated: true
+    stand_transition_validated: true
+    semantic_label: jump
+    tier: runtime-review-needed
+  sem_jump_06:
+    library_entry: lafan1_g1_sem_0999_jumps1_subject1_000000_000044
+    library_root: skillmotion_library
+    fps: 30.0
+    default_start_frame: 0
+    default_end_frame: null
+    group: semantic
+    single_skill_validated: true
+    stand_transition_validated: true
+    semantic_label: jump
+    tier: runtime-review-needed
+  sem_stand_01:
+    library_entry: lafan1_g1_sem_1557_sprint1_subject4_001783_001901
+    library_root: skillmotion_library
+    fps: 30.0
+    default_start_frame: 0
+    default_end_frame: null
+    group: semantic
+    single_skill_validated: true
+    stand_transition_validated: true
+    semantic_label: stand
+    tier: planner-ready
+  sem_stand_02:
+    library_entry: lafan1_g1_sem_1567_sprint1_subject4_002844_002915
+    library_root: skillmotion_library
+    fps: 30.0
+    default_start_frame: 0
+    default_end_frame: null
+    group: semantic
+    single_skill_validated: true
+    stand_transition_validated: true
+    semantic_label: stand
+    tier: planner-ready
+  sem_stand_03:
+    library_entry: lafan1_g1_sem_1322_run2_subject1_000047_000126
+    library_root: skillmotion_library
+    fps: 30.0
+    default_start_frame: 0
+    default_end_frame: null
+    group: semantic
+    single_skill_validated: true
+    stand_transition_validated: true
+    semantic_label: stand
+    tier: planner-ready
+  sem_stand_05:
+    library_entry: lafan1_g1_sem_1509_sprint1_subject2_005181_005264
+    library_root: skillmotion_library
+    fps: 30.0
+    default_start_frame: 0
+    default_end_frame: null
+    group: semantic
+    single_skill_validated: true
+    stand_transition_validated: true
+    semantic_label: stand
+    tier: planner-ready
+  sem_stand_06:
+    library_entry: lafan1_g1_sem_1915_walk2_subject3_000152_000211
+    library_root: skillmotion_library
+    fps: 30.0
+    default_start_frame: 0
+    default_end_frame: null
+    group: semantic
+    single_skill_validated: true
+    stand_transition_validated: true
+    semantic_label: stand
+    tier: planner-ready
+  sem_stand_07:
+    library_entry: lafan1_g1_sem_2044_walk2_subject4_007079_007146
+    library_root: skillmotion_library
+    fps: 30.0
+    default_start_frame: 0
+    default_end_frame: null
+    group: semantic
+    single_skill_validated: true
+    stand_transition_validated: true
+    semantic_label: stand
+    tier: planner-ready
+  sem_stand_08:
+    library_entry: lafan1_g1_sem_2249_walk3_subject3_006670_006757
+    library_root: skillmotion_library
+    fps: 30.0
+    default_start_frame: 0
+    default_end_frame: null
+    group: semantic
+    single_skill_validated: true
+    stand_transition_validated: true
+    semantic_label: stand
+    tier: planner-ready
+  sem_fight_01:
+    library_entry: lafan1_g1_sem_0870_fightandsports1_subject1_000079_000187
+    library_root: skillmotion_library
+    fps: 30.0
+    default_start_frame: 0
+    default_end_frame: null
+    group: semantic
+    single_skill_validated: true
+    stand_transition_validated: true
+    semantic_label: fight
+    tier: runtime-review-needed
+  sem_fight_02:
+    library_entry: lafan1_g1_sem_0937_fightandsports1_subject4_000000_000081
+    library_root: skillmotion_library
+    fps: 30.0
+    default_start_frame: 0
+    default_end_frame: null
+    group: semantic
+    single_skill_validated: true
+    stand_transition_validated: true
+    semantic_label: fight
+    tier: runtime-review-needed
+  sem_fight_03:
+    library_entry: lafan1_g1_sem_0938_fightandsports1_subject4_000081_000205
+    library_root: skillmotion_library
+    fps: 30.0
+    default_start_frame: 0
+    default_end_frame: null
+    group: semantic
+    single_skill_validated: true
+    stand_transition_validated: true
+    semantic_label: fight
+    tier: runtime-review-needed
+  sem_fight_04:
+    library_entry: lafan1_g1_sem_0869_fightandsports1_subject1_000000_000079
+    library_root: skillmotion_library
+    fps: 30.0
+    default_start_frame: 0
+    default_end_frame: null
+    group: semantic
+    single_skill_validated: true
+    stand_transition_validated: true
+    semantic_label: fight
+    tier: runtime-review-needed
+  sem_fight_05:
+    library_entry: lafan1_g1_sem_0801_fight1_subject5_000000_000052
+    library_root: skillmotion_library
+    fps: 30.0
+    default_start_frame: 0
+    default_end_frame: null
+    group: semantic
+    single_skill_validated: true
+    stand_transition_validated: true
+    semantic_label: fight
+    tier: runtime-review-needed

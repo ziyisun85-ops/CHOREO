@@ -45,7 +45,7 @@ class MotionMatcher:
         if end_frame is None:
             end_frame = motion.num_frames
         return MatchResult(
-            motion_path=skill_spec.motion_file,
+            motion_path=f"skillmotion:{skill_spec.library_entry}",
             start_frame=start_frame,
             end_frame=int(end_frame),
             score=0.0,
@@ -76,7 +76,7 @@ class MotionMatcher:
             end_frame = motion.num_frames
 
         return MatchResult(
-            motion_path=skill_spec.motion_file,
+            motion_path=f"skillmotion:{skill_spec.library_entry}",
             start_frame=best_frame,
             end_frame=int(end_frame),
             score=float(best_score),

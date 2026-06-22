@@ -1,0 +1,21 @@
+# Fallback transition specs for the N6 RL SkillMotion demo sequence.
+# Same conventions as configs/transitions.yaml: the runtime TransitionPlanner
+# may replace a bridge with a short Hermite when the robot is near stand_ready.
+task_id: demo_walk_rl_stand_kick
+
+transitions:
+  - from_skill: walk_forward
+    to_skill: rl_stabilize_stand
+    mode: bridge
+    bridge_skill: stable_stand_bridge
+    pre_bridge_interp_frames: 20
+    post_bridge_interp_frames: 24
+    reason: walking_to_rl_stand_uses_proven_stable_stand_bridge
+
+  - from_skill: rl_stabilize_stand
+    to_skill: kick_leg
+    mode: interpolation
+    num_frames: 24
+    interpolation_mode: hermite
+    hermite_tension: 1.0
+    reason: rl_stand_ends_near_stand_ready_short_hermite_into_kick

@@ -1,0 +1,78 @@
+{
+  "schema_version": 1,
+  "generated_at": "2026-06-16T00:17:07.832978",
+  "git_branch": "20260613",
+  "task_id": "demo_walk_kick_crouch_stand",
+  "data_sources": {
+    "skillmotion_run": {
+      "path": "outputs/demo_walk_kick_crouch_stand/execution_log.json",
+      "mtime": "2026-06-16T00:16:33.744543",
+      "available": true
+    },
+    "skillmotion_library": {
+      "path": "skillmotion_library",
+      "mtime": "2026-06-15T20:04:44.617983",
+      "available": true
+    },
+    "rl_demo_run": {
+      "path": "outputs/demo_walk_rl_stand_kick/execution_log.json",
+      "mtime": "2026-06-14T14:37:34.110492",
+      "available": true
+    }
+  },
+  "rl_demo": {
+    "task_id": "demo_walk_rl_stand_kick",
+    "available": true,
+    "success": true
+  },
+  "aggregate": {
+    "skillmotion": {
+      "mean_maje": 0.06509382443295585,
+      "mean_success_margin": 0.524233521355523,
+      "min_success_margin": 0.28127901554107665,
+      "mean_foot_contact_consistency": 0.9805671126547253,
+      "mean_seam_vel_delta": 0.021753714730342228,
+      "max_seam_vel_delta": 0.03556094691157341,
+      "mean_peak_jerk": 3.1200449466705322,
+      "mean_auj": 1.5240951980471504,
+      "min_phase_compatibility_score": 0.9911490575044521
+    },
+    "skillmotion_runtime": {
+      "success": true,
+      "num_segments": 9
+    }
+  },
+  "warnings": [
+    {
+      "event_type": "low_success_margin",
+      "severity": "warning",
+      "segment_id": "skill_003_crouch_down",
+      "metric": "success_margin",
+      "value": 0.28127901554107665,
+      "threshold": 0.3,
+      "motion_source": "skillmotion",
+      "known_issue": true,
+      "interpretation": "expected baseline warning; segment is above the 0.25 success criterion but below the conservative 0.30 warning threshold"
+    }
+  ],
+  "recovery_event_count": 1,
+  "artifacts": {
+    "segment_table": "outputs/choreo_report/segment_table.csv",
+    "transition_table": "outputs/choreo_report/transition_table.csv",
+    "recovery_events": "outputs/choreo_report/recovery_events.json",
+    "report_md": "CHOREO_Report.md",
+    "visuals": [
+      "outputs/choreo_report/visuals/choreo_research_architecture.pdf",
+      "outputs/choreo_report/visuals/choreo_research_architecture.png",
+      "outputs/choreo_report/visuals/choreo_research_architecture_philosophy.md",
+      "outputs/choreo_report/visuals/crouch_down_contact_sheet.png",
+      "outputs/choreo_report/visuals/crouchwalk_bridge_contact_sheet.png",
+      "outputs/choreo_report/visuals/dance_contact_sheet.png",
+      "outputs/choreo_report/visuals/dance_preview.mp4",
+      "outputs/choreo_report/visuals/kick_leg_contact_sheet.png",
+      "outputs/choreo_report/visuals/stable_stand_bridge_contact_sheet.png",
+      "outputs/choreo_report/visuals/stand_up_contact_sheet.png",
+      "outputs/choreo_report/visuals/walk_forward_contact_sheet.png"
+    ]
+  }
+}

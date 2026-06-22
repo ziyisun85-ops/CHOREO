@@ -59,6 +59,11 @@ class SkillMotionBoundaries:
 @dataclass
 class SkillMotionTrackingMeta:
     primary_tracker: str = "gmt_g1"
+    # Best-fit tracker for *executing* this motion when several trackers are
+    # available (forward-looking selection hint). Distinct from primary_tracker,
+    # which records the tracker this motion was produced/validated with (what
+    # tracker_audit.json certifies). None ⇒ fall back to primary_tracker.
+    recommended_tracker: Optional[str] = None
     tracker_spec: str = "configs/trackers/gmt_g1.yaml"
     playability: Dict[str, Any] = field(default_factory=dict)
 
@@ -138,42 +143,49 @@ class SkillMotion:
 
 
 class SkillMotionLibraryAdapter:
-    """GMTMotion-compatible adapter backed by a SkillMotion library.
+    """GMTMotion-compatible adapter backed by the SkillMotion library.
 
-    Existing middle-layer code asks a motion adapter to `load(motion_file)`.
-    During the flag-gated SkillMotion path we keep that call shape and resolve
-    the registry motion file back to the per-skill SkillMotion entry.
+    The runtime resolves task skills to `SkillSpec.library_entry` and never
+    loads legacy qpos/pkl assets directly. Qpos clips remain supported only as
+    offline source assets through QposClipAdapter.
     """
 
     def __init__(self, library_root: str, skill_registry) -> None:
         self.library_root = library_root
         self.skill_registry = skill_registry
         self._cache: Dict[str, SkillMotion] = {}
-        self._motion_file_to_skill = {}
-        for name, spec in sorted(skill_registry.skills.items()):
-            self._motion_file_to_skill.setdefault(spec.motion_file, name)
+
+    def entry_for_skill(self, skill_name: str) -> str:
+        spec = self.skill_registry.get(skill_name)
+        return str(getattr(spec, "library_entry", "") or skill_name)
+
+    def load_entry(self, library_entry: str) -> SkillMotion:
+        if library_entry not in self._cache:
+            self._cache[library_entry] = load_skillmotion(self.library_root, library_entry)
+        return self._cache[library_entry]
+
+    def load_skill(self, skill_name: str) -> SkillMotion:
+        return self.load_entry(self.entry_for_skill(skill_name))
 
     def load_skillmotion(self, skill_name: str) -> SkillMotion:
-        if skill_name not in self._cache:
-            self._cache[skill_name] = load_skillmotion(self.library_root, skill_name)
-        return self._cache[skill_name]
+        """Compatibility alias for code that passes a task skill name."""
+        return self.load_skill(skill_name)
 
     def load_for_skill(self, skill_name: str) -> GMTMotion:
-        return self.load_skillmotion(skill_name).to_gmt_motion()
+        return self.load_skill(skill_name).to_gmt_motion()
 
     def load(self, motion_file: str) -> GMTMotion:
-        skill_name = self._motion_file_to_skill.get(motion_file)
-        if skill_name is None:
-            raise KeyError(
-                f"No SkillMotion entry mapped from registry motion file: {motion_file}"
-            )
-        return self.load_for_skill(skill_name)
+        raise RuntimeError(
+            "SkillMotion runtime no longer resolves motions by registry motion_file. "
+            "Call load_for_skill(skill_name) instead."
+        )
 
     def motion_source_block(self, skill_name: str) -> Dict[str, Any]:
-        motion = self.load_skillmotion(skill_name)
+        library_entry = self.entry_for_skill(skill_name)
+        motion = self.load_entry(library_entry)
         return {
             "type": "skillmotion",
-            "library_entry": motion.name,
+            "library_entry": library_entry,
             "source_type": motion.source.type,
             "source_asset": motion.source.original_asset,
             "role": {

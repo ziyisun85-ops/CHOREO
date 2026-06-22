@@ -68,7 +68,7 @@ class TransitionPlanner:
         thresholds = self.config.get("skip_bridge", {})
         stand_skill_name = self.config.get("stand_ready_skill", "stable_stand_bridge")
         stand_skill = self.skill_registry.get(stand_skill_name)
-        stand_motion = self.motion_adapter.load(stand_skill.motion_file)
+        stand_motion = self.motion_adapter.load_for_skill(stand_skill.name)
         stand_frame = get_kinematic_frame(stand_motion, int(stand_skill.default_start_frame))
 
         dof_pos = np.asarray(robot_state.dof_pos, dtype=np.float32)

@@ -6,12 +6,12 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
-from middle_architecture.source_adapters.qpos_clip import convert_registry
+from middle_architecture.source_adapters.qpos_clip import convert_qpos_source
 
 
 def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--skills", default="configs/skills.yaml")
+    parser.add_argument("--skills", default="configs/sources/qpos_clip_import.yaml")
     parser.add_argument("--output", default="skillmotion_library")
     parser.add_argument(
         "--motions-root",
@@ -20,7 +20,7 @@ def main() -> None:
     )
     args = parser.parse_args()
 
-    converted = convert_registry(
+    converted = convert_qpos_source(
         skills_yaml=args.skills,
         output_root=args.output,
         motions_root=args.motions_root,

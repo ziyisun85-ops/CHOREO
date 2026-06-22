@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "generated_at": "2026-06-16T00:17:07.832978",
+  "runs": [
+    {
+      "motion_source": "skillmotion",
+      "task_id": "demo_walk_kick_crouch_stand",
+      "source_path": "outputs/demo_walk_kick_crouch_stand/recovery_events.json",
+      "events_by_segment": [
+        {
+          "segment_id": "skill_003_crouch_down",
+          "events": [
+            {
+              "event_type": "low_success_margin",
+              "severity": "warning",
+              "segment_id": "skill_003_crouch_down",
+              "message": "segment success margin is below warning threshold",
+              "metric": "success_margin",
+              "value": 0.28127901554107665,
+              "threshold": 0.3
+            }
+          ],
+          "recommendations": [
+            {
+              "event_type": "low_success_margin",
+              "action": "monitor_only",
+              "execute": false,
+              "skill": null,
+              "reason": "warning event logged; no recovery action executed in phase 1"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "motion_source": "skillmotion_rl_demo",
+      "task_id": "demo_walk_rl_stand_kick",
+      "source_path": "outputs/demo_walk_rl_stand_kick/recovery_events.json",
+      "events_by_segment": []
+    }
+  ]
+}

@@ -28,6 +28,14 @@ from middle_architecture.transition_planner import TransitionPlan, TransitionPla
 
 
 @dataclass
+class _RecoveryMatch:
+    """Match-shaped frame range for an inserted recovery segment (N8)."""
+
+    start_frame: int
+    end_frame: int
+
+
+@dataclass
 class ExecutionResult:
     segment_id: str
     segment_type: str
@@ -48,25 +56,18 @@ class HarnessOrchestrator:
         self.runner = runner
         self.skill_registry = skill_registry
         self.transition_registry = transition_registry
-        self.motion_adapter = motion_adapter
         self.config = config or {}
         self.skillmotion_config = self.config.get("skillmotion", {}) or {}
-        self.skillmotion_enabled = bool(self.skillmotion_config.get("enabled", False))
-        self.runtime_motion_adapter = motion_adapter
-        self.skillmotion_adapter = None
-        self.tracker_adapter = None
-        if self.skillmotion_enabled:
-            self.skillmotion_adapter = SkillMotionLibraryAdapter(
-                self.skillmotion_config.get("library_root", "skillmotion_library"),
-                skill_registry,
-            )
-            self.runtime_motion_adapter = self.skillmotion_adapter
-            self.tracker_adapter = GMTTrackerAdapter(
-                runner,
-                load_tracker_spec(
-                    self.skillmotion_config.get("tracker_spec", "configs/trackers/gmt_g1.yaml")
-                ),
-            )
+        self.skillmotion_adapter = SkillMotionLibraryAdapter(
+            self.skillmotion_config.get("library_root", "skillmotion_library"),
+            skill_registry,
+        )
+        self.tracker_adapter = GMTTrackerAdapter(
+            runner,
+            load_tracker_spec(
+                self.skillmotion_config.get("tracker_spec", "configs/trackers/gmt_g1.yaml")
+            ),
+        )
         m = self.config.get("matching", {})
         match_config = MatchConfig(
             mode=m.get("mode", "static"),
@@ -76,11 +77,11 @@ class HarnessOrchestrator:
         self.matcher = MotionMatcher(match_config=match_config)
         self.transition_builder = TransitionBuilder(
             motion_source=skill_registry,
-            motion_adapter=self.runtime_motion_adapter,
+            motion_adapter=self.skillmotion_adapter,
         )
         self.transition_planner = TransitionPlanner(
             skill_registry=skill_registry,
-            motion_adapter=self.runtime_motion_adapter,
+            motion_adapter=self.skillmotion_adapter,
             config=self.config.get("transition_planner", {}),
         )
         runtime = self.config.get("runtime", {})
@@ -101,6 +102,8 @@ class HarnessOrchestrator:
             else None
         )
         self.recovery_events = []
+        self._last_monitor_events = []
+        self._recovery_insert_count = 0
 
     def execute(self, skill_plan) -> list:
         self._initialize_tracker()
@@ -222,7 +225,7 @@ class HarnessOrchestrator:
                 segment_type="skill",
                 skill_name=item.skill,
                 reference_frames=skill_frames,
-                source_motion_path=skill_spec.motion_file,
+                source_motion_path=f"skillmotion:{skill_spec.library_entry}",
                 start_frame=match.start_frame,
                 end_frame=match.end_frame,
                 target_duration=item.duration,
@@ -234,13 +237,102 @@ class HarnessOrchestrator:
             result = self._execute_segment(skill_segment, task_output_dir)
             results.append(result)
             state = result.final_state
-            if not result.success and self.stop_on_failure:
-                self._write_summary(skill_plan.task_id, results, task_output_dir)
-                return results
+            if not result.success:
+                recovery_result = self._attempt_recovery(
+                    skill_segment, state, task_output_dir
+                )
+                if recovery_result is not None:
+                    results.append(recovery_result)
+                    state = recovery_result.final_state
+                    if recovery_result.success:
+                        # Resume the remaining sequence from the recovered safe
+                        # state; the next skill is entry-matched directly from
+                        # it (no configured transition from a recovery skill).
+                        previous_skill = None
+                        continue
+                if self.stop_on_failure:
+                    self._write_summary(skill_plan.task_id, results, task_output_dir)
+                    return results
             previous_skill = item.skill
 
         self._write_summary(skill_plan.task_id, results, task_output_dir)
         return results
+
+    def _attempt_recovery(self, failed_segment, state, task_output_dir):
+        """N8 recovery insertion: execute one gated recovery SkillMotion.
+
+        Returns the recovery ExecutionResult, or None when recovery does not
+        execute (log-only mode, gates failed, or no SkillMotion adapter) --
+        in which case the caller keeps the original stop_on_failure behavior.
+        """
+        if self.recovery_manager is None or not getattr(
+            self.recovery_manager, "executable", False
+        ):
+            return None
+        if self.skillmotion_adapter is None:
+            return None
+        decisions = self.recovery_manager.decide(
+            self._last_monitor_events, failed_segment.segment_id, state
+        )
+        executable = [d for d in decisions if d.get("execute")]
+        if decisions:
+            self.recovery_events.append(
+                {
+                    "segment_id": failed_segment.segment_id,
+                    "recovery_decisions": decisions,
+                }
+            )
+            self._write_recovery_events(task_output_dir)
+        if not executable:
+            return None
+        decision = executable[0]
+        skill_name = decision["skill"]
+
+        skill_motion = self.skillmotion_adapter.load_skillmotion(skill_name)
+        motion = self.skillmotion_adapter.load_for_skill(skill_name)
+        start_frame = int(skill_motion.boundaries.entry_window_start or 0)
+        end_frame = int(motion.num_frames)
+        recovery_frames = self._prepare_skill_frames(
+            motion,
+            _RecoveryMatch(start_frame=start_frame, end_frame=end_frame),
+            state,
+        )
+        self._recovery_insert_count += 1
+        segment = ReferenceSegment(
+            segment_id=f"recovery_{self._recovery_insert_count:03d}_{skill_name}",
+            segment_type="recovery",
+            skill_name=skill_name,
+            reference_frames=recovery_frames,
+            source_motion_path=f"skillmotion:{skill_name}",
+            start_frame=start_frame,
+            end_frame=end_frame,
+            reason=decision.get("reason"),
+            metadata={
+                "recovery_decision": decision,
+                "trigger_segment": failed_segment.segment_id,
+                "motion_source": self._motion_source_block(skill_name),
+            },
+        )
+        result = self._execute_segment(segment, task_output_dir)
+        self.recovery_events.append(
+            {
+                "segment_id": segment.segment_id,
+                "recovery_insertion": {
+                    "trigger_segment": failed_segment.segment_id,
+                    "decision": decision,
+                    "inserted_segment": segment.segment_id,
+                    "resume": {
+                        "recovery_success": bool(result.success),
+                        "rematch_next_skill": bool(
+                            decision.get("rematch_next_skill", True)
+                        ),
+                        "previous_skill_reset": True,
+                    },
+                },
+            }
+        )
+        self._write_recovery_events(task_output_dir)
+        return result
 
     def _prepare_skill_frames(self, motion, match, anchor_state) -> ReferenceFrames:
         skill_frames = slice_motion_to_reference_frames(
@@ -318,7 +410,7 @@ class HarnessOrchestrator:
             segment_type="stabilization",
             skill_name=stand_skill_name,
             reference_frames=concat_reference_frames(parts),
-            source_motion_path=stand_skill.motion_file,
+            source_motion_path=f"skillmotion:{stand_skill.library_entry}",
             start_frame=stand_idx,
             end_frame=stand_idx,
             transition_type="initial_stabilization",
@@ -334,15 +426,10 @@ class HarnessOrchestrator:
         )
 
     def _initialize_tracker(self) -> None:
-        if self.tracker_adapter is not None:
-            self.tracker_adapter.initialize()
-        else:
-            self.runner.initialize()
+        self.tracker_adapter.initialize()
 
     def _get_robot_state(self) -> RobotState:
-        if self.tracker_adapter is not None:
-            return self.tracker_adapter.get_state().to_robot_state()
-        return self.runner.get_robot_state()
+        return self.tracker_adapter.get_state().to_robot_state()
 
     def _track_segment(
         self,
@@ -350,37 +437,22 @@ class HarnessOrchestrator:
         future_reference_frames: Optional[ReferenceFrames],
         kwargs: dict,
     ):
-        if self.tracker_adapter is not None:
-            return self.tracker_adapter.track(
-                CanonicalReference.from_reference_frames(reference_frames),
-                **kwargs,
-            )
-        return self.runner.track(
-            reference_frames,
+        return self.tracker_adapter.track(
+            CanonicalReference.from_reference_frames(reference_frames),
             **kwargs,
         )
 
     def _load_motion_for_skill(self, skill_name: str, skill_spec):
-        if self.skillmotion_adapter is not None:
-            return self.skillmotion_adapter.load_for_skill(skill_name)
-        return self.motion_adapter.load(skill_spec.motion_file)
+        return self.skillmotion_adapter.load_for_skill(skill_name)
 
     def _motion_source_block(self, skill_name: Optional[str], skill_spec=None) -> dict:
-        if skill_name is not None and self.skillmotion_adapter is not None:
+        if skill_name is not None:
             return self.skillmotion_adapter.motion_source_block(skill_name)
-        if self.skillmotion_adapter is not None:
-            return {
-                "type": "skillmotion",
-                "library_entry": None,
-                "source_type": "generated_reference",
-                "source_asset": None,
-                "role": None,
-            }
         return {
-            "type": "registry",
+            "type": "skillmotion",
             "library_entry": None,
-            "source_type": "qpos_clip",
-            "source_asset": getattr(skill_spec, "motion_file", None),
+            "source_type": "generated_reference",
+            "source_asset": None,
             "role": None,
         }
 
@@ -670,6 +742,7 @@ class HarnessOrchestrator:
             final_state=final_state,
             transition_metrics=transition_metrics,
         )
+        self._last_monitor_events = events
         recommendations = self.recovery_manager.recommend(events)
         event_dicts = [event.to_dict() for event in events]
         recovery_block = {

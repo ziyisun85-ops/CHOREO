@@ -1,0 +1,314 @@
+# CHOREO External Motion Source Discovery — structured manifest
+#
+# Asset discovery + compatibility audit only. No large checkpoints downloaded
+# or committed in this pass (download_status: not_downloaded for all). See
+# external/motion_sources/README.md for the prose summary and
+# scripts/download_external_motion_sources.py for the controlled download path.
+#
+# CHOREO target embodiment for reference (from configs/trackers/gmt_g1.yaml and
+# the GMT contract): Unitree G1, 23 DOF, joint order gmt_g1_23, MuJoCo,
+# control 50 Hz, SkillMotion qpos = (N, 30) = root_pos(3) + root_quat xyzw(4) +
+# dof_pos(23); qvel = (N, 29).
+schema_version: 1
+discovered_on: 2026-06-13
+branch: "20260613"
+
+# Verified facts come from web search on 2026-06-13. Fields left as
+# "unverified" were not confirmed against the primary source in this pass.
+sources:
+  - name: unitree_rl_gym
+    source_type: rl_policy
+    category: recommended_immediate
+    url: https://github.com/unitreerobotics/unitree_rl_gym
+    paper_title: null
+    code_repository: https://github.com/unitreerobotics/unitree_rl_gym
+    checkpoint_url: https://github.com/unitreerobotics/unitree_rl_gym  # G1 walking policy .pt vendored in-repo under deploy/pre_train
+    license: BSD-3-Clause
+    robot_type: unitree_g1   # also H1, H1_2, Go2
+    simulator: [isaacgym, mujoco]   # train in Isaac Gym; sim2sim deploy in MuJoCo
+    action_space: joint_position_targets (PD)
+    observation_space: proprioceptive (ang vel, gravity, commands, dof pos/vel, last action)
+    dof: 12   # G1 locomotion policy controls legs (12); not the full 23-dof upper body
+    joint_order: unitree_g1_legged_gym
+    policy_format: PyTorch   # exported TorchScript .pt for deploy
+    supports:
+      unitree_g1: true
+      humanoid: true
+      smpl: false
+      amass: false
+      isaac_gym: true
+      mujoco: true
+    directly_rollout_capable: true   # MuJoCo sim2sim deploy script provided
+    can_export_qpos_qvel: true       # read MuJoCo data.qpos/qvel during rollout
+    conversion_path: rl_policy_rollout   # mirror the existing RLPolicyRolloutAdapter / GMT recording runner
+    compatibility_risk: >
+      Locomotion policy is leg-only (12 DOF) and its joint order/observation
+      layout differ from the 23-dof GMT g1 model. A rollout would record a
+      walking gait, not whole-body skills, and qpos must be mapped to the
+      gmt_g1_23 layout before SkillMotion export.
+    download_status: not_downloaded
+    local_path: null
+    notes: >
+      Closest license-clean, MuJoCo-rollout-ready G1 policy family. Best first
+      external RL source. The pretrained G1 walk policy ships inside the repo
+      (small), so a git clone is enough — no large checkpoint download needed.
+
+  - name: gmt_humanoid_general_motion_tracking
+    source_type: motion_tracking_policy
+    category: already_integrated
+    url: https://gmt-humanoid.github.io/
+    paper_title: "GMT: General Motion Tracking for Humanoid Whole-Body Control"
+    code_repository: https://github.com/zixuan417/humanoid-general-motion-tracking
+    checkpoint_url: https://github.com/zixuan417/humanoid-general-motion-tracking
+    license: unverified   # repo has a LICENSE file; type not confirmed this pass
+    robot_type: unitree_g1
+    simulator: [mujoco]
+    action_space: joint_position_targets (PD), 23-dim
+    observation_space: proprio history(20) + future mimic reference(20)
+    dof: 23
+    joint_order: gmt_g1_23
+    policy_format: TorchScript
+    supports:
+      unitree_g1: true
+      humanoid: true
+      smpl: false
+      amass: false
+      isaac_gym: false
+      mujoco: true
+    directly_rollout_capable: true
+    can_export_qpos_qvel: true
+    conversion_path: rl_policy_rollout   # already implemented (configs/sources/rl_rollout_gmt_stand.yaml)
+    compatibility_risk: low   # this is the CHOREO reference tracker
+    download_status: vendored   # assets/pretrained_checkpoints/pretrained.pt already in repo
+    local_path: assets/pretrained_checkpoints/pretrained.pt
+    notes: >
+      This is the tracker CHOREO already wraps (GMTTrackerAdapter) and the
+      policy N5 already rolls out into skillmotion_library/rl_stabilize_stand.
+      Listed for provenance; confirm upstream LICENSE before any redistribution.
+
+  - name: nvlabs_protomotions
+    source_type: motion_tracking_policy
+    category: recommended_later
+    url: https://github.com/NVlabs/ProtoMotions
+    paper_title: null   # framework spanning MaskedMimic / PHC-style work
+    code_repository: https://github.com/NVlabs/ProtoMotions
+    checkpoint_url: unverified   # general tracking policy weights referenced; confirm availability/size
+    license: unverified   # NVIDIA-authored; verify before download (often NVIDIA source-code license)
+    robot_type: unitree_g1   # also H1_2; trained on large SMPL motion corpus
+    simulator: [isaacgym, isaaclab, newton, mujoco]   # MuJoCo CPU test path advertised
+    action_space: joint_position_targets
+    observation_space: tracking (reference future targets + proprio)
+    dof: 23+   # G1 transfer; exact controlled dof unverified
+    joint_order: unverified
+    policy_format: PyTorch
+    supports:
+      unitree_g1: true
+      humanoid: true
+      smpl: true
+      amass: true
+      isaac_gym: true
+      mujoco: true
+    directly_rollout_capable: true   # one-click G1/H1_2 control in MuJoCo CPU per README
+    can_export_qpos_qvel: true
+    conversion_path: rl_policy_rollout
+    compatibility_risk: >
+      Heavy NVIDIA/Isaac dependency stack; MuJoCo CPU path exists but setup is
+      non-trivial. License must be verified before any download. Strong upside:
+      a general tracking policy that transfers to G1 zero-shot.
+    download_status: not_downloaded
+    local_path: null
+    notes: >
+      Highest-capability tracking candidate (general policy, ~142K-motion
+      training, zero-shot G1). Deferred only for dependency/license diligence.
+
+  - name: phc_perpetual_humanoid_control
+    source_type: rl_policy
+    category: rejected
+    url: https://github.com/ZhengyiLuo/PHC
+    paper_title: "Perpetual Humanoid Control for Real-time Simulated Avatars (ICCV 2023)"
+    code_repository: https://github.com/ZhengyiLuo/PHC
+    checkpoint_url: https://github.com/ZhengyiLuo/PHC   # checkpoints referenced in repo
+    license: unverified
+    robot_type: smpl_humanoid   # SMPL-based simulated avatar, not Unitree G1
+    simulator: [isaacgym]
+    action_space: pd_targets on SMPL humanoid
+    observation_space: imitation (reference + proprio)
+    dof: smpl_humanoid   # not G1's 23
+    joint_order: smpl
+    policy_format: PyTorch
+    supports:
+      unitree_g1: false
+      humanoid: true
+      smpl: true
+      amass: true
+      isaac_gym: true
+      mujoco: false
+    directly_rollout_capable: false   # Isaac Gym + SMPL body, no G1/MuJoCo path
+    can_export_qpos_qvel: false   # would produce SMPL joint angles, not G1 qpos
+    conversion_path: none_without_retargeting
+    compatibility_risk: >
+      Different embodiment (SMPL humanoid) and simulator (Isaac Gym). Output is
+      not G1 qpos and cannot enter CHOREO without a full SMPL->G1 retargeting
+      pipeline. Notable for the fall-recovery behavior, but out of scope now.
+    download_status: not_downloaded
+    local_path: null
+    notes: Reference for recovery-policy ideas; not a usable G1 source this phase.
+
+  - name: mdm_motion_diffusion_model
+    source_type: diffusion_model
+    category: selected_first_diffusion_integration   # chosen 2026-06-13; REAL upper-body integration completed 2026-06-14
+    url: https://guytevet.github.io/mdm-page/
+    paper_title: "Human Motion Diffusion Model"
+    code_repository: https://github.com/GuyTevet/motion-diffusion-model
+    checkpoint_url: https://github.com/GuyTevet/motion-diffusion-model   # HumanML3D text2motion checkpoint via repo download script
+    license: MIT   # code MIT; depends on CLIP/SMPL/SMPL-X + HumanML3D/KIT data licenses
+    robot_type: smpl_humanml3d   # generates HumanML3D / SMPL motion, not a robot
+    simulator: none   # kinematic generation, no physics
+    action_space: n/a (generative)
+    observation_space: text prompt condition
+    dof: smpl   # HumanML3D 263-dim feature / SMPL params
+    joint_order: humanml3d_smpl
+    policy_format: PyTorch
+    supports:
+      unitree_g1: false
+      humanoid: true
+      smpl: true
+      amass: true
+      isaac_gym: false
+      mujoco: false
+    directly_rollout_capable: false   # generates kinematic trajectories, no rollout
+    can_export_qpos_qvel: upper_body_only   # right-arm gesture via upper_body_wave_v1; full-body still needs retarget
+    conversion_path: diffusion_generate_then_upper_body_retarget_to_g1
+    compatibility_risk: >
+      Output is HumanML3D 22-joint kinematics; full-body needs a SMPL/HumanML3D->G1
+      retargeting step (IK/Interaction-Mesh). Only the narrow upper_body_wave_v1
+      profile is implemented (right arm; root/lower-body/waist/left-arm held to a
+      stand-ready base pose). No physics feasibility guarantee for full body.
+    download_status: downloaded   # code repo + 50-step checkpoint + CLIP weights fetched into gitignored area (isolated venv)
+    local_path: external/motion_sources/diffusion_models/mdm/   # README + (gitignored) repo/checkpoints/clip/venv/generated
+    choreo_config: configs/sources/diffusion_mdm_wave_real.yaml   # real-output skill (also configs/sources/diffusion_mdm.yaml)
+    choreo_adapter: middle_architecture/source_adapters/diffusion_motion.py (DiffusionMotionAdapter)
+    generator_helper: scripts/diffusion/generate_mdm_motion.py
+    integration_status: real_upper_body_complete   # real MDM motion -> upper_body_wave_v1 -> G1 SkillMotion -> demo runs green
+    real_skillmotion: skillmotion_library/diffusion_mdm_wave_right_hand   # synthetic_fixture: False
+    demo_sequence: configs/sequences/demo_diffusion_mdm_wave_real.yaml
+    qpos_conversion: upper_body_wave_v1
+    retargeting: upper_body_wave_v1   # full-body HumanML3D 22-joint -> gmt_g1_23 still not implemented
+    notes: >
+      SELECTED as the first diffusion integration (over MLD): MIT code, public
+      HumanML3D checkpoint, clean scriptable generator. A REAL pretrained-MDM
+      motion (50-step encoder ckpt, prompt "...waves their right hand") was
+      generated offline, retargeted via upper_body_wave_v1, exported to
+      skillmotion_library/diffusion_mdm_wave_right_hand (real; distinct from the
+      synthetic diffusion_wave_right_hand fixture), and runs under
+      --motion-source skillmotion. SMPL body models were NOT needed (22-joint
+      positions via recover_from_ric). See the model README for the full
+      reproducible recipe. Full-body retargeting remains the open blocker.
+
+  - name: mld_motion_latent_diffusion
+    source_type: diffusion_model
+    category: recommended_later
+    url: https://github.com/ChenFengYe/motion-latent-diffusion
+    paper_title: "Executing Your Commands via Motion Diffusion in Latent Space (CVPR 2023)"
+    code_repository: https://github.com/ChenFengYe/motion-latent-diffusion
+    checkpoint_url: https://github.com/ChenFengYe/motion-latent-diffusion
+    license: MIT   # borrows from TEMOS/ACTOR/HumanML3D/joints2smpl
+    robot_type: smpl_humanml3d
+    simulator: none
+    action_space: n/a (generative)
+    observation_space: text prompt condition
+    dof: smpl
+    joint_order: humanml3d_smpl
+    policy_format: PyTorch
+    supports:
+      unitree_g1: false
+      humanoid: true
+      smpl: true
+      amass: true
+      isaac_gym: false
+      mujoco: false
+    directly_rollout_capable: false
+    can_export_qpos_qvel: false
+    conversion_path: diffusion_generate_then_retarget_to_g1
+    compatibility_risk: >
+      Same SMPL/HumanML3D retargeting requirement as MDM. Faster sampling
+      (latent diffusion) but identical conversion burden for CHOREO.
+    download_status: not_downloaded
+    local_path: null
+    notes: Alternative to MDM; pick one diffusion baseline if pursuing the retarget path.
+
+  - name: unitree_lafan1_retargeting_dataset
+    source_type: motion_dataset
+    category: recommended_immediate
+    url: https://huggingface.co/datasets/unitreerobotics/LAFAN1_Retargeting_Dataset
+    paper_title: "LAFAN1 (Ubisoft) motion capture, retargeted to Unitree humanoids"
+    code_repository: https://github.com/unitreerobotics  # retargeting tooling referenced upstream
+    checkpoint_url: null   # dataset, not a model
+    license: cc-by-4.0   # respect original LAFAN1/Ubisoft source license too
+    robot_type: unitree_g1   # also H1, H1_2
+    simulator: none   # kinematic clips; track with GMT in MuJoCo
+    action_space: n/a (motion data)
+    observation_space: n/a
+    dof: 29   # G1 CSV = 7 floating base + ~30 joint-angle columns (full G1, NOT the 23-dof GMT subset)
+    joint_order: unitree_g1_csv   # 7 base (pos+quat) then joint angles, 30 Hz
+    policy_format: csv   # per-clip CSV, joint angles in radians
+    supports:
+      unitree_g1: true
+      humanoid: true
+      smpl: false
+      amass: false
+      isaac_gym: true   # ember-lab mirror formatted for IsaacLab AMP loader
+      mujoco: true
+    directly_rollout_capable: false   # data, not a policy; play as reference through GMT tracker
+    can_export_qpos_qvel: true   # CSV base+joints -> qpos directly; qvel by differentiation (existing helper)
+    conversion_path: motion_dataset_csv_to_qpos_clip   # new CsvClipAdapter -> reuse QposClip feature extraction
+    compatibility_risk: >
+      G1 CSV carries the full (~29/30-dof) G1 joint set; CHOREO's GMT model is
+      23-dof. A joint-subset/order mapping to gmt_g1_23 is required, and tracked
+      playability of each clip must be checked (some LAFAN1 motions are highly
+      dynamic). No retargeting needed (already G1), which is the big advantage.
+    download_status: not_downloaded   # CC-BY allows download; large, so script-gated
+    local_path: null
+    notes: >
+      Best dataset candidate: already on G1, permissive license, large diverse
+      motion library (locomotion/dance/sports). Conversion is a CSV->qpos parse
+      plus a 29->23 dof mapping, then the existing SkillMotion feature pipeline.
+
+  - name: amass
+    source_type: motion_dataset
+    category: rejected
+    url: https://amass.is.tue.mpg.de/
+    paper_title: "AMASS: Archive of Motion Capture as Surface Shapes (ICCV 2019)"
+    code_repository: https://github.com/nghorbani/amass
+    checkpoint_url: null
+    license: research_only_registration_required   # per-account, non-redistributable; respect MPI terms
+    robot_type: smpl_h   # SMPL-H body model, not a robot
+    simulator: none
+    action_space: n/a
+    observation_space: n/a
+    dof: smpl_h
+    joint_order: smpl_h
+    policy_format: npz   # SMPL-H parameters
+    supports:
+      unitree_g1: false
+      humanoid: true
+      smpl: true
+      amass: true
+      isaac_gym: false
+      mujoco: false
+    directly_rollout_capable: false
+    can_export_qpos_qvel: false
+    conversion_path: retarget_smpl_to_g1_then_qpos
+    compatibility_risk: >
+      Requires account registration and acceptance of a research-only,
+      non-redistributable license (violates the "no login/approval downloads"
+      rule for this pass). SMPL-H body needs retargeting to G1. The LAFAN1
+      retargeted dataset already provides a license-clean, G1-native subset of
+      this kind of data.
+    download_status: not_downloaded
+    local_path: null
+    notes: >
+      Foundational mocap source behind most diffusion models, but the gated
+      license and retargeting burden make the LAFAN1-retargeted dataset the
+      better near-term path. HumanML3D is derived from AMASS and inherits the
+      same gating.

@@ -1,0 +1,36 @@
+# Unknown diffusion output example.
+#
+# The adapter should inspect the file, return blocked_unknown_format when the
+# payload lacks recognized motion keys/shapes, and write a conversion status.
+schema_version: 1
+source_name: diffusion_unknown_format_example
+source_type: diffusion_generated
+license: example_only
+
+model:
+  name: unknown_diffusion_model
+  repository: external_or_future_model
+  repo_dir: external/motion_sources/diffusion_models/unknown/repo
+  checkpoint_path: external/motion_sources/diffusion_models/unknown/checkpoints/model.pt
+
+generation:
+  entrypoint:
+    - python
+    - examples/generate_unknown_payload.py
+  prompt: "unknown format example"
+
+output:
+  representation: unknown
+  fps: 30.0
+  raw_output_dir: external/motion_sources/diffusion_models/unknown/generated
+  raw_output_format: unknown
+  skill_name: diffusion_unknown_format_example
+  skillmotion_export_path: skillmotion_library/diffusion_unknown_format_example
+
+role:
+  skill_type: full_body
+  recovery_tag: normal
+
+target_robot: unitree_g1
+retargeting: not_implemented
+skillmotion_export: blocked_unknown_format

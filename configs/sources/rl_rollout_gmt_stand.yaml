@@ -1,0 +1,46 @@
+# Real RL rollout -> SkillMotion: roll out the GMT RL tracking policy in MuJoCo
+# against the stable_stand_bridge reference and record the *simulated* robot
+# trajectory (states, velocities, simulator foot contacts) as a stabilization
+# SkillMotion. The rollout happens offline in
+# scripts/rollout_rl_policy_to_skillmotion.py, never inside the runtime loop.
+schema_version: 1
+mode: real
+
+output:
+  skill_name: rl_stabilize_stand
+  library_root: skillmotion_library
+
+policy:
+  path: assets/pretrained_checkpoints/pretrained.pt
+  format: torchscript
+
+rollout:
+  method: gmt_reference_tracking
+  simulator: mujoco
+  model_path: assets/robots/g1/g1.xml
+  robot: g1
+  dof: 23
+  joint_order: gmt_g1_23
+  fps: 50.0                  # recording rate = control rate (1 / control_dt)
+  control_dt: 0.02
+  duration_seconds: 4.0
+  reference_skill: stable_stand_bridge
+  # hold_start_frame: track a static hold of the stand-ready frame. The raw
+  # walk_stand clip starts walking ~0.3s in, which would record a gait, not a
+  # stabilization hold (verified via simulator contacts on a clip rollout).
+  reference_mode: hold_start_frame
+  action_ramp_frames: 30     # ramp-in after the stand-ready reset (pre-roll, not recorded)
+  termination:
+    min_root_height: 0.20
+  initial_state: stand_ready
+
+recording:
+  qpos: true
+  qvel: true
+  root_quat_order: xyzw
+  contacts: simulator
+
+role:
+  skill_type: stabilization
+  recovery_tag: safe_reentry
+  target_safe_state: stand_ready

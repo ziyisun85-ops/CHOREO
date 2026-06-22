@@ -1,0 +1,64 @@
+# REAL MDM diffusion motion source (NOT the synthetic fixture).
+#
+# This config drives the conversion of a genuinely MDM-generated HumanML3D motion
+# (produced by scripts/diffusion/generate_mdm_motion.py running the pretrained
+# 50-step checkpoint) into a G1 SkillMotion via the upper_body_wave_v1 retarget
+# MVP. The synthetic fixture lives separately at
+# skillmotion_library/diffusion_wave_right_hand and is unaffected.
+#
+# MDM outputs HumanML3D 22-joint human-skeleton positions, NOT G1 qpos. Only the
+# narrow upper_body_wave_v1 retarget (right arm; root/lower-body/waist/left-arm
+# held to a stand-ready base pose) is supported. Full-body retargeting remains
+# unimplemented.
+schema_version: 1
+source_name: diffusion_mdm_wave_real
+source_type: diffusion_generated
+license: MIT   # MDM code is MIT; uses CLIP (MIT) + HumanML3D normalization stats
+
+model:
+  name: mdm
+  repository: https://github.com/GuyTevet/motion-diffusion-model
+  # Gitignored external area; produced in an isolated venv (not the gmt runtime).
+  repo_dir: external/motion_sources/diffusion_models/mdm/repo
+  checkpoint_path: external/motion_sources/diffusion_models/mdm/checkpoints/humanml_enc_512_50steps/model000750000.pt
+
+generation:
+  # Real generation command (run with the isolated venv python). Bypasses MDM's
+  # gated dataset loader; needs only checkpoint + CLIP + shipped t2m_mean/std.
+  entrypoint:
+    - external/motion_sources/diffusion_models/mdm/venv/Scripts/python.exe
+    - scripts/diffusion/generate_mdm_motion.py
+    - --text
+    - "a person stands still and waves their right hand"
+    - --motion-length
+    - "4.0"
+    - --seed
+    - "10"
+  prompt: "a person stands still and waves their right hand"
+
+output:
+  skeleton: humanml3d_22
+  fps: 20.0
+  raw_output_dir: external/motion_sources/diffusion_models/mdm/generated
+  raw_output_format: mdm_results_npy
+  skill_name: diffusion_mdm_wave_right_hand
+  skillmotion_export_path: skillmotion_library/diffusion_mdm_wave_right_hand
+
+role:
+  skill_type: upper_body_gesture
+  recovery_tag: normal
+
+target_robot: unitree_g1
+qpos_conversion: upper_body_wave_v1
+retargeting:
+  retarget_profile: upper_body_wave_v1
+  base_pose_skill: stable_stand_bridge
+  base_library_root: skillmotion_library
+  active_side: right
+  controlled_joints:
+    - right_shoulder_pitch_joint
+    - right_shoulder_roll_joint
+    - right_shoulder_yaw_joint
+    - right_elbow_joint
+  output_fps: 50.0
+skillmotion_export: upper_body_only_supported

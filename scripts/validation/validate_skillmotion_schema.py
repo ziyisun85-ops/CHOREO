@@ -15,6 +15,7 @@ from middle_architecture.skill_motion import (
     SkillMotionBoundaries,
     SkillMotionRole,
     SkillMotionSource,
+    SkillMotionTrackingMeta,
     load_skillmotion,
     save_skillmotion,
 )
@@ -47,6 +48,9 @@ def make_motion() -> SkillMotion:
         role=SkillMotionRole(skill_type="locomotion", recovery_tag="normal"),
         boundaries=SkillMotionBoundaries(default_start_frame=1, default_end_frame=10),
         features={"placeholder": np.zeros((n,), dtype=np.float32)},
+        tracking=SkillMotionTrackingMeta(
+            primary_tracker="gmt_g1", recommended_tracker="gmt_g1"
+        ),
         tracker_audit={"gmt_g1": {"status": "not_run"}},
     )
 
@@ -78,6 +82,8 @@ with tempfile.TemporaryDirectory() as tmp:
     assert np.array_equal(loaded.qvel, motion.qvel)
     assert np.array_equal(loaded.local_body_pos, motion.local_body_pos)
     assert set(loaded.features.keys()) == {"placeholder"}
+    assert loaded.tracking.primary_tracker == "gmt_g1"
+    assert loaded.tracking.recommended_tracker == "gmt_g1"
     print("round-trip save/load OK")
 
     metadata = yaml.safe_load((entry / "metadata.yaml").read_text(encoding="utf-8"))

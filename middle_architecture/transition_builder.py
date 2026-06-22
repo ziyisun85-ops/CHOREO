@@ -15,7 +15,6 @@ from middle_architecture.reference_ops import (
     slice_motion_to_reference_frames,
 )
 from middle_architecture.robot_state import KinematicFrame, ReferenceSegment, RobotState
-from task_plan.skill_registry import SkillRegistry
 
 
 def _derive_angular_velocity_at_frame(motion, frame_idx: int):
@@ -83,7 +82,6 @@ class TransitionBuilder:
     def __init__(self, motion_source, motion_adapter):
         self.motion_source = motion_source
         self.motion_adapter = motion_adapter
-        self._fallback_registry = None
 
     def build_transition(
         self, transition_spec, current_state, next_skill_spec, target_frame_idx=None
@@ -97,7 +95,7 @@ class TransitionBuilder:
     def build_interpolation_transition(
         self, spec, current_state, next_skill_spec, target_frame_idx=None
     ) -> ReferenceSegment:
-        next_motion = self.motion_adapter.load(next_skill_spec.motion_file)
+        next_motion = self.motion_adapter.load_for_skill(next_skill_spec.name)
         if target_frame_idx is None:
             target_frame_idx = int(next_skill_spec.default_start_frame)
         else:
@@ -126,7 +124,7 @@ class TransitionBuilder:
             raise ValueError("bridge transition requires bridge_skill")
 
         bridge_skill_spec = self._get_skill_spec(spec.bridge_skill)
-        bridge_motion = self.motion_adapter.load(bridge_skill_spec.motion_file)
+        bridge_motion = self.motion_adapter.load_for_skill(bridge_skill_spec.name)
         bridge_start = int(bridge_skill_spec.default_start_frame)
         bridge_end = bridge_skill_spec.default_end_frame or bridge_motion.num_frames
         bridge_entry = get_kinematic_frame(bridge_motion, bridge_start)
@@ -155,7 +153,7 @@ class TransitionBuilder:
             segment_type="transition",
             skill_name=None,
             reference_frames=frames,
-            source_motion_path=bridge_skill_spec.motion_file,
+            source_motion_path=f"skillmotion:{bridge_skill_spec.library_entry}",
             start_frame=bridge_start,
             end_frame=bridge_end,
             transition_type="bridge_body",
@@ -175,8 +173,8 @@ class TransitionBuilder:
             return None
 
         bridge_skill_spec = self._get_skill_spec(spec.bridge_skill)
-        bridge_motion = self.motion_adapter.load(bridge_skill_spec.motion_file)
-        next_motion = self.motion_adapter.load(next_skill_spec.motion_file)
+        bridge_motion = self.motion_adapter.load_for_skill(bridge_skill_spec.name)
+        next_motion = self.motion_adapter.load_for_skill(next_skill_spec.name)
         if target_frame_idx is None:
             next_entry_idx = int(next_skill_spec.default_start_frame)
         else:
@@ -247,10 +245,5 @@ class TransitionBuilder:
 
     def _get_skill_spec(self, skill_name):
         if hasattr(self.motion_source, "get"):
-            try:
-                return self.motion_source.get(skill_name)
-            except Exception:
-                pass
-        if self._fallback_registry is None:
-            self._fallback_registry = SkillRegistry.from_yaml("configs/skills.yaml")
-        return self._fallback_registry.get(skill_name)
+            return self.motion_source.get(skill_name)
+        raise KeyError(f"Unknown transition skill: {skill_name}")

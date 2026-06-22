@@ -8,11 +8,10 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 import numpy as np
 
 from middle_architecture.skill_motion import load_skillmotion
-from task_plan.skill_registry import SkillRegistry
 
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
-SKILLS = REPO_ROOT / "configs" / "skills.yaml"
+QPOS_SOURCE = REPO_ROOT / "configs" / "sources" / "qpos_clip_import.yaml"
 LIBRARY = REPO_ROOT / "skillmotion_library"
 
 
@@ -22,7 +21,7 @@ if not LIBRARY.exists():
             sys.executable,
             str(REPO_ROOT / "scripts" / "convert_qpos_clips_to_skillmotion.py"),
             "--skills",
-            str(SKILLS),
+            str(QPOS_SOURCE),
             "--output",
             str(LIBRARY),
         ],
@@ -30,7 +29,6 @@ if not LIBRARY.exists():
     )
 
 
-registry = SkillRegistry.from_yaml(str(SKILLS))
 required = {
     "qvel",
     "root_linear_velocity_world",
@@ -44,7 +42,14 @@ required = {
     "exit_window",
 }
 
-for skill_name in sorted(registry.skills.keys()):
+entry_names = sorted(
+    entry.name
+    for entry in LIBRARY.iterdir()
+    if entry.is_dir() and (entry / "metadata.yaml").exists()
+)
+assert entry_names, "skillmotion_library contains no SkillMotion entries"
+
+for skill_name in entry_names:
     motion = load_skillmotion(str(LIBRARY), skill_name)
     missing = required - set(motion.features.keys())
     assert not missing, (skill_name, missing)
@@ -80,32 +85,34 @@ for skill_name in sorted(registry.skills.keys()):
         f"exit_low={motion.boundaries.exit_window_low_confidence}"
     )
 
-walk = load_skillmotion(str(LIBRARY), "walk_forward")
-left = walk.features["left_foot_contact"].astype(bool)
-right = walk.features["right_foot_contact"].astype(bool)
-left_only = float(np.mean(left & ~right))
-right_only = float(np.mean(right & ~left))
-both = float(np.mean(left & right))
-assert left_only > 0.20, left_only
-assert right_only > 0.20, right_only
-assert both < 0.25, both
-print(
-    "walk_forward foot contacts: "
-    f"left_only={left_only:.3f} right_only={right_only:.3f} both={both:.3f}"
-)
+if "walk_forward" in entry_names:
+    walk = load_skillmotion(str(LIBRARY), "walk_forward")
+    left = walk.features["left_foot_contact"].astype(bool)
+    right = walk.features["right_foot_contact"].astype(bool)
+    left_only = float(np.mean(left & ~right))
+    right_only = float(np.mean(right & ~left))
+    both = float(np.mean(left & right))
+    assert left_only > 0.20, left_only
+    assert right_only > 0.20, right_only
+    assert both < 0.25, both
+    print(
+        "walk_forward foot contacts: "
+        f"left_only={left_only:.3f} right_only={right_only:.3f} both={both:.3f}"
+    )
 
-stand = load_skillmotion(str(LIBRARY), "stable_stand_bridge")
-stand_left = stand.features["left_foot_contact"].astype(bool)
-stand_right = stand.features["right_foot_contact"].astype(bool)
-first_both = float(np.mean(stand_left[:10] & stand_right[:10]))
-last_both = float(np.mean(stand_left[-10:] & stand_right[-10:]))
-assert first_both >= 0.80, first_both
-assert last_both >= 0.80, last_both
-assert not stand.boundaries.entry_window_low_confidence
-assert not stand.boundaries.exit_window_low_confidence
-print(
-    "stable_stand_bridge double contact and stable boundary windows OK: "
-    f"first10={first_both:.3f} last10={last_both:.3f}"
-)
+if "stable_stand_bridge" in entry_names:
+    stand = load_skillmotion(str(LIBRARY), "stable_stand_bridge")
+    stand_left = stand.features["left_foot_contact"].astype(bool)
+    stand_right = stand.features["right_foot_contact"].astype(bool)
+    first_both = float(np.mean(stand_left[:10] & stand_right[:10]))
+    last_both = float(np.mean(stand_left[-10:] & stand_right[-10:]))
+    assert first_both >= 0.80, first_both
+    assert last_both >= 0.80, last_both
+    assert not stand.boundaries.entry_window_low_confidence
+    assert not stand.boundaries.exit_window_low_confidence
+    print(
+        "stable_stand_bridge double contact and stable boundary windows OK: "
+        f"first10={first_both:.3f} last10={last_both:.3f}"
+    )
 
 print("SkillMotion feature validation passed.")

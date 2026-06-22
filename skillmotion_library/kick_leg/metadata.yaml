@@ -25,11 +25,9 @@ boundaries:
   entry_window_low_confidence: true
   exit_window_low_confidence: false
 semantics:
-  description: standing air kick reference. airkick_stand.pkl and kick_walk.pkl both
-    passed 2s smoke; airkick_stand is the default because the sequence bridges from
-    walking to stable standing before kicking.
-  registry_motion_file: assets/motions/airkick_stand.pkl
-  registry_matching_mode: static
+  description: standing air kick reference imported as SkillMotion.
+  source_motion_file: assets/motions/airkick_stand.pkl
+  source_matching_mode: static
   feature_extraction:
     config:
       foot_body_indices:
@@ -51,6 +49,7 @@ semantics:
     exit_window_low_confidence: false
 tracking:
   primary_tracker: gmt_g1
+  recommended_tracker: gmt_g1
   tracker_spec: configs/trackers/gmt_g1.yaml
   playability: {}
 recovery:

@@ -69,6 +69,10 @@ class QposClipAdapter(SourceAdapter):
         skill_spec: SkillSpec,
         role: Optional[SkillMotionRole] = None,
     ) -> SkillMotion:
+        if not skill_spec.motion_file:
+            raise ValueError(
+                f"QposClipAdapter requires motion_file for offline source import: {skill_spec.name}"
+            )
         motion = self.motion_adapter.load(skill_spec.motion_file)
         qpos = qpos_from_gmt_motion(motion)
         qvel = qvel_from_gmt_motion(motion)
@@ -86,7 +90,7 @@ class QposClipAdapter(SourceAdapter):
             ),
         )
         skill_motion = SkillMotion(
-            name=skill_spec.name,
+            name=skill_spec.library_entry or skill_spec.name,
             fps=float(motion.fps),
             dof=int(motion.dof_pos.shape[1]),
             qpos=qpos,
@@ -112,11 +116,12 @@ class QposClipAdapter(SourceAdapter):
             },
             semantic_metadata={
                 "description": skill_spec.description,
-                "registry_motion_file": skill_spec.motion_file,
-                "registry_matching_mode": skill_spec.matching_mode,
+                "source_motion_file": skill_spec.motion_file,
+                "source_matching_mode": skill_spec.matching_mode,
             },
             tracking=SkillMotionTrackingMeta(
                 primary_tracker="gmt_g1",
+                recommended_tracker="gmt_g1",
                 tracker_spec="configs/trackers/gmt_g1.yaml",
                 playability={},
             ),
@@ -137,7 +142,7 @@ def role_for_skill(skill_name: str) -> SkillMotionRole:
     )
 
 
-def convert_registry(skills_yaml: str, output_root: str, motions_root: str = ".") -> Dict[str, SkillMotion]:
+def convert_qpos_source(skills_yaml: str, output_root: str, motions_root: str = ".") -> Dict[str, SkillMotion]:
     from middle_architecture.skill_motion import save_skillmotion
 
     registry = SkillRegistry.from_yaml(skills_yaml)
@@ -157,3 +162,8 @@ def convert_registry(skills_yaml: str, output_root: str, motions_root: str = "."
         save_skillmotion(motion, output_root)
         converted[skill_name] = motion
     return converted
+
+
+def convert_registry(skills_yaml: str, output_root: str, motions_root: str = ".") -> Dict[str, SkillMotion]:
+    """Backward-compatible alias for the offline qpos import helper."""
+    return convert_qpos_source(skills_yaml, output_root, motions_root)

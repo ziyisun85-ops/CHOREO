@@ -26,8 +26,8 @@ boundaries:
   exit_window_low_confidence: true
 semantics:
   description: bridge reference used around crouch-walk or crouch-related transitions.
-  registry_motion_file: assets/motions/crouchwalk_stand.pkl
-  registry_matching_mode: null
+  source_motion_file: assets/motions/crouchwalk_stand.pkl
+  source_matching_mode: null
   feature_extraction:
     config:
       foot_body_indices:
@@ -49,6 +49,7 @@ semantics:
     exit_window_low_confidence: true
 tracking:
   primary_tracker: gmt_g1
+  recommended_tracker: gmt_g1
   tracker_spec: configs/trackers/gmt_g1.yaml
   playability: {}
 recovery:

@@ -1,0 +1,19 @@
+# Skill table for the REAL MDM diffusion upper-body retarget demo.
+# Kept separate from configs/skills_diffusion_demo.yaml (synthetic fixture demo).
+skills:
+  diffusion_mdm_wave_right_hand:
+    # REAL pretrained-MDM output retargeted via upper_body_wave_v1
+    # (not a synthetic fixture).
+    library_entry: diffusion_mdm_wave_right_hand
+    default_start_frame: 0
+    default_end_frame: null
+    matching_mode: static
+    fps: 50.0
+    description: Upper-body-only right-hand wave from REAL MDM HumanML3D output; lower body fixed to stable_stand_bridge.
+
+  stable_stand_bridge:
+    library_entry: stable_stand_bridge
+    default_start_frame: 0
+    default_end_frame: null
+    fps: 30.0
+    description: bridge reference used to return to a stable standing-like state.

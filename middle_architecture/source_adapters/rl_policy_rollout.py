@@ -1,0 +1,364 @@
+"""RLPolicyRolloutAdapter: RL policy rollout recordings -> SkillMotion (N4 design).
+
+The adapter converts an *offline* rollout recording into a SkillMotion entry.
+It never executes a policy inside the CHOREO runtime loop: rollouts happen in
+`scripts/rollout_rl_policy_to_skillmotion.py` (real mode lands in N5), and the
+runtime only ever consumes the exported library entry.
+
+Placeholder mode validates the adapter contract without real policy assets:
+the recording holds the entry pose of an existing library entry, and the
+exported SkillMotion is explicitly marked placeholder in its source metadata,
+semantics, and tracker audit. Placeholder entries are named
+``<skill_name>_placeholder`` so they can never shadow a real rollout export.
+"""
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Any, Dict, Optional
+
+import numpy as np
+import yaml
+
+from middle_architecture.feature_extraction import populate_skillmotion_features
+from middle_architecture.skill_motion import (
+    SkillMotion,
+    SkillMotionBoundaries,
+    SkillMotionRecoveryMeta,
+    SkillMotionRole,
+    SkillMotionSource,
+    SkillMotionTrackingMeta,
+    load_skillmotion,
+)
+from middle_architecture.source_adapters.base import SourceAdapter
+
+SUPPORTED_MODES = {"placeholder", "real"}
+SUPPORTED_CONTACT_SOURCES = {"simulator", "kinematic_heuristic", "none"}
+SUPPORTED_JOINT_ORDERS = {"gmt_g1_23"}
+SUPPORTED_ROBOTS = {"g1"}
+# Real-rollout methods. gmt_reference_tracking rolls out the GMT RL tracking
+# policy against a reference skill in MuJoCo and records the simulated states.
+SUPPORTED_ROLLOUT_METHODS = {"gmt_reference_tracking"}
+# clip: track the reference skill's clip frames; hold_start_frame: track a
+# static hold of the reference skill's start frame (policy-controlled hold).
+SUPPORTED_REFERENCE_MODES = {"clip", "hold_start_frame"}
+
+
+def _require(mapping: Dict[str, Any], key: str, config_path: str) -> Any:
+    if not isinstance(mapping, dict) or key not in mapping or mapping[key] is None:
+        raise ValueError(f"RL rollout source config {config_path} is missing required key: {key}")
+    return mapping[key]
+
+
+@dataclass
+class RLRolloutSourceConfig:
+    """Validated view of a configs/sources/rl_rollout_*.yaml file."""
+
+    config_path: str
+    mode: str
+    skill_name: str
+    library_root: str
+    policy_path: str
+    policy_format: str
+    simulator: str
+    model_path: str
+    robot: str
+    dof: int
+    joint_order: str
+    fps: float
+    control_dt: float
+    duration_seconds: float
+    termination: Dict[str, Any]
+    initial_state: str
+    contacts: str
+    root_quat_order: str
+    role: SkillMotionRole
+    placeholder_num_frames: int
+    placeholder_base_skill: str
+    method: str = "gmt_reference_tracking"
+    reference_skill: Optional[str] = None
+    reference_mode: str = "clip"
+    action_ramp_frames: int = 0
+    raw: Dict[str, Any] = field(default_factory=dict)
+
+    @staticmethod
+    def from_yaml(config_path: str) -> "RLRolloutSourceConfig":
+        path = Path(config_path)
+        if not path.exists():
+            raise ValueError(f"RL rollout source config not found: {config_path}")
+        data = yaml.safe_load(path.read_text(encoding="utf-8"))
+        if not isinstance(data, dict):
+            raise ValueError(f"RL rollout source config {config_path} must be a mapping")
+
+        mode = str(_require(data, "mode", config_path))
+        if mode not in SUPPORTED_MODES:
+            raise ValueError(
+                f"RL rollout source config {config_path} key mode must be one of "
+                f"{sorted(SUPPORTED_MODES)}, got: {mode}"
+            )
+        output = _require(data, "output", config_path)
+        policy = _require(data, "policy", config_path)
+        rollout = _require(data, "rollout", config_path)
+        recording = _require(data, "recording", config_path)
+        role_block = _require(data, "role", config_path)
+        placeholder = (
+            _require(data, "placeholder", config_path)
+            if mode == "placeholder"
+            else dict(data.get("placeholder") or {})
+        )
+
+        contacts = str(_require(recording, "contacts", config_path))
+        if contacts not in SUPPORTED_CONTACT_SOURCES:
+            raise ValueError(
+                f"RL rollout source config {config_path} key recording.contacts must be "
+                f"one of {sorted(SUPPORTED_CONTACT_SOURCES)}, got: {contacts}"
+            )
+        root_quat_order = str(_require(recording, "root_quat_order", config_path))
+        if root_quat_order != "xyzw":
+            raise ValueError(
+                f"RL rollout source config {config_path} key recording.root_quat_order "
+                f"must be xyzw (SkillMotion storage convention), got: {root_quat_order}"
+            )
+
+        role = SkillMotionRole(
+            skill_type=str(_require(role_block, "skill_type", config_path)),
+            recovery_tag=str(_require(role_block, "recovery_tag", config_path)),
+            target_safe_state=role_block.get("target_safe_state"),
+        )
+
+        method = str(rollout.get("method", "gmt_reference_tracking"))
+        if method not in SUPPORTED_ROLLOUT_METHODS:
+            raise ValueError(
+                f"RL rollout source config {config_path} key rollout.method must be one "
+                f"of {sorted(SUPPORTED_ROLLOUT_METHODS)}, got: {method}"
+            )
+        reference_skill = rollout.get("reference_skill")
+        if mode == "real" and method == "gmt_reference_tracking" and not reference_skill:
+            raise ValueError(
+                f"RL rollout source config {config_path} is missing required key: "
+                f"rollout.reference_skill (required for mode=real with "
+                f"method=gmt_reference_tracking)"
+            )
+        reference_mode = str(rollout.get("reference_mode", "clip"))
+        if reference_mode not in SUPPORTED_REFERENCE_MODES:
+            raise ValueError(
+                f"RL rollout source config {config_path} key rollout.reference_mode "
+                f"must be one of {sorted(SUPPORTED_REFERENCE_MODES)}, got: {reference_mode}"
+            )
+
+        return RLRolloutSourceConfig(
+            config_path=str(config_path),
+            mode=mode,
+            skill_name=str(_require(output, "skill_name", config_path)),
+            library_root=str(_require(output, "library_root", config_path)),
+            policy_path=str(_require(policy, "path", config_path)),
+            policy_format=str(policy.get("format", "torchscript")),
+            simulator=str(_require(rollout, "simulator", config_path)),
+            model_path=str(_require(rollout, "model_path", config_path)),
+            robot=str(_require(rollout, "robot", config_path)),
+            dof=int(_require(rollout, "dof", config_path)),
+            joint_order=str(_require(rollout, "joint_order", config_path)),
+            fps=float(_require(rollout, "fps", config_path)),
+            control_dt=float(rollout.get("control_dt", 0.02)),
+            duration_seconds=float(rollout.get("duration_seconds", 4.0)),
+            termination=dict(rollout.get("termination") or {}),
+            initial_state=str(rollout.get("initial_state", "stand_ready")),
+            contacts=contacts,
+            root_quat_order=root_quat_order,
+            role=role,
+            placeholder_num_frames=int(placeholder.get("num_frames", 120)),
+            placeholder_base_skill=(
+                str(_require(placeholder, "base_skill", config_path))
+                if mode == "placeholder"
+                else str(placeholder.get("base_skill", ""))
+            ),
+            method=method,
+            reference_skill=str(reference_skill) if reference_skill else None,
+            reference_mode=reference_mode,
+            action_ramp_frames=int(rollout.get("action_ramp_frames", 0)),
+            raw=data,
+        )
+
+
+@dataclass
+class RLRolloutRecording:
+    """Offline rollout recording in SkillMotion storage conventions.
+
+    qpos: (N, 7 + dof) root_pos + root_quat (xyzw) + dof_pos
+    qvel: (N, 6 + dof) world root linear velocity + root angular velocity + dof velocity
+    contacts: optional (N, 2) left/right foot contact from the simulator
+    local_body_pos: optional (N, bodies, 3) for the kinematic contact heuristic
+    """
+
+    qpos: np.ndarray
+    qvel: np.ndarray
+    fps: float
+    root_quat_order: str = "xyzw"
+    contacts: Optional[np.ndarray] = None
+    local_body_pos: Optional[np.ndarray] = None
+    placeholder: bool = False
+    placeholder_basis: Optional[str] = None
+
+
+def make_placeholder_recording(
+    config: RLRolloutSourceConfig, library_root: Optional[str] = None
+) -> RLRolloutRecording:
+    """Hold an existing library entry's entry-window pose for num_frames.
+
+    Explicitly a wiring/contract fixture: zero velocity, repeated pose, marked
+    placeholder. It validates schema, command flow, and metadata -- not rollout
+    quality.
+    """
+    base = load_skillmotion(library_root or config.library_root, config.placeholder_base_skill)
+    if base.dof != config.dof:
+        raise ValueError(
+            f"RL rollout source config {config.config_path}: placeholder base skill "
+            f"{config.placeholder_base_skill} has dof={base.dof}, config expects dof={config.dof}"
+        )
+    entry_frame = int(base.boundaries.entry_window_start or 0)
+    num_frames = max(2, int(config.placeholder_num_frames))
+    qpos = np.tile(base.qpos[entry_frame], (num_frames, 1)).astype(np.float32)
+    qvel = np.zeros((num_frames, 6 + config.dof), dtype=np.float32)
+    local_body_pos = None
+    if base.local_body_pos is not None:
+        local_body_pos = np.tile(
+            base.local_body_pos[entry_frame], (num_frames, 1, 1)
+        ).astype(np.float32)
+    return RLRolloutRecording(
+        qpos=qpos,
+        qvel=qvel,
+        fps=float(config.fps),
+        contacts=None,
+        local_body_pos=local_body_pos,
+        placeholder=True,
+        placeholder_basis=config.placeholder_base_skill,
+    )
+
+
+class RLPolicyRolloutAdapter(SourceAdapter):
+    """Convert an offline RL rollout recording into a SkillMotion entry."""
+
+    def __init__(self, config: RLRolloutSourceConfig) -> None:
+        self.config = config
+
+    def _check_compatibility(self, recording: RLRolloutRecording) -> None:
+        cfg = self.config
+        if cfg.robot not in SUPPORTED_ROBOTS:
+            raise ValueError(
+                f"RL rollout source config {cfg.config_path} key rollout.robot must be "
+                f"one of {sorted(SUPPORTED_ROBOTS)}, got: {cfg.robot}"
+            )
+        if cfg.joint_order not in SUPPORTED_JOINT_ORDERS:
+            raise ValueError(
+                f"RL rollout source config {cfg.config_path} key rollout.joint_order must "
+                f"be one of {sorted(SUPPORTED_JOINT_ORDERS)}, got: {cfg.joint_order}"
+            )
+        if recording.root_quat_order != "xyzw":
+            raise ValueError(
+                f"RL rollout recording for {cfg.config_path} must store root_quat_order "
+                f"xyzw, got: {recording.root_quat_order}"
+            )
+        qpos = np.asarray(recording.qpos)
+        qvel = np.asarray(recording.qvel)
+        if qpos.ndim != 2 or qpos.shape[1] != 7 + cfg.dof:
+            raise ValueError(
+                f"RL rollout recording for {cfg.config_path} qpos shape {qpos.shape} is "
+                f"incompatible with dof={cfg.dof} (expected (N, {7 + cfg.dof}))"
+            )
+        if qvel.ndim != 2 or qvel.shape != (qpos.shape[0], 6 + cfg.dof):
+            raise ValueError(
+                f"RL rollout recording for {cfg.config_path} qvel shape {qvel.shape} is "
+                f"incompatible with dof={cfg.dof} (expected ({qpos.shape[0]}, {6 + cfg.dof}))"
+            )
+        if recording.contacts is not None:
+            contacts = np.asarray(recording.contacts)
+            if contacts.shape != (qpos.shape[0], 2):
+                raise ValueError(
+                    f"RL rollout recording for {cfg.config_path} contacts shape "
+                    f"{contacts.shape} must be (N, 2)"
+                )
+
+    def convert(self, recording: RLRolloutRecording) -> SkillMotion:
+        self._check_compatibility(recording)
+        cfg = self.config
+        name = cfg.skill_name + ("_placeholder" if recording.placeholder else "")
+        source_metadata: Dict[str, Any] = {
+            "config_path": cfg.config_path,
+            "simulator": cfg.simulator,
+            "initial_state": cfg.initial_state,
+            "contacts_source": cfg.contacts if recording.contacts is not None else "none",
+            "placeholder": bool(recording.placeholder),
+        }
+        if recording.placeholder:
+            source_metadata["placeholder_basis"] = recording.placeholder_basis
+
+        description = (
+            f"PLACEHOLDER RL rollout contract fixture derived from "
+            f"{recording.placeholder_basis}; validates schema/wiring only, "
+            f"not rollout quality."
+            if recording.placeholder
+            else f"RL policy rollout export from {cfg.policy_path}."
+        )
+        audit_status = (
+            "placeholder_not_playable" if recording.placeholder else "not_run"
+        )
+
+        motion = SkillMotion(
+            name=name,
+            fps=float(recording.fps),
+            dof=int(cfg.dof),
+            qpos=np.asarray(recording.qpos, dtype=np.float32),
+            qvel=np.asarray(recording.qvel, dtype=np.float32),
+            source=SkillMotionSource(
+                type="rl_rollout",
+                original_asset=cfg.policy_path,
+                adapter="RLPolicyRolloutAdapter",
+                metadata=source_metadata,
+            ),
+            role=SkillMotionRole(
+                skill_type=cfg.role.skill_type,
+                recovery_tag=cfg.role.recovery_tag,
+                target_safe_state=cfg.role.target_safe_state,
+            ),
+            boundaries=SkillMotionBoundaries(),
+            local_body_pos=recording.local_body_pos,
+            semantic_metadata={
+                "description": description,
+                "rl_rollout_config": cfg.config_path,
+                "placeholder": bool(recording.placeholder),
+            },
+            tracking=SkillMotionTrackingMeta(
+                primary_tracker="gmt_g1",
+                recommended_tracker="gmt_g1",
+                tracker_spec="configs/trackers/gmt_g1.yaml",
+                playability={},
+            ),
+            recovery=SkillMotionRecoveryMeta(
+                enabled=cfg.role.recovery_tag in {"safe_reentry", "high_risk"},
+                recommended_reentry_skill=(
+                    cfg.role.target_safe_state
+                    if cfg.role.recovery_tag == "safe_reentry"
+                    else None
+                ),
+                notes=(
+                    f"target_safe_state={cfg.role.target_safe_state}"
+                    if cfg.role.target_safe_state
+                    else ""
+                ),
+            ),
+            tracker_audit={
+                "gmt_g1": {"status": audit_status, "source": "rl_policy_rollout_adapter"}
+            },
+        )
+        # Reuse the shared CHOREO feature extraction (qvel, heading, contacts
+        # heuristic, entry/exit windows) exactly as QposClipAdapter does.
+        motion = populate_skillmotion_features(motion)
+        if recording.contacts is not None:
+            contacts = np.asarray(recording.contacts, dtype=np.float32)
+            motion.features["left_foot_contact"] = contacts[:, 0]
+            motion.features["right_foot_contact"] = contacts[:, 1]
+            motion.features["foot_contact_confidence"] = np.ones_like(contacts)
+            semantic = dict(motion.semantic_metadata)
+            extraction = dict(semantic.get("feature_extraction") or {})
+            extraction["contacts_source"] = "simulator"
+            semantic["feature_extraction"] = extraction
+            motion.semantic_metadata = semantic
+        return motion

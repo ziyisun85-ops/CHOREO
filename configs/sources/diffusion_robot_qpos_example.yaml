@@ -1,0 +1,40 @@
+# Example diffusion source that directly outputs Unitree G1 qpos.
+#
+# No human retargeting is used for this category. The raw output must provide
+# qpos with shape (N, 30), robot metadata, joint_order=gmt_g1_23, fps, and root
+# quaternion in xyzw order. Planner exposure remains blocked until tracker-level
+# validation passes.
+schema_version: 1
+source_name: diffusion_robot_qpos_example
+source_type: diffusion_generated
+license: example_only
+
+model:
+  name: robot_qpos_diffusion_example
+  repository: local_or_external_robot_qpos_model
+  repo_dir: external/motion_sources/diffusion_models/robot_qpos_example/repo
+  checkpoint_path: external/motion_sources/diffusion_models/robot_qpos_example/checkpoints/model.pt
+
+generation:
+  entrypoint:
+    - python
+    - examples/generate_robot_qpos.py
+  prompt: "robot qpos diffusion output example"
+
+output:
+  representation: robot_qpos
+  robot: g1
+  joint_order: gmt_g1_23
+  fps: 50.0
+  raw_output_dir: external/motion_sources/diffusion_models/robot_qpos_example/generated
+  raw_output_format: robot_qpos_npz
+  skill_name: diffusion_robot_qpos_example
+  skillmotion_export_path: skillmotion_library/diffusion_robot_qpos_example
+
+role:
+  skill_type: full_body
+  recovery_tag: normal
+
+target_robot: unitree_g1
+retargeting: not_required_robot_qpos
+skillmotion_export: blocked_until_tracker_validated

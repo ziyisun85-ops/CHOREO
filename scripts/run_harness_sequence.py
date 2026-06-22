@@ -10,8 +10,8 @@ if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
 from low_level_execution.gmt_tracking_runner import GMTTrackingRunner
-from middle_architecture.gmt_motion_adapter import GmtMotionAdapter
 from middle_architecture.harness_orchestrator import HarnessOrchestrator
+from middle_architecture.motion_resolver import SkillMotionResolver
 from middle_architecture.transition_registry import TransitionRegistry
 from task_plan.skill_plan import parse_task_sequence
 from task_plan.skill_registry import SkillRegistry
@@ -30,9 +30,9 @@ def main():
     parser.add_argument("--transitions", default="configs/transitions.yaml")
     parser.add_argument(
         "--motion-source",
-        choices=["registry", "skillmotion"],
-        default=None,
-        help="override configs/harness.yaml skillmotion.enabled for this run",
+        choices=["skillmotion"],
+        default="skillmotion",
+        help="SkillMotion runtime source.",
     )
     parser.add_argument(
         "--render",
@@ -43,16 +43,23 @@ def main():
     args = parser.parse_args()
 
     config = load_harness_config(args.config)
-    if args.motion_source is not None:
-        config.setdefault("skillmotion", {})
-        config["skillmotion"]["enabled"] = args.motion_source == "skillmotion"
+    config.setdefault("skillmotion", {})
+    config["skillmotion"]["enabled"] = True
     sequence_path = args.sequence or config["sequence"]["default_task"]
     skill_plan = parse_task_sequence(sequence_path)
     skill_registry = SkillRegistry.from_yaml(args.skills)
     skill_registry.validate(skill_plan)
     transition_registry = TransitionRegistry.from_yaml(args.transitions)
+    resolver = SkillMotionResolver(
+        library_root=config["skillmotion"].get("library_root", "skillmotion_library")
+    )
+    resolver.ensure_available(
+        skill_registry=skill_registry,
+        skill_plan=skill_plan,
+        transition_registry=transition_registry,
+        config=config,
+    )
 
-    motion_adapter = GmtMotionAdapter(config["motion_assets"]["root"])
     runner = GMTTrackingRunner(
         gmt_root=config["gmt"]["root"],
         robot=config["gmt"].get("robot", "g1"),
@@ -66,7 +73,7 @@ def main():
         runner=runner,
         skill_registry=skill_registry,
         transition_registry=transition_registry,
-        motion_adapter=motion_adapter,
+        motion_adapter=None,
         config=config,
     )
     results = orchestrator.execute(skill_plan)

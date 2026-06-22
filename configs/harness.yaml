@@ -1,5 +1,8 @@
 gmt:
-  root: G:/Code/Python/Paper-Reproduction/GMT/humanoid-general-motion-tracking
+  # External GMT checkout, expected as a sibling of this repo. Path is relative
+  # to the repo root (where commands run); override per-machine if your layout
+  # differs.
+  root: ../Paper-Reproduction/GMT/humanoid-general-motion-tracking
   robot: g1
   model_path: assets/robots/g1/g1.xml
   policy_path: assets/pretrained_checkpoints/pretrained.pt
@@ -12,21 +15,9 @@ runtime:
   require_m0_contract: true
 
 skillmotion:
-  enabled: false
+  enabled: true
   library_root: skillmotion_library
   tracker_spec: configs/trackers/gmt_g1.yaml
-
-motion_assets:
-  root: assets/motions
-  valid_motion_files:
-    - airkick_stand.pkl
-    - basic_walk.pkl
-    - crouchwalk_stand.pkl
-    - dance.pkl
-    - dance_waltz.pkl
-    - kick_walk.pkl
-    - squat.pkl
-    - walk_stand.pkl
 
 sequence:
   default_task: configs/sequences/demo_walk_kick_crouch_stand.yaml
@@ -63,6 +54,29 @@ execution_monitor:
   max_tracking_maje: 0.20
   recovery:
     default_reentry_skill: stable_stand_bridge
+    # N7 executable-recovery design. executable: false keeps the proven
+    # log-only behavior; N8 enables insertion only in dedicated validation
+    # configs. execute=true requires ALL of: a trigger event, a safe recovery
+    # SkillMotion (role-gated, non-placeholder), a compatible robot state,
+    # and remaining attempt budget.
+    executable: false
+    trigger_events:
+      - fall_detected
+    candidate_roles:
+      skill_types: [stabilization, recovery]
+      recovery_tag: safe_reentry
+    # Preference order: policy-generated stabilization hold first, then the
+    # stand bridge reference. Both target stand_ready.
+    preferred_skills: [rl_stabilize_stand, stable_stand_bridge]
+    state_gate:
+      max_roll_pitch: 0.6      # rad; beyond this, tracking a stand reference is unsafe
+      min_root_height: 0.35    # m; below this the robot is effectively down
+      max_root_lin_vel: 1.5    # m/s
+    limits:
+      max_attempts_per_segment: 1
+      max_attempts_per_sequence: 2
+    resume:
+      rematch_next_skill: true
 
 initial_stabilization:
   enabled: true

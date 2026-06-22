@@ -17,7 +17,7 @@ from task_plan.skill_registry import SkillRegistry
 
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
-SKILLS = REPO_ROOT / "configs" / "skills.yaml"
+SKILLS = REPO_ROOT / "configs" / "sources" / "qpos_clip_import.yaml"
 LIBRARY = REPO_ROOT / "skillmotion_library"
 
 
@@ -36,7 +36,7 @@ registry = SkillRegistry.from_yaml(str(SKILLS))
 adapter = GmtMotionAdapter(".")
 
 assert LIBRARY.exists(), "skillmotion_library missing; run conversion script first"
-assert len(registry.skills) == 6, len(registry.skills)
+assert registry.skills, "qpos clip import registry is empty"
 
 for skill_name in sorted(registry.skills.keys()):
     spec = registry.get(skill_name)

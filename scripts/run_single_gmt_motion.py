@@ -12,7 +12,7 @@ if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
 from low_level_execution.gmt_tracking_runner import GMTTrackingRunner
-from middle_architecture.gmt_motion_adapter import GmtMotionAdapter, get_kinematic_frame
+from middle_architecture.gmt_motion_adapter import get_kinematic_frame
 from middle_architecture.gmt_motion_adapter import load_gmt_motion
 from middle_architecture.reference_ops import (
     concat_reference_frames,
@@ -20,7 +20,7 @@ from middle_architecture.reference_ops import (
     reanchor_kinematic_frame,
     slice_motion_to_reference_frames,
 )
-from task_plan.skill_registry import SkillRegistry
+from middle_architecture.skill_motion import load_skillmotion
 
 
 def _default_gmt_root():
@@ -66,8 +66,7 @@ def _motion_path(motion: str) -> str:
 def build_initial_stabilization_frames(
     state,
     stabilization_config,
-    skill_registry,
-    motion_adapter,
+    library_root,
 ):
     if not bool(stabilization_config.get("enabled", False)):
         return None, {"reset_to_stand_ready": False, "action_ramp_steps": 0}
@@ -79,9 +78,9 @@ def build_initial_stabilization_frames(
     if total_frames <= 0:
         return None, {"reset_to_stand_ready": False, "action_ramp_steps": 0}
 
-    stand_skill = skill_registry.get(stand_skill_name)
-    stand_motion = motion_adapter.load(stand_skill.motion_file)
-    stand_idx = int(stand_skill.default_start_frame)
+    stand_skill = load_skillmotion(library_root, stand_skill_name)
+    stand_motion = stand_skill.to_gmt_motion()
+    stand_idx = int(stand_skill.boundaries.default_start_frame)
     stand_frame = get_kinematic_frame(stand_motion, stand_idx)
     anchored_stand = reanchor_kinematic_frame(stand_frame, state)
     if bool(stabilization_config.get("preserve_initial_root_height", True)):
@@ -163,13 +162,13 @@ def main():
     runner.initialize()
     if not args.no_stabilization:
         stabilization_config = config.get("initial_stabilization", {})
-        motion_adapter = GmtMotionAdapter((config.get("motion_assets") or {}).get("root", "assets/motions"))
-        skill_registry = SkillRegistry.from_yaml("configs/skills.yaml")
+        library_root = (config.get("skillmotion") or {}).get(
+            "library_root", "skillmotion_library"
+        )
         stabilization_frames, stabilization_runtime = build_initial_stabilization_frames(
             state=runner.get_robot_state(),
             stabilization_config=stabilization_config,
-            skill_registry=skill_registry,
-            motion_adapter=motion_adapter,
+            library_root=library_root,
         )
         if stabilization_frames is not None:
             if stabilization_runtime["reset_to_stand_ready"]:
