@@ -58,6 +58,10 @@ outputs/task_plans/_validation*/
 # are represented through generated_*_skills.yaml configs, not committed qpos.
 generated_motions/
 
+# Asset onboarding intake folder: dropped raw motion files + processed/rejected
+# moves are local transient inputs, not committed source.
+incoming_motions/
+
 # Large local semantic/library expansion artifacts; active callable skills live
 # in skillmotion_library/ and final_*_skills.yaml.
 skillmotion_library_semantic/
@@ -67,6 +71,7 @@ archive/project_cleanup_before_llm_planner/outputs/**/*.mp4
 # External motion source downloads (discovery only): ignore fetched repos,
 # datasets, checkpoints, and generated output; keep manifests, configs,
 # per-model READMEs, and .gitkeep tracked.
+external_assets/
 external/motion_sources/rl_policies/*
 external/motion_sources/motion_tracking_policies/*
 external/motion_sources/datasets/*
@@ -91,3 +96,7 @@ outputs/choreo_report/*
 !outputs/choreo_report/segment_table.csv
 !outputs/choreo_report/transition_table.csv
 !outputs/choreo_report/recovery_events.json
+
+# OpenHE benchmark is regenerated locally.
+outputs/openhe_g1_onboardbench/
+outputs/openhe_g1_import/

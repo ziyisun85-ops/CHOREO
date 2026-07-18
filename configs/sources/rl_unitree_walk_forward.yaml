@@ -1,0 +1,45 @@
+schema_version: 1
+mode: real
+
+output:
+  skill_name: rl_walk_forward
+  library_root: assets/actions/skills
+
+policy:
+  path: ${HUMASKILL_UNITREE_RL_ROOT}/checkpoints/walk_forward.pt
+  format: external
+
+rollout:
+  method: external_command
+  simulator: external
+  model_path: assets/robots/g1/g1.xml
+  robot: g1
+  dof: 23
+  joint_order: gmt_g1_23
+  fps: 50.0
+  control_dt: 0.02
+  duration_seconds: 4.0
+  # The external command must export a Skill entry at
+  # {output_root}/{entry_name}/metadata.yaml.
+  command:
+    - python
+    - ${HUMASKILL_UNITREE_RL_ROOT}/scripts/export_skill.py
+    - --skill
+    - walk_forward
+    - --output-root
+    - "{output_root}"
+    - --entry-name
+    - "{entry_name}"
+  termination:
+    min_root_height: 0.20
+  initial_state: stand_ready
+
+recording:
+  qpos: true
+  qvel: true
+  root_quat_order: xyzw
+  contacts: simulator
+
+role:
+  skill_type: locomotion
+  recovery_tag: normal

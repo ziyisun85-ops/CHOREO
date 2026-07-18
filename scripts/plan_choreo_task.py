@@ -11,12 +11,12 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
-from middle_architecture.motion_resolver import SkillMotionResolver
-from middle_architecture.transition_registry import TransitionRegistry
-from task_plan.llm_planner.plan_schema import assert_valid, validate_llm_plan
-from task_plan.llm_planner.planner_interface import PlannerError
-from task_plan.llm_planner.skill_retriever import SkillRetriever
-from task_plan.llm_planner.task_plan_bundle import (
+from execution_runtime.skill_resolver import SkillResolver
+from execution_runtime.transition.registry import TransitionRegistry
+from task_plan.plan_schema import assert_valid, validate_llm_plan
+from task_plan.planner_interface import PlannerError
+from task_plan.skill_retriever import SkillRetriever
+from execution_runtime.plan_compiler import (
     PlannedSkillSpec,
     PlannedSkillStep,
     StructuredTaskPlan,
@@ -39,13 +39,13 @@ def _slug(value: str) -> str:
     return slug[:80] or "task"
 
 
-def _validate_required_skillmotions(bundle) -> None:
+def _validate_required_skills(bundle) -> None:
     skill_plan = parse_task_sequence(str(bundle.sequence_yaml))
     skill_registry = SkillRegistry.from_yaml(str(bundle.skills_yaml))
     transition_registry = TransitionRegistry.from_yaml(str(bundle.transitions_yaml))
     config = yaml.safe_load(bundle.harness_yaml.read_text(encoding="utf-8"))
-    resolver = SkillMotionResolver(
-        library_root=config.get("skillmotion", {}).get("library_root", "skillmotion_library")
+    resolver = SkillResolver(
+        library_root=config.get("skill", {}).get("library_root", "assets/actions/skills")
     )
     resolver.ensure_available(
         skill_registry=skill_registry,
@@ -59,39 +59,157 @@ def _planned_spec_from_retrieval(retriever: SkillRetriever, skill_name: str, sou
     spec = retriever.spec_for(skill_name)
     role = "planner_resolved"
     raw = getattr(spec, "__dict__", {})
+    library_root = getattr(spec, "library_root", None)
+    # Generated/onboarded skills live outside the curated library; carry their
+    # library_root into the bundle so the runtime resolver finds them.
+    generated = bool(library_root) and "assets/actions/skills" not in str(library_root).replace("\\", "/").split("/")
     return PlannedSkillSpec(
         skill=skill_name,
         library_entry=spec.library_entry,
-        source_type=source_type or "skillmotion",
+        source_type=str(getattr(spec, "source_type", None) or source_type or "skill"),
         role=str(raw.get("group") or role),
         fps=float(spec.fps),
-        description=spec.description or f"Planner-resolved SkillMotion {skill_name}.",
+        description=spec.description or f"Planner-resolved Skill {skill_name}.",
+        source_config=getattr(spec, "source_config", None),
         matching_mode=spec.matching_mode,
         default_start_frame=int(spec.default_start_frame),
         default_end_frame=spec.default_end_frame,
+        library_root=str(library_root) if library_root else None,
+        generated=generated,
+        entry_contract=dict(getattr(spec, "entry_contract", None) or {}),
+        exit_contract=dict(getattr(spec, "exit_contract", None) or {}),
     )
 
 
-def _lower_resolved_plan(task_text, llm_plan, retriever, records) -> StructuredTaskPlan:
+def _step_num(params, *keys):
+    for key in keys:
+        if params.get(key) is not None:
+            try:
+                return float(params[key])
+            except (TypeError, ValueError):
+                return None
+    return None
+
+
+def _planned_spec_from_dynamic(dyn: dict) -> PlannedSkillSpec:
+    """Build a planner skill spec for a dynamically generated + audited skill,
+    pointing library_root at the bundle-local candidate dir so the runtime
+    resolver loads it like any curated entry."""
+    entry = dyn.get("library_entry") or dyn.get("skill")
+    return PlannedSkillSpec(
+        skill=entry,
+        library_entry=entry,
+        source_type=str(dyn.get("source_type") or "diffusion_generated"),
+        role="generated",
+        fps=float(dyn.get("fps") or 30.0),
+        description=f"Dynamically generated Skill ({dyn.get('source_type')}).",
+        library_root=dyn.get("library_root"),
+        generated=True,
+        entry_contract={},
+        exit_contract={},
+    )
+
+
+def _neighbor_name(steps, records, index):
+    if index < 0 or index >= len(steps):
+        return None
+    matched = getattr(records[index], "matched_skill", None)
+    return matched or (getattr(steps[index], "canonical_skill", "") or None)
+
+
+def _task_context_for(steps, records, index):
+    """Build TaskContext with real adjacent skills and category-derived flags."""
+    from source_adapter.generation.missing_skill import TaskContext
+
+    step = steps[index]
+    category = str(getattr(step, "action_category", "") or "").strip().lower()
+    intent = str(getattr(step, "intent", "") or "").lower()
+    requires_locomotion = category == "locomotion" or "walk" in intent or "run" in intent
+    requires_contact_change = (
+        category in {"upper_body_strike", "full_body_expressive", "high_dynamics_contact"}
+        or any(word in intent for word in ["jump", "kick", "dance", "box", "punch", "strike"])
+    )
+    return TaskContext(
+        previous_skill=_neighbor_name(steps, records, index - 1),
+        next_skill=_neighbor_name(steps, records, index + 1),
+        requires_locomotion=requires_locomotion,
+        requires_contact_change=requires_contact_change,
+    )
+
+
+def _lower_resolved_plan(task_text, llm_plan, retriever, records, dynamic_results=None) -> StructuredTaskPlan:
+    dynamic_results = dynamic_results or {}
     sequence = []
     specs = {}
     sources = []
-    for step, record in zip(llm_plan.skills, records):
-        if record.status != "available" or not record.matched_skill:
-            continue
-        sequence.append(PlannedSkillStep(record.matched_skill, step.intent))
-        spec = _planned_spec_from_retrieval(
-            retriever, record.matched_skill, record.source_type or "skillmotion"
+    for index, (step, record) in enumerate(zip(llm_plan.skills, records)):
+        params = getattr(step, "params", None) or {}
+        status = "pending_generation"
+        failure_reason = None
+        if record.status == "available" and record.matched_skill:
+            skill_name = record.matched_skill
+            spec = _planned_spec_from_retrieval(
+                retriever, skill_name, record.source_type or "skill"
+            )
+            status = "ready"
+        else:
+            dyn = dynamic_results.get(index)
+            if dyn and dyn.get("status") == "inserted":
+                skill_name = dyn.get("library_entry") or dyn.get("skill")
+                spec = _planned_spec_from_dynamic(dyn)
+                status = "generated"
+            else:
+                skill_name = str(getattr(step, "canonical_skill", "") or getattr(step, "intent", "") or f"missing_skill_{index}")
+                spec = None
+                if dyn:
+                    status = (
+                        "pending_generation"
+                        if dyn.get("status") in {"dry_run", "pending"}
+                        else "failed_generation"
+                    )
+                    failure_reason = dyn.get("failure_reason") or dyn.get("reason") or dyn.get("status")
+                else:
+                    failure_reason = "pending_generation"
+
+        sequence.append(
+            PlannedSkillStep(
+                skill_name,
+                step.intent,
+                duration=_step_num(params, "duration_seconds", "duration"),
+                speed=_step_num(params, "speed"),
+                start_offset=_step_num(params, "start_offset_seconds", "start_offset"),
+                action_category=str(getattr(step, "action_category", "") or ""),
+                constraints=dict(getattr(step, "constraints", {}) or {}),
+                fallback=dict(getattr(step, "fallback", {}) or {}),
+                status=status,
+                failure_reason=failure_reason,
+                temporal_contract=(
+                    dict(params.get("temporal_contract") or {})
+                    if isinstance(params.get("temporal_contract"), dict)
+                    else None
+                ),
+            )
         )
-        specs[record.matched_skill] = spec
-        if spec.source_type not in sources:
-            sources.append(spec.source_type)
+        if spec is not None:
+            specs[skill_name] = spec
+            if spec.source_type not in sources:
+                sources.append(spec.source_type)
 
     if "stable_stand_bridge" not in specs and "stable_stand_bridge" in retriever.entries:
         record_spec = _planned_spec_from_retrieval(
             retriever, "stable_stand_bridge", "qpos_clip"
         )
         specs["stable_stand_bridge"] = record_spec
+    for bridge_skill in [
+        "walk_to_double_support_stop",
+        "crouch_to_stand_ready",
+        "kick_recover_to_stand",
+        "rl_stabilize_stand",
+    ]:
+        if bridge_skill not in specs and bridge_skill in retriever.entries:
+            specs[bridge_skill] = _planned_spec_from_retrieval(
+                retriever, bridge_skill, "qpos_clip"
+            )
 
     return StructuredTaskPlan(
         task_id=_slug(task_text),
@@ -101,10 +219,30 @@ def _lower_resolved_plan(task_text, llm_plan, retriever, records) -> StructuredT
         skill_specs=specs,
         sources_required=sources,
         limitations=[
-            "llm_planner_path_is_schema_dry_run_or_mock",
             "planner_outputs_skill_level_sequence_not_qpos",
         ],
     )
+
+
+def _classify_unresolved(steps, records, dynamic_results):
+    """Split the lowered plan's unresolved steps. Returns (still_missing,
+    hard_fail): still_missing = steps with no available skill and no inserted
+    dynamic result; hard_fail = the subset whose fallback.on_missing == 'fail'
+    (the CLI must exit nonzero for these, not just print and return)."""
+    dynamic_results = dynamic_results or {}
+    still_missing = []
+    for index, (step, record) in enumerate(zip(steps, records)):
+        if record.status == "available":
+            continue
+        dyn = dynamic_results.get(index)
+        if dyn and dyn.get("status") == "inserted":
+            continue
+        still_missing.append((index, step, dyn))
+    hard_fail = [
+        item for item in still_missing
+        if str((item[1].fallback or {}).get("on_missing", "")) == "fail"
+    ]
+    return still_missing, hard_fail
 
 
 def _write_json(path: Path, data) -> None:
@@ -116,7 +254,7 @@ def _run_structured_planner(args) -> None:
     task_text = args.text
     if not task_text:
         raise PlannerError("--text is required")
-    from task_plan.llm_planner.real_llm_planner import RealLLMPlanner
+    from task_plan.planner import RealLLMPlanner
 
     planner = RealLLMPlanner(
         model=args.llm_model,
@@ -143,59 +281,75 @@ def _run_structured_planner(args) -> None:
     )
 
     retriever = SkillRetriever(
-        planner_skills_config=REPO_ROOT / "configs" / "final_planner_skills.yaml",
-        library_root=REPO_ROOT / "skillmotion_library",
+        planner_skills_config=REPO_ROOT / "configs" / "skills.yaml",
+        library_root=REPO_ROOT / "assets/actions/skills",
     )
     records = [retriever.resolve(step) for step in llm_plan.skills]
+    # Decomposition Repair Loop: try to expand still-missing (possibly compound)
+    # steps into retrievable sub-steps before falling through to missing/generation.
+    repair_report = []
+    repaired = False
+    if any(record.status != "available" for record in records):
+        from task_plan.decomposition_repair import repair_decomposition
+
+        llm_plan, records, repair_report = repair_decomposition(
+            llm_plan, records, retriever, planner
+        )
+        repaired = any(entry.get("replaced_parent") for entry in repair_report)
+    _write_json(output_dir / "decomposition_repair_report.json", repair_report)
+    # Repaired (executable) plan written separately from the original llm_plan.json
+    # so debugging never confuses the planner's raw output with what actually runs.
+    repaired_plan_dict = llm_plan.to_dict()
+    _write_json(output_dir / "repaired_llm_plan.json", repaired_plan_dict)
     retrieval = [record.to_dict() for record in records]
     missing = [item for item in retrieval if item["status"] != "available"]
     _write_json(output_dir / "retrieval_report.json", retrieval)
     _write_json(output_dir / "missing_skills.json", missing)
     source_decisions = []
     candidate_results = []
+    dynamic_results = {}
     if missing:
-        from middle_architecture.motion_generation.candidate_generator import CandidateGenerator
-        from middle_architecture.motion_generation.missing_skill import (
-            MissingSkillRequest,
-            TaskContext,
-        )
-        from middle_architecture.motion_generation.source_selector import RuleBasedSourceSelector
+        from source_adapter.generation.dynamic_generator import DynamicSkillGenerator
+        from source_adapter.generation.missing_skill import MissingSkillRequest
+        from source_adapter.generation.source_selector import RuleBasedSourceSelector
 
+        steps = list(llm_plan.skills)
+        do_generate = args.execute and not args.dry_run
         selector = RuleBasedSourceSelector()
-        generator = CandidateGenerator()
-        for step, record in zip(llm_plan.skills, records):
+        auditor = None
+        if do_generate:
+            from source_adapter.generation.tracker_audit import gmt_tracker_audit
+
+            def auditor(library_root, entry):
+                return gmt_tracker_audit(library_root, entry, repo_root=REPO_ROOT)
+        dynamic = DynamicSkillGenerator(tracker_auditor=auditor)
+        for index, (step, record) in enumerate(zip(steps, records)):
             if record.status == "available":
                 continue
-            context = TaskContext(
-                previous_skill=None,
-                next_skill=None,
-                requires_locomotion=("walk" in step.intent.lower() or "run" in step.intent.lower()),
-                requires_contact_change=(
-                    "jump" in step.intent.lower()
-                    or "kick" in step.intent.lower()
-                    or "dance" in step.intent.lower()
-                ),
-            )
+            context = _task_context_for(steps, records, index)
             request = MissingSkillRequest.from_retrieval_record(record, step, context)
             decision = selector.select(request)
             source_decisions.append(
                 {"request": request.to_dict(), "decision": decision.to_dict()}
             )
             if args.generate:
-                candidate_results.append(
-                    generator.generate(
-                        request,
-                        decision,
-                        execute=False,
-                    ).to_dict()
-                )
+                dyn = dynamic.generate_and_audit(
+                    request, decision, execute=do_generate
+                ).to_dict()
+                candidate_results.append(dyn)
+                dynamic_results[index] = dyn
     _write_json(output_dir / "source_decisions.json", source_decisions)
     _write_json(output_dir / "candidate_results.json", candidate_results)
 
     print("Original task text")
     print(task_text)
-    print("\nPlanner output")
+    print("\nOriginal LLM plan (planner raw output)")
     print(json.dumps(plan_dict, indent=2))
+    if repaired:
+        print("\nRepaired executable plan (after decomposition repair)")
+        print(json.dumps(repaired_plan_dict, indent=2))
+    else:
+        print("\nDecomposition repair: no changes (executable plan == original LLM plan)")
     print("\nSchema validation")
     print("PASS")
     print("\nSkill retrieval result")
@@ -210,18 +364,40 @@ def _run_structured_planner(args) -> None:
         print(json.dumps(candidate_results, indent=2))
     print("\nFinal executable or dry-run skill sequence")
 
-    resolved_plan = _lower_resolved_plan(task_text, llm_plan, retriever, records)
-    if missing:
-        print(f"NOT EXECUTABLE: {len(missing)} missing skills")
+    resolved_plan = _lower_resolved_plan(
+        task_text, llm_plan, retriever, records, dynamic_results
+    )
+    still_missing, hard_fail = _classify_unresolved(
+        llm_plan.skills, records, dynamic_results
+    )
+    if hard_fail:
+        message = (
+            f"NOT EXECUTABLE: {len(hard_fail)} missing skills with on_missing=fail "
+            f"({len(still_missing)} unresolved total)"
+        )
+        print(message)
         _write_json(
             output_dir / "sequence_preview.json",
             {
                 "task_id": resolved_plan.task_id,
                 "sequence": [{"skill": step.skill} for step in resolved_plan.sequence],
                 "executable": False,
+                "dropped_skills": [
+                    {
+                        "canonical_skill": item[1].canonical_skill,
+                        "status": (item[2] or {}).get("status", "missing"),
+                        "failure_reason": (item[2] or {}).get("failure_reason"),
+                    }
+                    for item in still_missing
+                ],
             },
         )
-        return
+        raise SystemExit(2)
+    if still_missing:
+        print(
+            f"replan_remaining_skills: dropping {len(still_missing)} unresolved skill(s) "
+            "(on_missing!=fail); continuing with the resolved sequence"
+        )
     bundle = write_task_plan_bundle(
         resolved_plan,
         output_dir=output_dir,
@@ -231,7 +407,7 @@ def _run_structured_planner(args) -> None:
         planner_kind=llm_plan.planner_type,
         external_llm_api=True,
     )
-    _validate_required_skillmotions(bundle)
+    _validate_required_skills(bundle)
     print(yaml.safe_dump({"task_id": resolved_plan.task_id, "sequence": [
         {"skill": step.skill} for step in resolved_plan.sequence
     ]}, sort_keys=False))
@@ -243,7 +419,7 @@ def _run_structured_planner(args) -> None:
 
 def main() -> None:
     parser = argparse.ArgumentParser(
-        description="Plan CHOREO tasks into schema-validated SkillMotion YAML."
+        description="Plan CHOREO tasks into schema-validated Skill YAML."
     )
     parser.add_argument("--text", default=None, help="free-form task text for LLM planning")
     parser.add_argument(
@@ -298,7 +474,7 @@ def main() -> None:
     parser.add_argument(
         "--generate",
         action="store_true",
-        help="for missing structured-planner skills, write candidate dry-run records under generated_motions/",
+        help="for missing structured-planner skills, write candidate dry-run records under assets/actions/candidates/generated/",
     )
     parser.add_argument(
         "--output-root",

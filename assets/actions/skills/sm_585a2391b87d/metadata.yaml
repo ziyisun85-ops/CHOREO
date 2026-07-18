@@ -1,0 +1,142 @@
+schema_version: 1
+identity:
+  name: crouchwalk_bridge
+  robot: g1
+  fps: 29.933774834437088
+  num_frames: 227
+  dof: 23
+  asset_id: sm_585a2391b87d
+  action_id: crouchwalk_bridge
+source:
+  type: qpos_clip
+  original_asset: assets/actions/raw/crouchwalk_stand.pkl
+  adapter: QposClipAdapter
+  metadata:
+    gmt_motion_path: assets\actions\raw\crouchwalk_stand.pkl
+    provenance_status: known
+role:
+  skill_type: stabilization
+  recovery_tag: normal
+  target_safe_state: null
+boundaries:
+  default_start_frame: 0
+  default_end_frame: null
+  entry_window_start: 0
+  entry_window_end: 10
+  exit_window_start: 217
+  exit_window_end: 227
+  entry_window_low_confidence: true
+  exit_window_low_confidence: true
+semantics:
+  description: bridge reference used around crouch-walk or crouch-related transitions.
+  source_motion_file: assets/actions/raw/crouchwalk_stand.pkl
+  source_matching_mode: null
+  feature_extraction:
+    config:
+      foot_body_indices:
+      - 6
+      - 14
+      foot_height_margin: 0.05
+      foot_vertical_velocity_threshold: 0.3
+      stable_root_velocity_threshold: 0.25
+      stable_dof_velocity_threshold: 0.9
+      min_stable_window_frames: 5
+      fallback_window_frames: 10
+    contact_columns:
+    - left
+    - right
+    contact_body_indices:
+    - 6
+    - 14
+    entry_window_low_confidence: true
+    exit_window_low_confidence: true
+  semantic_source: unknown
+  semantic_review_status: needs_annotation
+  planner_eligible: false
+  transition_status: unverified
+tracking:
+  primary_tracker: gmt_g1
+  recommended_tracker: gmt_g1
+  tracker_spec: configs/trackers/gmt_g1.yaml
+  playability: {}
+recovery:
+  enabled: false
+  recommended_reentry_skill: null
+  notes: ''
+trajectory:
+  root_quat_order: xyzw
+  dof_order: gmt_g1_23
+  units: meters_radians
+  qpos_shape:
+  - 227
+  - 30
+  qvel_shape:
+  - 227
+  - 29
+  local_body_pos_shape:
+  - 227
+  - 38
+  - 3
+arrays:
+  qpos: qpos.npy
+  qvel: qvel.npy
+  features: features.npz
+  tracker_audit: tracker_audit.json
+  local_body_pos: local_body_pos.npy
+motion_profile:
+  schema_version: motion_profile_v1
+  extractor_version: motion_profile_extractor_v1
+  threshold_config_version: g1_motion_profile_thresholds_v1
+  frame_count: 227
+  fps: 29.933774834437088
+  duration_s: 7.55
+  root_displacement_xy_m:
+  - -0.031312938779592514
+  - -0.030640190467238426
+  mean_planar_speed_mps: 0.4868016541004181
+  mean_forward_speed_mps: 0.003298419062048197
+  entry_root_velocity_world_mps:
+  - 0.009595954790711403
+  - 0.03503010421991348
+  - 0.0038088366854935884
+  exit_root_velocity_world_mps:
+  - -0.03471584990620613
+  - -0.03180721402168274
+  - 0.004497741349041462
+  entry_root_velocity_heading_frame_mps:
+  - -0.03359810262918472
+  - 0.013801244087517262
+  - 0.0038088366854935884
+  exit_root_velocity_heading_frame_mps:
+  - 0.03248291835188866
+  - -0.033957868814468384
+  - 0.004497741349041462
+  yaw_delta_rad: -0.1605672836303711
+  yaw_delta_deg: -9.199827679900295
+  root_height_min_m: 0.42486318945884705
+  root_height_max_m: 0.7827011942863464
+  root_height_mean_m: 0.6683903336524963
+  entry_root_height_m: 0.7671173214912415
+  exit_root_height_m: 0.7699624300003052
+  entry_contact_mode: double_support
+  exit_contact_mode: double_support
+  entry_support_foot: both
+  exit_support_foot: both
+  first_swing_foot: right
+  contact_inference_source: features.left_right_foot_contact
+  contact_inference_confidence: 0.6497952342033386
+  contact_inference_reason: reliable_foot_contact_features
+  start_mode: upright
+  end_mode: upright
+  start_mode_reason: root_height_and_tilt_within_upright_thresholds
+  end_mode_reason: root_height_and_tilt_within_upright_thresholds
+quality:
+  runtime_valid: true
+  tracking_error_mean: 0.11254821717739105
+  tracking_error_max: 0.20615079998970032
+  foot_slip_score: 0.9011670515947117
+  safety_status: clear
+  completion_status: completed
+  runtime_duration_s: 7.5600000000000005
+  fell: false
+  failure_reason: null

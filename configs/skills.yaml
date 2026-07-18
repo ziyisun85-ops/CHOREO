@@ -1,65 +1,1259 @@
+version: 2
 skills:
   walk_forward:
-    library_entry: walk_forward
-    default_start_frame: 0
-    default_end_frame: null
-    fps: 30.0
-    description: forward walking reference. For 10s, use first 300 frames at 30fps.
-
+    description: Legacy runtime alias whose actual clip performs a counterclockwise
+      left-turn circle.
+    role:
+      planner_visible: true
+      skill_type: locomotion
+      recovery_tag: normal
+    sources:
+    - priority: 100
+      source_type: skill
+      asset_id: sm_ed3f5c07573f
+      validation:
+        single_skill:
+          status: passed
+          report: assets/actions/skills/sm_ed3f5c07573f/validation_report.json
+        stand_transition:
+          status: passed
+          report: assets/actions/skills/sm_ed3f5c07573f/tracker_audit.json
+    execution:
+      default_start_frame: 0
+      default_end_frame: null
+      fps: 29.980814325303772
+    aliases:
+    - walk forward
   kick_leg:
-    library_entry: kick_leg
-    default_start_frame: 0
-    default_end_frame: null
-    matching_mode: static
-    fps: 30.0
-    description: standing air kick reference. airkick_stand.pkl and kick_walk.pkl both passed 2s smoke; airkick_stand is the default because the sequence bridges from walking to stable standing before kicking.
-
+    description: standing air kick reference. airkick_stand.pkl and kick_walk.pkl
+      both passed 2s smoke; airkick_stand is the default because the sequence bridges
+      from walking to stable standing before kicking.
+    role:
+      planner_visible: true
+      skill_type: dynamic_motion
+      recovery_tag: normal
+    sources:
+    - priority: 100
+      source_type: skill
+      asset_id: sm_4f0c48740aa0
+      validation:
+        single_skill:
+          status: passed
+          report: assets/actions/skills/sm_4f0c48740aa0/validation_report.json
+        stand_transition:
+          status: passed
+          report: assets/actions/skills/sm_4f0c48740aa0/tracker_audit.json
+    execution:
+      default_start_frame: 0
+      default_end_frame: null
+      matching_mode: static
+      fps: 29.887359198998748
+    aliases:
+    - kick leg
   crouch_down:
-    library_entry: crouch_down
-    default_start_frame: 0
-    default_end_frame: null
-    fps: 30.0
     description: squat or crouch-down reference. Full clip is retained for first integration.
-
-  stand_up:
-    library_entry: stand_up
-    default_start_frame: 0
-    default_end_frame: null
-    fps: 30.0
-    description: stable standing reference from walk_stand motion. Full clip is retained for first integration.
-
+    role:
+      planner_visible: true
+      skill_type: posture
+      recovery_tag: normal
+    sources:
+    - priority: 100
+      source_type: skill
+      asset_id: sm_5dc78511eea6
+      validation:
+        single_skill:
+          status: passed
+          report: assets/actions/skills/sm_5dc78511eea6/validation_report.json
+        stand_transition:
+          status: passed
+          report: assets/actions/skills/sm_5dc78511eea6/tracker_audit.json
+    execution:
+      default_start_frame: 0
+      default_end_frame: null
+      fps: 59.9999885559082
+    aliases:
+    - crouch down
   stable_stand_bridge:
-    library_entry: stable_stand_bridge
-    default_start_frame: 0
-    default_end_frame: null
-    fps: 30.0
-    description: bridge reference used to return to a stable standing-like state.
-
+    description: Legacy runtime alias over a stand-walk-stop clip retained for recovery
+      and stand_ready compatibility.
+    role:
+      planner_visible: false
+      skill_type: recovery
+      recovery_tag: safe_reentry
+    sources:
+    - priority: 100
+      source_type: skill
+      asset_id: sm_5108426ae30e
+      validation:
+        single_skill:
+          status: passed
+          report: assets/actions/skills/sm_5108426ae30e/validation_report.json
+        stand_transition:
+          status: passed
+          report: assets/actions/skills/sm_5108426ae30e/tracker_audit.json
+    execution:
+      default_start_frame: 0
+      default_end_frame: null
+      entry_contract:
+        support_mode: double_support
+        root_linear_velocity_max: 0.25
+        root_height_min: 0.72
+        root_height_max: 0.95
+        torso_roll_pitch_max: 0.2
+        settled_frames: 8
+        foot_slip_threshold: 0.12
+      exit_contract:
+        support_mode: double_support
+        root_linear_velocity_max: 0.1
+        root_height_min: 0.72
+        root_height_max: 0.95
+        torso_roll_pitch_max: 0.15
+        settled_frames: 12
+        foot_slip_threshold: 0.08
+      fps: 29.932279909706544
+    aliases:
+    - stable stand bridge
+  walk_to_double_support_stop:
+    description: semantic bridge alias that decelerates walking into a stable double-support
+      stop.
+    role:
+      planner_visible: false
+      skill_type: transition
+      recovery_tag: normal
+    alias_of: stable_stand_bridge
+    execution:
+      default_start_frame: 96
+      default_end_frame: 222
+      entry_contract:
+        support_mode: right_support
+        root_linear_velocity_max: 0.85
+        root_height_min: 0.72
+        root_height_max: 0.98
+        torso_roll_pitch_max: 0.35
+        settled_frames: 0
+        foot_slip_threshold: 0.22
+      exit_contract:
+        support_mode: double_support
+        root_linear_velocity_max: 0.12
+        root_height_min: 0.72
+        root_height_max: 0.95
+        torso_roll_pitch_max: 0.18
+        settled_frames: 10
+        foot_slip_threshold: 0.1
+      fps: 30.0
+  crouch_to_stand_ready:
+    description: Internal bridge alias retained after stand_up archival; currently
+      reuses stable_stand_bridge.
+    role:
+      planner_visible: false
+      skill_type: transition
+      recovery_tag: safe_reentry
+    alias_of: stable_stand_bridge
+    execution:
+      default_start_frame: 0
+      default_end_frame: 222
+      entry_contract:
+        support_mode: double_support
+        root_linear_velocity_max: 0.25
+        root_height_min: 0.45
+        root_height_max: 0.86
+        torso_roll_pitch_max: 0.4
+        settled_frames: 4
+        foot_slip_threshold: 0.18
+      exit_contract:
+        support_mode: double_support
+        root_linear_velocity_max: 0.12
+        root_height_min: 0.72
+        root_height_max: 0.95
+        torso_roll_pitch_max: 0.18
+        settled_frames: 10
+        foot_slip_threshold: 0.1
+      fps: 30.0
+    aliases:
+    - crouch to stand ready
+  kick_recover_to_stand:
+    description: semantic bridge alias that settles a kick landing into a stable stand-ready
+      pose.
+    role:
+      planner_visible: false
+      skill_type: transition
+      recovery_tag: safe_reentry
+    alias_of: stable_stand_bridge
+    execution:
+      default_start_frame: 180
+      default_end_frame: 222
+      entry_contract:
+        support_mode: double_support
+        root_linear_velocity_max: 0.3
+        root_height_min: 0.68
+        root_height_max: 0.95
+        torso_roll_pitch_max: 0.3
+        settled_frames: 4
+        foot_slip_threshold: 0.16
+      exit_contract:
+        support_mode: double_support
+        root_linear_velocity_max: 0.1
+        root_height_min: 0.72
+        root_height_max: 0.95
+        torso_roll_pitch_max: 0.15
+        settled_frames: 12
+        foot_slip_threshold: 0.08
+      fps: 30.0
+    aliases:
+    - kick recover to stand
+  rl_stabilize_stand:
+    description: RL-rollout stabilization hold; safe_reentry recovery skill targeting
+      stand_ready.
+    role:
+      planner_visible: false
+      skill_type: recovery
+      recovery_tag: safe_reentry
+    sources:
+    - source_config: configs/sources/rl_rollout_gmt_stand.yaml
+      priority: 100
+      source_type: rl
+      validation:
+        single_skill: &id001
+          status: passed
+          report: assets/actions/skills/sm_dd15f4b7f074/validation_report.json
+        stand_transition: &id002
+          status: passed
+          report: assets/actions/skills/sm_dd15f4b7f074/tracker_audit.json
+        runtime_generation: &id003
+          status: passed
+    - source_type: skill
+      asset_id: sm_dd15f4b7f074
+      priority: 50
+      validation:
+        single_skill: *id001
+        stand_transition: *id002
+        runtime_generation: *id003
+    execution:
+      default_start_frame: 0
+      default_end_frame: null
+      fps: 50.0
+    aliases:
+    - rl stabilize stand
+  rl_walk_forward:
+    description: Unitree locomotion RL rollout generated at execution time, then tracked
+      by GMT.
+    role:
+      planner_visible: true
+      skill_type: locomotion
+      recovery_tag: normal
+    sources:
+    - source_config: configs/sources/rl_unitree_walk_forward.yaml
+      priority: 100
+      source_type: rl
+      validation:
+        single_skill:
+          status: passed
+        stand_transition:
+          status: passed
+        runtime_generation:
+          status: passed
+    execution:
+      default_start_frame: 0
+      default_end_frame: null
+      fps: 50.0
+  rl_turn_left:
+    description: Unitree left-turn RL rollout generated at execution time, then tracked
+      by GMT.
+    role:
+      planner_visible: true
+      skill_type: locomotion
+      recovery_tag: normal
+    sources:
+    - source_config: configs/sources/rl_unitree_turn_left.yaml
+      priority: 100
+      source_type: rl
+      validation:
+        single_skill:
+          status: passed
+        stand_transition:
+          status: passed
+        runtime_generation:
+          status: passed
+    execution:
+      default_start_frame: 0
+      default_end_frame: null
+      fps: 50.0
+  rl_turn_right:
+    description: Unitree right-turn RL rollout generated at execution time, then tracked
+      by GMT.
+    role:
+      planner_visible: true
+      skill_type: locomotion
+      recovery_tag: normal
+    sources:
+    - source_config: configs/sources/rl_unitree_turn_right.yaml
+      priority: 100
+      source_type: rl
+      validation:
+        single_skill:
+          status: passed
+        stand_transition:
+          status: passed
+        runtime_generation:
+          status: passed
+    execution:
+      default_start_frame: 0
+      default_end_frame: null
+      fps: 50.0
+  rl_walk_backward:
+    description: Recovery-only backward-walk RL rollout generated at execution time,
+      then tracked by GMT.
+    role:
+      planner_visible: false
+      skill_type: recovery
+      recovery_tag: dynamic
+    sources:
+    - source_config: configs/sources/rl_unitree_walk_backward.yaml
+      priority: 100
+      source_type: rl
+      validation:
+        single_skill:
+          status: passed
+        runtime_generation:
+          status: passed
+    execution:
+      default_start_frame: 0
+      default_end_frame: null
+      fps: 50.0
+  rl_horse_squat:
+    description: RoboJuDo horse-squat RL rollout generated at execution time, then
+      tracked by GMT.
+    role:
+      planner_visible: true
+      skill_type: posture
+      recovery_tag: normal
+    sources:
+    - source_config: configs/sources/rl_robojudo_horse_squat.yaml
+      priority: 100
+      source_type: rl
+      validation:
+        single_skill:
+          status: passed
+        stand_transition:
+          status: passed
+        runtime_generation:
+          status: passed
+    execution:
+      default_start_frame: 0
+      default_end_frame: null
+      fps: 50.0
   crouchwalk_bridge:
-    library_entry: crouchwalk_bridge
-    default_start_frame: 0
-    default_end_frame: null
-    fps: 30.0
     description: bridge reference used around crouch-walk or crouch-related transitions.
-
+    role:
+      planner_visible: false
+      skill_type: transition
+      recovery_tag: normal
+    sources:
+    - priority: 100
+      source_type: skill
+      asset_id: sm_585a2391b87d
+      validation:
+        single_skill:
+          status: passed
+          report: assets/actions/skills/sm_585a2391b87d/validation_report.json
+        stand_transition:
+          status: passed
+          report: assets/actions/skills/sm_585a2391b87d/tracker_audit.json
+    execution:
+      default_start_frame: 0
+      default_end_frame: null
+      fps: 29.933774834437088
+    aliases:
+    - crouchwalk bridge
   kick_walk:
-    library_entry: kick_walk
-    default_start_frame: 0
-    default_end_frame: null
-    matching_mode: static
-    fps: 30.0
-    description: walking kick reference imported from local GMT qpos clip assets.
-
+    description: Composite kick plus backward-walk clip; retained under the legacy
+      key for compatibility.
+    role:
+      planner_visible: true
+      skill_type: dynamic_motion
+      recovery_tag: normal
+    sources:
+    - priority: 100
+      source_type: skill
+      asset_id: sm_e323ba365539
+      validation:
+        single_skill:
+          status: passed
+          report: assets/actions/skills/sm_e323ba365539/validation_report.json
+        stand_transition:
+          status: passed
+          report: assets/actions/skills/sm_e323ba365539/tracker_audit.json
+    execution:
+      default_start_frame: 0
+      default_end_frame: null
+      matching_mode: static
+      fps: 29.974160206718345
+    aliases:
+    - kick walk
   dance:
-    library_entry: dance
-    default_start_frame: 0
-    default_end_frame: null
-    fps: 30.0
     description: dance reference imported from local GMT qpos clip assets.
-
+    role:
+      planner_visible: true
+      skill_type: dynamic_motion
+      recovery_tag: normal
+    sources:
+    - priority: 100
+      source_type: skill
+      asset_id: sm_4a31d484fd95
+      validation:
+        single_skill:
+          status: passed
+          report: assets/actions/skills/sm_4a31d484fd95/validation_report.json
+        stand_transition:
+          status: passed
+          report: assets/actions/skills/sm_4a31d484fd95/tracker_audit.json
+    execution:
+      default_start_frame: 0
+      default_end_frame: null
+      fps: 30.0
+    aliases:
+    - dance
   dance_waltz:
-    library_entry: dance_waltz
-    default_start_frame: 0
-    default_end_frame: null
-    fps: 30.0
     description: waltz-style dance reference imported from local GMT qpos clip assets.
+    role:
+      planner_visible: true
+      skill_type: dynamic_motion
+      recovery_tag: normal
+    sources:
+    - priority: 100
+      source_type: skill
+      asset_id: sm_a1e2346dab31
+      validation:
+        single_skill:
+          status: passed
+          report: assets/actions/skills/sm_a1e2346dab31/validation_report.json
+        stand_transition:
+          status: passed
+          report: assets/actions/skills/sm_a1e2346dab31/tracker_audit.json
+    execution:
+      default_start_frame: 0
+      default_end_frame: null
+      fps: 33.25062034739454
+    aliases:
+    - dance waltz
+  diffusion_wave_right_hand:
+    description: Diffusion Wave Right Hand
+    role:
+      planner_visible: true
+      skill_type: motion
+      recovery_tag: normal
+    sources:
+    - priority: 100
+      source_type: skill
+      asset_id: sm_ec593759be0c
+      validation:
+        single_skill:
+          status: passed
+          report: assets/actions/skills/sm_ec593759be0c/validation_report.json
+        stand_transition:
+          status: passed
+          report: assets/actions/skills/sm_ec593759be0c/tracker_audit.json
+    aliases:
+    - diffusion wave right hand
+    execution:
+      fps: 50.0
+  diffusion_mdm_wave_right_hand:
+    description: Legacy runtime alias over a small forward right-hand reach generated
+      by MDM.
+    role:
+      planner_visible: true
+      skill_type: motion
+      recovery_tag: normal
+    sources:
+    - priority: 100
+      source_type: skill
+      asset_id: sm_674fd23014a7
+      validation:
+        single_skill:
+          status: passed
+          report: assets/actions/skills/sm_674fd23014a7/validation_report.json
+        stand_transition:
+          status: passed
+          report: assets/actions/skills/sm_674fd23014a7/tracker_audit.json
+    aliases:
+    - diffusion mdm wave right hand
+    execution:
+      fps: 50.0
+  stand_ready:
+    description: Stand Ready
+    role:
+      planner_visible: true
+      skill_type: posture
+      recovery_tag: normal
+    alias_of: stable_stand_bridge
+    aliases:
+    - stand ready
+    execution:
+      fps: 30.0
+  sem_walk_01:
+    description: Sem Walk 01
+    role:
+      planner_visible: true
+      skill_type: motion
+      recovery_tag: normal
+    sources:
+    - priority: 100
+      source_type: skill
+      asset_id: sm_d316c367f873
+      validation:
+        single_skill:
+          status: passed
+          report: assets/actions/skills/sm_d316c367f873/validation_report.json
+        stand_transition:
+          status: passed
+          report: assets/actions/skills/sm_d316c367f873/tracker_audit.json
+    aliases:
+    - sem walk 01
+    execution:
+      fps: 30.0
+  sem_walk_03:
+    description: Sem Walk 03
+    role:
+      planner_visible: true
+      skill_type: motion
+      recovery_tag: normal
+    sources:
+    - priority: 100
+      source_type: skill
+      asset_id: sm_ccc5971f49a5
+      validation:
+        single_skill:
+          status: passed
+          report: assets/actions/skills/sm_ccc5971f49a5/validation_report.json
+        stand_transition:
+          status: passed
+          report: assets/actions/skills/sm_ccc5971f49a5/tracker_audit.json
+    aliases:
+    - sem walk 03
+    execution:
+      fps: 30.0
+  sem_walk_04:
+    description: Sem Walk 04
+    role:
+      planner_visible: true
+      skill_type: motion
+      recovery_tag: normal
+    sources:
+    - priority: 100
+      source_type: skill
+      asset_id: sm_f70c911901b7
+      validation:
+        single_skill:
+          status: passed
+          report: assets/actions/skills/sm_f70c911901b7/validation_report.json
+        stand_transition:
+          status: passed
+          report: assets/actions/skills/sm_f70c911901b7/tracker_audit.json
+    aliases:
+    - sem walk 04
+    execution:
+      fps: 30.0
+  sem_walk_07:
+    description: Sem Walk 07
+    role:
+      planner_visible: true
+      skill_type: motion
+      recovery_tag: normal
+    sources:
+    - priority: 100
+      source_type: skill
+      asset_id: sm_674a0cf656c4
+      validation:
+        single_skill:
+          status: passed
+          report: assets/actions/skills/sm_674a0cf656c4/validation_report.json
+        stand_transition:
+          status: passed
+          report: assets/actions/skills/sm_674a0cf656c4/tracker_audit.json
+    aliases:
+    - sem walk 07
+    execution:
+      fps: 30.0
+  sem_walk_08:
+    description: Sem Walk 08
+    role:
+      planner_visible: true
+      skill_type: motion
+      recovery_tag: normal
+    sources:
+    - priority: 100
+      source_type: skill
+      asset_id: sm_4a3a0b70dc6d
+      validation:
+        single_skill:
+          status: passed
+          report: assets/actions/skills/sm_4a3a0b70dc6d/validation_report.json
+        stand_transition:
+          status: passed
+          report: assets/actions/skills/sm_4a3a0b70dc6d/tracker_audit.json
+    aliases:
+    - sem walk 08
+    execution:
+      fps: 30.0
+  sem_run_01:
+    description: Sem Run 01
+    role:
+      planner_visible: true
+      skill_type: motion
+      recovery_tag: normal
+    sources:
+    - priority: 100
+      source_type: skill
+      asset_id: sm_cf6f40f5526e
+      validation:
+        single_skill:
+          status: passed
+          report: assets/actions/skills/sm_cf6f40f5526e/validation_report.json
+        stand_transition:
+          status: passed
+          report: assets/actions/skills/sm_cf6f40f5526e/tracker_audit.json
+    aliases:
+    - sem run 01
+    execution:
+      fps: 30.0
+  sem_run_02:
+    description: Sem Run 02
+    role:
+      planner_visible: true
+      skill_type: motion
+      recovery_tag: normal
+    sources:
+    - priority: 100
+      source_type: skill
+      asset_id: sm_1bd0c274eb47
+      validation:
+        single_skill:
+          status: passed
+          report: assets/actions/skills/sm_1bd0c274eb47/validation_report.json
+        stand_transition:
+          status: passed
+          report: assets/actions/skills/sm_1bd0c274eb47/tracker_audit.json
+    aliases:
+    - sem run 02
+    execution:
+      fps: 30.0
+  sem_run_03:
+    description: Sem Run 03
+    role:
+      planner_visible: true
+      skill_type: motion
+      recovery_tag: normal
+    sources:
+    - priority: 100
+      source_type: skill
+      asset_id: sm_f0afdb300f39
+      validation:
+        single_skill:
+          status: passed
+          report: assets/actions/skills/sm_f0afdb300f39/validation_report.json
+        stand_transition:
+          status: passed
+          report: assets/actions/skills/sm_f0afdb300f39/tracker_audit.json
+    aliases:
+    - sem run 03
+    execution:
+      fps: 30.0
+  sem_run_04:
+    description: Sem Run 04
+    role:
+      planner_visible: true
+      skill_type: motion
+      recovery_tag: normal
+    sources:
+    - priority: 100
+      source_type: skill
+      asset_id: sm_30ed11059868
+      validation:
+        single_skill:
+          status: passed
+          report: assets/actions/skills/sm_30ed11059868/validation_report.json
+        stand_transition:
+          status: passed
+          report: assets/actions/skills/sm_30ed11059868/tracker_audit.json
+    aliases:
+    - sem run 04
+    execution:
+      fps: 30.0
+  sem_run_05:
+    description: Sem Run 05
+    role:
+      planner_visible: true
+      skill_type: motion
+      recovery_tag: normal
+    sources:
+    - priority: 100
+      source_type: skill
+      asset_id: sm_b02e01ff9815
+      validation:
+        single_skill:
+          status: passed
+          report: assets/actions/skills/sm_b02e01ff9815/validation_report.json
+        stand_transition:
+          status: passed
+          report: assets/actions/skills/sm_b02e01ff9815/tracker_audit.json
+    aliases:
+    - sem run 05
+    execution:
+      fps: 30.0
+  sem_run_06:
+    description: Sem Run 06
+    role:
+      planner_visible: true
+      skill_type: motion
+      recovery_tag: normal
+    sources:
+    - priority: 100
+      source_type: skill
+      asset_id: sm_41c1896b1a09
+      validation:
+        single_skill:
+          status: passed
+          report: assets/actions/skills/sm_41c1896b1a09/validation_report.json
+        stand_transition:
+          status: passed
+          report: assets/actions/skills/sm_41c1896b1a09/tracker_audit.json
+    aliases:
+    - sem run 06
+    execution:
+      fps: 30.0
+  sem_run_07:
+    description: Sem Run 07
+    role:
+      planner_visible: true
+      skill_type: motion
+      recovery_tag: normal
+    sources:
+    - priority: 100
+      source_type: skill
+      asset_id: sm_5ff569dc2ac2
+      validation:
+        single_skill:
+          status: passed
+          report: assets/actions/skills/sm_5ff569dc2ac2/validation_report.json
+        stand_transition:
+          status: passed
+          report: assets/actions/skills/sm_5ff569dc2ac2/tracker_audit.json
+    aliases:
+    - sem run 07
+    execution:
+      fps: 30.0
+  sem_dance_01:
+    description: Sem Dance 01
+    role:
+      planner_visible: true
+      skill_type: motion
+      recovery_tag: normal
+    sources:
+    - priority: 100
+      source_type: skill
+      asset_id: sm_9e57ee563aac
+      validation:
+        single_skill:
+          status: passed
+          report: assets/actions/skills/sm_9e57ee563aac/validation_report.json
+        stand_transition:
+          status: passed
+          report: assets/actions/skills/sm_9e57ee563aac/tracker_audit.json
+    aliases:
+    - sem dance 01
+    execution:
+      fps: 30.0
+  sem_dance_03:
+    description: Sem Dance 03
+    role:
+      planner_visible: true
+      skill_type: motion
+      recovery_tag: normal
+    sources:
+    - priority: 100
+      source_type: skill
+      asset_id: sm_a52796a79f04
+      validation:
+        single_skill:
+          status: passed
+          report: assets/actions/skills/sm_a52796a79f04/validation_report.json
+        stand_transition:
+          status: passed
+          report: assets/actions/skills/sm_a52796a79f04/tracker_audit.json
+    aliases:
+    - sem dance 03
+    execution:
+      fps: 30.0
+  sem_dance_05:
+    description: Sem Dance 05
+    role:
+      planner_visible: true
+      skill_type: motion
+      recovery_tag: normal
+    sources:
+    - priority: 100
+      source_type: skill
+      asset_id: sm_9f29cd7f6da6
+      validation:
+        single_skill:
+          status: passed
+          report: assets/actions/skills/sm_9f29cd7f6da6/validation_report.json
+        stand_transition:
+          status: passed
+          report: assets/actions/skills/sm_9f29cd7f6da6/tracker_audit.json
+    aliases:
+    - sem dance 05
+    execution:
+      fps: 30.0
+  sem_dance_06:
+    description: Sem Dance 06
+    role:
+      planner_visible: true
+      skill_type: motion
+      recovery_tag: normal
+    sources:
+    - priority: 100
+      source_type: skill
+      asset_id: sm_b6115289fc50
+      validation:
+        single_skill:
+          status: passed
+          report: assets/actions/skills/sm_b6115289fc50/validation_report.json
+        stand_transition:
+          status: passed
+          report: assets/actions/skills/sm_b6115289fc50/tracker_audit.json
+    aliases:
+    - sem dance 06
+    execution:
+      fps: 30.0
+  sem_dance_08:
+    description: Sem Dance 08
+    role:
+      planner_visible: true
+      skill_type: motion
+      recovery_tag: normal
+    sources:
+    - priority: 100
+      source_type: skill
+      asset_id: sm_d4948a6a1f3a
+      validation:
+        single_skill:
+          status: passed
+          report: assets/actions/skills/sm_d4948a6a1f3a/validation_report.json
+        stand_transition:
+          status: passed
+          report: assets/actions/skills/sm_d4948a6a1f3a/tracker_audit.json
+    aliases:
+    - sem dance 08
+    execution:
+      fps: 30.0
+  sem_jump_03:
+    description: Sem Jump 03
+    role:
+      planner_visible: true
+      skill_type: motion
+      recovery_tag: normal
+    sources:
+    - priority: 100
+      source_type: skill
+      asset_id: sm_5d777168df2f
+      validation:
+        single_skill:
+          status: passed
+          report: assets/actions/skills/sm_5d777168df2f/validation_report.json
+        stand_transition:
+          status: passed
+          report: assets/actions/skills/sm_5d777168df2f/tracker_audit.json
+    aliases:
+    - sem jump 03
+    execution:
+      fps: 30.0
+  sem_jump_04:
+    description: Sem Jump 04
+    role:
+      planner_visible: true
+      skill_type: motion
+      recovery_tag: normal
+    sources:
+    - priority: 100
+      source_type: skill
+      asset_id: sm_231a57f8de0f
+      validation:
+        single_skill:
+          status: passed
+          report: assets/actions/skills/sm_231a57f8de0f/validation_report.json
+        stand_transition:
+          status: passed
+          report: assets/actions/skills/sm_231a57f8de0f/tracker_audit.json
+    aliases:
+    - sem jump 04
+    execution:
+      fps: 30.0
+  sem_jump_06:
+    description: Sem Jump 06
+    role:
+      planner_visible: true
+      skill_type: motion
+      recovery_tag: normal
+    sources:
+    - priority: 100
+      source_type: skill
+      asset_id: sm_c671abe3a46b
+      validation:
+        single_skill:
+          status: passed
+          report: assets/actions/skills/sm_c671abe3a46b/validation_report.json
+        stand_transition:
+          status: passed
+          report: assets/actions/skills/sm_c671abe3a46b/tracker_audit.json
+    aliases:
+    - sem jump 06
+    execution:
+      fps: 30.0
+  sem_stand_01:
+    description: Sem Stand 01
+    role:
+      planner_visible: true
+      skill_type: motion
+      recovery_tag: normal
+    sources:
+    - priority: 100
+      source_type: skill
+      asset_id: sm_6f53a4e82b1d
+      validation:
+        single_skill:
+          status: passed
+          report: assets/actions/skills/sm_6f53a4e82b1d/validation_report.json
+        stand_transition:
+          status: passed
+          report: assets/actions/skills/sm_6f53a4e82b1d/tracker_audit.json
+    aliases:
+    - sem stand 01
+    execution:
+      fps: 30.0
+  sem_stand_02:
+    description: Sem Stand 02
+    role:
+      planner_visible: true
+      skill_type: motion
+      recovery_tag: normal
+    sources:
+    - priority: 100
+      source_type: skill
+      asset_id: sm_14c447e90757
+      validation:
+        single_skill:
+          status: passed
+          report: assets/actions/skills/sm_14c447e90757/validation_report.json
+        stand_transition:
+          status: passed
+          report: assets/actions/skills/sm_14c447e90757/tracker_audit.json
+    aliases:
+    - sem stand 02
+    execution:
+      fps: 30.0
+  sem_stand_03:
+    description: Sem Stand 03
+    role:
+      planner_visible: true
+      skill_type: motion
+      recovery_tag: normal
+    sources:
+    - priority: 100
+      source_type: skill
+      asset_id: sm_3d53ca4c9ce1
+      validation:
+        single_skill:
+          status: passed
+          report: assets/actions/skills/sm_3d53ca4c9ce1/validation_report.json
+        stand_transition:
+          status: passed
+          report: assets/actions/skills/sm_3d53ca4c9ce1/tracker_audit.json
+    aliases:
+    - sem stand 03
+    execution:
+      fps: 30.0
+  sem_stand_05:
+    description: Sem Stand 05
+    role:
+      planner_visible: true
+      skill_type: motion
+      recovery_tag: normal
+    sources:
+    - priority: 100
+      source_type: skill
+      asset_id: sm_eca04d496e69
+      validation:
+        single_skill:
+          status: passed
+          report: assets/actions/skills/sm_eca04d496e69/validation_report.json
+        stand_transition:
+          status: passed
+          report: assets/actions/skills/sm_eca04d496e69/tracker_audit.json
+    aliases:
+    - sem stand 05
+    execution:
+      fps: 30.0
+  sem_stand_06:
+    description: Sem Stand 06
+    role:
+      planner_visible: true
+      skill_type: motion
+      recovery_tag: normal
+    sources:
+    - priority: 100
+      source_type: skill
+      asset_id: sm_dc6bd1be2a04
+      validation:
+        single_skill:
+          status: passed
+          report: assets/actions/skills/sm_dc6bd1be2a04/validation_report.json
+        stand_transition:
+          status: passed
+          report: assets/actions/skills/sm_dc6bd1be2a04/tracker_audit.json
+    aliases:
+    - sem stand 06
+    execution:
+      fps: 30.0
+  sem_stand_07:
+    description: Sem Stand 07
+    role:
+      planner_visible: true
+      skill_type: motion
+      recovery_tag: normal
+    sources:
+    - priority: 100
+      source_type: skill
+      asset_id: sm_0be54c80871d
+      validation:
+        single_skill:
+          status: passed
+          report: assets/actions/skills/sm_0be54c80871d/validation_report.json
+        stand_transition:
+          status: passed
+          report: assets/actions/skills/sm_0be54c80871d/tracker_audit.json
+    aliases:
+    - sem stand 07
+    execution:
+      fps: 30.0
+  sem_stand_08:
+    description: Sem Stand 08
+    role:
+      planner_visible: true
+      skill_type: motion
+      recovery_tag: normal
+    sources:
+    - priority: 100
+      source_type: skill
+      asset_id: sm_c77701d85f06
+      validation:
+        single_skill:
+          status: passed
+          report: assets/actions/skills/sm_c77701d85f06/validation_report.json
+        stand_transition:
+          status: passed
+          report: assets/actions/skills/sm_c77701d85f06/tracker_audit.json
+    aliases:
+    - sem stand 08
+    execution:
+      fps: 30.0
+  sem_fight_03:
+    description: Sem Fight 03
+    role:
+      planner_visible: true
+      skill_type: motion
+      recovery_tag: normal
+    sources:
+    - priority: 100
+      source_type: skill
+      asset_id: sm_7ef16658acda
+      validation:
+        single_skill:
+          status: passed
+          report: assets/actions/skills/sm_7ef16658acda/validation_report.json
+        stand_transition:
+          status: passed
+          report: assets/actions/skills/sm_7ef16658acda/tracker_audit.json
+    aliases:
+    - sem fight 03
+    execution:
+      fps: 30.0
+  sem_fight_05:
+    description: Sem Fight 05
+    role:
+      planner_visible: true
+      skill_type: motion
+      recovery_tag: normal
+    sources:
+    - priority: 100
+      source_type: skill
+      asset_id: sm_52c793e03ce1
+      validation:
+        single_skill:
+          status: passed
+          report: assets/actions/skills/sm_52c793e03ce1/validation_report.json
+        stand_transition:
+          status: passed
+          report: assets/actions/skills/sm_52c793e03ce1/tracker_audit.json
+    aliases:
+    - sem fight 05
+    execution:
+      fps: 30.0
+  walk_backward:
+    description: Walk Backward
+    role:
+      planner_visible: false
+      skill_type: locomotion
+      recovery_tag: normal
+    aliases:
+    - walk backwards
+    - walk back
+    - step backward
+    execution:
+      fps: 30.0
+  run_backward:
+    description: Run Backward
+    role:
+      planner_visible: false
+      skill_type: locomotion
+      recovery_tag: normal
+    aliases:
+    - run backwards
+    - run back
+    execution:
+      fps: 30.0
+  walk_turn_left_45:
+    description: Walk Turn Left 45 Degrees
+    role:
+      planner_visible: false
+      skill_type: locomotion
+      recovery_tag: normal
+    aliases:
+    - walk and turn left 45
+    execution:
+      fps: 30.0
+  walk_turn_left_90:
+    description: Walk Turn Left 90 Degrees
+    role:
+      planner_visible: false
+      skill_type: locomotion
+      recovery_tag: normal
+    aliases:
+    - walk and turn left
+    - turn left while walking
+    execution:
+      fps: 30.0
+  walk_turn_left_135:
+    description: Walk Turn Left 135 Degrees
+    role:
+      planner_visible: false
+      skill_type: locomotion
+      recovery_tag: normal
+    aliases:
+    - walk and turn left 135
+    execution:
+      fps: 30.0
+  walk_turn_right_45:
+    description: Walk Turn Right 45 Degrees
+    role:
+      planner_visible: false
+      skill_type: locomotion
+      recovery_tag: normal
+    aliases:
+    - walk and turn right 45
+    execution:
+      fps: 30.0
+  walk_turn_right_90:
+    description: Walk Turn Right 90 Degrees
+    role:
+      planner_visible: false
+      skill_type: locomotion
+      recovery_tag: normal
+    aliases:
+    - walk and turn right
+    - turn right while walking
+    execution:
+      fps: 30.0
+  walk_turn_right_135:
+    description: Walk Turn Right 135 Degrees
+    role:
+      planner_visible: false
+      skill_type: locomotion
+      recovery_tag: normal
+    aliases:
+    - walk and turn right 135
+    execution:
+      fps: 30.0
+  run_turn_left_90:
+    description: Run Turn Left 90 Degrees
+    role:
+      planner_visible: false
+      skill_type: locomotion
+      recovery_tag: normal
+    aliases:
+    - run and turn left
+    execution:
+      fps: 30.0
+  run_turn_left_135:
+    description: Run Turn Left 135 Degrees
+    role:
+      planner_visible: false
+      skill_type: locomotion
+      recovery_tag: normal
+    aliases:
+    - run and turn left 135
+    execution:
+      fps: 30.0
+  run_turn_right_45:
+    description: Run Turn Right 45 Degrees
+    role:
+      planner_visible: false
+      skill_type: locomotion
+      recovery_tag: normal
+    aliases:
+    - run and turn right 45
+    execution:
+      fps: 30.0
+  run_turn_right_90:
+    description: Run Turn Right 90 Degrees
+    role:
+      planner_visible: false
+      skill_type: locomotion
+      recovery_tag: normal
+    aliases:
+    - run and turn right
+    execution:
+      fps: 30.0
+  side_step_left:
+    description: Side Step Left
+    role:
+      planner_visible: false
+      skill_type: locomotion
+      recovery_tag: normal
+    aliases:
+    - step left
+    - sidestep to the left
+    execution:
+      fps: 30.0
+  side_step_right:
+    description: Side Step Right
+    role:
+      planner_visible: false
+      skill_type: locomotion
+      recovery_tag: normal
+    aliases:
+    - step right
+    - sidestep to the right
+    execution:
+      fps: 30.0
+  stand_idle:
+    description: Stand Idle
+    role:
+      planner_visible: false
+      skill_type: stabilization
+      recovery_tag: normal
+    aliases:
+    - stand still
+    - idle stand
+    execution:
+      fps: 30.0

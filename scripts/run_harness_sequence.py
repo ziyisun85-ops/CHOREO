@@ -9,10 +9,11 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
-from low_level_execution.gmt_tracking_runner import GMTTrackingRunner
-from middle_architecture.harness_orchestrator import HarnessOrchestrator
-from middle_architecture.motion_resolver import SkillMotionResolver
-from middle_architecture.transition_registry import TransitionRegistry
+from execution_runtime.tracker.gmt_runner import GMTTrackingRunner
+from execution_runtime.orchestrator import HarnessOrchestrator
+from execution_runtime.skill_resolver import SkillResolver
+from execution_runtime.trajectory_generation import TrajectoryGenerationError
+from execution_runtime.transition.registry import TransitionRegistry
 from task_plan.skill_plan import parse_task_sequence
 from task_plan.skill_registry import SkillRegistry
 
@@ -30,9 +31,9 @@ def main():
     parser.add_argument("--transitions", default="configs/transitions.yaml")
     parser.add_argument(
         "--motion-source",
-        choices=["skillmotion"],
-        default="skillmotion",
-        help="SkillMotion runtime source.",
+        choices=["skill"],
+        default="skill",
+        help="Skill runtime source.",
     )
     parser.add_argument(
         "--render",
@@ -43,15 +44,15 @@ def main():
     args = parser.parse_args()
 
     config = load_harness_config(args.config)
-    config.setdefault("skillmotion", {})
-    config["skillmotion"]["enabled"] = True
+    config.setdefault("skill", {})
+    config["skill"]["enabled"] = True
     sequence_path = args.sequence or config["sequence"]["default_task"]
     skill_plan = parse_task_sequence(sequence_path)
     skill_registry = SkillRegistry.from_yaml(args.skills)
     skill_registry.validate(skill_plan)
     transition_registry = TransitionRegistry.from_yaml(args.transitions)
-    resolver = SkillMotionResolver(
-        library_root=config["skillmotion"].get("library_root", "skillmotion_library")
+    resolver = SkillResolver(
+        library_root=config["skill"].get("library_root", "assets/actions/skills")
     )
     resolver.ensure_available(
         skill_registry=skill_registry,
@@ -76,7 +77,11 @@ def main():
         motion_adapter=None,
         config=config,
     )
-    results = orchestrator.execute(skill_plan)
+    try:
+        results = orchestrator.execute(skill_plan)
+    except TrajectoryGenerationError as exc:
+        print(f"trajectory generation failed: {exc}")
+        raise SystemExit(1)
 
     for result in results:
         print(

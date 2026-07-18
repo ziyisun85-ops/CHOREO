@@ -1,0 +1,103 @@
+{
+  "gmt_g1": {
+    "status": "failed",
+    "source": "batch_track_skillmotion",
+    "runtime_metrics": {
+      "clip_completion_status": "failed",
+      "rollout_duration_s": 0.76,
+      "tracking_error_mean": 0.29986223578453064,
+      "tracking_error_max": 0.49408358335494995,
+      "root_height_deviation": 0.05702729523181915,
+      "max_roll": 1.3528642654418945,
+      "max_pitch": 1.515340805053711,
+      "root_linear_velocity": {
+        "mean": 1.1032264232635498,
+        "max": 1.9323798418045044
+      },
+      "foot_slip": {
+        "total": 0.11623148480430245,
+        "max_step": 0.03460002318024635,
+        "mean_step": 0.0030587232843237487
+      },
+      "joint_limit_violations": 0,
+      "fell": true,
+      "termination_reason": "fell",
+      "safety_trigger_status": "triggered",
+      "safety_triggers": [
+        "fall_detected",
+        "low_success_margin",
+        "tilt_exceeded",
+        "tracking_error_high",
+        "tracking_error_exceeded"
+      ],
+      "safety_trigger_errors": [
+        "fall_detected"
+      ],
+      "safety_trigger_warnings": [
+        "low_success_margin",
+        "tilt_exceeded",
+        "tracking_error_high",
+        "tracking_error_exceeded"
+      ],
+      "safety_event_details": [
+        {
+          "event_type": "fall_detected",
+          "severity": "error",
+          "metric": "failed_reason",
+          "value": null,
+          "threshold": null,
+          "message": "runner reported a fall"
+        },
+        {
+          "event_type": "low_success_margin",
+          "severity": "warning",
+          "metric": "success_margin",
+          "value": -0.0016508966684341542,
+          "threshold": 0.3,
+          "message": "segment success margin is below warning threshold"
+        },
+        {
+          "event_type": "tilt_exceeded",
+          "severity": "warning",
+          "metric": "max_abs_roll_pitch",
+          "value": 1.515340805053711,
+          "threshold": 1.0,
+          "message": "segment tilt exceeded monitor threshold"
+        },
+        {
+          "event_type": "tracking_error_high",
+          "severity": "warning",
+          "metric": "maje",
+          "value": 0.29986223578453064,
+          "threshold": 0.2,
+          "message": "mean absolute joint error exceeded monitor threshold"
+        },
+        {
+          "event_type": "tracking_error_exceeded",
+          "severity": "warning",
+          "metric": "maje",
+          "value": 0.29986223578453064,
+          "threshold": 0.2,
+          "message": "tracking error exceeded monitor threshold"
+        }
+      ],
+      "first_second_stability": {
+        "num_steps": 38,
+        "min_base_height": 0.19834910333156586,
+        "mean_base_height": 0.34626904129981995,
+        "max_base_height": 0.47164133191108704,
+        "max_abs_roll": 1.3528642654418945,
+        "max_abs_pitch": 1.515340805053711,
+        "max_qvel_norm": 16.942716598510742,
+        "mean_qvel_norm": 8.988978385925293,
+        "max_root_velocity_norm": 1.9323798418045044,
+        "mean_root_velocity_norm": 1.1032264232635498,
+        "left_foot_contact_ratio": 0.13157894736842105,
+        "right_foot_contact_ratio": 0.23684210526315788,
+        "both_feet_contact_ratio": 0.0,
+        "no_foot_contact_ratio": 0.631578947368421
+      }
+    },
+    "failure_reason": "fell"
+  }
+}

@@ -1,0 +1,9 @@
+# Timing-transform demo: walk_forward requested for longer than the clip, so the
+# middle layer cyclically loops it (locomotion is loopable by default) to reach
+# the requested duration. Covered by scripts/validation/validate_choreo_suite.py.
+task_id: demo_timing
+
+sequence:
+  - skill: walk_forward
+    duration: 45.0
+    loopable: true

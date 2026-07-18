@@ -5,7 +5,7 @@ gmt:
   root: ../Paper-Reproduction/GMT/humanoid-general-motion-tracking
   robot: g1
   model_path: assets/robots/g1/g1.xml
-  policy_path: assets/pretrained_checkpoints/pretrained.pt
+  policy_path: assets/trackers/gmt_g1/pretrained.pt
   device: auto
 
 runtime:
@@ -14,10 +14,15 @@ runtime:
   keep_single_episode: true
   require_m0_contract: true
 
-skillmotion:
+skill:
   enabled: true
-  library_root: skillmotion_library
+  library_root: assets/actions/skills
   tracker_spec: configs/trackers/gmt_g1.yaml
+
+verified_motion_registry:
+  enabled: false
+  registry_path: outputs/benchmarks/g1_motion_capability_v1/verified_motion_candidate_registry_v1.json
+  action_rules: []
 
 sequence:
   default_task: configs/sequences/demo_walk_kick_crouch_stand.yaml
@@ -52,22 +57,32 @@ execution_monitor:
   max_seam_velocity: 0.10
   max_abs_tilt: 1.0
   max_tracking_maje: 0.20
+  max_target_entry_mismatch: 0.30
+  max_root_height_mismatch: 0.08
+  max_foot_contact_mismatch: 0.25
+  max_foot_slip_speed_mps: 0.20
   recovery:
     default_reentry_skill: stable_stand_bridge
     # N7 executable-recovery design. executable: false keeps the proven
     # log-only behavior; N8 enables insertion only in dedicated validation
     # configs. execute=true requires ALL of: a trigger event, a safe recovery
-    # SkillMotion (role-gated, non-placeholder), a compatible robot state,
+    # Skill (role-gated, non-placeholder), a compatible robot state,
     # and remaining attempt budget.
-    executable: false
+    executable: true
     trigger_events:
       - fall_detected
+      - seam_velocity_exceeded
+      - target_entry_mismatch
+      - foot_contact_mismatch
+      - foot_slip_exceeded
+      - root_height_mismatch
+      - tracking_error_exceeded
     candidate_roles:
       skill_types: [stabilization, recovery]
       recovery_tag: safe_reentry
     # Preference order: policy-generated stabilization hold first, then the
     # stand bridge reference. Both target stand_ready.
-    preferred_skills: [rl_stabilize_stand, stable_stand_bridge]
+    preferred_skills: [rl_stabilize_stand, kick_recover_to_stand, stable_stand_bridge]
     state_gate:
       max_roll_pitch: 0.6      # rad; beyond this, tracking a stand reference is unsafe
       min_root_height: 0.35    # m; below this the robot is effectively down

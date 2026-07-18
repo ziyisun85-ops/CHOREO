@@ -1,11 +1,39 @@
 # Unsupported full-body diffusion request example.
 #
-# This config is intentionally blocked. It documents the correct behavior for a
-# human full-body diffusion output before CHOREO has a full-body G1 retargeter.
+# This config is intentionally blocked. CHOREO now has a narrow opt-in
+# HumanML3D -> GMR full-body path, but only for the dedicated
+# `full_body_humanml3d_gmr_v1` profile. This example still requests the older
+# `full_body_dance_v1` profile, so the honest behavior is "blocked because that
+# retarget profile is not implemented/validated here".
 schema_version: 1
 source_name: diffusion_full_body_dance_blocked
 source_type: diffusion_generated
 license: example_only
+descriptor:
+  source_id: diffusion_full_body_dance_blocked
+  upstream_location: https://github.com/GuyTevet/motion-diffusion-model
+  version_or_commit: ef8edce6a53c6ab19e53b4d4dcf15bc0bc60a778
+  dependencies:
+    - clip
+    - humanml3d dataset assets
+    - smpl/body-model assets for human-motion generation
+    - verified human-motion retarget backend
+  prompt_inputs:
+    - prompt
+  conditioning_inputs:
+    - seed
+    - output_dir
+  body_coverage: full_body
+  coordinate_conventions: HumanML3D joint xyz positions by frame; pelvis/root inferred from joint 0
+  root_pose_convention: no explicit robot root pose; human root inferred from pelvis trajectory
+  tracker_compatibility:
+    - gmt_g1
+  validation_commands:
+    - python scripts/validation/validate_diffusion_adapter_smoke.py
+    - python scripts/validation/validate_source_adapter_agent.py
+  known_limitations:
+    - no admitted full-body human-motion retarget backend in onboarding v1
+    - this config is expected to remain blocked until the retarget dependency is verified
 
 model:
   name: mdm
@@ -28,7 +56,7 @@ output:
   raw_output_dir: external/motion_sources/diffusion_models/mdm/generated
   raw_output_format: mdm_results_npy
   skill_name: diffusion_full_body_dance_blocked
-  skillmotion_export_path: skillmotion_library/diffusion_full_body_dance_blocked
+  skill_export_path: assets/actions/skills/diffusion_full_body_dance_blocked
 
 role:
   skill_type: full_body
@@ -38,8 +66,8 @@ target_robot: unitree_g1
 retargeting:
   retarget_profile: full_body_dance_v1
   base_pose_skill: stable_stand_bridge
-  base_library_root: skillmotion_library
+  base_library_root: assets/actions/skills
   active_side: full_body
   controlled_joints: []
   output_fps: 50.0
-skillmotion_export: blocked_retarget_not_implemented
+skill_export: blocked_retarget_profile_not_supported

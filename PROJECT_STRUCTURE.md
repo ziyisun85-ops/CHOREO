@@ -1,124 +1,146 @@
-# Project Structure
+# HumaSkill 项目结构
 
-Last updated: 2026-06-16
-Branch: `20260613`
+当前主数据流：
 
-A map of the HumaSkill / CHOREO project after local cleanup. Local-only; no
-`main` changes and no commits were made.
-
-## Top-Level Layout
-
-| folder / file | purpose | belongs here |
-| --- | --- | --- |
-| `middle_architecture/` | Runtime core | SkillMotion schema, source adapters, feature extraction, `motion_segmentation/`, matcher, transition planner/builder, recovery, orchestrator. |
-| `low_level_execution/` | Tracker layer | GMT tracking runner / MuJoCo execution wrappers. |
-| `task_plan/` | Planning | Rule-based task planner MVP + skill registry. |
-| `scripts/` | Tools | Conversion, segmentation (`segment_motion_semantic.py`), promotion (`promote_semantic_skills.py`), inventory, and `scripts/validation/` checks. |
-| `configs/` | Configuration | `skills.yaml`, trackers, sources, and the FINAL authoritative skill configs `final_callable_skills.yaml` (51) + `final_planner_skills.yaml` (50, only stand→skill→stand-validated). Superseded: `validated_callable_skills.yaml`, `validated_planner_skills.yaml`, `semantic_planner_skills.yaml`. |
-| `skillmotion_library/` | Single active usable library | 51 validated active SkillMotion entries (12 core/runtime/demo + 39 promoted semantic). Each = `metadata.yaml`, `qpos.npy`, `qvel.npy`, `features.npz`, `tracker_audit.json` (+ optional `local_body_pos.npy`). `metadata.yaml`'s `tracking:` block carries `primary_tracker` (tracker the motion was produced/validated with) and `recommended_tracker` (best-fit tracker for execution when several exist; `null` ⇒ use primary). All planner/runtime configs point only here. |
-| `skillmotion_library_semantic/` | Semantic retrieval assets | 2407 non-promoted heuristic semantic segments (the 39 validated ones graduated into `skillmotion_library/`). |
-| `assets/` | Robot + motion sources | G1 robot model, GMT checkpoint, source `.pkl` motion clips. |
-| `external/` | Raw downloaded sources | `motion_sources/datasets/` (LAFAN1 G1 CSV, CC BY-NC-ND 4.0) and `motion_sources/diffusion_models/mdm/` (real MDM checkpoints, CLIP cache, repo, venv). |
-| `outputs/` | Generated artifacts | Demo run logs, generated task plans, validation outputs, indexes, manifests, `semantic_segmentation/`, `semantic_skill_promotion/`, `skill_validation/` (callable-skill GMT/MuJoCo results), `skill_library_merge/` (merge plan + final manifest), `stand_transition_validation/` (stand→skill→stand results), `project_cleanup/`, and historical report artifacts. |
-| `archive/` | Rollback store | `fixed_8s_lafan1_segments_before_semantic/`, `project_cleanup_before_llm_planner/`, `unusable_skillmotions_after_validation/` (failed-validation traceability), `non_callable_skillmotions_removed_from_main_library/` (40 full LAFAN1 material clips removed from the active library), and `superseded_after_final_configs/` (validated_* configs + old builder + unused compare utility, replaced by the final_* config pair). |
-| `docs/` | Extra docs | Supplementary documentation. |
-| `memory/` | Notes | Project memory notes. |
-| root `*.md` | Reports / specs / summaries | See list below. |
-
-## Where Things Live
-
-- Primary offline gate: `python scripts/validation/validate_choreo_suite.py`
-  (full SkillMotion suite, ends in a real MuJoCo harness run; no network).
-- Live language planning (needs an external LLM API key, not in the offline gate):
-  `python scripts/plan_choreo_task.py --text "<task>" --llm-live --dry-run`
-  (no `--task` flag; `--llm-live` required). Runtime execution:
-  `python scripts/run_harness_sequence.py`.
-- Single active usable library: `skillmotion_library/` (51 validated entries).
-- Authoritative skill configs (all point to `skillmotion_library`):
-  `configs/final_callable_skills.yaml` (51, pass single-skill GMT execution) and
-  `configs/final_planner_skills.yaml` (50, pass stand→skill→stand).
-- **Single authoritative library-rebuild chain** (linear pipeline, one terminal):
-  `scripts/promote_semantic_skills.py` → `configs/semantic_planner_skills.yaml`
-  (curated semantic candidate set = rebuild INPUT, not a runtime config) →
-  `scripts/validate_callable_skills.py` (GMT/MuJoCo) →
-  `outputs/skill_validation/validated_callable_skills.json` →
-  `scripts/merge_skill_library.py` → `outputs/skill_library_merge/merge_plan.json` →
-  `scripts/validate_stand_transitions.py` →
-  `outputs/stand_transition_validation/stand_transition_results.json` →
-  `scripts/build_final_skill_configs.py` → the `final_*_skills.yaml` pair.
-  The old alternate terminal `build_validated_skill_configs.py` (→ `validated_*`)
-  is archived under `archive/superseded_after_final_configs/`.
-- Semantic retrieval segments: `skillmotion_library_semantic/` (2407).
-- Archived superseded: `configs/validated_*_skills.yaml` +
-  `scripts/build_validated_skill_configs.py` +
-  `scripts/compare_registry_vs_skillmotion.py` →
-  `archive/superseded_after_final_configs/` (see its ARCHIVE_MANIFEST.txt).
-  `outputs/semantic_skill_promotion/` is a superseded record.
-- Reports: `docs/reports/CHOREO_*.md` (manually maintained) + historical
-  `outputs/choreo_report/` artifacts.
-- Real MDM diffusion assets: `external/motion_sources/diffusion_models/mdm/`.
-
-## Key Root Documents
-
-Core docs at root: `README.md`, `Documentation.md`, `Plan.md`, `Implement.md`,
-`Prompt.md`, `PROJECT_STRUCTURE.md`.
-
-Organized under `docs/`:
-- `docs/reports/`: CHOREO_Current_Report.md, CHOREO_Report.md,
-  CHOREO_Motion_Library_Report.md, CHOREO_Motion_Library_Curation_Report.md,
-  CHOREO_Semantic_Segmentation_Report.md, CHOREO_Semantic_Skill_Promotion_Report.md,
-  CHOREO_Callable_Skill_Validation_Report.md, CHOREO_Final_SkillMotion_Library_Report.md,
-  CHOREO_Stand_Transition_Validation_Report.md
-- `docs/contracts/`: CHOREO_Interface_Contract.md
-- `docs/summaries/`: CHOREO_Project_Summary.md, CHOREO_Project_Summary_zh.md
-- `docs/context/`: Claude_Context_Summary.md, Codex_Context_Summary.md
-- `docs/project_cleanup/`: PROJECT_ASSET_INVENTORY.md
-
-## What Was Archived (2026-06-15 cleanup)
-
-Moved to `archive/project_cleanup_before_llm_planner/` (reversible):
-- `claude_choreo_project_summary_architecture_prompt.md`
-- `claude_code_choreo_docs_prompt.md`
-- `claude_external_motion_source_discovery_prompt.md`
-- `outputs/demo_walk_kick_crouch_stand/current_effect_split_skill.mp4`
-
-(Earlier archive, unrelated to this cleanup:
-`archive/fixed_8s_lafan1_segments_before_semantic/` = 952 old fixed-8s segments.)
-
-Deferred ARCHIVE candidates (NOT moved, to preserve MDM assets):
-`external/.../mdm/venv/` (23M) and
-`external/.../mdm/checkpoints/humanml_enc_512_50steps/opt000750000.pt` (136M).
-
-## What Was Deleted
-
-- 97 `__pycache__/` directories (~7.7 MB). Regenerable; recreated automatically
-  on next Python import. Nothing else was deleted.
-- Final-scope cleanup removed future-only/deprecated code that is not part of
-  the current target: `middle_architecture/source_adapters/fullbody/`,
-  `middle_architecture/transition_inpainting/`,
-  `scripts/diffusion/run_fullbody_retarget.py`,
-  full-body/transition-inpainting validation scripts,
-  `scripts/compare_registry_vs_skillmotion.py`,
-  `scripts/generate_choreo_report.py`, and
-  `scripts/render_choreo_report_assets.py`.
-
-## How To Restore
-
-- Archived files: move them back from
-  `archive/project_cleanup_before_llm_planner/<original/path>` to their original
-  location (see `ARCHIVE_MANIFEST.txt` there).
-- Deleted `__pycache__/`: no action needed; Python regenerates them.
-
-## Reproduce The Inventory
-
-```bash
-python scripts/inventory_project_assets.py
+```text
+用户任务 -> task_plan(action_id 序列) -> execution_runtime(asset_id 选择) -> Tracker
+Qpos / RL / Diffusion -> source_adapter -> Skill -> assets/actions/skills/<asset_id>
 ```
-Writes `outputs/project_cleanup/{file_inventory,large_files,delete_candidates}.csv`.
 
-## Constraints Preserved
+`action_id` 是语义动作；`asset_id` 是一份不可变的具体动作资产。Planner 不读取数组或选择
+`asset_id`，Runtime 不负责正式资产准入。
 
-- LAFAN1 remains CC BY-NC-ND 4.0; license notes preserved in metadata/reports.
-- Real MDM diffusion demo assets preserved.
-- Semantic segmentation + promotion results preserved.
-- The active CHOREO validation suite passes after cleanup.
+## task_plan
+
+| 文件 | 职责 |
+| --- | --- |
+| `__init__.py` | 对外导出 `TaskPlanAgent` 与计划类型。 |
+| `agent.py` | Task Plan 用户级入口，串联分解、检索和修复。 |
+| `planner.py` | 调用 LLM、加载 Prompt、解析响应与处理 API 错误。 |
+| `planner_interface.py` | LLM Planner 的输入输出接口类型。 |
+| `plan_schema.py` | 校验 LLM 返回的结构化计划。 |
+| `skill_plan.py` | 定义运行入口读取的 `SkillPlan`/步骤；步骤只携带 `action_id`。 |
+| `skill_registry.py` | 读取唯一事实源 `configs/skills.yaml`，计算 Planner/Runtime 可用动作。 |
+| `skill_retriever.py` | 只在 Planner 可见动作中做 exact/alias/semantic 检索。 |
+| `decomposition_repair.py` | 修复复合动作、未知名称和格式错误。 |
+| `prompts/skill_sequence_v1.txt` | 正式任务分解 Prompt。 |
+| `validation/validate.py` | Task Plan 快速边界检查。 |
+
+Task Plan 不生成 transition、不执行 recovery，也不输出 `asset_id`。
+
+## source_adapter
+
+| 文件或目录 | 职责 |
+| --- | --- |
+| `__init__.py` | 延迟导出 `SourceAdapterAgent` 与 `Skill`，避免循环依赖。 |
+| `agent.py` | Source Adapter 统一入口，只按 `qpos`、`rl`、`diffusion` 分派。 |
+| `base.py` | 三类 Adapter 的最小公共接口。 |
+| `skill.py` | `Skill` 格式唯一读写、双 ID 生成、数组合同与 round-trip 校验。 |
+| `feature_extraction.py` | 生成接触、heading、入口和出口等通用特征。 |
+| `motion_profile.py` | 提取动作分类和 Runtime 匹配所需的运动画像。 |
+| `semantic_enrichment.py` | 合并人工或模型生成的语义标注。 |
+| `qpos/qpos_clip.py` | GMT PKL 等 qpos clip 转换；保持轨迹数值一致。 |
+| `qpos/robot_qpos_clip.py` | NPY/NPZ/CSV 等机器人 qpos 入口。 |
+| `qpos/robot_motion_normalizer.py` | 统一 G1 joint order、fps、qpos 与 qvel。 |
+| `qpos/lafan1_csv_clip.py` | LAFAN1 G1 CSV 解析与转换。 |
+| `qpos/openhe_g1_import.py` | OpenHE G1 候选导入。 |
+| `qpos/g1_qpos_admission.py` | G1 qpos 结构和 Runtime 准入检查。 |
+| `qpos/g1_qpos_auto_admission.py` | 基于运动画像生成待人工确认的准入建议。 |
+| `qpos/g1_qpos_named_ingestion.py` | 带明确 action/asset 标识的 qpos 接入。 |
+| `qpos/g1_qpos_promotion.py` | 已验证候选进入正式动作库。 |
+| `qpos/openhe_g1_onboardbench.py` | OpenHE 批量研究基准，不是新的顶层入口。 |
+| `rl/rl_policy_rollout.py` | 加载 RL policy、离线 rollout，并导出可跟踪 `Skill`。 |
+| `diffusion/diffusion_motion.py` | Diffusion 生成/转换主流程。 |
+| `diffusion/diffusion_formats.py` | 判断 human joints、robot qpos 或未知输出格式。 |
+| `diffusion/diffusion_parsers.py` | 将模型文件解析成规范中间数组。 |
+| `diffusion/diffusion_retarget_registry.py` | 选择支持的 retarget 实现。 |
+| `diffusion/gmr_retarget.py` | GMR 全身 retarget 到 G1。 |
+| `diffusion/humanml3d_retarget.py` | HumanML3D 已支持 profile 的 G1 retarget。 |
+| `onboarding/` | inspect -> adapt -> pending -> validate -> promote 的内部步骤。 |
+| `validation_gate/` | 正式入库门；写 `validation_report.json` 并更新 `skills.yaml`。 |
+| `generation/` | 缺失动作候选生成与 Tracker audit 的内部工具。 |
+| `segmentation/` | 长轨迹分段研究工具。 |
+| `validation/validate.py` | Qpos/RL/Diffusion 快速合同检查。 |
+
+`onboarding/`、`generation/` 和各类 qpos admission 都是统一 Agent 下面的任务，不是新的 Agent。
+
+## execution_runtime
+
+| 文件或目录 | 职责 |
+| --- | --- |
+| `__init__.py` | 对外延迟导出 `HarnessOrchestrator` 与 `SkillResolver`。 |
+| `orchestrator.py` | 按计划执行 stabilization、skill、bridge 与 recovery。 |
+| `plan_compiler.py` | 将结构化计划编译为 Runtime bundle；执行语义从 Task Plan 移到此处。 |
+| `skill_resolver.py` | `action_id -> validated source -> asset_id`，支持多资产排序。 |
+| `trajectory_generation.py` | 所有 segment 的统一轨迹准备；静态恒等、RL 在线生成。 |
+| `matcher.py` | 根据当前 `RobotState` 选择资产和切入帧。 |
+| `robot_state.py` | 定义 Runtime 机器人状态和 ReferenceFrames 合同。 |
+| `canonical.py` | 规范化运动/状态的基础数值类型。 |
+| `reference_ops.py` | reference 切片、重采样、reanchor 等纯操作。 |
+| `gmt_motion_adapter.py` | 旧 GMT motion 文件与 Runtime reference 的兼容读取。 |
+| `motion_timing.py` | duration、speed、offset 和循环播放变换。 |
+| `monitor.py` | 生成跌倒、跟踪误差、接触和滑移事件。 |
+| `recovery.py` | 根据事件选择恢复 `action_id`，再由 resolver 选资产。 |
+| `metrics.py` | 跟踪与 transition 指标汇总。 |
+| `bridge_retriever.py` | 查询显式 bridge 候选。 |
+| `transition_candidate_pool.py` | Runtime transition 候选集合。 |
+| `transition/planner.py` | 选择 direct、interpolation 或 explicit bridge。 |
+| `transition/builder.py` | 只生成任务内临时 ReferenceFrames。 |
+| `transition/registry.py` | 读取 `configs/transitions.yaml`。 |
+| `transition/validation.py` | 检查 transition 连续性和入口合同。 |
+| `tracker/adapter.py` | Runtime 与 Tracker 的调用/维度合同。 |
+| `tracker/gmt_runner.py` | 加载 GMT checkpoint、G1 XML，并执行 MuJoCo 跟踪。 |
+| `tracker/viewer.py` | reference 与实际执行的可视化。 |
+| `validation/validate.py` | 聚合 resolver、transition、monitor、recovery 与 Tracker 验证。 |
+
+RL policy 只在 segment 执行前生成 `Skill`，不进入 Tracker 的实时控制回路。
+
+## 数字资产与配置
+
+```text
+assets/
+├── actions/
+│   ├── skills/<asset_id>/       # 正式 Skill；双 ID、数组、验证和 Tracker audit
+│   ├── candidates/              # pending/generated/semantic/legacy 候选
+│   ├── raw/                     # 原始 PKL/NPY/NPZ/CSV
+│   └── models/{rl,diffusion}/   # 动作生成模型或外部模型说明
+├── robots/g1/                   # G1 XML、mesh 和 Robot metadata
+├── trackers/gmt_g1/             # GMT checkpoint 与 Tracker metadata
+└── validation/validate.py       # 双 ID、引用、哈希和真实维度验证
+```
+
+| 配置 | 职责 |
+| --- | --- |
+| `configs/skills.yaml` | 唯一 action/source/asset/验证状态事实源。 |
+| `configs/harness.yaml` | Runtime、monitor、recovery 与 stabilization 参数。 |
+| `configs/transitions.yaml` | 显式 bridge 和 transition 参数。 |
+| `configs/sources/*.yaml` | Qpos、RL、Diffusion 各来源的模型与环境参数。 |
+| `configs/trackers/gmt_g1.yaml` | Robot 引用、observation、policy output、controlled joint 和 actuator 合同。 |
+| `configs/sequences/*.yaml` | 示例或正式 `action_id` 序列。 |
+
+## 正式 CLI 与验证
+
+| 文件 | 职责 |
+| --- | --- |
+| `scripts/plan_choreo_task.py` | 用户文本 -> `action_id` 计划。 |
+| `scripts/onboard_motion_assets.py` | 来源 + `action_id` -> pending/正式 `asset_id`。 |
+| `scripts/run_harness_sequence.py` | 计划 -> asset 选择 -> reference -> Tracker。 |
+| `scripts/rollout_rl_policy_to_skill.py` | RL rollout 导出任务内或 pending Skill。 |
+| `scripts/convert_qpos_clips_to_skill.py` | 批量 Qpos 转换。 |
+| `scripts/onboard_diffusion_model.py` | 创建/检查 Diffusion source config。 |
+| `scripts/inventory_assets.py` | 输出动作、Robot、Tracker 与大文件清单。 |
+| `scripts/view_skill.py` | 按 `asset_id` 查看正式动作，或查看原始 GMT 轨迹。 |
+| `scripts/validate_project.py` | 只调度四个领域 validator；`--real` 启用真实模型检查。 |
+| `scripts/validation/` | 小而独立的回归验证；聚合 validator 不复制其中逻辑。 |
+| `scripts/tools/` | 下载、导入、benchmark、人工复查等非验收工具。 |
+| `archive/legacy_code_2026_07_18/` | 未被正式入口引用的历史实验代码，只用于复查。 |
+
+常用验收：
+
+```powershell
+python scripts/validate_project.py
+python scripts/validate_project.py --real
+python scripts/validation/validate_task_plan_agent.py
+python scripts/validation/validate_source_adapter_agent.py
+python scripts/validation/validate_digital_assets.py --real
+```

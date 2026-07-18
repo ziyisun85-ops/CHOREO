@@ -1,17 +1,17 @@
-# Real RL rollout -> SkillMotion: roll out the GMT RL tracking policy in MuJoCo
+# Real RL rollout -> Skill: roll out the GMT RL tracking policy in MuJoCo
 # against the stable_stand_bridge reference and record the *simulated* robot
 # trajectory (states, velocities, simulator foot contacts) as a stabilization
-# SkillMotion. The rollout happens offline in
-# scripts/rollout_rl_policy_to_skillmotion.py, never inside the runtime loop.
+# Skill. The rollout happens offline in
+# scripts/rollout_rl_policy_to_skill.py, never inside the runtime loop.
 schema_version: 1
 mode: real
 
 output:
   skill_name: rl_stabilize_stand
-  library_root: skillmotion_library
+  library_root: assets/actions/skills
 
 policy:
-  path: assets/pretrained_checkpoints/pretrained.pt
+  path: assets/trackers/gmt_g1/pretrained.pt
   format: torchscript
 
 rollout:

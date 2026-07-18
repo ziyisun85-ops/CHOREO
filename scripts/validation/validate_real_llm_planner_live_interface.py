@@ -15,9 +15,9 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
-from task_plan.llm_planner.plan_schema import assert_valid
-from task_plan.llm_planner.planner_interface import PlannerError
-from task_plan.llm_planner.real_llm_planner import RealLLMPlanner
+from task_plan.plan_schema import assert_valid
+from task_plan.planner_interface import PlannerError
+from task_plan.planner import RealLLMPlanner
 
 
 DEFAULT_FAKE_RESPONSE_TEXT = """
@@ -127,7 +127,7 @@ def main() -> None:
             {
               "schema_version": 1,
               "task_text": "walk forward",
-              "planner_type": "SkillMotion",
+              "planner_type": "Skill",
               "skills": [
                 {
                   "intent": "walk forward",
@@ -152,7 +152,6 @@ def main() -> None:
     }
     assert variant_raw["skills"][0]["fallback"] == {
         "on_missing": "invoke_motion_source_selector",
-        "on_failure": "recover_to_stand",
     }
 
     fallback_cases = [

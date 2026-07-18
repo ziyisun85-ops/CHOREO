@@ -1,0 +1,43 @@
+schema_version: 1
+mode: real
+
+output:
+  skill_name: rl_horse_squat
+  library_root: assets/actions/skills
+
+policy:
+  path: ${HUMASKILL_ROBOJUDO_ROOT}/checkpoints/horse_squat.pt
+  format: external
+
+rollout:
+  method: external_command
+  simulator: external
+  model_path: assets/robots/g1/g1.xml
+  robot: g1
+  dof: 23
+  joint_order: gmt_g1_23
+  fps: 50.0
+  control_dt: 0.02
+  duration_seconds: 4.0
+  command:
+    - ${HUMASKILL_ROBOJUDO_PYTHON}
+    - ${HUMASKILL_ROBOJUDO_ROOT}/scripts/export_skill.py
+    - --skill
+    - horse_squat
+    - --output-root
+    - "{output_root}"
+    - --entry-name
+    - "{entry_name}"
+  termination:
+    min_root_height: 0.20
+  initial_state: stand_ready
+
+recording:
+  qpos: true
+  qvel: true
+  root_quat_order: xyzw
+  contacts: simulator
+
+role:
+  skill_type: full_body
+  recovery_tag: normal

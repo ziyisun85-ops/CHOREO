@@ -1,0 +1,82 @@
+{
+  "gmt_g1": {
+    "status": "runtime_valid",
+    "source": "batch_track_skillmotion",
+    "runtime_metrics": {
+      "clip_completion_status": "completed",
+      "rollout_duration_s": 4.84,
+      "tracking_error_mean": 0.21930181980133057,
+      "tracking_error_max": 0.5034300088882446,
+      "root_height_deviation": 0.03868499770760536,
+      "max_roll": 0.5133089423179626,
+      "max_pitch": 0.5072062015533447,
+      "root_linear_velocity": {
+        "mean": 0.19209487736225128,
+        "max": 1.132832407951355
+      },
+      "foot_slip": {
+        "total": 0.25383149556000717,
+        "max_step": 0.01697180001065135,
+        "mean_step": 0.0010488904775206908
+      },
+      "joint_limit_violations": 0,
+      "fell": false,
+      "termination_reason": null,
+      "safety_trigger_status": "triggered",
+      "safety_triggers": [
+        "low_success_margin",
+        "tracking_error_high",
+        "tracking_error_exceeded"
+      ],
+      "safety_trigger_errors": [],
+      "safety_trigger_warnings": [
+        "low_success_margin",
+        "tracking_error_high",
+        "tracking_error_exceeded"
+      ],
+      "safety_event_details": [
+        {
+          "event_type": "low_success_margin",
+          "severity": "warning",
+          "metric": "success_margin",
+          "value": 0.02931055724620818,
+          "threshold": 0.3,
+          "message": "segment success margin is below warning threshold"
+        },
+        {
+          "event_type": "tracking_error_high",
+          "severity": "warning",
+          "metric": "maje",
+          "value": 0.21930181980133057,
+          "threshold": 0.2,
+          "message": "mean absolute joint error exceeded monitor threshold"
+        },
+        {
+          "event_type": "tracking_error_exceeded",
+          "severity": "warning",
+          "metric": "maje",
+          "value": 0.21930181980133057,
+          "threshold": 0.2,
+          "message": "tracking error exceeded monitor threshold"
+        }
+      ],
+      "first_second_stability": {
+        "num_steps": 50,
+        "min_base_height": 0.7445594072341919,
+        "mean_base_height": 0.7810652852058411,
+        "max_base_height": 0.7938533425331116,
+        "max_abs_roll": 0.01860138401389122,
+        "max_abs_pitch": 0.13438192009925842,
+        "max_qvel_norm": 4.066214561462402,
+        "mean_qvel_norm": 1.8732234239578247,
+        "max_root_velocity_norm": 0.3146510720252991,
+        "mean_root_velocity_norm": 0.12145155668258667,
+        "left_foot_contact_ratio": 1.0,
+        "right_foot_contact_ratio": 1.0,
+        "both_feet_contact_ratio": 1.0,
+        "no_foot_contact_ratio": 0.0
+      }
+    },
+    "failure_reason": null
+  }
+}

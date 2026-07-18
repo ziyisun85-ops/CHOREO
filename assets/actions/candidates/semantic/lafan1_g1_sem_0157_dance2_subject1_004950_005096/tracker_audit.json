@@ -1,0 +1,72 @@
+{
+  "gmt_g1": {
+    "status": "runtime_valid",
+    "source": "batch_track_skillmotion",
+    "runtime_metrics": {
+      "clip_completion_status": "completed",
+      "rollout_duration_s": 4.84,
+      "tracking_error_mean": 0.16766968369483948,
+      "tracking_error_max": 0.37149739265441895,
+      "root_height_deviation": 0.062146082520484924,
+      "max_roll": 1.6332252025604248,
+      "max_pitch": 0.7744676470756531,
+      "root_linear_velocity": {
+        "mean": 1.0255011320114136,
+        "max": 3.1691269874572754
+      },
+      "foot_slip": {
+        "total": 0.8843236725442694,
+        "max_step": 0.042301710695028305,
+        "mean_step": 0.003654230051835824
+      },
+      "joint_limit_violations": 0,
+      "fell": false,
+      "termination_reason": null,
+      "safety_trigger_status": "triggered",
+      "safety_triggers": [
+        "low_success_margin",
+        "tilt_exceeded"
+      ],
+      "safety_trigger_errors": [],
+      "safety_trigger_warnings": [
+        "low_success_margin",
+        "tilt_exceeded"
+      ],
+      "safety_event_details": [
+        {
+          "event_type": "low_success_margin",
+          "severity": "warning",
+          "metric": "success_margin",
+          "value": 0.07191203832626342,
+          "threshold": 0.3,
+          "message": "segment success margin is below warning threshold"
+        },
+        {
+          "event_type": "tilt_exceeded",
+          "severity": "warning",
+          "metric": "max_abs_roll_pitch",
+          "value": 1.6332252025604248,
+          "threshold": 1.0,
+          "message": "segment tilt exceeded monitor threshold"
+        }
+      ],
+      "first_second_stability": {
+        "num_steps": 50,
+        "min_base_height": 0.7137510776519775,
+        "mean_base_height": 0.7356401681900024,
+        "max_base_height": 0.7602367401123047,
+        "max_abs_roll": 0.22884346544742584,
+        "max_abs_pitch": 0.42746666073799133,
+        "max_qvel_norm": 14.27392864227295,
+        "mean_qvel_norm": 7.686392784118652,
+        "max_root_velocity_norm": 0.5776349306106567,
+        "mean_root_velocity_norm": 0.37991848587989807,
+        "left_foot_contact_ratio": 0.56,
+        "right_foot_contact_ratio": 0.64,
+        "both_feet_contact_ratio": 0.22,
+        "no_foot_contact_ratio": 0.02
+      }
+    },
+    "failure_reason": null
+  }
+}

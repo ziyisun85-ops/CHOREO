@@ -26,7 +26,7 @@ output:
   raw_output_dir: outputs/diffusion_retarget_validation
   raw_output_format: humanml3d_joint_positions_npy
   skill_name: diffusion_wave_right_hand
-  skillmotion_export_path: skillmotion_library/diffusion_wave_right_hand
+  skill_export_path: assets/actions/skills/diffusion_wave_right_hand
 
 role:
   skill_type: upper_body_gesture
@@ -36,7 +36,7 @@ target_robot: unitree_g1
 retargeting:
   retarget_profile: upper_body_wave_v1
   base_pose_skill: stable_stand_bridge
-  base_library_root: skillmotion_library
+  base_library_root: assets/actions/skills
   active_side: right
   controlled_joints:
     - right_shoulder_pitch_joint
@@ -44,4 +44,4 @@ retargeting:
     - right_shoulder_yaw_joint
     - right_elbow_joint
   output_fps: 50.0
-skillmotion_export: validation_fixture_only
+skill_export: validation_fixture_only

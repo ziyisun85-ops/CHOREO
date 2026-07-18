@@ -1,0 +1,385 @@
+schema_version: 1
+identity:
+  name: subject1
+  robot: g1
+  fps: 30.0
+  num_frames: 7840
+  dof: 23
+  asset_id: sm_c860e3f05d17
+  action_id: null
+source:
+  type: manual_clip
+  original_asset: external_assets\motion_sources\openhe_g1\raw\lafan1_retargeted\walk1_subject1.pkl
+  adapter: RobotQposParser+RobotMotionNormalizer+G1QposAdmission
+  metadata:
+    source_hash: fd3dcdbbf50c9402df5cf999918b3e573f4043981ea552270f63703d8aebddea
+    input_format: npz
+    detected_layout: root_translation(3) + root_quaternion_xyzw(4) + dof_positions_gmt_g1_23(23)
+    joint_order: gmt_g1_23
+    qvel_source: derived
+    fps: 30.0
+    timestamp_start: 0.0
+    timestamp_end: 261.29998779296875
+    conversion_warnings: []
+    coordinate_assumptions: root position meters, root quaternion xyzw, dof radians,
+      gmt_g1_23 order
+    source_metadata:
+      fps: 30.0
+      robot: g1
+      joint_order: gmt_g1_23
+      prompt: Subject1
+      source_dataset: openhe/g1-retargeted-motions
+      source_dataset_revision: ed9c2541c2e6014ce8154ac9feee478351b7eeb6
+      source_original_file_name: walk1_subject1.pkl
+      source_clip_id: walk1_subject1_0_7840
+      source_metadata_json: '{"contact_available": true, "dataset": "openhe/g1-retargeted-motions",
+        "dataset_revision": "ed9c2541c2e6014ce8154ac9feee478351b7eeb6", "fps": 30.0,
+        "original_file_name": "walk1_subject1.pkl", "payload_keys": ["contact_mask",
+        "dof", "fps", "pose_aa", "root_rot", "root_trans_offset", "smpl_joints"],
+        "reorder_map": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16,
+        17, 18, 19, 20, 21, 22], "runtime_joint_order": ["left_hip_pitch_joint", "left_hip_roll_joint",
+        "left_hip_yaw_joint", "left_knee_joint", "left_ankle_pitch_joint", "left_ankle_roll_joint",
+        "right_hip_pitch_joint", "right_hip_roll_joint", "right_hip_yaw_joint", "right_knee_joint",
+        "right_ankle_pitch_joint", "right_ankle_roll_joint", "waist_yaw_joint", "waist_roll_joint",
+        "waist_pitch_joint", "left_shoulder_pitch_joint", "left_shoulder_roll_joint",
+        "left_shoulder_yaw_joint", "left_elbow_joint", "right_shoulder_pitch_joint",
+        "right_shoulder_roll_joint", "right_shoulder_yaw_joint", "right_elbow_joint"],
+        "smpl_joints_available": true, "source_clip_id": "walk1_subject1_0_7840",
+        "source_format": "openhe_g1_joblib_pkl", "source_joint_order": ["left_hip_pitch_joint",
+        "left_hip_roll_joint", "left_hip_yaw_joint", "left_knee_joint", "left_ankle_pitch_joint",
+        "left_ankle_roll_joint", "right_hip_pitch_joint", "right_hip_roll_joint",
+        "right_hip_yaw_joint", "right_knee_joint", "right_ankle_pitch_joint", "right_ankle_roll_joint",
+        "waist_yaw_joint", "waist_roll_joint", "waist_pitch_joint", "left_shoulder_pitch_joint",
+        "left_shoulder_roll_joint", "left_shoulder_yaw_joint", "left_elbow_joint",
+        "right_shoulder_pitch_joint", "right_shoulder_roll_joint", "right_shoulder_yaw_joint",
+        "right_elbow_joint"], "source_path": "external_assets\\motion_sources\\openhe_g1\\raw\\lafan1_retargeted\\walk1_subject1.pkl"}'
+    detected_type: robot_qpos
+    robot: g1
+    prompt: Subject1
+    source_dataset: openhe/g1-retargeted-motions
+    source_dataset_revision: ed9c2541c2e6014ce8154ac9feee478351b7eeb6
+    source_original_file_name: walk1_subject1.pkl
+    source_clip_id: walk1_subject1_0_7840
+    source_metadata_json: '{"contact_available": true, "dataset": "openhe/g1-retargeted-motions",
+      "dataset_revision": "ed9c2541c2e6014ce8154ac9feee478351b7eeb6", "fps": 30.0,
+      "original_file_name": "walk1_subject1.pkl", "payload_keys": ["contact_mask",
+      "dof", "fps", "pose_aa", "root_rot", "root_trans_offset", "smpl_joints"], "reorder_map":
+      [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21,
+      22], "runtime_joint_order": ["left_hip_pitch_joint", "left_hip_roll_joint",
+      "left_hip_yaw_joint", "left_knee_joint", "left_ankle_pitch_joint", "left_ankle_roll_joint",
+      "right_hip_pitch_joint", "right_hip_roll_joint", "right_hip_yaw_joint", "right_knee_joint",
+      "right_ankle_pitch_joint", "right_ankle_roll_joint", "waist_yaw_joint", "waist_roll_joint",
+      "waist_pitch_joint", "left_shoulder_pitch_joint", "left_shoulder_roll_joint",
+      "left_shoulder_yaw_joint", "left_elbow_joint", "right_shoulder_pitch_joint",
+      "right_shoulder_roll_joint", "right_shoulder_yaw_joint", "right_elbow_joint"],
+      "smpl_joints_available": true, "source_clip_id": "walk1_subject1_0_7840", "source_format":
+      "openhe_g1_joblib_pkl", "source_joint_order": ["left_hip_pitch_joint", "left_hip_roll_joint",
+      "left_hip_yaw_joint", "left_knee_joint", "left_ankle_pitch_joint", "left_ankle_roll_joint",
+      "right_hip_pitch_joint", "right_hip_roll_joint", "right_hip_yaw_joint", "right_knee_joint",
+      "right_ankle_pitch_joint", "right_ankle_roll_joint", "waist_yaw_joint", "waist_roll_joint",
+      "waist_pitch_joint", "left_shoulder_pitch_joint", "left_shoulder_roll_joint",
+      "left_shoulder_yaw_joint", "left_elbow_joint", "right_shoulder_pitch_joint",
+      "right_shoulder_roll_joint", "right_shoulder_yaw_joint", "right_elbow_joint"],
+      "source_path": "external_assets\\motion_sources\\openhe_g1\\raw\\lafan1_retargeted\\walk1_subject1.pkl"}'
+    conversion_path: robot_qpos_normalize
+    source_model: native_g1_qpos
+    admission_path: native_g1_qpos
+    timestamps_count: 7840
+    openhe_import:
+      dataset: openhe/g1-retargeted-motions
+      dataset_revision: ed9c2541c2e6014ce8154ac9feee478351b7eeb6
+      original_clip_id: walk1_subject1_0_7840
+      original_path: external_assets\motion_sources\openhe_g1\raw\lafan1_retargeted\walk1_subject1.pkl
+      adapter_version: openhe_g1_import_v1
+      joint_map_version: openhe_g1_default_joint_order_v1
+      fps: 30.0
+      runtime_metrics:
+        clip_completion_status: completed
+        rollout_duration_s: 261.3
+        tracking_error_mean: 0.08276147395372391
+        tracking_error_max: 0.20305293798446655
+        root_height_deviation: 0.01229236088693142
+        max_roll: 0.24088788032531738
+        max_pitch: 0.4550022780895233
+        root_linear_velocity:
+          mean: 0.41452330350875854
+          max: 1.731472134590149
+        foot_slip:
+          total: 26.03835743507443
+          max_step: 0.03224029335251544
+          mean_step: 0.001992985643710251
+        joint_limit_violations: 0
+        fell: false
+        termination_reason: null
+        safety_trigger_status: clear
+        safety_triggers: []
+        first_second_stability:
+          num_steps: 50
+          min_base_height: 0.7860998511314392
+          mean_base_height: 0.7878680229187012
+          max_base_height: 0.7944777607917786
+          max_abs_roll: 0.003204474225640297
+          max_abs_pitch: 0.08863096684217453
+          max_qvel_norm: 4.986631393432617
+          mean_qvel_norm: 1.517958164215088
+          max_root_velocity_norm: 0.21219761669635773
+          mean_root_velocity_norm: 0.05227118358016014
+          left_foot_contact_ratio: 1.0
+          right_foot_contact_ratio: 1.0
+          both_feet_contact_ratio: 1.0
+          no_foot_contact_ratio: 0.0
+      source_hash: fd3dcdbbf50c9402df5cf999918b3e573f4043981ea552270f63703d8aebddea
+      openhe_joint_order:
+      - left_hip_pitch_joint
+      - left_hip_roll_joint
+      - left_hip_yaw_joint
+      - left_knee_joint
+      - left_ankle_pitch_joint
+      - left_ankle_roll_joint
+      - right_hip_pitch_joint
+      - right_hip_roll_joint
+      - right_hip_yaw_joint
+      - right_knee_joint
+      - right_ankle_pitch_joint
+      - right_ankle_roll_joint
+      - waist_yaw_joint
+      - waist_roll_joint
+      - waist_pitch_joint
+      - left_shoulder_pitch_joint
+      - left_shoulder_roll_joint
+      - left_shoulder_yaw_joint
+      - left_elbow_joint
+      - right_shoulder_pitch_joint
+      - right_shoulder_roll_joint
+      - right_shoulder_yaw_joint
+      - right_elbow_joint
+      humaskill_joint_order:
+      - left_hip_pitch_joint
+      - left_hip_roll_joint
+      - left_hip_yaw_joint
+      - left_knee_joint
+      - left_ankle_pitch_joint
+      - left_ankle_roll_joint
+      - right_hip_pitch_joint
+      - right_hip_roll_joint
+      - right_hip_yaw_joint
+      - right_knee_joint
+      - right_ankle_pitch_joint
+      - right_ankle_roll_joint
+      - waist_yaw_joint
+      - waist_roll_joint
+      - waist_pitch_joint
+      - left_shoulder_pitch_joint
+      - left_shoulder_roll_joint
+      - left_shoulder_yaw_joint
+      - left_elbow_joint
+      - right_shoulder_pitch_joint
+      - right_shoulder_roll_joint
+      - right_shoulder_yaw_joint
+      - right_elbow_joint
+      reorder_map:
+      - 0
+      - 1
+      - 2
+      - 3
+      - 4
+      - 5
+      - 6
+      - 7
+      - 8
+      - 9
+      - 10
+      - 11
+      - 12
+      - 13
+      - 14
+      - 15
+      - 16
+      - 17
+      - 18
+      - 19
+      - 20
+      - 21
+      - 22
+      body_contact_summary:
+        body_names:
+        - world
+        - pelvis
+        - left_hip_pitch_link
+        - left_hip_roll_link
+        - left_hip_yaw_link
+        - left_knee_link
+        - left_ankle_pitch_link
+        - left_ankle_roll_link
+        - pelvis_contour_link
+        - right_hip_pitch_link
+        - right_hip_roll_link
+        - right_hip_yaw_link
+        - right_knee_link
+        - right_ankle_pitch_link
+        - right_ankle_roll_link
+        - waist_yaw_link
+        - waist_roll_link
+        - torso_link
+        - imu_in_torso
+        - left_shoulder_pitch_link
+        - left_shoulder_roll_link
+        - left_shoulder_yaw_link
+        - left_elbow_link
+        - left_wrist_roll_link
+        - left_wrist_pitch_link
+        - left_wrist_yaw_link
+        - left_rubber_hand
+        - right_shoulder_pitch_link
+        - right_shoulder_roll_link
+        - right_shoulder_yaw_link
+        - right_elbow_link
+        - right_wrist_roll_link
+        - right_wrist_pitch_link
+        - right_wrist_yaw_link
+        - right_rubber_hand
+        head_contact_supported: false
+        head_contact_frames: 0
+        torso_contact_frames: 0
+        hand_contact_frames: 0
+        foot_contact_frames: 532
+        ground_contact_bodies:
+        - left_ankle_roll_link
+        - right_ankle_roll_link
+      execution_contract:
+        type: unknown
+    provenance_status: known
+role:
+  skill_type: full_body
+  recovery_tag: normal
+  target_safe_state: null
+boundaries:
+  default_start_frame: 0
+  default_end_frame: 7840
+  entry_window_start: 0
+  entry_window_end: 10
+  exit_window_start: 7830
+  exit_window_end: 7840
+  entry_window_low_confidence: true
+  exit_window_low_confidence: true
+semantics:
+  description: Robot qpos diffusion output normalized into CHOREO SkillMotion; requires
+    tracker validation before planner exposure.
+  text_prompt: Subject1
+  limitations: robot_qpos_only; tracker_validation_required
+  feature_extraction:
+    config:
+      foot_body_indices:
+      - 6
+      - 14
+      foot_height_margin: 0.05
+      foot_vertical_velocity_threshold: 0.3
+      stable_root_velocity_threshold: 0.25
+      stable_dof_velocity_threshold: 0.9
+      min_stable_window_frames: 5
+      fallback_window_frames: 10
+    contact_columns:
+    - left
+    - right
+    contact_body_indices:
+    - 6
+    - 14
+    entry_window_low_confidence: true
+    exit_window_low_confidence: true
+  admission_status: converted
+  admission_input_format: npz
+  semantic_review_status: pending
+  planner_eligible: false
+  transition_status: unverified
+  execution_contract:
+    type: unknown
+  contract_validation_status: manual_contract_review_required
+  contract_validation_warnings:
+  - g1 model has no explicit head body; head-ground contact cannot be confirmed
+  - execution contract is unknown; manual contract review required
+  semantic_source: existing_metadata
+tracking:
+  primary_tracker: gmt_g1
+  recommended_tracker: gmt_g1
+  tracker_spec: configs/trackers/gmt_g1.yaml
+  playability:
+    status: manual_contract_review_required
+    runtime_validated: true
+recovery:
+  enabled: false
+  recommended_reentry_skill: null
+  notes: ''
+trajectory:
+  root_quat_order: xyzw
+  dof_order: gmt_g1_23
+  units: meters_radians
+  qpos_shape:
+  - 7840
+  - 30
+  qvel_shape:
+  - 7840
+  - 29
+  local_body_pos_shape:
+  - 7840
+  - 35
+  - 3
+arrays:
+  qpos: qpos.npy
+  qvel: qvel.npy
+  features: features.npz
+  tracker_audit: tracker_audit.json
+  local_body_pos: local_body_pos.npy
+motion_profile:
+  schema_version: motion_profile_v1
+  extractor_version: motion_profile_extractor_v1
+  threshold_config_version: g1_motion_profile_thresholds_v1
+  frame_count: 7840
+  fps: 30.0
+  duration_s: 261.3
+  root_displacement_xy_m:
+  - 0.5254679918289185
+  - -1.6624430418014526
+  mean_planar_speed_mps: 0.4986512064933777
+  mean_forward_speed_mps: 0.36741530895233154
+  entry_root_velocity_world_mps:
+  - -0.0017409473657608032
+  - 0.0014150526840239763
+  - -7.833932613721117e-05
+  exit_root_velocity_world_mps:
+  - 0.03267568722367287
+  - 0.007216252386569977
+  - 2.620094528538175e-05
+  entry_root_velocity_heading_frame_mps:
+  - -0.0016884502256289124
+  - 0.0014773283619433641
+  - -7.833932613721117e-05
+  exit_root_velocity_heading_frame_mps:
+  - 0.03276905417442322
+  - 0.006779687944799662
+  - 2.620094528538175e-05
+  yaw_delta_rad: 6.261691570281982
+  yaw_delta_deg: 358.7684995898027
+  root_height_min_m: 0.6320440173149109
+  root_height_max_m: 0.8152210116386414
+  root_height_mean_m: 0.7667743563652039
+  entry_root_height_m: 0.79654860496521
+  exit_root_height_m: 0.7979337573051453
+  entry_contact_mode: double_support
+  exit_contact_mode: double_support
+  entry_support_foot: both
+  exit_support_foot: both
+  first_swing_foot: left
+  contact_inference_source: features.left_right_foot_contact
+  contact_inference_confidence: 0.8854981660842896
+  contact_inference_reason: reliable_foot_contact_features
+  start_mode: upright
+  end_mode: upright
+  start_mode_reason: root_height_and_tilt_within_upright_thresholds
+  end_mode_reason: root_height_and_tilt_within_upright_thresholds
+quality:
+  runtime_valid: true
+  tracking_error_mean: 0.08276147395372391
+  tracking_error_max: 0.20305293798446655
+  foot_slip_score: 26.03835743507443
+  safety_status: clear
+  completion_status: completed

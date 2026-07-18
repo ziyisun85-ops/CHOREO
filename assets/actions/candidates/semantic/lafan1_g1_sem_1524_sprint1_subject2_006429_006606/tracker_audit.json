@@ -1,0 +1,83 @@
+{
+  "gmt_g1": {
+    "status": "failed",
+    "source": "batch_track_skillmotion",
+    "runtime_metrics": {
+      "clip_completion_status": "failed",
+      "rollout_duration_s": 1.94,
+      "tracking_error_mean": 0.1752929389476776,
+      "tracking_error_max": 0.33294960856437683,
+      "root_height_deviation": 0.07996976375579834,
+      "max_roll": 1.4610830545425415,
+      "max_pitch": 1.1089645624160767,
+      "root_linear_velocity": {
+        "mean": 1.606397032737732,
+        "max": 3.0383269786834717
+      },
+      "foot_slip": {
+        "total": 0.5107968627344235,
+        "max_step": 0.03542903665220365,
+        "mean_step": 0.005265947038499211
+      },
+      "joint_limit_violations": 0,
+      "fell": true,
+      "termination_reason": "fell",
+      "safety_trigger_status": "triggered",
+      "safety_triggers": [
+        "fall_detected",
+        "low_success_margin",
+        "tilt_exceeded"
+      ],
+      "safety_trigger_errors": [
+        "fall_detected"
+      ],
+      "safety_trigger_warnings": [
+        "low_success_margin",
+        "tilt_exceeded"
+      ],
+      "safety_event_details": [
+        {
+          "event_type": "fall_detected",
+          "severity": "error",
+          "metric": "failed_reason",
+          "value": null,
+          "threshold": null,
+          "message": "runner reported a fall"
+        },
+        {
+          "event_type": "low_success_margin",
+          "severity": "warning",
+          "metric": "success_margin",
+          "value": -0.02715122401714326,
+          "threshold": 0.3,
+          "message": "segment success margin is below warning threshold"
+        },
+        {
+          "event_type": "tilt_exceeded",
+          "severity": "warning",
+          "metric": "max_abs_roll_pitch",
+          "value": 1.4610830545425415,
+          "threshold": 1.0,
+          "message": "segment tilt exceeded monitor threshold"
+        }
+      ],
+      "first_second_stability": {
+        "num_steps": 50,
+        "min_base_height": 0.6103030443191528,
+        "mean_base_height": 0.6562328934669495,
+        "max_base_height": 0.698348879814148,
+        "max_abs_roll": 0.5147377848625183,
+        "max_abs_pitch": 0.40573492646217346,
+        "max_qvel_norm": 17.558889389038086,
+        "mean_qvel_norm": 12.178670883178711,
+        "max_root_velocity_norm": 1.997279167175293,
+        "mean_root_velocity_norm": 1.3147079944610596,
+        "left_foot_contact_ratio": 0.5,
+        "right_foot_contact_ratio": 0.4,
+        "both_feet_contact_ratio": 0.06,
+        "no_foot_contact_ratio": 0.16
+      }
+    },
+    "failure_reason": "fell"
+  }
+}

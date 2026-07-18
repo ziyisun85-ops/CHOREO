@@ -1,0 +1,142 @@
+schema_version: 1
+identity:
+  name: kick_leg
+  robot: g1
+  fps: 29.887359198998748
+  num_frames: 200
+  dof: 23
+  asset_id: sm_4f0c48740aa0
+  action_id: kick_leg
+source:
+  type: qpos_clip
+  original_asset: assets/actions/raw/airkick_stand.pkl
+  adapter: QposClipAdapter
+  metadata:
+    gmt_motion_path: assets\actions\raw\airkick_stand.pkl
+    provenance_status: known
+role:
+  skill_type: locomotion
+  recovery_tag: dynamic
+  target_safe_state: null
+boundaries:
+  default_start_frame: 0
+  default_end_frame: null
+  entry_window_start: 0
+  entry_window_end: 10
+  exit_window_start: 192
+  exit_window_end: 200
+  entry_window_low_confidence: true
+  exit_window_low_confidence: false
+semantics:
+  description: standing air kick reference imported as Skill.
+  source_motion_file: assets/actions/raw/airkick_stand.pkl
+  source_matching_mode: static
+  feature_extraction:
+    config:
+      foot_body_indices:
+      - 6
+      - 14
+      foot_height_margin: 0.05
+      foot_vertical_velocity_threshold: 0.3
+      stable_root_velocity_threshold: 0.25
+      stable_dof_velocity_threshold: 0.9
+      min_stable_window_frames: 5
+      fallback_window_frames: 10
+    contact_columns:
+    - left
+    - right
+    contact_body_indices:
+    - 6
+    - 14
+    entry_window_low_confidence: true
+    exit_window_low_confidence: false
+  semantic_source: unknown
+  semantic_review_status: needs_annotation
+  planner_eligible: false
+  transition_status: unverified
+tracking:
+  primary_tracker: gmt_g1
+  recommended_tracker: gmt_g1
+  tracker_spec: configs/trackers/gmt_g1.yaml
+  playability: {}
+recovery:
+  enabled: false
+  recommended_reentry_skill: null
+  notes: ''
+trajectory:
+  root_quat_order: xyzw
+  dof_order: gmt_g1_23
+  units: meters_radians
+  qpos_shape:
+  - 200
+  - 30
+  qvel_shape:
+  - 200
+  - 29
+  local_body_pos_shape:
+  - 200
+  - 38
+  - 3
+arrays:
+  qpos: qpos.npy
+  qvel: qvel.npy
+  features: features.npz
+  tracker_audit: tracker_audit.json
+  local_body_pos: local_body_pos.npy
+motion_profile:
+  schema_version: motion_profile_v1
+  extractor_version: motion_profile_extractor_v1
+  threshold_config_version: g1_motion_profile_thresholds_v1
+  frame_count: 200
+  fps: 29.887359198998748
+  duration_s: 6.658333333333333
+  root_displacement_xy_m:
+  - 0.010437277145683765
+  - -0.049535710364580154
+  mean_planar_speed_mps: 0.25196945667266846
+  mean_forward_speed_mps: -0.0011927032610401511
+  entry_root_velocity_world_mps:
+  - -0.11112679541110992
+  - 0.09903901070356369
+  - 0.023500096052885056
+  exit_root_velocity_world_mps:
+  - -0.0013008331879973412
+  - -0.00037634841282851994
+  - -0.0005630992236547172
+  entry_root_velocity_heading_frame_mps:
+  - -0.10916831344366074
+  - -0.10116197168827057
+  - 0.023500096052885056
+  exit_root_velocity_heading_frame_mps:
+  - 0.0003301103715784848
+  - -0.001313324784860015
+  - -0.0005630992236547172
+  yaw_delta_rad: -0.05887770652770996
+  yaw_delta_deg: -3.3734440914476376
+  root_height_min_m: 0.6575562953948975
+  root_height_max_m: 0.755669116973877
+  root_height_mean_m: 0.7268936038017273
+  entry_root_height_m: 0.7317279577255249
+  exit_root_height_m: 0.7298541069030762
+  entry_contact_mode: unknown
+  exit_contact_mode: double_support
+  entry_support_foot: unknown
+  exit_support_foot: both
+  first_swing_foot: null
+  contact_inference_source: features.left_right_foot_contact
+  contact_inference_confidence: 0.4684719145298004
+  contact_inference_reason: entry=contact_confidence_below_threshold; exit=both_feet_in_contact
+  start_mode: upright
+  end_mode: upright
+  start_mode_reason: root_height_and_tilt_within_upright_thresholds
+  end_mode_reason: root_height_and_tilt_within_upright_thresholds
+quality:
+  runtime_valid: true
+  tracking_error_mean: 0.09084892272949219
+  tracking_error_max: 0.21310757100582123
+  foot_slip_score: 0.3762089476149413
+  safety_status: clear
+  completion_status: completed
+  runtime_duration_s: 6.66
+  fell: false
+  failure_reason: null

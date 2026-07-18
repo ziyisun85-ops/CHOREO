@@ -1,0 +1,30 @@
+adapters:
+  - adapter_id: openhe_g1_joblib_pkl_v1
+    matcher:
+      extension: .pkl
+      required_motion_fields:
+        - root_trans_offset
+        - root_rot
+        - dof
+        - fps
+        - contact_mask
+        - pose_aa
+    route:
+      kind: registered_adapter
+      source_format: openhe_g1_joblib_pkl
+
+  - adapter_id: xsens_bvh_gmr_v1
+    matcher:
+      extension: .bvh
+    route:
+      kind: human_retarget
+      source_format: xsens_bvh
+
+  - adapter_id: humanml3d_22_upper_body_v1
+    matcher:
+      detected_motion_type: human_joints
+      skeleton_type: humanml3d_22
+    route:
+      kind: human_retarget
+      source_format: humanml3d_22_joint_positions
+      retarget_profile: upper_body_wave_v1

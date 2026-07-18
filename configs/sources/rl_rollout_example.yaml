@@ -1,4 +1,4 @@
-# RL policy rollout -> SkillMotion source config (N4 design, see Documentation.md).
+# RL policy rollout -> Skill source config; see PROJECT_STRUCTURE.md.
 # All paths are repo-relative. `mode: placeholder` exercises the adapter contract
 # without real policy assets; `mode: real` (N5) requires `policy.path` to exist.
 schema_version: 1
@@ -6,7 +6,7 @@ mode: placeholder            # "placeholder" | "real"
 
 output:
   skill_name: rl_recover_to_stand
-  library_root: skillmotion_library
+  library_root: assets/actions/skills
 
 policy:
   # Repo-relative path to the rollout policy checkpoint. Not required in
@@ -31,7 +31,7 @@ rollout:
 recording:
   qpos: true                 # (N, 7 + dof): root_pos + root_quat + dof_pos
   qvel: true                 # (N, 6 + dof): root lin vel + root ang vel + dof vel
-  root_quat_order: xyzw      # stored SkillMotion convention (MuJoCo wxyz converted on record)
+  root_quat_order: xyzw      # stored Skill convention (MuJoCo wxyz converted on record)
   contacts: simulator        # "simulator" | "kinematic_heuristic" | "none"
 
 role:

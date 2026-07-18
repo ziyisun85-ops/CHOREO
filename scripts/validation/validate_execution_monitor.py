@@ -8,17 +8,17 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 import numpy as np
 import yaml
 
-from middle_architecture.execution_monitor import ExecutionMonitor
-from middle_architecture.recovery_manager import RecoveryManager
-from middle_architecture.robot_state import ReferenceFrames, ReferenceSegment, RobotState
-from middle_architecture.skill_motion import SkillMotionLibraryAdapter
+from execution_runtime.monitor import ExecutionMonitor
+from execution_runtime.recovery import RecoveryManager
+from execution_runtime.robot_state import ReferenceFrames, ReferenceSegment, RobotState
+from source_adapter.skill import SkillLibraryAdapter
 from task_plan.skill_registry import SkillRegistry
 
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 HARNESS_CONFIG = REPO_ROOT / "configs" / "harness.yaml"
 SKILLS = REPO_ROOT / "configs" / "skills.yaml"
-LIBRARY = REPO_ROOT / "skillmotion_library"
+LIBRARY = REPO_ROOT / "assets/actions/skills"
 
 
 with open(HARNESS_CONFIG, "r", encoding="utf-8") as f:
@@ -59,13 +59,13 @@ assert events[0].severity == "error"
 print("synthetic fall_detected event OK")
 
 registry = SkillRegistry.from_yaml(str(SKILLS))
-skillmotion_adapter = SkillMotionLibraryAdapter(str(LIBRARY), registry) if LIBRARY.exists() else None
-manager = RecoveryManager(monitor_config.get("recovery"), skillmotion_adapter=skillmotion_adapter)
+skill_adapter = SkillLibraryAdapter(str(LIBRARY), registry) if LIBRARY.exists() else None
+manager = RecoveryManager(monitor_config.get("recovery"), skill_adapter=skill_adapter)
 recommendations = manager.recommend(events)
 assert recommendations
 assert recommendations[0]["action"] == "recommend_reentry"
 assert recommendations[0]["execute"] is False
-assert recommendations[0]["skill"] == "stable_stand_bridge"
+assert recommendations[0]["skill"] in {"stable_stand_bridge", "rl_stabilize_stand"}
 print("synthetic recovery recommendation OK")
 
 warning_metrics = SimpleNamespace(

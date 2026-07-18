@@ -1,0 +1,385 @@
+schema_version: 1
+identity:
+  name: horse-stance_punch
+  robot: g1
+  fps: 30.0
+  num_frames: 200
+  dof: 23
+  asset_id: sm_97d3a39b7e5c
+  action_id: null
+source:
+  type: manual_clip
+  original_asset: external_assets\motion_sources\openhe_g1\raw\kungfu_retargeted\Horse-stance_punch.pkl
+  adapter: RobotQposParser+RobotMotionNormalizer+G1QposAdmission
+  metadata:
+    source_hash: 21a1c164c701616b52c24f73d5d9c72cacef467c4814a63fe2c51acfc1f8dea6
+    input_format: npz
+    detected_layout: root_translation(3) + root_quaternion_xyzw(4) + dof_positions_gmt_g1_23(23)
+    joint_order: gmt_g1_23
+    qvel_source: derived
+    fps: 30.0
+    timestamp_start: 0.0
+    timestamp_end: 6.633333206176758
+    conversion_warnings: []
+    coordinate_assumptions: root position meters, root quaternion xyzw, dof radians,
+      gmt_g1_23 order
+    source_metadata:
+      fps: 30.0
+      robot: g1
+      joint_order: gmt_g1_23
+      prompt: Horse Stance Punch
+      source_dataset: openhe/g1-retargeted-motions
+      source_dataset_revision: ed9c2541c2e6014ce8154ac9feee478351b7eeb6
+      source_original_file_name: Horse-stance_punch.pkl
+      source_clip_id: asap://lafan/ASAP-motion/mocap/blender_take_043_edit_cont_inter0.5_S995-30_E1135-30
+      source_metadata_json: '{"contact_available": true, "dataset": "openhe/g1-retargeted-motions",
+        "dataset_revision": "ed9c2541c2e6014ce8154ac9feee478351b7eeb6", "fps": 30.0,
+        "original_file_name": "Horse-stance_punch.pkl", "payload_keys": ["contact_mask",
+        "dof", "fps", "pose_aa", "root_rot", "root_trans_offset", "smpl_joints"],
+        "reorder_map": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16,
+        17, 18, 19, 20, 21, 22], "runtime_joint_order": ["left_hip_pitch_joint", "left_hip_roll_joint",
+        "left_hip_yaw_joint", "left_knee_joint", "left_ankle_pitch_joint", "left_ankle_roll_joint",
+        "right_hip_pitch_joint", "right_hip_roll_joint", "right_hip_yaw_joint", "right_knee_joint",
+        "right_ankle_pitch_joint", "right_ankle_roll_joint", "waist_yaw_joint", "waist_roll_joint",
+        "waist_pitch_joint", "left_shoulder_pitch_joint", "left_shoulder_roll_joint",
+        "left_shoulder_yaw_joint", "left_elbow_joint", "right_shoulder_pitch_joint",
+        "right_shoulder_roll_joint", "right_shoulder_yaw_joint", "right_elbow_joint"],
+        "smpl_joints_available": true, "source_clip_id": "asap://lafan/ASAP-motion/mocap/blender_take_043_edit_cont_inter0.5_S995-30_E1135-30",
+        "source_format": "openhe_g1_joblib_pkl", "source_joint_order": ["left_hip_pitch_joint",
+        "left_hip_roll_joint", "left_hip_yaw_joint", "left_knee_joint", "left_ankle_pitch_joint",
+        "left_ankle_roll_joint", "right_hip_pitch_joint", "right_hip_roll_joint",
+        "right_hip_yaw_joint", "right_knee_joint", "right_ankle_pitch_joint", "right_ankle_roll_joint",
+        "waist_yaw_joint", "waist_roll_joint", "waist_pitch_joint", "left_shoulder_pitch_joint",
+        "left_shoulder_roll_joint", "left_shoulder_yaw_joint", "left_elbow_joint",
+        "right_shoulder_pitch_joint", "right_shoulder_roll_joint", "right_shoulder_yaw_joint",
+        "right_elbow_joint"], "source_path": "external_assets\\motion_sources\\openhe_g1\\raw\\kungfu_retargeted\\Horse-stance_punch.pkl"}'
+    detected_type: robot_qpos
+    robot: g1
+    prompt: Horse Stance Punch
+    source_dataset: openhe/g1-retargeted-motions
+    source_dataset_revision: ed9c2541c2e6014ce8154ac9feee478351b7eeb6
+    source_original_file_name: Horse-stance_punch.pkl
+    source_clip_id: asap://lafan/ASAP-motion/mocap/blender_take_043_edit_cont_inter0.5_S995-30_E1135-30
+    source_metadata_json: '{"contact_available": true, "dataset": "openhe/g1-retargeted-motions",
+      "dataset_revision": "ed9c2541c2e6014ce8154ac9feee478351b7eeb6", "fps": 30.0,
+      "original_file_name": "Horse-stance_punch.pkl", "payload_keys": ["contact_mask",
+      "dof", "fps", "pose_aa", "root_rot", "root_trans_offset", "smpl_joints"], "reorder_map":
+      [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21,
+      22], "runtime_joint_order": ["left_hip_pitch_joint", "left_hip_roll_joint",
+      "left_hip_yaw_joint", "left_knee_joint", "left_ankle_pitch_joint", "left_ankle_roll_joint",
+      "right_hip_pitch_joint", "right_hip_roll_joint", "right_hip_yaw_joint", "right_knee_joint",
+      "right_ankle_pitch_joint", "right_ankle_roll_joint", "waist_yaw_joint", "waist_roll_joint",
+      "waist_pitch_joint", "left_shoulder_pitch_joint", "left_shoulder_roll_joint",
+      "left_shoulder_yaw_joint", "left_elbow_joint", "right_shoulder_pitch_joint",
+      "right_shoulder_roll_joint", "right_shoulder_yaw_joint", "right_elbow_joint"],
+      "smpl_joints_available": true, "source_clip_id": "asap://lafan/ASAP-motion/mocap/blender_take_043_edit_cont_inter0.5_S995-30_E1135-30",
+      "source_format": "openhe_g1_joblib_pkl", "source_joint_order": ["left_hip_pitch_joint",
+      "left_hip_roll_joint", "left_hip_yaw_joint", "left_knee_joint", "left_ankle_pitch_joint",
+      "left_ankle_roll_joint", "right_hip_pitch_joint", "right_hip_roll_joint", "right_hip_yaw_joint",
+      "right_knee_joint", "right_ankle_pitch_joint", "right_ankle_roll_joint", "waist_yaw_joint",
+      "waist_roll_joint", "waist_pitch_joint", "left_shoulder_pitch_joint", "left_shoulder_roll_joint",
+      "left_shoulder_yaw_joint", "left_elbow_joint", "right_shoulder_pitch_joint",
+      "right_shoulder_roll_joint", "right_shoulder_yaw_joint", "right_elbow_joint"],
+      "source_path": "external_assets\\motion_sources\\openhe_g1\\raw\\kungfu_retargeted\\Horse-stance_punch.pkl"}'
+    conversion_path: robot_qpos_normalize
+    source_model: native_g1_qpos
+    admission_path: native_g1_qpos
+    timestamps_count: 200
+    openhe_import:
+      dataset: openhe/g1-retargeted-motions
+      dataset_revision: ed9c2541c2e6014ce8154ac9feee478351b7eeb6
+      original_clip_id: asap://lafan/ASAP-motion/mocap/blender_take_043_edit_cont_inter0.5_S995-30_E1135-30
+      original_path: external_assets\motion_sources\openhe_g1\raw\kungfu_retargeted\Horse-stance_punch.pkl
+      adapter_version: openhe_g1_import_v1
+      joint_map_version: openhe_g1_default_joint_order_v1
+      fps: 30.0
+      runtime_metrics:
+        clip_completion_status: completed
+        rollout_duration_s: 6.640000000000001
+        tracking_error_mean: 0.10086630284786224
+        tracking_error_max: 0.1987951695919037
+        root_height_deviation: 0.013763617724180222
+        max_roll: 0.04625151306390762
+        max_pitch: 0.07736071944236755
+        root_linear_velocity:
+          mean: 0.16772890090942383
+          max: 0.7459100484848022
+        foot_slip:
+          total: 0.4528822267029682
+          max_step: 0.018857076385756955
+          mean_step: 0.00136410309247882
+        joint_limit_violations: 0
+        fell: false
+        termination_reason: null
+        safety_trigger_status: clear
+        safety_triggers: []
+        first_second_stability:
+          num_steps: 50
+          min_base_height: 0.7838279604911804
+          mean_base_height: 0.7862579226493835
+          max_base_height: 0.7980139851570129
+          max_abs_roll: 0.00614992855116725
+          max_abs_pitch: 0.025588421151041985
+          max_qvel_norm: 4.366030693054199
+          mean_qvel_norm: 0.7631689310073853
+          max_root_velocity_norm: 0.31644153594970703
+          mean_root_velocity_norm: 0.04314751178026199
+          left_foot_contact_ratio: 0.98
+          right_foot_contact_ratio: 0.98
+          both_feet_contact_ratio: 0.98
+          no_foot_contact_ratio: 0.02
+      source_hash: 21a1c164c701616b52c24f73d5d9c72cacef467c4814a63fe2c51acfc1f8dea6
+      openhe_joint_order:
+      - left_hip_pitch_joint
+      - left_hip_roll_joint
+      - left_hip_yaw_joint
+      - left_knee_joint
+      - left_ankle_pitch_joint
+      - left_ankle_roll_joint
+      - right_hip_pitch_joint
+      - right_hip_roll_joint
+      - right_hip_yaw_joint
+      - right_knee_joint
+      - right_ankle_pitch_joint
+      - right_ankle_roll_joint
+      - waist_yaw_joint
+      - waist_roll_joint
+      - waist_pitch_joint
+      - left_shoulder_pitch_joint
+      - left_shoulder_roll_joint
+      - left_shoulder_yaw_joint
+      - left_elbow_joint
+      - right_shoulder_pitch_joint
+      - right_shoulder_roll_joint
+      - right_shoulder_yaw_joint
+      - right_elbow_joint
+      humaskill_joint_order:
+      - left_hip_pitch_joint
+      - left_hip_roll_joint
+      - left_hip_yaw_joint
+      - left_knee_joint
+      - left_ankle_pitch_joint
+      - left_ankle_roll_joint
+      - right_hip_pitch_joint
+      - right_hip_roll_joint
+      - right_hip_yaw_joint
+      - right_knee_joint
+      - right_ankle_pitch_joint
+      - right_ankle_roll_joint
+      - waist_yaw_joint
+      - waist_roll_joint
+      - waist_pitch_joint
+      - left_shoulder_pitch_joint
+      - left_shoulder_roll_joint
+      - left_shoulder_yaw_joint
+      - left_elbow_joint
+      - right_shoulder_pitch_joint
+      - right_shoulder_roll_joint
+      - right_shoulder_yaw_joint
+      - right_elbow_joint
+      reorder_map:
+      - 0
+      - 1
+      - 2
+      - 3
+      - 4
+      - 5
+      - 6
+      - 7
+      - 8
+      - 9
+      - 10
+      - 11
+      - 12
+      - 13
+      - 14
+      - 15
+      - 16
+      - 17
+      - 18
+      - 19
+      - 20
+      - 21
+      - 22
+      body_contact_summary:
+        body_names:
+        - world
+        - pelvis
+        - left_hip_pitch_link
+        - left_hip_roll_link
+        - left_hip_yaw_link
+        - left_knee_link
+        - left_ankle_pitch_link
+        - left_ankle_roll_link
+        - pelvis_contour_link
+        - right_hip_pitch_link
+        - right_hip_roll_link
+        - right_hip_yaw_link
+        - right_knee_link
+        - right_ankle_pitch_link
+        - right_ankle_roll_link
+        - waist_yaw_link
+        - waist_roll_link
+        - torso_link
+        - imu_in_torso
+        - left_shoulder_pitch_link
+        - left_shoulder_roll_link
+        - left_shoulder_yaw_link
+        - left_elbow_link
+        - left_wrist_roll_link
+        - left_wrist_pitch_link
+        - left_wrist_yaw_link
+        - left_rubber_hand
+        - right_shoulder_pitch_link
+        - right_shoulder_roll_link
+        - right_shoulder_yaw_link
+        - right_elbow_link
+        - right_wrist_roll_link
+        - right_wrist_pitch_link
+        - right_wrist_yaw_link
+        - right_rubber_hand
+        head_contact_supported: false
+        head_contact_frames: 0
+        torso_contact_frames: 0
+        hand_contact_frames: 0
+        foot_contact_frames: 182
+        ground_contact_bodies:
+        - left_ankle_roll_link
+        - right_ankle_roll_link
+      execution_contract:
+        type: unknown
+    provenance_status: known
+role:
+  skill_type: full_body
+  recovery_tag: normal
+  target_safe_state: null
+boundaries:
+  default_start_frame: 0
+  default_end_frame: 200
+  entry_window_start: 0
+  entry_window_end: 28
+  exit_window_start: 147
+  exit_window_end: 200
+  entry_window_low_confidence: false
+  exit_window_low_confidence: false
+semantics:
+  description: Robot qpos diffusion output normalized into CHOREO SkillMotion; requires
+    tracker validation before planner exposure.
+  text_prompt: Horse Stance Punch
+  limitations: robot_qpos_only; tracker_validation_required
+  feature_extraction:
+    config:
+      foot_body_indices:
+      - 6
+      - 14
+      foot_height_margin: 0.05
+      foot_vertical_velocity_threshold: 0.3
+      stable_root_velocity_threshold: 0.25
+      stable_dof_velocity_threshold: 0.9
+      min_stable_window_frames: 5
+      fallback_window_frames: 10
+    contact_columns:
+    - left
+    - right
+    contact_body_indices:
+    - 6
+    - 14
+    entry_window_low_confidence: false
+    exit_window_low_confidence: false
+  admission_status: converted
+  admission_input_format: npz
+  semantic_review_status: pending
+  planner_eligible: false
+  transition_status: unverified
+  execution_contract:
+    type: unknown
+  contract_validation_status: manual_contract_review_required
+  contract_validation_warnings:
+  - g1 model has no explicit head body; head-ground contact cannot be confirmed
+  - execution contract is unknown; manual contract review required
+  semantic_source: existing_metadata
+tracking:
+  primary_tracker: gmt_g1
+  recommended_tracker: gmt_g1
+  tracker_spec: configs/trackers/gmt_g1.yaml
+  playability:
+    status: manual_contract_review_required
+    runtime_validated: true
+recovery:
+  enabled: false
+  recommended_reentry_skill: null
+  notes: ''
+trajectory:
+  root_quat_order: xyzw
+  dof_order: gmt_g1_23
+  units: meters_radians
+  qpos_shape:
+  - 200
+  - 30
+  qvel_shape:
+  - 200
+  - 29
+  local_body_pos_shape:
+  - 200
+  - 35
+  - 3
+arrays:
+  qpos: qpos.npy
+  qvel: qvel.npy
+  features: features.npz
+  tracker_audit: tracker_audit.json
+  local_body_pos: local_body_pos.npy
+motion_profile:
+  schema_version: motion_profile_v1
+  extractor_version: motion_profile_extractor_v1
+  threshold_config_version: g1_motion_profile_thresholds_v1
+  frame_count: 200
+  fps: 30.0
+  duration_s: 6.633333333333334
+  root_displacement_xy_m:
+  - -0.005507469177246094
+  - -0.012708067893981934
+  mean_planar_speed_mps: 0.09971243143081665
+  mean_forward_speed_mps: -0.008541972376406193
+  entry_root_velocity_world_mps:
+  - 0.0
+  - 0.0
+  - -0.005161548964679241
+  exit_root_velocity_world_mps:
+  - 0.0
+  - 0.0
+  - 0.005419756285846233
+  entry_root_velocity_heading_frame_mps:
+  - 0.0
+  - 0.0
+  - -0.005161548964679241
+  exit_root_velocity_heading_frame_mps:
+  - 0.0
+  - 0.0
+  - 0.005419756285846233
+  yaw_delta_rad: 0.01139676570892334
+  yaw_delta_deg: 0.652986575220729
+  root_height_min_m: 0.5436774492263794
+  root_height_max_m: 0.800000011920929
+  root_height_mean_m: 0.7217934131622314
+  entry_root_height_m: 0.7994552254676819
+  exit_root_height_m: 0.7994279265403748
+  entry_contact_mode: double_support
+  exit_contact_mode: double_support
+  entry_support_foot: both
+  exit_support_foot: both
+  first_swing_foot: null
+  contact_inference_source: features.left_right_foot_contact
+  contact_inference_confidence: 0.8070601224899292
+  contact_inference_reason: no_reliable_swing_transition
+  start_mode: upright
+  end_mode: upright
+  start_mode_reason: root_height_and_tilt_within_upright_thresholds
+  end_mode_reason: root_height_and_tilt_within_upright_thresholds
+quality:
+  runtime_valid: true
+  tracking_error_mean: 0.10086630284786224
+  tracking_error_max: 0.1987951695919037
+  foot_slip_score: 0.4528822267029682
+  safety_status: clear
+  completion_status: completed

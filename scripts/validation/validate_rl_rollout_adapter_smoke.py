@@ -3,7 +3,7 @@
 Checks (no real policy assets required, no runtime changes):
   1. The example source config parses and validates.
   2. Invalid configs raise ValueError naming the file and key.
-  3. Placeholder conversion produces a SkillMotion with source.type=rl_rollout,
+  3. Placeholder conversion produces a Skill with source.type=rl_rollout,
      role metadata, explicit placeholder marks, and reused feature extraction.
   4. DOF / joint-order / quaternion-order incompatibilities fail before export.
   5. The exported entry round-trips through save/load.
@@ -24,8 +24,8 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
-from middle_architecture.skill_motion import load_skillmotion
-from middle_architecture.source_adapters.rl_policy_rollout import (
+from source_adapter.skill import load_skill
+from source_adapter.rl.rl_policy_rollout import (
     RLPolicyRolloutAdapter,
     RLRolloutSourceConfig,
     make_placeholder_recording,
@@ -134,15 +134,18 @@ def main() -> int:
         shutil.rmtree(SMOKE_ROOT)
     SMOKE_ROOT.mkdir(parents=True)
     result = subprocess.run(
-        [sys.executable, str(REPO_ROOT / "scripts" / "rollout_rl_policy_to_skillmotion.py"),
+        [sys.executable, str(REPO_ROOT / "scripts" / "rollout_rl_policy_to_skill.py"),
          "--config", str(CONFIG_PATH), "--output", str(SMOKE_ROOT)],
         cwd=str(REPO_ROOT), stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
     )
     output = result.stdout.decode("utf-8", errors="replace")
     assert result.returncode == 0, f"CLI failed:\n{output}"
     assert "PLACEHOLDER MODE" in output, output
-    entry_name = f"{config.skill_name}_placeholder"
-    loaded = load_skillmotion(str(SMOKE_ROOT), entry_name)
+    exported = [path.parent for path in SMOKE_ROOT.glob("*/metadata.yaml")]
+    assert len(exported) == 1, exported
+    loaded = load_skill(str(SMOKE_ROOT), exported[0].name)
+    assert loaded.action_id == config.skill_name
+    assert loaded.asset_id == exported[0].name
     assert loaded.source.type == "rl_rollout"
     assert loaded.source.metadata.get("placeholder") is True
     assert loaded.role.recovery_tag == "safe_reentry"
@@ -151,9 +154,9 @@ def main() -> int:
 
     # 7. the runtime loop does not import the RL rollout adapter
     runtime_modules = [
-        REPO_ROOT / "middle_architecture" / "harness_orchestrator.py",
-        REPO_ROOT / "low_level_execution" / "gmt_tracking_runner.py",
-        REPO_ROOT / "low_level_execution" / "tracker_adapter.py",
+        REPO_ROOT / "execution_runtime" / "orchestrator.py",
+        REPO_ROOT / "execution_runtime" / "tracker" / "gmt_runner.py",
+        REPO_ROOT / "execution_runtime" / "tracker" / "adapter.py",
     ]
     for module in runtime_modules:
         text = module.read_text(encoding="utf-8")

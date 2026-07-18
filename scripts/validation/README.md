@@ -13,6 +13,6 @@ Put scoped checks and milestone regressions here as `validate_*.py`.
 Run from the repository root, for example:
 
 ```bash
-python scripts/validation/validate_hermite.py
+python scripts/validate_project.py
 python scripts/validation/validate_transition_planner.py
 ```

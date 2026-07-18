@@ -1,76 +1,61 @@
-# Offline import source for legacy GMT/qpos clips.
-# Runtime execution does not read this file; it only feeds QposClipAdapter when
-# rebuilding qpos-derived SkillMotion entries.
 skills:
   walk_forward:
     library_entry: walk_forward
-    motion_file: assets/motions/basic_walk.pkl
+    motion_file: assets/actions/raw/basic_walk.pkl
     default_start_frame: 0
     default_end_frame: null
     fps: 30.0
-    description: forward walking reference. For 10s, use first 300 frames at 30fps.
-
+    description: Legacy runtime alias whose actual clip performs a counterclockwise
+      left-turn circle.
   kick_leg:
     library_entry: kick_leg
-    motion_file: assets/motions/airkick_stand.pkl
+    motion_file: assets/actions/raw/airkick_stand.pkl
     default_start_frame: 0
     default_end_frame: null
     matching_mode: static
     fps: 30.0
-    description: standing air kick reference imported as SkillMotion.
-
+    description: standing air kick reference imported as Skill.
   crouch_down:
     library_entry: crouch_down
-    motion_file: assets/motions/squat.pkl
+    motion_file: assets/actions/raw/squat.pkl
     default_start_frame: 0
     default_end_frame: null
     fps: 30.0
-    description: squat or crouch-down reference imported as SkillMotion.
-
-  stand_up:
-    library_entry: stand_up
-    motion_file: assets/motions/walk_stand.pkl
-    default_start_frame: 0
-    default_end_frame: null
-    fps: 30.0
-    description: stable standing reference imported as SkillMotion.
-
+    description: squat or crouch-down reference imported as Skill.
   stable_stand_bridge:
     library_entry: stable_stand_bridge
-    motion_file: assets/motions/walk_stand.pkl
+    motion_file: assets/actions/raw/walk_stand.pkl
     default_start_frame: 0
     default_end_frame: null
     fps: 30.0
-    description: bridge reference used to return to a stable standing-like state.
-
+    description: Legacy runtime alias over a stand-walk-stop clip retained for recovery
+      and stand_ready compatibility.
   crouchwalk_bridge:
     library_entry: crouchwalk_bridge
-    motion_file: assets/motions/crouchwalk_stand.pkl
+    motion_file: assets/actions/raw/crouchwalk_stand.pkl
     default_start_frame: 0
     default_end_frame: null
     fps: 30.0
     description: bridge reference used around crouch-walk or crouch-related transitions.
-
   kick_walk:
-    library_entry: kick_walk
-    motion_file: assets/motions/kick_walk.pkl
+    library_entry: kick_with_backward_walk
+    motion_file: assets/actions/raw/kick_walk.pkl
     default_start_frame: 0
     default_end_frame: null
     matching_mode: static
     fps: 30.0
-    description: walking kick reference imported from local GMT qpos clip assets.
-
+    description: Composite kick plus backward-walk clip; retained under the legacy
+      key for compatibility.
   dance:
     library_entry: dance
-    motion_file: assets/motions/dance.pkl
+    motion_file: assets/actions/raw/dance.pkl
     default_start_frame: 0
     default_end_frame: null
     fps: 30.0
     description: dance reference imported from local GMT qpos clip assets.
-
   dance_waltz:
     library_entry: dance_waltz
-    motion_file: assets/motions/dance_waltz.pkl
+    motion_file: assets/actions/raw/dance_waltz.pkl
     default_start_frame: 0
     default_end_frame: null
     fps: 30.0

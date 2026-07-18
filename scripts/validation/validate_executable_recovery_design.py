@@ -1,9 +1,9 @@
 """N7 validation: executable rule-based recovery manager design.
 
 Checks the conservative gating rules without any runtime insertion:
-  1. configs/harness.yaml recovery block parses; executable defaults to false.
-  2. Log-only behavior is preserved (recommend() and disabled decide()).
-  3. execute=true requires a safe recovery SkillMotion + compatible state.
+  1. configs/harness.yaml recovery block parses; executable defaults to true.
+  2. Log-only behavior is still available when executable is overridden off.
+  3. execute=true requires a safe recovery Skill + compatible state.
   4. Non-trigger events stay monitor_only.
   5. Incompatible robot states are rejected with per-check diagnostics.
   6. Placeholder and wrong-role entries are never selected.
@@ -20,11 +20,11 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
-from middle_architecture.execution_monitor import ExecutionEvent
-from middle_architecture.recovery_manager import RecoveryManager
-from middle_architecture.robot_state import RobotState
-from middle_architecture.skill_motion import SkillMotionLibraryAdapter
-from middle_architecture.source_adapters.rl_policy_rollout import (
+from execution_runtime.monitor import ExecutionEvent
+from execution_runtime.recovery import RecoveryManager
+from execution_runtime.robot_state import RobotState
+from source_adapter.skill import SkillLibraryAdapter
+from source_adapter.rl.rl_policy_rollout import (
     RLRolloutSourceConfig,
     RLPolicyRolloutAdapter,
     make_placeholder_recording,
@@ -66,13 +66,13 @@ def tilted_state() -> RobotState:
 
 
 class StubAdapter:
-    """SkillMotion adapter stub serving pre-built motions by name."""
+    """Skill adapter stub serving pre-built motions by name."""
 
     def __init__(self, motions):
         self.motions = motions
         self.skill_registry = SkillRegistry({})
 
-    def load_skillmotion(self, name):
+    def load_skill(self, name):
         if name not in self.motions:
             raise KeyError(name)
         return self.motions[name]
@@ -81,34 +81,37 @@ class StubAdapter:
 def main() -> int:
     harness = yaml.safe_load((REPO_ROOT / "configs" / "harness.yaml").read_text(encoding="utf-8"))
     recovery_config = (harness.get("execution_monitor") or {}).get("recovery") or {}
-    assert recovery_config.get("executable") is False, (
-        "harness.yaml must keep executable: false as the safe default"
+    assert recovery_config.get("executable") is True, (
+        "harness.yaml must enable executable recovery for the closed-loop path"
     )
     assert "fall_detected" in (recovery_config.get("trigger_events") or [])
+    assert "foot_contact_mismatch" in (recovery_config.get("trigger_events") or [])
     assert recovery_config.get("limits", {}).get("max_attempts_per_segment") == 1
     assert recovery_config.get("limits", {}).get("max_attempts_per_sequence") == 2
-    print("harness recovery config OK (executable=false default)")
+    print("harness recovery config OK (executable=true + expanded trigger set)")
 
     registry = SkillRegistry.from_yaml(str(REPO_ROOT / "configs" / "skills.yaml"))
-    library_adapter = SkillMotionLibraryAdapter(
-        str(REPO_ROOT / "skillmotion_library"), registry
+    library_adapter = SkillLibraryAdapter(
+        str(REPO_ROOT / "assets/actions/skills"), registry
     )
 
     # 2. log-only preservation
-    manager = RecoveryManager(recovery_config, skillmotion_adapter=library_adapter)
+    disabled_config = dict(recovery_config)
+    disabled_config["executable"] = False
+    manager = RecoveryManager(disabled_config, skill_adapter=library_adapter)
     recs = manager.recommend([fall_event(), warning_event()])
     assert all(r["execute"] is False for r in recs)
     assert recs[0]["action"] == "recommend_reentry"
     decisions = manager.decide([fall_event()], "seg_a", stand_state())
     assert decisions[0]["execute"] is False
     assert "disabled" in decisions[0]["reason"]
-    print("log-only behavior preserved OK")
+    print("log-only override preserved OK")
 
     enabled_config = dict(recovery_config)
     enabled_config["executable"] = True
 
     # 3. full gate pass with the real library
-    manager = RecoveryManager(enabled_config, skillmotion_adapter=library_adapter)
+    manager = RecoveryManager(enabled_config, skill_adapter=library_adapter)
     decisions = manager.decide([fall_event()], "seg_a", stand_state())
     d = decisions[0]
     assert d["execute"] is True, d
@@ -126,7 +129,7 @@ def main() -> int:
     print("trigger filtering OK")
 
     # 5. incompatible state rejected
-    manager = RecoveryManager(enabled_config, skillmotion_adapter=library_adapter)
+    manager = RecoveryManager(enabled_config, skill_adapter=library_adapter)
     decisions = manager.decide([fall_event()], "seg_a", tilted_state())
     d = decisions[0]
     assert d["execute"] is False
@@ -143,8 +146,8 @@ def main() -> int:
     placeholder_motion = RLPolicyRolloutAdapter(placeholder_config).convert(
         make_placeholder_recording(placeholder_config)
     )
-    kick_motion = library_adapter.load_skillmotion("kick_leg")  # locomotion/dynamic
-    stand_motion = library_adapter.load_skillmotion("stable_stand_bridge")
+    kick_motion = library_adapter.load_skill("kick_leg")  # locomotion/dynamic
+    stand_motion = library_adapter.load_skill("stable_stand_bridge")
     stub = StubAdapter({
         "fake_placeholder": placeholder_motion,
         "kick_leg": kick_motion,
@@ -152,7 +155,7 @@ def main() -> int:
     })
     config = dict(enabled_config)
     config["preferred_skills"] = ["fake_placeholder", "kick_leg", "stable_stand_bridge"]
-    manager = RecoveryManager(config, skillmotion_adapter=stub)
+    manager = RecoveryManager(config, skill_adapter=stub)
     decisions = manager.decide([fall_event()], "seg_a", stand_state())
     d = decisions[0]
     assert d["execute"] is True
@@ -162,14 +165,14 @@ def main() -> int:
     assert "placeholder" in rejected["fake_placeholder"]
     assert "skill_type" in rejected["kick_leg"] or "recovery_tag" in rejected["kick_leg"]
     config["preferred_skills"] = ["fake_placeholder", "kick_leg"]
-    manager = RecoveryManager(config, skillmotion_adapter=stub)
+    manager = RecoveryManager(config, skill_adapter=stub)
     d = manager.decide([fall_event()], "seg_a", stand_state())[0]
     assert d["execute"] is False
     assert d["gates"]["recovery_skill"]["passed"] is False
     print("placeholder / role exclusion OK")
 
     # 7. attempt budgets prevent loops
-    manager = RecoveryManager(enabled_config, skillmotion_adapter=library_adapter)
+    manager = RecoveryManager(enabled_config, skill_adapter=library_adapter)
     first = manager.decide([fall_event()], "seg_a", stand_state())[0]
     second = manager.decide([fall_event()], "seg_a", stand_state())[0]
     assert first["execute"] is True
@@ -184,14 +187,15 @@ def main() -> int:
     assert manager.decide([fall_event()], "seg_a", stand_state())[0]["execute"] is True
     print("attempt budget loop prevention OK")
 
-    # 8. no insertion wired yet
+    # 8. N8 shipped: the orchestrator now consumes gated executable decisions and
+    # inserts a recovery segment. (Pre-N8 this asserted the opposite.)
     orchestrator_text = (
-        REPO_ROOT / "middle_architecture" / "harness_orchestrator.py"
+        REPO_ROOT / "execution_runtime" / "orchestrator.py"
     ).read_text(encoding="utf-8")
-    assert ".decide(" not in orchestrator_text, (
-        "orchestrator must not consume executable decisions before N8"
+    assert ".decide(" in orchestrator_text and "_attempt_recovery" in orchestrator_text, (
+        "orchestrator must wire executable recovery insertion (N8)"
     )
-    print("no orchestrator insertion before N8 OK")
+    print("orchestrator recovery insertion wired (N8) OK")
 
     print("Executable recovery design validation passed.")
     return 0

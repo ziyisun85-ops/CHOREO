@@ -1,4 +1,4 @@
-﻿"""Validate the middle-layer TransitionPlanner decisions against the configured fallbacks."""
+"""Validate the middle-layer TransitionPlanner decisions against the configured fallbacks."""
 import sys
 from pathlib import Path
 
@@ -7,15 +7,17 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 import numpy as np
 import yaml
 
-from middle_architecture.gmt_motion_adapter import GmtMotionAdapter
-from middle_architecture.matcher import MatchResult
-from middle_architecture.robot_state import RobotState
-from middle_architecture.transition_builder import TransitionBuilder
-from middle_architecture.transition_planner import TransitionPlanner
-from middle_architecture.transition_registry import TransitionRegistry
+from execution_runtime.matcher import MatchResult
+from execution_runtime.robot_state import RobotState
+from source_adapter.skill import SkillLibraryAdapter
+from execution_runtime.transition.builder import TransitionBuilder
+from execution_runtime.transition.planner import TransitionPlanner
+from execution_runtime.transition.registry import TransitionRegistry
 from task_plan.skill_registry import SkillRegistry
 
 
+# Matches the production runtime: the TransitionPlanner resolves motions through
+# the Skill library adapter (load_for_skill), not raw motion_file pkls.
 HARNESS_CONFIG = "configs/harness.yaml"
 SKILLS_CONFIG = "configs/skills.yaml"
 TRANSITIONS_CONFIG = "configs/transitions.yaml"
@@ -37,7 +39,7 @@ def state_from_motion_frame(motion, frame_idx, root_lin_vel=None, dof_vel=None):
 
 def match_for(skill_spec, motion, start_frame=0):
     return MatchResult(
-        motion_path=skill_spec.motion_file,
+        motion_path=f"skill:{skill_spec.library_entry}",
         start_frame=start_frame,
         end_frame=motion.num_frames,
         score=0.0,
@@ -52,17 +54,18 @@ assert planner_config.get("enabled") is True, "transition_planner should be enab
 
 skill_registry = SkillRegistry.from_yaml(SKILLS_CONFIG)
 transition_registry = TransitionRegistry.from_yaml(TRANSITIONS_CONFIG)
-motion_adapter = GmtMotionAdapter(harness_config["motion_assets"]["root"])
+library_root = (harness_config.get("skill") or {}).get("library_root", "assets/actions/skills")
+motion_adapter = SkillLibraryAdapter(library_root, skill_registry)
 
 kick_spec = skill_registry.get("kick_leg")
-kick_motion = motion_adapter.load(kick_spec.motion_file)
+kick_motion = motion_adapter.load_for_skill("kick_leg")
 crouch_spec = skill_registry.get("crouch_down")
-crouch_motion = motion_adapter.load(crouch_spec.motion_file)
-stand_up_spec = skill_registry.get("stand_up")
-stand_up_motion = motion_adapter.load(stand_up_spec.motion_file)
-walk_motion = motion_adapter.load(skill_registry.get("walk_forward").motion_file)
+crouch_motion = motion_adapter.load_for_skill("crouch_down")
+stable_stand_bridge_spec = skill_registry.get("stable_stand_bridge")
+stable_stand_bridge_motion = motion_adapter.load_for_skill("stable_stand_bridge")
+walk_motion = motion_adapter.load_for_skill("walk_forward")
 stand_bridge_spec = skill_registry.get(planner_config["stand_ready_skill"])
-stand_motion = motion_adapter.load(stand_bridge_spec.motion_file)
+stand_motion = motion_adapter.load_for_skill(stand_bridge_spec.name)
 
 stand_ready_state = state_from_motion_frame(stand_motion, int(stand_bridge_spec.default_start_frame))
 walking_state = state_from_motion_frame(
@@ -72,7 +75,7 @@ walking_state = state_from_motion_frame(
 pairs = [
     ("walk_forward", "kick_leg", kick_spec, kick_motion),
     ("kick_leg", "crouch_down", crouch_spec, crouch_motion),
-    ("crouch_down", "stand_up", stand_up_spec, stand_up_motion),
+    ("crouch_down", "stable_stand_bridge", stable_stand_bridge_spec, stable_stand_bridge_motion),
 ]
 
 # 1. Disabled planner returns every fallback spec untouched.
@@ -128,6 +131,23 @@ assert frames.dof_pos.shape[0] == int(short_interp["num_frames"]), frames.dof_po
 assert np.allclose(frames.dof_pos[0], stand_ready_state.dof_pos, atol=1e-4)
 assert np.allclose(frames.dof_pos[-1], kick_motion.dof_pos[0], atol=1e-4)
 print("5. derived spec builds a 24-frame hermite segment with matching endpoints")
+
+# 6. Retrieval keeps semantic action_id separate from the concrete asset_id.
+retrieved = planner.plan_with_retrieval(
+    bridge_fallback,
+    stand_ready_state,
+    kick_spec,
+    kick_motion,
+    match_for(kick_spec, kick_motion),
+)
+assert retrieved.decision == "single_bridge_retrieval", retrieved.decision
+selected_action_id = retrieved.diagnostics["selected_action_id"]
+selected_asset_id = retrieved.diagnostics["selected_asset_id"]
+assert selected_action_id in skill_registry.skills
+assert selected_asset_id.startswith("sm_")
+assert (Path(library_root) / selected_asset_id / "metadata.yaml").exists()
+assert retrieved.diagnostics["retrieval_report"]["pool_size"] == 3
+print("6. bridge retrieval resolves action_id to a validated concrete asset_id")
 
 print("\nAll assertions passed.")
 

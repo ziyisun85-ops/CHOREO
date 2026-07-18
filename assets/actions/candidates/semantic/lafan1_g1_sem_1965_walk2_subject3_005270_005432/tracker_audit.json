@@ -1,0 +1,62 @@
+{
+  "gmt_g1": {
+    "status": "runtime_valid",
+    "source": "batch_track_skillmotion",
+    "runtime_metrics": {
+      "clip_completion_status": "completed",
+      "rollout_duration_s": 5.38,
+      "tracking_error_mean": 0.1754438579082489,
+      "tracking_error_max": 0.2787907123565674,
+      "root_height_deviation": 0.031027602031826973,
+      "max_roll": 0.2934928834438324,
+      "max_pitch": 0.6305856704711914,
+      "root_linear_velocity": {
+        "mean": 0.482503205537796,
+        "max": 1.922131896018982
+      },
+      "foot_slip": {
+        "total": 1.1522555416831892,
+        "max_step": 0.03648601844906807,
+        "mean_step": 0.00428347785012338
+      },
+      "joint_limit_violations": 0,
+      "fell": false,
+      "termination_reason": null,
+      "safety_trigger_status": "triggered",
+      "safety_triggers": [
+        "low_success_margin"
+      ],
+      "safety_trigger_errors": [],
+      "safety_trigger_warnings": [
+        "low_success_margin"
+      ],
+      "safety_event_details": [
+        {
+          "event_type": "low_success_margin",
+          "severity": "warning",
+          "metric": "success_margin",
+          "value": 0.14834825992584227,
+          "threshold": 0.3,
+          "message": "segment success margin is below warning threshold"
+        }
+      ],
+      "first_second_stability": {
+        "num_steps": 50,
+        "min_base_height": 0.5728684663772583,
+        "mean_base_height": 0.6099497079849243,
+        "max_base_height": 0.6451001167297363,
+        "max_abs_roll": 0.15883666276931763,
+        "max_abs_pitch": 0.611122727394104,
+        "max_qvel_norm": 17.859214782714844,
+        "mean_qvel_norm": 6.55494499206543,
+        "max_root_velocity_norm": 1.4739500284194946,
+        "mean_root_velocity_norm": 0.7277929186820984,
+        "left_foot_contact_ratio": 0.8,
+        "right_foot_contact_ratio": 0.7,
+        "both_feet_contact_ratio": 0.5,
+        "no_foot_contact_ratio": 0.0
+      }
+    },
+    "failure_reason": null
+  }
+}

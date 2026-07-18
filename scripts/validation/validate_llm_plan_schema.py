@@ -7,7 +7,7 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
-from task_plan.llm_planner.plan_schema import assert_valid, validate_llm_plan
+from task_plan.plan_schema import assert_valid, validate_llm_plan
 
 
 VALID_PLAN = {

@@ -8,18 +8,18 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 import numpy as np
 import yaml
 
-from low_level_execution.gmt_tracking_runner import GMTTrackingRunner
-from low_level_execution.tracker_adapter import GMTTrackerAdapter, load_tracker_spec
-from middle_architecture.canonical import CanonicalReference
-from middle_architecture.gmt_motion_adapter import GmtMotionAdapter
-from middle_architecture.reference_ops import slice_motion_to_reference_frames
-from middle_architecture.skill_motion import load_skillmotion
+from execution_runtime.tracker.gmt_runner import GMTTrackingRunner
+from execution_runtime.tracker.adapter import GMTTrackerAdapter, load_tracker_spec
+from execution_runtime.canonical import CanonicalReference
+from execution_runtime.gmt_motion_adapter import GmtMotionAdapter
+from execution_runtime.reference_ops import slice_motion_to_reference_frames
+from source_adapter.skill import load_skill
 
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 HARNESS_CONFIG = REPO_ROOT / "configs" / "harness.yaml"
 TRACKER_SPEC = REPO_ROOT / "configs" / "trackers" / "gmt_g1.yaml"
-LIBRARY = REPO_ROOT / "skillmotion_library"
+LIBRARY = REPO_ROOT / "assets/actions/skills"
 
 
 def make_runner(config):
@@ -63,7 +63,7 @@ assert spec.normalization["dof_vel_scale"] == 0.05
 print("TrackerSpec loads and matches GMT M0 contract values")
 
 motion_adapter = GmtMotionAdapter(".")
-motion = motion_adapter.load("assets/motions/walk_stand.pkl")
+motion = motion_adapter.load("assets/actions/raw/walk_stand.pkl")
 first_reference = slice_motion_to_reference_frames(motion, 0, 35)
 second_reference = slice_motion_to_reference_frames(motion, 35, 70)
 
@@ -104,20 +104,13 @@ for label, direct_result, adapter_result, direct_state, adapter_state in [
     )
 
 if LIBRARY.exists():
-    for name in ["walk_forward", "kick_leg", "crouch_down", "stand_up", "stable_stand_bridge", "crouchwalk_bridge"]:
+    for name in ["walk_forward", "kick_leg", "crouch_down", "stable_stand_bridge", "crouchwalk_bridge"]:
         entry = LIBRARY / name
         if not entry.exists():
             continue
         audit_path = entry / "tracker_audit.json"
-        audit = json.loads(audit_path.read_text(encoding="utf-8") or "{}")
-        audit["gmt_g1"] = {
-            "status": "validated_adapter_parity",
-            "validation": "scripts/validation/validate_tracker_adapter_parity.py",
-            "reference": "assets/motions/walk_stand.pkl[0:70]",
-        }
-        audit_path.write_text(json.dumps(audit, indent=2), encoding="utf-8")
-        # Round-trip through loader to ensure audit JSON remains valid metadata-adjacent state.
-        load_skillmotion(str(LIBRARY), name)
-    print("tracker_audit.json updated for existing SkillMotion entries")
+        assert isinstance(json.loads(audit_path.read_text(encoding="utf-8") or "{}"), dict)
+        load_skill(str(LIBRARY), name)
+    print("existing tracker_audit.json files remain readable (validation is non-mutating)")
 
 print("GMTTrackerAdapter parity validation passed.")

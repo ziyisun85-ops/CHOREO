@@ -11,39 +11,51 @@ if str(REPO_ROOT) not in sys.path:
 
 import yaml
 
-from middle_architecture.validation_gate.approval_record import ApprovalRecord
-from middle_architecture.validation_gate.registry_writer import ApprovedSkillRegistrar
+from source_adapter.validation_gate.approval_record import ApprovalRecord
+from source_adapter.validation_gate.registry_writer import ApprovedSkillRegistrar
+from source_adapter.skill import load_skill, save_skill
+from task_plan.skill_registry import SkillRegistry
 
 
 def main() -> None:
-    source = REPO_ROOT / "skillmotion_library" / "stable_stand_bridge"
+    registry = SkillRegistry.from_yaml(REPO_ROOT / "configs" / "skills.yaml")
+    stand_asset_id = registry.get("stable_stand_bridge").asset_id
+    assert stand_asset_id
     with tempfile.TemporaryDirectory() as tmp:
         root = Path(tmp)
-        candidate = root / "pending" / "generated_stand_test"
-        shutil.copytree(source, candidate)
+        motion = load_skill(str(REPO_ROOT / "assets/actions/skills"), stand_asset_id)
+        motion.name = "generated_stand_test"
+        motion.action_id = "generated_stand_test"
+        motion.asset_id = None
+        candidate = save_skill(motion, str(root / "pending"))
+        report = root / "approval_record.json"
+        report.write_text("{}", encoding="utf-8")
         registrar = ApprovedSkillRegistrar(
             approved_root=root / "approved",
-            callable_config=root / "generated_callable_skills.yaml",
-            planner_config=root / "generated_planner_skills.yaml",
+            callable_config=root / "skills.yaml",
+            planner_config=root / "skills.yaml",
         )
         record = ApprovalRecord(
             skill_id="generated_stand_test",
             candidate_path=str(candidate),
             checks={"schema": "pass", "features": "pass", "stand_skill_stand": "pass"},
             approved=True,
+            report_path=str(report),
+            details={"action_id": "generated_stand_test", "asset_id": candidate.name},
         )
         token = registrar.register(record, planner_visible=True)
-        assert (root / "approved" / "generated_stand_test" / "metadata.yaml").exists()
-        callable_doc = yaml.safe_load((root / "generated_callable_skills.yaml").read_text(encoding="utf-8"))
-        planner_doc = yaml.safe_load((root / "generated_planner_skills.yaml").read_text(encoding="utf-8"))
-        assert "generated_stand_test" in callable_doc["skills"]
-        assert "generated_stand_test" in planner_doc["skills"]
-        assert "skillmotion_library" not in str(root / "approved")
+        approved = root / "approved" / candidate.name
+        assert (approved / "metadata.yaml").exists()
+        assert (approved / "validation_report.json").exists()
+        registry_doc = yaml.safe_load((root / "skills.yaml").read_text(encoding="utf-8"))
+        assert registry_doc["skills"]["generated_stand_test"]["role"]["planner_visible"] is True
+        assert registry_doc["skills"]["generated_stand_test"]["sources"][0]["source_type"] == "skill"
+        assert registry_doc["skills"]["generated_stand_test"]["sources"][0]["asset_id"] == candidate.name
+        assert "assets/actions/skills" not in str(root / "approved")
 
         registrar.rollback(token)
-        assert not (root / "approved" / "generated_stand_test").exists()
-        assert not (root / "generated_callable_skills.yaml").exists()
-        assert not (root / "generated_planner_skills.yaml").exists()
+        assert not approved.exists()
+        assert not (root / "skills.yaml").exists()
     print("Auto-register validation passed.")
 
 

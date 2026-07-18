@@ -1,0 +1,92 @@
+{
+  "gmt_g1": {
+    "status": "runtime_valid",
+    "source": "batch_track_skillmotion",
+    "runtime_metrics": {
+      "clip_completion_status": "completed",
+      "rollout_duration_s": 3.74,
+      "tracking_error_mean": 0.2462504804134369,
+      "tracking_error_max": 0.5922713279724121,
+      "root_height_deviation": 0.08089828491210938,
+      "max_roll": 2.0823285579681396,
+      "max_pitch": 0.8152626156806946,
+      "root_linear_velocity": {
+        "mean": 0.6974853873252869,
+        "max": 2.4205093383789062
+      },
+      "foot_slip": {
+        "total": 0.521852045385458,
+        "max_step": 0.04646240547299385,
+        "mean_step": 0.0027906526491200965
+      },
+      "joint_limit_violations": 0,
+      "fell": false,
+      "termination_reason": null,
+      "safety_trigger_status": "triggered",
+      "safety_triggers": [
+        "low_success_margin",
+        "tilt_exceeded",
+        "tracking_error_high",
+        "tracking_error_exceeded"
+      ],
+      "safety_trigger_errors": [],
+      "safety_trigger_warnings": [
+        "low_success_margin",
+        "tilt_exceeded",
+        "tracking_error_high",
+        "tracking_error_exceeded"
+      ],
+      "safety_event_details": [
+        {
+          "event_type": "low_success_margin",
+          "severity": "warning",
+          "metric": "success_margin",
+          "value": 0.015154215693473805,
+          "threshold": 0.3,
+          "message": "segment success margin is below warning threshold"
+        },
+        {
+          "event_type": "tilt_exceeded",
+          "severity": "warning",
+          "metric": "max_abs_roll_pitch",
+          "value": 2.0823285579681396,
+          "threshold": 1.0,
+          "message": "segment tilt exceeded monitor threshold"
+        },
+        {
+          "event_type": "tracking_error_high",
+          "severity": "warning",
+          "metric": "maje",
+          "value": 0.2462504804134369,
+          "threshold": 0.2,
+          "message": "mean absolute joint error exceeded monitor threshold"
+        },
+        {
+          "event_type": "tracking_error_exceeded",
+          "severity": "warning",
+          "metric": "maje",
+          "value": 0.2462504804134369,
+          "threshold": 0.2,
+          "message": "tracking error exceeded monitor threshold"
+        }
+      ],
+      "first_second_stability": {
+        "num_steps": 50,
+        "min_base_height": 0.7523542046546936,
+        "mean_base_height": 0.765617311000824,
+        "max_base_height": 0.7768505811691284,
+        "max_abs_roll": 0.10434500873088837,
+        "max_abs_pitch": 0.05736327916383743,
+        "max_qvel_norm": 5.330496311187744,
+        "mean_qvel_norm": 3.3417632579803467,
+        "max_root_velocity_norm": 0.5376669764518738,
+        "mean_root_velocity_norm": 0.3318943381309509,
+        "left_foot_contact_ratio": 0.9,
+        "right_foot_contact_ratio": 0.3,
+        "both_feet_contact_ratio": 0.22,
+        "no_foot_contact_ratio": 0.02
+      }
+    },
+    "failure_reason": null
+  }
+}

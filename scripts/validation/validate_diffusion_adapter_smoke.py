@@ -9,15 +9,19 @@ Tests the adapter contract honestly:
   5. load_raw_motion handles the MDM results.npy dict and a plain ndarray.
   6. unsupported retarget profiles still raise DiffusionRetargetingNotImplemented.
   7. export_raw writes raw joints + a 'blocked' status and writes NOTHING into
-     skillmotion_library/. Supported SkillMotion conversion is covered by
+     assets/actions/skills/. Supported Skill conversion is covered by
      validate_diffusion_retarget_upper_body.py.
 
 A tiny synthetic MDM-style results.npy is created in a scratch dir purely to
 exercise ingestion; it is never claimed to be real diffusion output and never
-becomes a SkillMotion.
+becomes a Skill. The one real-wave full-body check prefers the shared
+`external/.../generated/results.npy` sample only when its embedded prompt still
+matches the wave prompt; otherwise it regenerates a local wave sample in the
+scratch area when the isolated MDM env is available.
 """
 import copy
 import shutil
+import subprocess
 import sys
 import tempfile
 from pathlib import Path
@@ -29,11 +33,11 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
-from middle_architecture.source_adapters.diffusion_formats import (
+from source_adapter.diffusion.diffusion_formats import (
     DiffusionMotionFormatDetector,
     DiffusionMotionType,
 )
-from middle_architecture.source_adapters.diffusion_motion import (
+from source_adapter.diffusion.diffusion_motion import (
     DiffusionMotionAdapter,
     DiffusionRetargetingNotImplemented,
     DiffusionSourceConfig,
@@ -42,13 +46,54 @@ from middle_architecture.source_adapters.diffusion_motion import (
 CONFIG_PATH = REPO_ROOT / "configs" / "sources" / "diffusion_mdm.yaml"
 EXAMPLE_CONFIGS = [
     REPO_ROOT / "configs" / "sources" / "diffusion_mdm_wave_real.yaml",
+    REPO_ROOT / "configs" / "sources" / "diffusion_full_body_crouch_subclip_gmr.yaml",
+    REPO_ROOT / "configs" / "sources" / "diffusion_full_body_kick_subclip_gmr.yaml",
     REPO_ROOT / "configs" / "sources" / "diffusion_humanml3d_fixture.yaml",
     REPO_ROOT / "configs" / "sources" / "diffusion_robot_qpos_example.yaml",
     REPO_ROOT / "configs" / "sources" / "diffusion_unsupported_full_body.yaml",
     REPO_ROOT / "configs" / "sources" / "diffusion_unknown_format_example.yaml",
 ]
 SCRATCH = REPO_ROOT / "outputs" / "diffusion_smoke"
-LIBRARY = REPO_ROOT / "skillmotion_library"
+LIBRARY = REPO_ROOT / "assets/actions/skills"
+REAL_MDM_RESULTS = (
+    REPO_ROOT
+    / "external"
+    / "motion_sources"
+    / "diffusion_models"
+    / "mdm"
+    / "generated"
+    / "results.npy"
+)
+MDM_PYTHON = (
+    REPO_ROOT
+    / "external"
+    / "motion_sources"
+    / "diffusion_models"
+    / "mdm"
+    / "venv"
+    / "Scripts"
+    / "python.exe"
+)
+MDM_SCRIPT = REPO_ROOT / "scripts" / "diffusion" / "generate_mdm_motion.py"
+MDM_REPO = (
+    REPO_ROOT
+    / "external"
+    / "motion_sources"
+    / "diffusion_models"
+    / "mdm"
+    / "repo"
+)
+MDM_CHECKPOINT = (
+    REPO_ROOT
+    / "external"
+    / "motion_sources"
+    / "diffusion_models"
+    / "mdm"
+    / "checkpoints"
+    / "humanml_enc_512_50steps"
+    / "model000750000.pt"
+)
+WAVE_PROMPT = "a person stands still and waves their right hand"
 
 
 def expect_value_error(build, must_mention):
@@ -60,6 +105,59 @@ def expect_value_error(build, must_mention):
             assert token in msg, f"ValueError must mention {token!r}: {msg}"
         return
     raise AssertionError(f"expected ValueError mentioning {must_mention}")
+
+
+def _results_prompt(path: Path) -> str:
+    try:
+        payload = np.load(path, allow_pickle=True)
+        payload = payload.item() if hasattr(payload, "item") else payload
+        text = payload.get("text") if isinstance(payload, dict) else None
+    except Exception:
+        return ""
+    if isinstance(text, np.ndarray):
+        text = text.tolist()
+    if isinstance(text, (list, tuple)):
+        return str(text[0] if text else "")
+    return str(text or "")
+
+
+def _ensure_real_wave_sample(scratch_root: Path) -> Path:
+    if REAL_MDM_RESULTS.exists() and _results_prompt(REAL_MDM_RESULTS).strip() == WAVE_PROMPT:
+        return REAL_MDM_RESULTS
+
+    if all(path.exists() for path in (MDM_PYTHON, MDM_SCRIPT, MDM_REPO, MDM_CHECKPOINT)):
+        out_path = scratch_root / "real_wave_results.npy"
+        completed = subprocess.run(
+            [
+                str(MDM_PYTHON),
+                str(MDM_SCRIPT),
+                "--text",
+                WAVE_PROMPT,
+                "--motion-length",
+                "4.0",
+                "--seed",
+                "10",
+                "--out",
+                str(out_path),
+            ],
+            cwd=str(REPO_ROOT),
+            capture_output=True,
+            text=True,
+            timeout=600.0,
+        )
+        assert completed.returncode == 0, {
+            "cmd": completed.args,
+            "stdout_tail": (completed.stdout or "")[-2000:],
+            "stderr_tail": (completed.stderr or "")[-2000:],
+        }
+        assert out_path.exists(), out_path
+        assert _results_prompt(out_path).strip() == WAVE_PROMPT, _results_prompt(out_path)
+        return out_path
+
+    raise AssertionError(
+        "real wave MDM sample missing or overwritten, and isolated MDM assets are not "
+        "available to regenerate it"
+    )
 
 
 def main() -> int:
@@ -81,6 +179,11 @@ def main() -> int:
     assert robot_example.output_representation == "robot_qpos"
     assert robot_example.skeleton == ""
     assert robot_example.joint_order == "gmt_g1_23"
+    crouch_subclip = DiffusionSourceConfig.from_yaml(
+        str(REPO_ROOT / "configs" / "sources" / "diffusion_full_body_crouch_subclip_gmr.yaml")
+    )
+    assert crouch_subclip.start_frame == 20
+    assert crouch_subclip.end_frame == 60
     print("config parse OK")
 
     # 2. invalid configs raise ValueError naming file + key
@@ -105,6 +208,18 @@ def main() -> int:
         bad.write_text(yaml.safe_dump(broken), encoding="utf-8")
         expect_value_error(lambda: DiffusionSourceConfig.from_yaml(str(bad)),
                            ["bad.yaml", "prompt"])
+
+        broken = copy.deepcopy(base)
+        broken["retargeting"] = {
+            "retarget_profile": "full_body_humanml3d_gmr_v1",
+            "base_pose_skill": "stable_stand_bridge",
+            "output_fps": 30.0,
+            "start_frame": 60,
+            "end_frame": 20,
+        }
+        bad.write_text(yaml.safe_dump(broken), encoding="utf-8")
+        expect_value_error(lambda: DiffusionSourceConfig.from_yaml(str(bad)),
+                           ["bad.yaml", "retargeting.end_frame"])
     print("invalid config rejection OK")
 
     adapter = DiffusionMotionAdapter(config)
@@ -190,7 +305,9 @@ def main() -> int:
         status_dir=str(robot_status_dir),
     )
     assert robot_status["status"] == "converted", robot_status
-    robot_entry = robot_library / config.skill_name
+    robot_entry = Path(robot_status["output_skill"])
+    assert robot_entry.parent == robot_library
+    assert robot_entry.name.startswith("sm_")
     assert (robot_entry / "metadata.yaml").exists()
     assert (robot_entry / "qpos.npy").exists()
     assert (robot_entry / "qvel.npy").exists()
@@ -204,7 +321,7 @@ def main() -> int:
     assert unknown.missing_fields
     blocked_status = adapter.convert_file(str(unknown_path), status_dir=str(SCRATCH / "statuses"))
     assert blocked_status["status"] == "blocked_unknown_format"
-    assert blocked_status["output_skillmotion"] is None
+    assert blocked_status["output_skill"] is None
     assert (SCRATCH / "statuses" / f"{config.skill_name}_conversion_status.json").exists()
     print("format detection + canonical parsing OK")
 
@@ -237,18 +354,80 @@ def main() -> int:
             assert "full_body_v1" in str(exc)
     print("unsupported retarget profile correctly blocked OK")
 
-    # 7. export_raw writes raw + status, never a SkillMotion
+    # 6b. file-based full-body diffusion path should surface the GMR bridge block
+    full_body_cfg = DiffusionSourceConfig.from_yaml(
+        str(REPO_ROOT / "configs" / "sources" / "diffusion_unsupported_full_body.yaml")
+    )
+    full_body_adapter = DiffusionMotionAdapter(full_body_cfg)
+    full_body_status = full_body_adapter.convert_file(
+        str(mdm_path),
+        status_dir=str(SCRATCH / "full_body_status"),
+    )
+    assert full_body_status["status"] == "blocked_retarget_not_implemented", full_body_status
+    assert full_body_status["reason"] == "retarget_profile_not_supported", full_body_status
+    assert full_body_status["diagnostics"]["requested_retarget_profile"] == "full_body_dance_v1"
+    assert (
+        full_body_status["diagnostics"]["supported_full_body_profiles"]
+        == ["full_body_humanml3d_gmr_v1"]
+    )
+    print("unsupported full-body diffusion profile still blocked honestly OK")
+
+    # 6c. real MDM HumanML3D wave can take the GMR full-body path when a
+    # dedicated bridge profile is requested.
+    real_mdm_path = _ensure_real_wave_sample(SCRATCH)
+    assert real_mdm_path.exists(), real_mdm_path
+    supported = copy.deepcopy(base)
+    supported["source_name"] = "diffusion_full_body_wave_gmr"
+    supported["output"]["skill_name"] = "diffusion_full_body_wave_gmr"
+    supported["output"]["skill_export_path"] = "assets/actions/skills/diffusion_full_body_wave_gmr"
+    supported["role"]["skill_type"] = "full_body"
+    supported["retargeting"] = {
+        "retarget_profile": "full_body_humanml3d_gmr_v1",
+        "base_pose_skill": "stable_stand_bridge",
+        "base_library_root": "assets/actions/skills",
+        "active_side": "full_body",
+        "controlled_joints": [],
+        "output_fps": 30.0,
+    }
+    with tempfile.TemporaryDirectory() as tmp:
+        supported_path = Path(tmp) / "supported_full_body.yaml"
+        supported_path.write_text(
+            yaml.safe_dump(supported, sort_keys=False), encoding="utf-8"
+        )
+        supported_adapter = DiffusionMotionAdapter(
+            DiffusionSourceConfig.from_yaml(str(supported_path))
+        )
+        supported_library = SCRATCH / "full_body_wave_gmr_library"
+        supported_status_dir = SCRATCH / "full_body_wave_gmr_status"
+        supported_status = supported_adapter.convert_file(
+            str(real_mdm_path),
+            library_root=str(supported_library),
+            status_dir=str(supported_status_dir),
+        )
+        assert supported_status["status"] == "converted", supported_status
+        assert supported_status["conversion_path"] == "gmr_full_body_retarget"
+        assert supported_status["retarget_profile"] == "full_body_humanml3d_gmr_v1"
+        assert supported_status["output_skill"] is not None
+        assert supported_status["reason"] == "gmr_retarget_ok"
+        assert supported_status["diagnostics"]["tracker_audit"]["status"] == "tracked"
+        supported_entry = Path(supported_status["output_skill"])
+        assert supported_entry.parent == supported_library
+        assert supported_entry.name.startswith("sm_")
+        assert supported_entry.exists()
+    print("full-body diffusion GMR path now clears tracker audit on the wave sample OK")
+
+    # 7. export_raw writes raw + status, never a Skill
     lib_before = set(p.name for p in LIBRARY.iterdir()) if LIBRARY.exists() else set()
     status = adapter.export_raw(raw, out_dir=str(SCRATCH / "generated"))
-    assert status["skillmotion_export"] == "blocked"
+    assert status["skill_export"] == "blocked"
     assert status["frames"] == frames and status["njoints"] == njoints
     raw_joints = Path(status["raw_joints_path"])
     assert raw_joints.exists() and raw_joints.suffix == ".npy"
     assert (SCRATCH / "generated" / f"{config.skill_name}_status.json").exists()
     lib_after = set(p.name for p in LIBRARY.iterdir()) if LIBRARY.exists() else set()
-    assert lib_before == lib_after, "export_raw must NOT create a skillmotion_library entry"
+    assert lib_before == lib_after, "export_raw must NOT create a assets/actions/skills entry"
     assert not (LIBRARY / f"diffusion_{config.skill_name}").exists()
-    print("export_raw OK (raw + status written; no SkillMotion created)")
+    print("export_raw OK (raw + status written; no Skill created)")
 
     assert adapter.conversion_supported is True
     assert "upper_body_wave_v1" in adapter.supported_retarget_profiles

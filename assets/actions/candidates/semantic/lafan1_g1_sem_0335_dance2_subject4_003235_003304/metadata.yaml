@@ -1,0 +1,250 @@
+schema_version: 1
+identity:
+  name: lafan1_g1_sem_0335_dance2_subject4_003235_003304
+  robot: g1
+  fps: 30.0
+  num_frames: 69
+  dof: 23
+  asset_id: sm_b33ba664d0d7
+  action_id: null
+source:
+  type: qpos_clip
+  original_asset: external\motion_sources\datasets\lafan1_retargeting_lvhaidong\g1\dance2_subject4.csv
+  adapter: Lafan1CsvClipAdapter
+  metadata:
+    source_dataset: lvhaidong/LAFAN1_Retargeting_Dataset
+    source_url: https://huggingface.co/datasets/lvhaidong/LAFAN1_Retargeting_Dataset
+    raw_skeleton: lafan1_retargeted_unitree_g1_29dof
+    csv_shape:
+    - 69
+    - 36
+    csv_fps: 30.0
+    csv_joint_order:
+    - left_hip_pitch_joint
+    - left_hip_roll_joint
+    - left_hip_yaw_joint
+    - left_knee_joint
+    - left_ankle_pitch_joint
+    - left_ankle_roll_joint
+    - right_hip_pitch_joint
+    - right_hip_roll_joint
+    - right_hip_yaw_joint
+    - right_knee_joint
+    - right_ankle_pitch_joint
+    - right_ankle_roll_joint
+    - waist_yaw_joint
+    - waist_roll_joint
+    - waist_pitch_joint
+    - left_shoulder_pitch_joint
+    - left_shoulder_roll_joint
+    - left_shoulder_yaw_joint
+    - left_elbow_joint
+    - left_wrist_roll_joint
+    - left_wrist_pitch_joint
+    - left_wrist_yaw_joint
+    - right_shoulder_pitch_joint
+    - right_shoulder_roll_joint
+    - right_shoulder_yaw_joint
+    - right_elbow_joint
+    - right_wrist_roll_joint
+    - right_wrist_pitch_joint
+    - right_wrist_yaw_joint
+    gmt_joint_order:
+    - left_hip_pitch_joint
+    - left_hip_roll_joint
+    - left_hip_yaw_joint
+    - left_knee_joint
+    - left_ankle_pitch_joint
+    - left_ankle_roll_joint
+    - right_hip_pitch_joint
+    - right_hip_roll_joint
+    - right_hip_yaw_joint
+    - right_knee_joint
+    - right_ankle_pitch_joint
+    - right_ankle_roll_joint
+    - waist_yaw_joint
+    - waist_roll_joint
+    - waist_pitch_joint
+    - left_shoulder_pitch_joint
+    - left_shoulder_roll_joint
+    - left_shoulder_yaw_joint
+    - left_elbow_joint
+    - right_shoulder_pitch_joint
+    - right_shoulder_roll_joint
+    - right_shoulder_yaw_joint
+    - right_elbow_joint
+    dropped_joints:
+    - left_wrist_roll_joint
+    - left_wrist_pitch_joint
+    - left_wrist_yaw_joint
+    - right_wrist_roll_joint
+    - right_wrist_pitch_joint
+    - right_wrist_yaw_joint
+    segment_source: semantic_stability_contact_changepoint_v1
+    source_frame_start: 3235
+    source_frame_end: 3304
+    source_window_frames: 69
+    license_note: Dataset card states LAFAN1 source is CC BY-NC-ND 4.0; review before
+      redistribution.
+    provenance_status: known
+role:
+  skill_type: full_body
+  recovery_tag: normal
+  target_safe_state: null
+boundaries:
+  default_start_frame: 0
+  default_end_frame: null
+  entry_window_start: 0
+  entry_window_end: 10
+  exit_window_start: 59
+  exit_window_end: 69
+  entry_window_low_confidence: true
+  exit_window_low_confidence: true
+semantics:
+  description: Semantic variable-length LAFAN1 G1 segment (hint=dance) from dance2_subject4.csv
+    frames [3235, 3304).
+  source_motion_file: external\motion_sources\datasets\lafan1_retargeting_lvhaidong\g1\dance2_subject4.csv
+  source_format: lafan1_g1_csv_36
+  conversion_scope: drop_wrist_dofs_to_gmt_g1_23
+  feature_extraction:
+    config:
+      foot_body_indices:
+      - 6
+      - 14
+      foot_height_margin: 0.05
+      foot_vertical_velocity_threshold: 0.3
+      stable_root_velocity_threshold: 0.25
+      stable_dof_velocity_threshold: 0.9
+      min_stable_window_frames: 5
+      fallback_window_frames: 10
+    contact_columns:
+    - left
+    - right
+    contact_body_indices:
+    - 6
+    - 14
+    entry_window_low_confidence: true
+    exit_window_low_confidence: true
+  segmentation:
+    method: stability_contact_changepoint_v1
+    source_clip: external\motion_sources\datasets\lafan1_retargeting_lvhaidong\g1\dance2_subject4.csv
+    source_frame_start: 3235
+    source_frame_end: 3304
+    duration_sec: 2.3
+    boundary_quality: 0.4709
+    start_stability_score: 0.368
+    end_stability_score: 0.3081
+    transition_suitability_score: 0.464
+    tracker_risk_score: 0.3428
+    semantic_hint: dance
+    semantic_confidence: 0.6
+    planner_candidate: false
+    material_only: true
+    source_label_hint: dance
+    heuristic_note: Heuristic stability/contact/velocity/pose-change/heading-change
+      segmentation. Not a language-level semantic parse. LAFAN1 CSV has no foot-contact
+      ground truth; contact confidence is low.
+  semantic_source: existing_metadata
+  semantic_review_status: needs_annotation
+  planner_eligible: false
+  transition_status: unverified
+tracking:
+  primary_tracker: gmt_g1
+  tracker_spec: configs/trackers/gmt_g1.yaml
+  playability: {}
+recovery:
+  enabled: false
+  recommended_reentry_skill: null
+  notes: ''
+trajectory:
+  root_quat_order: xyzw
+  dof_order: gmt_g1_23
+  units: meters_radians
+  qpos_shape:
+  - 69
+  - 30
+  qvel_shape:
+  - 69
+  - 29
+  local_body_pos_shape: null
+arrays:
+  qpos: qpos.npy
+  qvel: qvel.npy
+  features: features.npz
+  tracker_audit: tracker_audit.json
+segmentation:
+  method: stability_contact_changepoint_v1
+  source_clip: external\motion_sources\datasets\lafan1_retargeting_lvhaidong\g1\dance2_subject4.csv
+  source_frame_start: 3235
+  source_frame_end: 3304
+  duration_sec: 2.3
+  boundary_quality: 0.4709
+  start_stability_score: 0.368
+  end_stability_score: 0.3081
+  transition_suitability_score: 0.464
+  tracker_risk_score: 0.3428
+  semantic_hint: dance
+  semantic_confidence: 0.6
+  planner_candidate: false
+  material_only: true
+  source_label_hint: dance
+  heuristic_note: Heuristic stability/contact/velocity/pose-change/heading-change
+    segmentation. Not a language-level semantic parse. LAFAN1 CSV has no foot-contact
+    ground truth; contact confidence is low.
+motion_profile:
+  schema_version: motion_profile_v1
+  extractor_version: motion_profile_extractor_v1
+  threshold_config_version: g1_motion_profile_thresholds_v1
+  frame_count: 69
+  fps: 30.0
+  duration_s: 2.2666666666666666
+  root_displacement_xy_m:
+  - 0.20413196086883545
+  - 0.01958800107240677
+  mean_planar_speed_mps: 0.1654617190361023
+  mean_forward_speed_mps: 0.07617858052253723
+  entry_root_velocity_world_mps:
+  - 0.10139046609401703
+  - -0.007775052450597286
+  - -0.02143670618534088
+  exit_root_velocity_world_mps:
+  - -0.009964867495000362
+  - 0.06452462822198868
+  - 0.004856153391301632
+  entry_root_velocity_heading_frame_mps:
+  - 0.10180792957544327
+  - -0.00042870864854194224
+  - -0.02143670618534088
+  exit_root_velocity_heading_frame_mps:
+  - 0.014321004040539265
+  - 0.06380315124988556
+  - 0.004856153391301632
+  yaw_delta_rad: 0.49062857031822205
+  yaw_delta_deg: 28.110946387771655
+  root_height_min_m: 0.7500240206718445
+  root_height_max_m: 0.7946869730949402
+  root_height_mean_m: 0.775363028049469
+  entry_root_height_m: 0.7841618061065674
+  exit_root_height_m: 0.7774755954742432
+  entry_contact_mode: unknown
+  exit_contact_mode: unknown
+  entry_support_foot: unknown
+  exit_support_foot: unknown
+  first_swing_foot: null
+  contact_inference_source: features.left_right_foot_contact
+  contact_inference_confidence: 0.0
+  contact_inference_reason: entry=contact_confidence_below_threshold; exit=contact_confidence_below_threshold
+  start_mode: upright
+  end_mode: upright
+  start_mode_reason: root_height_and_tilt_within_upright_thresholds
+  end_mode_reason: root_height_and_tilt_within_upright_thresholds
+quality:
+  runtime_valid: true
+  tracking_error_mean: 0.09958840161561966
+  tracking_error_max: 0.14251726865768433
+  foot_slip_score: 0.2748585923918654
+  safety_status: clear
+  completion_status: completed
+  runtime_duration_s: 2.2800000000000002
+  fell: false
+  failure_reason: null

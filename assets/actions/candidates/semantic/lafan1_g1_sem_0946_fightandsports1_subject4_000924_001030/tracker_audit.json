@@ -1,0 +1,62 @@
+{
+  "gmt_g1": {
+    "status": "runtime_valid",
+    "source": "batch_track_skillmotion",
+    "runtime_metrics": {
+      "clip_completion_status": "completed",
+      "rollout_duration_s": 3.5,
+      "tracking_error_mean": 0.12951809167861938,
+      "tracking_error_max": 0.31958603858947754,
+      "root_height_deviation": 0.02232605591416359,
+      "max_roll": 1.0312660932540894,
+      "max_pitch": 0.67840576171875,
+      "root_linear_velocity": {
+        "mean": 0.5970141887664795,
+        "max": 1.2103382349014282
+      },
+      "foot_slip": {
+        "total": 0.5409216448988445,
+        "max_step": 0.04250045865774155,
+        "mean_step": 0.0030909808279933975
+      },
+      "joint_limit_violations": 0,
+      "fell": false,
+      "termination_reason": null,
+      "safety_trigger_status": "triggered",
+      "safety_triggers": [
+        "tilt_exceeded"
+      ],
+      "safety_trigger_errors": [],
+      "safety_trigger_warnings": [
+        "tilt_exceeded"
+      ],
+      "safety_event_details": [
+        {
+          "event_type": "tilt_exceeded",
+          "severity": "warning",
+          "metric": "max_abs_roll_pitch",
+          "value": 1.0312660932540894,
+          "threshold": 1.0,
+          "message": "segment tilt exceeded monitor threshold"
+        }
+      ],
+      "first_second_stability": {
+        "num_steps": 50,
+        "min_base_height": 0.707679033279419,
+        "mean_base_height": 0.7399153709411621,
+        "max_base_height": 0.7750840783119202,
+        "max_abs_roll": 0.045957084745168686,
+        "max_abs_pitch": 0.1549256592988968,
+        "max_qvel_norm": 6.733068943023682,
+        "mean_qvel_norm": 4.87192440032959,
+        "max_root_velocity_norm": 0.916029691696167,
+        "mean_root_velocity_norm": 0.5489059686660767,
+        "left_foot_contact_ratio": 0.48,
+        "right_foot_contact_ratio": 0.98,
+        "both_feet_contact_ratio": 0.48,
+        "no_foot_contact_ratio": 0.02
+      }
+    },
+    "failure_reason": null
+  }
+}

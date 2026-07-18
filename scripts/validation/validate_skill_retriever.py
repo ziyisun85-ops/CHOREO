@@ -1,4 +1,4 @@
-"""Validate exact, alias, semantic, and missing SkillMotion retrieval."""
+"""Validate exact, alias, semantic, and missing Skill retrieval."""
 import sys
 from pathlib import Path
 
@@ -7,8 +7,8 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
-from task_plan.llm_planner.planner_interface import LLMSkillStep
-from task_plan.llm_planner.skill_retriever import SkillRetriever
+from task_plan.planner_interface import LLMSkillStep
+from task_plan.skill_retriever import SkillRetriever
 
 
 def _step(intent, canonical):
@@ -26,9 +26,10 @@ def _step(intent, canonical):
 
 def main() -> None:
     retriever = SkillRetriever(
-        planner_skills_config=REPO_ROOT / "configs" / "final_planner_skills.yaml",
-        library_root=REPO_ROOT / "skillmotion_library",
+        library_root=REPO_ROOT / "assets/actions/skills",
     )
+    assert "rl_walk_backward" not in retriever.entries
+    assert "rl_stabilize_stand" not in retriever.entries
 
     exact = retriever.resolve(_step("walk forward", "walk_forward"))
     assert exact.status == "available"
@@ -38,7 +39,8 @@ def main() -> None:
     alias = retriever.resolve(_step("stand ready", "stand_ready"))
     assert alias.status == "available"
     assert alias.match_stage in {"exact", "alias"}
-    assert alias.library_entry == "stable_stand_bridge"
+    assert alias.action_id == "stand_ready"
+    assert alias.asset_id is None, "Planner retrieval must not select an asset_id"
 
     semantic = retriever.resolve(_step("perform a dance", "expressive_dance_phrase"))
     assert semantic.status == "available"

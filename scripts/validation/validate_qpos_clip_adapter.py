@@ -1,4 +1,4 @@
-"""Validate qpos clip to SkillMotion conversion fidelity."""
+"""Validate qpos clip to Skill conversion fidelity."""
 import filecmp
 import shutil
 import subprocess
@@ -10,15 +10,15 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 import numpy as np
 
-from middle_architecture.gmt_motion_adapter import GmtMotionAdapter
-from middle_architecture.skill_motion import load_skillmotion
-from middle_architecture.source_adapters.qpos_clip import qvel_from_gmt_motion
+from execution_runtime.gmt_motion_adapter import GmtMotionAdapter
+from source_adapter.skill import load_skill
+from source_adapter.qpos.qpos_clip import load_qpos_source_specs, qvel_from_gmt_motion
 from task_plan.skill_registry import SkillRegistry
 
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 SKILLS = REPO_ROOT / "configs" / "sources" / "qpos_clip_import.yaml"
-LIBRARY = REPO_ROOT / "skillmotion_library"
+LIBRARY = REPO_ROOT / "assets/actions/skills"
 
 
 def assert_dir_equal(left: Path, right: Path) -> None:
@@ -32,16 +32,19 @@ def assert_dir_equal(left: Path, right: Path) -> None:
         assert_dir_equal(left / name, right / name)
 
 
-registry = SkillRegistry.from_yaml(str(SKILLS))
+source_specs = load_qpos_source_specs(str(SKILLS))
+registry = SkillRegistry.from_yaml(REPO_ROOT / "configs" / "skills.yaml")
 adapter = GmtMotionAdapter(".")
 
-assert LIBRARY.exists(), "skillmotion_library missing; run conversion script first"
-assert registry.skills, "qpos clip import registry is empty"
+assert LIBRARY.exists(), "assets/actions/skills missing; run conversion script first"
+assert source_specs, "qpos clip import config is empty"
 
-for skill_name in sorted(registry.skills.keys()):
-    spec = registry.get(skill_name)
+for skill_name in sorted(source_specs):
+    spec = source_specs[skill_name]
     source_motion = adapter.load(spec.motion_file)
-    converted = load_skillmotion(str(LIBRARY), skill_name)
+    asset_id = registry.get(skill_name).asset_id
+    assert asset_id, skill_name
+    converted = load_skill(str(LIBRARY), asset_id)
 
     assert converted.source.type == "qpos_clip"
     assert converted.source.original_asset == spec.motion_file
@@ -67,7 +70,7 @@ with tempfile.TemporaryDirectory() as tmp:
     out_b = tmp_root / "b"
     cmd = [
         sys.executable,
-        str(REPO_ROOT / "scripts" / "convert_qpos_clips_to_skillmotion.py"),
+        str(REPO_ROOT / "scripts" / "convert_qpos_clips_to_skill.py"),
         "--skills",
         str(SKILLS),
         "--output",

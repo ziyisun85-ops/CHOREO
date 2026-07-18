@@ -1,0 +1,91 @@
+run_id: humaskill_six_experiments_v1
+base_seed: 20260718
+pilot_trials: 3
+formal_trials: 10
+recovery_trials: 12
+
+paths:
+  harness: configs/harness.yaml
+  skills: configs/skills.yaml
+  skill_library: assets/actions/skills
+  output_root: outputs/experiments
+  final_report: docs/experiments/humaskill_experiment_report_zh.md
+  rl_source: configs/sources/rl_rollout_gmt_stand.yaml
+  diffusion_source: configs/sources/diffusion_mdm_wave_real.yaml
+
+runtime:
+  render: false
+  capture_step_trace: true
+  locomotion_duration_s: 3.0
+
+qpos_inputs:
+  - assets/actions/raw/airkick_stand.pkl
+  - assets/actions/raw/basic_walk.pkl
+  - assets/actions/raw/crouchwalk_stand.pkl
+  - assets/actions/raw/dance.pkl
+  - assets/actions/raw/dance_waltz.pkl
+  - assets/actions/raw/kick_walk.pkl
+  - assets/actions/raw/squat.pkl
+  - assets/actions/raw/walk_stand.pkl
+qpos_skill_fallbacks:
+  - sm_d316c367f873
+  - sm_ccc5971f49a5
+
+multi_asset:
+  action_id: walk_forward
+  source_asset_ids:
+    - sm_ed3f5c07573f
+    - sm_d316c367f873
+    - sm_ccc5971f49a5
+    - sm_f70c911901b7
+    - sm_674a0cf656c4
+    - sm_4a3a0b70dc6d
+  priorities: [40, 100, 80, 60, 50, 70]
+  fixed_index: 0
+  initial_states:
+    stand: sm_5108426ae30e
+    walk: sm_ed3f5c07573f
+    run_turn: sm_cf6f40f5526e
+
+sequences:
+  3: [walk_forward, kick_leg, crouch_down]
+  5: [walk_forward, kick_leg, crouch_down, diffusion_wave_right_hand, stable_stand_bridge]
+  9: [walk_forward, kick_leg, crouch_down, diffusion_wave_right_hand, stable_stand_bridge, dance, sem_jump_03, sem_fight_03, sem_run_01]
+
+transition_methods:
+  direct:
+    mode: direct
+  fixed_stand:
+    mode: bridge
+    bridge_skill: stable_stand_bridge
+    retrieval: false
+  interpolation:
+    mode: interpolation
+    num_frames: 24
+    interpolation_mode: hermite
+    hermite_tension: 1.0
+    retrieval: false
+  retrieval:
+    mode: bridge
+    bridge_skill: stable_stand_bridge
+    retrieval: true
+
+perturbations:
+  pose:
+    candidates: [0.15, 0.30, 0.45]
+    axis: [1.0, 0.0, 0.0]
+  velocity:
+    candidates: [0.3, 0.6, 0.9]
+    direction: [1.0, 0.0, 0.0]
+  push:
+    candidates: [75.0, 150.0, 225.0]
+    direction: [1.0, 0.0, 0.0]
+    duration_s: 0.2
+    body_id: 1
+
+efficiency:
+  sizes: [100, 500, 1000]
+  action_count: 20
+  warmup: 100
+  batches: 5
+  queries_per_batch: 1000

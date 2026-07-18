@@ -1,0 +1,62 @@
+{
+  "gmt_g1": {
+    "status": "runtime_valid",
+    "source": "batch_track_skillmotion",
+    "runtime_metrics": {
+      "clip_completion_status": "completed",
+      "rollout_duration_s": 2.98,
+      "tracking_error_mean": 0.12035444378852844,
+      "tracking_error_max": 0.21321220695972443,
+      "root_height_deviation": 0.04029591754078865,
+      "max_roll": 0.14858755469322205,
+      "max_pitch": 0.4564756751060486,
+      "root_linear_velocity": {
+        "mean": 0.7179060578346252,
+        "max": 1.558646559715271
+      },
+      "foot_slip": {
+        "total": 0.7850715280801523,
+        "max_step": 0.018986697308719158,
+        "mean_step": 0.005268936430068137
+      },
+      "joint_limit_violations": 0,
+      "fell": false,
+      "termination_reason": null,
+      "safety_trigger_status": "triggered",
+      "safety_triggers": [
+        "low_success_margin"
+      ],
+      "safety_trigger_errors": [],
+      "safety_trigger_warnings": [
+        "low_success_margin"
+      ],
+      "safety_event_details": [
+        {
+          "event_type": "low_success_margin",
+          "severity": "warning",
+          "metric": "success_margin",
+          "value": 0.2884105324745178,
+          "threshold": 0.3,
+          "message": "segment success margin is below warning threshold"
+        }
+      ],
+      "first_second_stability": {
+        "num_steps": 50,
+        "min_base_height": 0.6220371723175049,
+        "mean_base_height": 0.6756424903869629,
+        "max_base_height": 0.7126185894012451,
+        "max_abs_roll": 0.14858755469322205,
+        "max_abs_pitch": 0.399849534034729,
+        "max_qvel_norm": 8.477729797363281,
+        "mean_qvel_norm": 4.853270053863525,
+        "max_root_velocity_norm": 0.8238216638565063,
+        "mean_root_velocity_norm": 0.3370859622955322,
+        "left_foot_contact_ratio": 0.88,
+        "right_foot_contact_ratio": 0.9,
+        "both_feet_contact_ratio": 0.78,
+        "no_foot_contact_ratio": 0.0
+      }
+    },
+    "failure_reason": null
+  }
+}

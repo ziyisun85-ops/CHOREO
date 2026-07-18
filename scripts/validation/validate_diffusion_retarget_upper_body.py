@@ -17,14 +17,14 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
-from middle_architecture.skill_motion import load_skillmotion
-from middle_architecture.source_adapters.diffusion_motion import (
+from source_adapter.skill import load_skill
+from source_adapter.diffusion.diffusion_motion import (
     DiffusionMotionAdapter,
     DiffusionRetargetingNotImplemented,
     DiffusionSourceConfig,
     RawDiffusionMotion,
 )
-from middle_architecture.source_adapters.humanml3d_retarget import (
+from source_adapter.diffusion.humanml3d_retarget import (
     G1_DOF_INDICES,
     HUMANML3D_22_JOINTS,
     RIGHT_ARM_JOINTS,
@@ -35,7 +35,7 @@ from middle_architecture.source_adapters.humanml3d_retarget import (
 
 CONFIG_PATH = REPO_ROOT / "configs" / "sources" / "diffusion_mdm.yaml"
 SCRATCH = REPO_ROOT / "outputs" / "diffusion_retarget_validation"
-LIBRARY = REPO_ROOT / "skillmotion_library"
+LIBRARY = REPO_ROOT / "assets/actions/skills"
 ENTRY = LIBRARY / "diffusion_wave_right_hand"
 BASE_SKILL = "stable_stand_bridge"
 
@@ -81,13 +81,13 @@ def _synthetic_humanml3d_wave(frames: int = 60, fps: float = 20.0) -> RawDiffusi
     )
 
 
-def _ensure_base_skillmotion() -> None:
+def _ensure_base_skill() -> None:
     if (LIBRARY / BASE_SKILL / "metadata.yaml").exists():
         return
     subprocess.check_call(
         [
             sys.executable,
-            str(REPO_ROOT / "scripts" / "convert_qpos_clips_to_skillmotion.py"),
+            str(REPO_ROOT / "scripts" / "convert_qpos_clips_to_skill.py"),
             "--skills",
             str(REPO_ROOT / "configs" / "skills.yaml"),
             "--output",
@@ -106,15 +106,15 @@ def _assert_unsupported_profile_blocks(base_config: dict, raw: RawDiffusionMotio
         "controlled_joints": list(RIGHT_ARM_JOINTS),
         "output_fps": 50.0,
     }
-    unsupported["output"]["skillmotion_export_path"] = str(
+    unsupported["output"]["skill_export_path"] = str(
         SCRATCH / "unsupported_should_not_exist"
     )
     path = SCRATCH / "unsupported_diffusion.yaml"
     path.write_text(yaml.safe_dump(unsupported, sort_keys=False), encoding="utf-8")
     adapter = DiffusionMotionAdapter(DiffusionSourceConfig.from_yaml(str(path)))
     try:
-        adapter.export_skillmotion(raw, library_root=str(SCRATCH / "library"))
-        raise AssertionError("unsupported retarget profile must not export SkillMotion")
+        adapter.export_skill(raw, library_root=str(SCRATCH / "library"))
+        raise AssertionError("unsupported retarget profile must not export Skill")
     except DiffusionRetargetingNotImplemented:
         pass
     assert not (SCRATCH / "library" / "unsupported_should_not_exist").exists()
@@ -134,7 +134,7 @@ def _assert_motion_contract(motion) -> None:
     assert motion.qpos.shape[1] == 30, motion.qpos.shape
     assert motion.qvel.shape == (motion.num_frames, 29), motion.qvel.shape
 
-    base = load_skillmotion(str(LIBRARY), BASE_SKILL)
+    base = load_skill(str(LIBRARY), BASE_SKILL)
     base_idx = int(base.boundaries.entry_window_start or base.boundaries.default_start_frame)
     base_qpos = base.qpos[base_idx]
     base_dof = base_qpos[7:]
@@ -177,9 +177,9 @@ def _run_runtime_demo() -> None:
             "--sequence",
             str(REPO_ROOT / "configs" / "sequences" / "demo_diffusion_wave.yaml"),
             "--skills",
-            str(REPO_ROOT / "configs" / "skills_diffusion_demo.yaml"),
+        str(REPO_ROOT / "configs" / "skills.yaml"),
             "--motion-source",
-            "skillmotion",
+            "skill",
         ],
         cwd=str(REPO_ROOT),
     )
@@ -189,7 +189,7 @@ def _run_runtime_demo() -> None:
     result = json.loads(result_path.read_text(encoding="utf-8"))
     assert result["success"] is True, result
     source = result["motion_source"]
-    assert source["type"] == "skillmotion", source
+    assert source["type"] == "skill", source
     assert source["library_entry"] == "diffusion_wave_right_hand", source
     assert source["source_type"] == "diffusion_generated", source
 
@@ -198,7 +198,7 @@ def main() -> int:
     if SCRATCH.exists():
         shutil.rmtree(SCRATCH)
     SCRATCH.mkdir(parents=True)
-    _ensure_base_skillmotion()
+    _ensure_base_skill()
 
     base_config = yaml.safe_load(CONFIG_PATH.read_text(encoding="utf-8"))
     config = DiffusionSourceConfig.from_yaml("configs/sources/diffusion_mdm.yaml")
@@ -214,12 +214,12 @@ def main() -> int:
     print("unsupported retarget profile still blocks OK")
 
     adapter = DiffusionMotionAdapter(config)
-    exported = adapter.export_skillmotion(raw)
+    exported = adapter.export_skill(raw)
     assert exported.resolve() == ENTRY.resolve(), exported
     assert (ENTRY / "metadata.yaml").exists()
-    motion = load_skillmotion(str(LIBRARY), "diffusion_wave_right_hand")
+    motion = load_skill(str(LIBRARY), "diffusion_wave_right_hand")
     _assert_motion_contract(motion)
-    print("diffusion_wave_right_hand SkillMotion contract OK")
+    print("diffusion_wave_right_hand Skill contract OK")
 
     _run_runtime_demo()
     print("runtime demo_diffusion_wave OK")

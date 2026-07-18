@@ -1,123 +1,182 @@
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field, replace
 from pathlib import Path
-from typing import Dict, Optional
+from typing import Any, Dict, List, Optional
 
 import yaml
 
 from task_plan.skill_plan import SkillPlan
 
 
+DEFAULT_SKILLS_ROOT = "assets/actions/skills"
+
+
+def _passed(source: Dict[str, Any], check: str) -> bool:
+    result = dict(source.get("validation") or {}).get(check) or {}
+    return str(result.get("status") or "").lower() == "passed"
+
+
 @dataclass
 class SkillSpec:
-    name: str
-    library_entry: str = ""
-    library_root: Optional[str] = None
-    motion_file: Optional[str] = None
+    """One planner action and its ranked concrete/generative sources."""
+
+    action_id: str
+    description: str = ""
+    planner_visible: bool = False
+    skill_type: str = "motion"
+    recovery_tag: str = "normal"
+    sources: List[Dict[str, Any]] = field(default_factory=list)
+    aliases: List[str] = field(default_factory=list)
+    alias_of: Optional[str] = None
     default_start_frame: int = 0
     default_end_frame: Optional[int] = None
-    fps: float = 30.0
-    description: str = ""
     matching_mode: Optional[str] = None
+    entry_contract: Optional[Dict[str, Any]] = None
+    exit_contract: Optional[Dict[str, Any]] = None
+    fps: float = 30.0
+    motion_file: Optional[str] = None
 
+    @property
+    def name(self) -> str:
+        return self.action_id
+
+    @property
+    def asset_id(self) -> Optional[str]:
+        for source in self.source_candidates():
+            if source["source_type"] == "skill" and source.get("asset_id"):
+                return str(source["asset_id"])
+        return None
+
+    def source_candidates(self) -> List[Dict[str, Any]]:
+        candidates: List[Dict[str, Any]] = []
+        for raw in self.sources:
+            source = dict(raw)
+            source["source_type"] = str(source.get("source_type") or "skill")
+            source["priority"] = int(source.get("priority", 0) or 0)
+            if source.get("asset_id") is not None:
+                source["asset_id"] = str(source["asset_id"])
+            if source.get("source_config") is not None:
+                source["source_config"] = str(source["source_config"])
+            candidates.append(source)
+        return sorted(candidates, key=lambda item: item["priority"], reverse=True)
+
+    @property
+    def runtime_callable(self) -> bool:
+        return any(_passed(source, "single_skill") for source in self.sources)
+
+    @property
+    def planner_eligible(self) -> bool:
+        if not self.planner_visible or self.recovery_tag == "recovery_only":
+            return False
+        return any(
+            _passed(source, "single_skill") and _passed(source, "stand_transition")
+            for source in self.sources
+        )
+
+    # ponytail: old runtime fields remain read-only until every experiment script
+    # is migrated; they resolve to the new asset identity and do not duplicate data.
+    @property
+    def library_entry(self) -> str:
+        return self.asset_id or self.action_id
+
+    @property
+    def library_root(self) -> str:
+        sources = self.source_candidates()
+        return str(sources[0].get("skills_root") or "") if sources else ""
+
+    @property
+    def source_type(self) -> str:
+        sources = self.source_candidates()
+        return str(sources[0].get("source_type") or "skill") if sources else "skill"
+
+    @property
+    def source_config(self) -> Optional[str]:
+        sources = self.source_candidates()
+        value = sources[0].get("source_config") if sources else None
+        return str(value) if value else None
 
 class SkillRegistry:
-    def __init__(self, skills):
+    def __init__(self, skills: Dict[str, SkillSpec]):
         self.skills = dict(skills)
 
-    @staticmethod
-    def from_yaml(yaml_path: str) -> "SkillRegistry":
-        with open(yaml_path, "r", encoding="utf-8") as f:
-            data = yaml.safe_load(f)
-        if not isinstance(data, dict) or not isinstance(data.get("skills"), dict):
-            raise ValueError(f"Skill registry YAML must contain a skills mapping: {yaml_path}")
+    @classmethod
+    def from_yaml(cls, yaml_path: str | Path) -> "SkillRegistry":
+        path = Path(yaml_path)
+        data = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+        raw_skills = data.get("skills")
+        if not isinstance(raw_skills, dict):
+            raise ValueError(f"Skill registry YAML must contain a skills mapping: {path}")
 
-        skills = {}
-        for name, raw in data["skills"].items():
-            if not isinstance(raw, dict):
-                raise ValueError(f"Skill {name} spec must be a mapping")
-            skills[name] = SkillSpec(
-                name=str(name),
-                library_entry=str(raw.get("library_entry") or name),
-                library_root=(
-                    str(raw["library_root"]) if raw.get("library_root") is not None else None
-                ),
-                motion_file=(
-                    str(raw["motion_file"]) if raw.get("motion_file") is not None else None
-                ),
-                default_start_frame=int(raw.get("default_start_frame", 0)),
-                default_end_frame=raw.get("default_end_frame"),
-                fps=float(raw.get("fps", 30.0)),
-                description=str(raw.get("description", "")),
-                matching_mode=raw.get("matching_mode"),
+        skills: Dict[str, SkillSpec] = {}
+        for action_id, raw_value in raw_skills.items():
+            raw = dict(raw_value or {})
+            role = dict(raw.get("role") or {})
+            execution = dict(raw.get("execution") or {})
+            sources = raw.get("sources") or []
+            if not isinstance(sources, list):
+                raise ValueError(f"Skill {action_id} sources must be a list")
+            for index, source in enumerate(sources):
+                if not isinstance(source, dict):
+                    raise ValueError(f"Skill {action_id} sources[{index}] must be a mapping")
+                kind = str(source.get("source_type") or "skill")
+                if kind == "skill" and not source.get("asset_id"):
+                    raise ValueError(f"Skill {action_id} source {index} is missing asset_id")
+                if kind != "skill" and not source.get("source_config"):
+                    raise ValueError(f"Skill {action_id} source {index} is missing source_config")
+
+            end = execution.get("default_end_frame")
+            skills[str(action_id)] = SkillSpec(
+                action_id=str(action_id),
+                description=str(raw.get("description") or ""),
+                planner_visible=bool(role.get("planner_visible", False)),
+                skill_type=str(role.get("skill_type") or "motion"),
+                recovery_tag=str(role.get("recovery_tag") or "normal"),
+                sources=[dict(source) for source in sources],
+                aliases=[str(value) for value in raw.get("aliases") or []],
+                alias_of=(str(raw["alias_of"]) if raw.get("alias_of") else None),
+                default_start_frame=int(execution.get("default_start_frame", 0) or 0),
+                default_end_frame=(int(end) if end is not None else None),
+                matching_mode=execution.get("matching_mode"),
+                entry_contract=(dict(execution["entry_contract"]) if execution.get("entry_contract") else None),
+                exit_contract=(dict(execution["exit_contract"]) if execution.get("exit_contract") else None),
+                fps=float(execution.get("fps", 30.0) or 30.0),
             )
-            if skills[name].default_end_frame is not None:
-                skills[name].default_end_frame = int(skills[name].default_end_frame)
-        return SkillRegistry(skills)
 
-    def has(self, skill_name: str) -> bool:
-        return skill_name in self.skills
+        for action_id, spec in list(skills.items()):
+            if not spec.alias_of:
+                continue
+            if spec.alias_of not in skills:
+                raise ValueError(f"Skill {action_id} aliases unknown action {spec.alias_of}")
+            canonical = skills[spec.alias_of]
+            skills[action_id] = replace(spec, sources=[dict(item) for item in canonical.sources])
+        return cls(skills)
 
-    def get(self, skill_name: str) -> SkillSpec:
-        if skill_name not in self.skills:
-            raise KeyError(f"Unknown skill: {skill_name}")
-        return self.skills[skill_name]
+    def has(self, action_id: str) -> bool:
+        return action_id in self.skills
+
+    def get(self, action_id: str) -> SkillSpec:
+        if action_id not in self.skills:
+            raise KeyError(f"Unknown action_id: {action_id}")
+        return self.skills[action_id]
 
     def validate(self, skill_plan: SkillPlan) -> None:
         for item in skill_plan.sequence:
-            self.get(item.skill)
+            if getattr(item, "status", "ready") in {"ready", "generated"}:
+                self.get(item.skill)
 
+    def planner_actions(self) -> Dict[str, SkillSpec]:
+        return {name: spec for name, spec in self.skills.items() if spec.planner_eligible}
 
-def _load_yaml(path: str | Path) -> Dict:
-    p = Path(path)
-    if not p.exists():
-        return {}
-    with p.open("r", encoding="utf-8") as f:
-        return yaml.safe_load(f) or {}
-
-
-def _specs_from_planner_config(path: str | Path) -> Dict[str, SkillSpec]:
-    data = _load_yaml(path)
-    default_root = data.get("library_root")
-    specs: Dict[str, SkillSpec] = {}
-    sections = ["core_planner_skills", "semantic_planner_skills", "skills"]
-    for section in sections:
-        raw_items = data.get(section) or {}
-        if not isinstance(raw_items, dict):
-            continue
-        for name, raw in raw_items.items():
-            raw = raw or {}
-            specs[str(name)] = SkillSpec(
-                name=str(name),
-                library_entry=str(raw.get("library_entry") or name),
-                library_root=(
-                    str(raw.get("library_root") or default_root)
-                    if raw.get("library_root") or default_root
-                    else None
-                ),
-                default_start_frame=int(raw.get("default_start_frame", 0) or 0),
-                default_end_frame=raw.get("default_end_frame"),
-                fps=float(raw.get("fps", 30.0) or 30.0),
-                description=str(raw.get("description", "")),
-                matching_mode=raw.get("matching_mode"),
-            )
-            if specs[str(name)].default_end_frame is not None:
-                specs[str(name)].default_end_frame = int(specs[str(name)].default_end_frame)
-    return specs
+    def runtime_actions(self) -> Dict[str, SkillSpec]:
+        return {name: spec for name, spec in self.skills.items() if spec.runtime_callable}
 
 
 def load_active_planner_skills(
-    curated_config: str | Path = "configs/final_planner_skills.yaml",
-    generated_config: str | Path = "configs/generated_planner_skills.yaml",
+    curated_config: str | Path = "configs/skills.yaml",
+    generated_config: str | Path | None = None,
+    compatibility_config: str | Path | None = None,
 ) -> SkillRegistry:
-    """Merge curated and approved generated planner skills.
-
-    Pending/rejected generated_motions directories are intentionally ignored.
-    Curated entries win on name conflicts.
-    """
-    generated = _specs_from_planner_config(generated_config)
-    curated = _specs_from_planner_config(curated_config)
-    merged = dict(generated)
-    merged.update(curated)
-    return SkillRegistry(merged)
+    """Load the single registry and return only validated planner actions."""
+    registry = SkillRegistry.from_yaml(curated_config)
+    return SkillRegistry(registry.planner_actions())
