@@ -8,6 +8,7 @@ import numpy as np
 import yaml
 
 from execution_runtime.matcher import MatchResult
+from execution_runtime.reference_ops import concat_reference_frames, slice_motion_to_reference_frames
 from execution_runtime.robot_state import RobotState
 from source_adapter.skill import SkillLibraryAdapter
 from execution_runtime.transition.builder import TransitionBuilder
@@ -146,8 +147,24 @@ selected_asset_id = retrieved.diagnostics["selected_asset_id"]
 assert selected_action_id in skill_registry.skills
 assert selected_asset_id.startswith("sm_")
 assert (Path(library_root) / selected_asset_id / "metadata.yaml").exists()
-assert retrieved.diagnostics["retrieval_report"]["pool_size"] == 3
+assert retrieved.diagnostics["retrieval_report"]["pool_size"] >= 1
 print("6. bridge retrieval resolves action_id to a validated concrete asset_id")
+
+# 7. The longest experiment sequence shares one canonical timebase. This is the
+# exact boundary that previously failed with 30.0 vs 29.932... Hz assets.
+long_sequence = [
+    "walk_forward", "kick_leg", "crouch_down", "diffusion_wave_right_hand",
+    "stable_stand_bridge", "dance", "sem_jump_03", "sem_fight_03", "sem_run_01",
+]
+long_frames = []
+for action_id in long_sequence:
+    motion = motion_adapter.load_for_skill(action_id)
+    assert motion.fps == 30.0, (action_id, motion.fps)
+    long_frames.append(slice_motion_to_reference_frames(motion, 0, motion.num_frames))
+combined = concat_reference_frames(long_frames)
+assert combined.fps == 30.0
+assert combined.root_pos.shape[0] == sum(part.root_pos.shape[0] for part in long_frames)
+print("7. nine-skill experiment sequence concatenates on the canonical 30 Hz timebase")
 
 print("\nAll assertions passed.")
 

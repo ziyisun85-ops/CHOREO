@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from pathlib import Path
 from typing import Any, Dict, Optional
 
 import numpy as np
@@ -73,10 +74,30 @@ class RetargeterRegistry:
                 "upper_body_wave_v1 requires role.skill_type='upper_body_gesture'"
             )
 
+        repo_root = Path(__file__).resolve().parents[2]
+        base_library_root = Path(
+            str(getattr(config, "base_library_root", "assets/actions/skills"))
+        )
+        if not base_library_root.is_absolute():
+            base_library_root = repo_root / base_library_root
+        base_pose_skill = str(getattr(config, "base_pose_skill", "stable_stand_bridge"))
+        if not (base_library_root / base_pose_skill / "metadata.yaml").exists():
+            # Semantic action ids belong to the planner; retargeting needs the
+            # concrete SkillMotion asset directory.
+            from task_plan.skill_registry import SkillRegistry
+
+            registry_path = repo_root / "configs" / "skills.yaml"
+            base_pose_skill = SkillRegistry.from_yaml(registry_path).get(
+                base_pose_skill
+            ).library_entry
+
         retarget_config = UpperBodyWaveRetargetConfig(
             profile=profile,
-            base_library_root=str(getattr(config, "base_library_root", "assets/actions/skills")),
-            base_pose_skill=str(getattr(config, "base_pose_skill", "stable_stand_bridge")),
+            base_library_root=str(base_library_root),
+            base_pose_skill=base_pose_skill,
+            robot_xml_path=str(
+                repo_root / "assets" / "robots" / "g1" / "g1.xml"
+            ),
             active_side=str(getattr(config, "active_side", "right")),
             controlled_joints=list(getattr(config, "controlled_joints", []) or []),
             output_fps=float(getattr(config, "output_fps", canonical.fps)),

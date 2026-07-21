@@ -17,6 +17,7 @@ SCHEMA_VERSION = 1
 SCHEMA_VERSION_V2 = 2
 SCHEMA_V2_NAME = "skill_asset_v2"
 SUPPORTED_SCHEMA_VERSIONS = {SCHEMA_VERSION, SCHEMA_VERSION_V2}
+TARGET_SKILL_FPS = 30.0
 SOURCE_TYPES = {
     "qpos_clip",
     "rl_rollout",
@@ -349,7 +350,87 @@ def _stable_asset_id(motion: Skill) -> str:
     return "sm_" + digest.hexdigest()[:12]
 
 
+def normalize_skill_fps(motion: Skill, target_fps: float = TARGET_SKILL_FPS) -> Skill:
+    """Normalize one SkillMotion in place while preserving its endpoints."""
+    source_fps = float(motion.fps)
+    target_fps = float(target_fps)
+    if not np.isfinite(source_fps) or source_fps <= 0.0:
+        raise ValueError(f"Skill {motion.name!r} fps must be positive, got {source_fps}")
+    if not np.isfinite(target_fps) or target_fps <= 0.0:
+        raise ValueError(f"target_fps must be positive, got {target_fps}")
+    if abs(source_fps - target_fps) <= 1e-6:
+        motion.fps = target_fps
+        return motion
+
+    from execution_runtime.motion_timing import _phase_sample
+    from execution_runtime.reference_ops import slice_motion_to_reference_frames
+    from execution_runtime.tracker.gmt_runner import _ReferenceSampler
+    from source_adapter.feature_extraction import populate_skill_features
+
+    source_frames = motion.num_frames
+    output_frames = max(
+        1,
+        int(round((source_frames - 1) * target_fps / source_fps)) + 1,
+    )
+    reference = slice_motion_to_reference_frames(
+        motion.to_gmt_motion(), 0, source_frames
+    )
+    # ponytail: a single canonical interpolation pass is enough here; endpoint
+    # sampling preserves clip extent and is the upgrade point for spline timing.
+    source_step = (
+        float(source_frames - 1) / float(output_frames - 1)
+        if source_frames > 1 and output_frames > 1
+        else 0.0
+    )
+    sampled, _ = _phase_sample(
+        reference,
+        out_frames=output_frames,
+        speed=source_step,
+        loop=False,
+        net_delta_xy=np.zeros(2, dtype=np.float32),
+        output_fps=target_fps,
+    )
+
+    motion.qpos = np.concatenate(
+        [sampled.root_pos, sampled.root_rot, sampled.dof_pos], axis=1
+    ).astype(np.float32)
+    if output_frames > 1:
+        sampler = _ReferenceSampler(sampled)
+        motion.qvel = np.concatenate(
+            [sampler.root_vel, sampler.root_ang_vel, sampler.dof_vel], axis=1
+        ).astype(np.float32)
+    else:
+        motion.qvel = np.zeros((1, 6 + motion.dof), dtype=np.float32)
+    motion.local_body_pos = (
+        sampled.local_body_pos.astype(np.float32)
+        if sampled.local_body_pos is not None
+        else None
+    )
+
+    scale = target_fps / source_fps
+    motion.boundaries.default_start_frame = min(
+        output_frames - 1,
+        max(0, int(round(motion.boundaries.default_start_frame * scale))),
+    )
+    if motion.boundaries.default_end_frame is not None:
+        motion.boundaries.default_end_frame = min(
+            output_frames,
+            max(
+                motion.boundaries.default_start_frame,
+                int(round(motion.boundaries.default_end_frame * scale)),
+            ),
+        )
+    motion.fps = target_fps
+    motion.source.metadata = dict(motion.source.metadata)
+    motion.source.metadata["temporal_normalization"] = {
+        "source_fps": source_fps,
+        "target_fps": target_fps,
+    }
+    return populate_skill_features(motion)
+
+
 def save_skill(motion: Skill, library_root: str) -> Path:
+    normalize_skill_fps(motion)
     motion.asset_id = str(motion.asset_id or _stable_asset_id(motion))
     motion.action_id = str(motion.action_id or motion.name)
     motion.schema_version = SCHEMA_VERSION_V2
@@ -498,6 +579,8 @@ def load_skill(library_root: str, name: str) -> Skill:
         motion_profile=dict(metadata.get("motion_profile") or {}),
         quality=dict(metadata.get("quality") or {}),
     )
+    _validate_motion_object(motion, metadata_path)
+    normalize_skill_fps(motion)
     _validate_motion_object(motion, metadata_path)
     return motion
 

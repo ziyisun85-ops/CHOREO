@@ -48,21 +48,31 @@ for skill_name in sorted(source_specs):
 
     assert converted.source.type == "qpos_clip"
     assert converted.source.original_asset == spec.motion_file
-    assert converted.boundaries.default_start_frame == spec.default_start_frame
-    assert converted.boundaries.default_end_frame == spec.default_end_frame
-    assert converted.qpos.shape == (source_motion.num_frames, 7 + source_motion.dof_pos.shape[1])
-    assert converted.qvel.shape == (source_motion.num_frames, 6 + source_motion.dof_pos.shape[1])
-
-    assert np.array_equal(converted.root_pos, source_motion.root_pos), skill_name
-    assert np.array_equal(converted.root_rot, source_motion.root_rot), skill_name
-    assert np.array_equal(converted.dof_pos, source_motion.dof_pos), skill_name
-    if source_motion.local_body_pos is not None:
-        assert np.array_equal(converted.local_body_pos, source_motion.local_body_pos), skill_name
-
-    expected_qvel = qvel_from_gmt_motion(source_motion)
-    max_abs = float(np.max(np.abs(converted.qvel - expected_qvel)))
-    assert max_abs <= 1e-6, (skill_name, max_abs)
-    print(f"{skill_name}: qpos bit-identical, qvel max_abs={max_abs:.3e}")
+    expected_frames = int(
+        round((source_motion.num_frames - 1) * 30.0 / source_motion.fps)
+    ) + 1
+    assert converted.fps == 30.0
+    assert converted.qpos.shape == (expected_frames, 7 + source_motion.dof_pos.shape[1])
+    assert converted.qvel.shape == (expected_frames, 6 + source_motion.dof_pos.shape[1])
+    first_quat = source_motion.root_rot[0] / np.linalg.norm(source_motion.root_rot[0])
+    last_quat = source_motion.root_rot[-1] / np.linalg.norm(source_motion.root_rot[-1])
+    assert np.allclose(converted.qpos[0], np.concatenate([
+        source_motion.root_pos[0], first_quat, source_motion.dof_pos[0]
+    ]), atol=1e-6), skill_name
+    assert np.allclose(converted.qpos[-1], np.concatenate([
+        source_motion.root_pos[-1], last_quat, source_motion.dof_pos[-1]
+    ]), atol=1e-5), skill_name
+    assert np.all(np.isfinite(converted.qvel)), skill_name
+    if abs(float(source_motion.fps) - 30.0) <= 1e-6:
+        expected_qvel = qvel_from_gmt_motion(source_motion)
+        assert np.array_equal(converted.root_pos, source_motion.root_pos), skill_name
+        assert np.array_equal(converted.root_rot, source_motion.root_rot), skill_name
+        assert np.array_equal(converted.dof_pos, source_motion.dof_pos), skill_name
+        max_abs = float(np.max(np.abs(converted.qvel - expected_qvel)))
+        assert max_abs <= 1e-6, (skill_name, max_abs)
+    else:
+        assert converted.source.metadata["temporal_normalization"]["target_fps"] == 30.0
+    print(f"{skill_name}: canonical 30 Hz, endpoint-preserving conversion")
 
 with tempfile.TemporaryDirectory() as tmp:
     tmp_root = Path(tmp)

@@ -31,13 +31,15 @@ from source_adapter.diffusion.humanml3d_retarget import (
     SUPPORTED_PROFILE,
     load_joint_limits,
 )
+from task_plan.skill_registry import SkillRegistry
 
 
 CONFIG_PATH = REPO_ROOT / "configs" / "sources" / "diffusion_mdm.yaml"
 SCRATCH = REPO_ROOT / "outputs" / "diffusion_retarget_validation"
 LIBRARY = REPO_ROOT / "assets/actions/skills"
-ENTRY = LIBRARY / "diffusion_wave_right_hand"
 BASE_SKILL = "stable_stand_bridge"
+REGISTRY = SkillRegistry.from_yaml(REPO_ROOT / "configs" / "skills.yaml")
+BASE_ASSET = REGISTRY.get(BASE_SKILL).library_entry
 
 
 def _synthetic_humanml3d_wave(frames: int = 60, fps: float = 20.0) -> RawDiffusionMotion:
@@ -82,7 +84,7 @@ def _synthetic_humanml3d_wave(frames: int = 60, fps: float = 20.0) -> RawDiffusi
 
 
 def _ensure_base_skill() -> None:
-    if (LIBRARY / BASE_SKILL / "metadata.yaml").exists():
+    if (LIBRARY / BASE_ASSET / "metadata.yaml").exists():
         return
     subprocess.check_call(
         [
@@ -130,11 +132,11 @@ def _assert_motion_contract(motion) -> None:
     assert motion.source.metadata["synthetic_fixture"] is True
     assert "lower_body_stand_ready_fixed" in motion.semantic_metadata["limitations"]
     assert motion.role.skill_type == "upper_body_gesture"
-    assert motion.fps == 50.0
+    assert motion.fps == 30.0
     assert motion.qpos.shape[1] == 30, motion.qpos.shape
     assert motion.qvel.shape == (motion.num_frames, 29), motion.qvel.shape
 
-    base = load_skill(str(LIBRARY), BASE_SKILL)
+    base = load_skill(str(LIBRARY), BASE_ASSET)
     base_idx = int(base.boundaries.entry_window_start or base.boundaries.default_start_frame)
     base_qpos = base.qpos[base_idx]
     base_dof = base_qpos[7:]
@@ -190,7 +192,7 @@ def _run_runtime_demo() -> None:
     assert result["success"] is True, result
     source = result["motion_source"]
     assert source["type"] == "skill", source
-    assert source["library_entry"] == "diffusion_wave_right_hand", source
+    assert source["asset_id"] == REGISTRY.get("diffusion_wave_right_hand").library_entry, source
     assert source["source_type"] == "diffusion_generated", source
 
 
@@ -214,10 +216,11 @@ def main() -> int:
     print("unsupported retarget profile still blocks OK")
 
     adapter = DiffusionMotionAdapter(config)
-    exported = adapter.export_skill(raw)
-    assert exported.resolve() == ENTRY.resolve(), exported
-    assert (ENTRY / "metadata.yaml").exists()
-    motion = load_skill(str(LIBRARY), "diffusion_wave_right_hand")
+    export_library = SCRATCH / "library"
+    exported = adapter.export_skill(raw, library_root=str(export_library))
+    assert exported.parent.resolve() == export_library.resolve(), exported
+    assert (exported / "metadata.yaml").exists()
+    motion = load_skill(str(export_library), exported.name)
     _assert_motion_contract(motion)
     print("diffusion_wave_right_hand Skill contract OK")
 

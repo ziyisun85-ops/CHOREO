@@ -20,6 +20,7 @@ matches the wave prompt; otherwise it regenerates a local wave sample in the
 scratch area when the isolated MDM env is available.
 """
 import copy
+import os
 import shutil
 import subprocess
 import sys
@@ -170,6 +171,21 @@ def main() -> int:
     assert config.model_name == "mdm"
     assert config.skeleton == "humanml3d_22"
     assert config.skill_type == "upper_body_gesture"
+    previous_cwd = Path.cwd()
+    with tempfile.TemporaryDirectory() as tmp:
+        try:
+            os.chdir(tmp)
+            cwd_config = DiffusionSourceConfig.from_yaml(
+                "configs/sources/diffusion_mdm.yaml"
+            )
+            assert Path(cwd_config.repo_dir).is_absolute()
+            assert Path(cwd_config.base_library_root).resolve() == LIBRARY.resolve()
+            assert DiffusionMotionAdapter(cwd_config)._resolve(
+                cwd_config.raw_output_dir
+            ).is_absolute()
+        finally:
+            os.chdir(previous_cwd)
+    print("diffusion config paths are launch-directory independent OK")
     for example in EXAMPLE_CONFIGS:
         parsed = DiffusionSourceConfig.from_yaml(str(example))
         assert parsed.source_name
@@ -251,6 +267,16 @@ def main() -> int:
     assert raw.joints.shape == (frames, njoints, 3), raw.joints.shape
     assert raw.skeleton == "humanml3d_22"
     assert "wave" in (raw.text or "")
+    previous_cwd = Path.cwd()
+    with tempfile.TemporaryDirectory() as tmp:
+        try:
+            os.chdir(tmp)
+            cwd_motion = adapter.convert(raw)
+            assert cwd_motion.qpos.shape[1] == 30
+            assert cwd_motion.source.type == "diffusion_generated"
+        finally:
+            os.chdir(previous_cwd)
+    print("upper-body retarget resolves semantic base skill outside repo cwd OK")
 
     plain_path = SCRATCH / "plain.npy"
     np.save(plain_path, np.zeros((10, njoints, 3), dtype=np.float32))

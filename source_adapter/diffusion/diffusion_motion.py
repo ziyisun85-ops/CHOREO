@@ -64,6 +64,14 @@ KNOWN_MODELS = {"mdm", "mld"}
 RAW_OUTPUT_FORMAT_ALIASES = {
     "humanml3d_joint_positions_npy": "joint_positions_array",
 }
+REPO_ROOT = Path(__file__).resolve().parents[2]
+
+
+def _repo_path(value: Any) -> str:
+    if value is None or str(value) == "":
+        return ""
+    path = Path(str(value))
+    return str(path if path.is_absolute() else REPO_ROOT / path)
 
 
 def _require(mapping: Dict[str, Any], key: str, config_path: str) -> Any:
@@ -96,7 +104,7 @@ def _optional_non_negative_int(
 
 
 def _preferred_generation_cwd(argv: List[str], repo_dir: Optional[str]) -> str:
-    repo_root = Path.cwd()
+    repo_root = REPO_ROOT
     model_root = Path(repo_dir) if repo_dir else None
     for tok in argv:
         if not tok or tok.startswith("-"):
@@ -145,6 +153,8 @@ class DiffusionSourceConfig:
     @staticmethod
     def from_yaml(config_path: str) -> "DiffusionSourceConfig":
         path = Path(config_path)
+        if not path.is_absolute():
+            path = REPO_ROOT / path
         if not path.exists():
             raise ValueError(f"Diffusion source config not found: {config_path}")
         data = yaml.safe_load(path.read_text(encoding="utf-8"))
@@ -244,15 +254,15 @@ class DiffusionSourceConfig:
             )
 
         return DiffusionSourceConfig(
-            config_path=str(config_path),
+            config_path=str(path),
             source_name=str(_require(data, "source_name", config_path)),
             model_name=model_name,
             repository=str(_require(model, "repository", config_path)),
-            repo_dir=str(model.get("repo_dir", "")),
-            checkpoint_path=str(model.get("checkpoint_path", "")),
+            repo_dir=_repo_path(model.get("repo_dir", "")),
+            checkpoint_path=_repo_path(model.get("checkpoint_path", "")),
             generate_entrypoint=[str(tok) for tok in entrypoint],
             prompt=str(_require(generation, "prompt", config_path)),
-            raw_output_dir=str(_require(output, "raw_output_dir", config_path)),
+            raw_output_dir=_repo_path(_require(output, "raw_output_dir", config_path)),
             raw_output_format=raw_output_format,
             output_representation=output_representation,
             skeleton=skeleton,
@@ -267,12 +277,12 @@ class DiffusionSourceConfig:
             active_side=active_side,
             controlled_joints=controlled_joints,
             output_fps=output_fps,
-            base_library_root=base_library_root,
+            base_library_root=_repo_path(base_library_root),
             start_frame=start_frame,
             end_frame=end_frame,
             skill_type=str(role.get("skill_type", "full_body")),
             recovery_tag=str(role.get("recovery_tag", "normal")),
-            skill_export_path=str(
+            skill_export_path=_repo_path(
                 output.get("skill_export_path",
                            f"assets/actions/skills/diffusion_{output.get('skill_name', 'motion')}")
             ),
@@ -315,7 +325,7 @@ class DiffusionMotionAdapter:
             return None
         path = Path(rel)
         if not path.is_absolute():
-            path = Path.cwd() / path
+            path = REPO_ROOT / path
         return path
 
     def model_available(self) -> Dict[str, Any]:
@@ -590,7 +600,7 @@ class DiffusionMotionAdapter:
         if self.config.raw_output_format != "mdm_results_npy":
             return None
         if profile in GMR_FULL_BODY_PROFILES:
-            adapter = GMRRetargetAdapter(repo_root=Path.cwd())
+            adapter = GMRRetargetAdapter(repo_root=REPO_ROOT)
             route_evidence = adapter.route_evidence(retarget_profile=profile)
             result = adapter.retarget(
                 source_motion=path,
@@ -608,7 +618,7 @@ class DiffusionMotionAdapter:
                     audit = gmt_tracker_audit(
                         str(tmp_library),
                         tmp_asset.name,
-                        repo_root=Path.cwd(),
+                        repo_root=REPO_ROOT,
                         skill=self.config.skill_name,
                         source_type="diffusion_generated",
                         fps=float(result["skill"].fps),

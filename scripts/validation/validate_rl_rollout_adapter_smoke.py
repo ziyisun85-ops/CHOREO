@@ -149,7 +149,12 @@ def main() -> int:
     assert loaded.source.type == "rl_rollout"
     assert loaded.source.metadata.get("placeholder") is True
     assert loaded.role.recovery_tag == "safe_reentry"
-    assert loaded.num_frames == config.placeholder_num_frames
+    expected_frames = int(
+        round((config.placeholder_num_frames - 1) * 30.0 / config.fps)
+    ) + 1
+    assert loaded.fps == 30.0
+    assert loaded.num_frames == expected_frames
+    assert loaded.source.metadata["temporal_normalization"]["source_fps"] == config.fps
     print("CLI export + round-trip OK")
 
     # 7. the runtime loop does not import the RL rollout adapter
