@@ -1,0 +1,203 @@
+[
+  {
+    "method": "textop",
+    "command": [
+      "robotmdar",
+      "--config-name=loop_dar",
+      "ckpt.dar=logs/pretrained/checkpoint/ckpt_200000.pth",
+      "guidance_scale=5.0"
+    ],
+    "working_directory": "G:\\Code\\Python\\HumaSkill\\external_baselines\\textop\\TextOpRobotMDAR",
+    "environment": "G:\\App\\Miniconda\\python.exe",
+    "exit_code": null,
+    "timed_out": false,
+    "runtime_seconds": 0.131,
+    "gpu_memory_before_mib": 109,
+    "gpu_memory_peak_mib": 109,
+    "gpu_memory_after_mib": 109,
+    "stdout": "experiments/main_table/logs/official_demos/textop.stdout.log",
+    "stderr": "experiments/main_table/logs/official_demos/textop.stderr.log",
+    "generated_outputs": [],
+    "status": "blocked"
+  },
+  {
+    "method": "uniact",
+    "command": [
+      "G:\\App\\Miniconda\\python.exe",
+      "server.py"
+    ],
+    "working_directory": "G:\\Code\\Python\\HumaSkill\\external_baselines\\uniact",
+    "environment": "G:\\App\\Miniconda\\python.exe",
+    "exit_code": 1,
+    "timed_out": false,
+    "runtime_seconds": 3.359,
+    "gpu_memory_before_mib": 109,
+    "gpu_memory_peak_mib": 109,
+    "gpu_memory_after_mib": 109,
+    "stdout": "experiments/main_table/logs/official_demos/uniact.stdout.log",
+    "stderr": "experiments/main_table/logs/official_demos/uniact.stderr.log",
+    "generated_outputs": [],
+    "status": "blocked"
+  },
+  {
+    "method": "omg",
+    "command": [
+      "/home/winersun/.local/share/humaskill-table1/envs/table1_omg/bin/python",
+      "-m",
+      "omg.cli.pipeline.main",
+      "--mode",
+      "offline-track",
+      "--diffusion-onnx",
+      "models/generation/onnx/50m/last_denoiser_step.onnx",
+      "--holomotion-onnx",
+      "models/holomotion/motion_tracking/model.onnx",
+      "--seed-motion",
+      "/mnt/g/Code/Python/HumaSkill/experiments/main_table/inputs/omg_seed_default.npz",
+      "--condition-sequence",
+      "text: walk forward",
+      "--num-frames",
+      "60",
+      "--output-root",
+      "/mnt/g/Code/Python/HumaSkill/experiments/main_table/outputs/omg/official_smoke/offline_track_v132_obs604"
+    ],
+    "working_directory": "/mnt/g/Code/Python/HumaSkill/external_baselines/omg",
+    "environment": "WSL Ubuntu-22.04: /home/winersun/.local/share/humaskill-table1/envs/table1_omg",
+    "exit_code": 0,
+    "timed_out": false,
+    "runtime_seconds": 4.853,
+    "gpu_memory_before_mib": 0,
+    "gpu_memory_peak_mib": 2450,
+    "gpu_memory_after_mib": 0,
+    "stdout": "experiments/main_table/logs/official_demos/omg_offline_track_v132_obs604.stdout.log",
+    "stderr": "experiments/main_table/logs/official_demos/omg_offline_track_v132_obs604.stderr.log",
+    "generated_outputs": [
+      {
+        "path": "experiments/main_table/outputs/omg/official_smoke/offline_track_v132_obs604/holomotion_rollout.npz",
+        "sha256": "30762c01c0619f84e12bd44d4e4b2a22eaac2385353290e185b8354832c936c4",
+        "executed_frames": 99,
+        "qpos_shape": [
+          99,
+          36
+        ],
+        "finite": true
+      },
+      {
+        "path": "experiments/main_table/outputs/omg/official_smoke/offline_track_v132_obs604/metadata.json",
+        "sha256": "8f7962ea7a0432f5dc9ffe1f5bc8ab3ef930e5581abf2819a2f6c19ae3c34a64"
+      }
+    ],
+    "checkpoint": {
+      "path": "external_baselines/omg/checkpoints/paper/50m/sstep=090000.ckpt",
+      "sha256": "389fae1aa2ba31234e0ef621706362a19387ac485dce1f929408e06a3b012b2c"
+    },
+    "exported_onnx": {
+      "path": "external_baselines/omg/models/generation/onnx/50m/last_denoiser_step.onnx",
+      "sha256": "638e41ef3c9ddf5cf3bb9c9714cc0d0da90bd4d1bd0affb452a2c620067364a2",
+      "legacy_attention_contract": "cross-only",
+      "parity_passed": true
+    },
+    "holomotion": {
+      "revision": "ad1765db87c5191c08778c74b0973b5f1086ef2d",
+      "version": "v1.3.2",
+      "model_sha256": "f3fa8cecf98080fe255348fd94627038f90db64246ca7309de15e80ad6bc6f22"
+    },
+    "validation": {
+      "root_height_min_m": 0.754319,
+      "root_height_max_m": 0.78501,
+      "quaternion_norm_min": 0.99999994,
+      "quaternion_norm_max": 1.0,
+      "joint_abs_max_rad": 0.700415,
+      "qpos_tracking_rmse": 0.065613,
+      "root_position_rmse": 0.018087
+    },
+    "status": "verified"
+  },
+  {
+    "method": "ardy",
+    "command": [
+      "/home/winersun/.local/share/humaskill-table1/envs/table1_ardy/bin/python",
+      "scripts/generate.py",
+      "walk",
+      "--model",
+      "ARDY-G1-RP-25FPS-Horizon8",
+      "--duration",
+      "1.0",
+      "--diffusion_steps",
+      "1",
+      "--seed",
+      "0",
+      "--output",
+      "experiments/main_table/outputs/_smoke/ardy/official_minimal",
+      "--checkpoints_dir",
+      "external_baselines/ardy/checkpoints"
+    ],
+    "working_directory": "/mnt/g/Code/Python/HumaSkill/external_baselines/ardy",
+    "environment": "WSL Ubuntu-22.04: table1_ardy",
+    "exit_code": 1,
+    "timed_out": false,
+    "runtime_seconds": 24.8,
+    "gpu_memory_before_mib": 0,
+    "gpu_memory_peak_mib": 0,
+    "gpu_memory_after_mib": 0,
+    "stdout": "experiments/main_table/logs/official_demos/ardy_wsl.stdout.log",
+    "stderr": "experiments/main_table/logs/official_demos/ardy_wsl.stderr.log",
+    "generated_outputs": [],
+    "status": "blocked",
+    "blocker": "Official Meta-Llama-3-8B-Instruct returned 401 GatedRepoError; no authenticated HF token is configured."
+  },
+  {
+    "method": "sonic",
+    "command": [
+      ".venv_sim/bin/python",
+      "gear_sonic/scripts/run_sim_loop.py",
+      "--no-enable-onscreen",
+      "--no-with-hands",
+      "--no-enable-real-device",
+      "--no-data-collection"
+    ],
+    "working_directory": "/home/winersun/.local/share/humaskill-table1/src/GR00T-WholeBodyControl-4141c34280abb67c82e115342a8720f4a83d750d",
+    "environment": "WSL Ubuntu-22.04: official .venv_sim",
+    "exit_code": 124,
+    "timed_out": true,
+    "runtime_seconds": 18.163,
+    "gpu_memory_before_mib": 0,
+    "gpu_memory_peak_mib": 0,
+    "gpu_memory_after_mib": 0,
+    "stdout": "experiments/main_table/logs/official_demos/sonic_wsl.stdout.log",
+    "stderr": "experiments/main_table/logs/official_demos/sonic_wsl.stderr.log",
+    "generated_outputs": [
+      "experiments/main_table/results/sonic_g1_lfs_validation.json"
+    ],
+    "status": "component_verified",
+    "validation": "Official headless MuJoCo simulator remained healthy for the full 15-second bounded smoke; no traceback."
+  },
+  {
+    "method": "from_w1",
+    "command": [
+      "G:\\App\\Miniconda\\python.exe",
+      "-m",
+      "scripts.demo",
+      "--cfg_assets",
+      "./configs/assets.yaml",
+      "--cfg",
+      "configs/exp/1217_config_motionx_stage2_body_hands_llama_vqvae2kx1k_cotv3_t2mx.yaml",
+      "--task",
+      "t2m",
+      "--example",
+      "./scripts/instructions.txt"
+    ],
+    "working_directory": "G:\\Code\\Python\\HumaSkill\\external_baselines\\from_w1\\H-GPT",
+    "environment": "WSL Ubuntu-22.04: table1_from_w1",
+    "exit_code": 1,
+    "timed_out": false,
+    "runtime_seconds": 13.6,
+    "gpu_memory_before_mib": 0,
+    "gpu_memory_peak_mib": 0,
+    "gpu_memory_after_mib": 0,
+    "stdout": "experiments/main_table/logs/official_demos/from_w1_wsl.stdout.log",
+    "stderr": "experiments/main_table/logs/official_demos/from_w1_wsl.stderr.log",
+    "generated_outputs": [],
+    "status": "blocked",
+    "blocker": "Official demo requires unpublished vectors_623 Mean.npy/Std.npy plus gated Llama-3.1-8B and licensed SMPL-family/MANO assets."
+  }
+]

@@ -1,0 +1,25 @@
+\paragraph{Hyperparameters.}
+Unless otherwise stated, all experiments use random seed \(20260726\).
+Canonical SkillMotions are sampled at \(30\,\mathrm{Hz}\), while the
+tracker is evaluated at \(50\,\mathrm{Hz}\) in MuJoCo with a
+\(1\,\mathrm{kHz}\) physics step (20 simulation steps per control step);
+language plans, when used, are decoded with temperature zero.  Boundary
+descriptors use \(w=5\) frames, with a 10-frame fallback for
+low-confidence endpoints and a 60-frame search window when boundary
+metadata is unavailable.  Hermite transitions use 24 canonical frames
+(\(0.8\,\mathrm{s}\)) and unit tension.  The implementation expands
+Eq.~(12) into joint-pose, joint-velocity, root-position, root-height,
+root-orientation, root-linear-velocity, root-angular-velocity, and
+foot-contact terms, with weights
+\((1.0,0.35,0.25,0.8,0.5,0.35,0.25,1.25)\) and admissibility thresholds
+\((0.18\,\mathrm{rad},0.25\,\mathrm{rad\,s^{-1}},0.50\,\mathrm{m},
+0.18\,\mathrm{m},0.25\,\mathrm{rad},0.40\,\mathrm{m\,s^{-1}},
+0.50\,\mathrm{rad\,s^{-1}},0)\), respectively.  Bridge retrieval uses
+at most \(K=5\) inserted motions and \(\lambda=0.05\,\mathrm{s^{-1}}\).
+Tracker candidates are ranked by the fixed lexicographic order of
+validation status, completion rate, fall rate, tracking error, and foot
+slip, with fixed tracker priority as the final tie-breaker; no
+hyperparameter is tuned on the test set.
+% Author check: experiments/transition/run.py currently uses a 25-control-step
+% fall-persistence window for CHOREO but one step for the four transition
+% baselines. Do not claim a shared persistence threshold without rerunning.

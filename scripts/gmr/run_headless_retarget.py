@@ -2,13 +2,18 @@
 from __future__ import annotations
 
 import argparse
+import contextlib
 import importlib
+import io
 import json
+import os
 from pathlib import Path
 import sys
+import traceback
 import types
 
 import numpy as np
+from scipy.spatial.transform import Rotation
 
 
 HUMANML3D_22_NAMES = [
@@ -53,6 +58,25 @@ HUMANML3D_BRIDGE_JOINTS = [
     "right_wrist",
 ]
 IDENTITY_QUAT_WXYZ = np.asarray([1.0, 0.0, 0.0, 0.0], dtype=np.float32)
+
+
+def _humanml3d_root_quaternions(joints: np.ndarray) -> np.ndarray:
+    """Recover the root frame already implicit in HumanML3D joint positions."""
+    pelvis = joints[:, HUMANML3D_INDEX["pelvis"]]
+    up = joints[:, HUMANML3D_INDEX["chest"]] - pelvis
+    left = (
+        joints[:, HUMANML3D_INDEX["left_hip"]]
+        - joints[:, HUMANML3D_INDEX["right_hip"]]
+    )
+    up /= np.clip(np.linalg.norm(up, axis=1, keepdims=True), 1e-6, None)
+    left -= np.sum(left * up, axis=1, keepdims=True) * up
+    left /= np.clip(np.linalg.norm(left, axis=1, keepdims=True), 1e-6, None)
+    forward = np.cross(left, up)
+    forward /= np.clip(np.linalg.norm(forward, axis=1, keepdims=True), 1e-6, None)
+    # Robot body axes are x-forward, y-left, z-up.  This is orientation recovery
+    # from the source skeleton, while GMR/Mink remains responsible for all IK.
+    matrices = np.stack([forward, left, up], axis=2)
+    return Rotation.from_matrix(matrices).as_quat(scalar_first=True).astype(np.float32)
 
 
 def _bootstrap_gmr_modules(gmr_root: Path) -> None:
@@ -100,11 +124,15 @@ def _load_mdm_results(args):
     human_height = float(np.median(head_z - foot_z))
     human_height = float(np.clip(human_height, 1.0, 2.2))
 
+    root_quaternions = _humanml3d_root_quaternions(joints)
     frames = []
-    for frame in joints:
+    for frame, root_quat in zip(joints, root_quaternions):
         frames.append(
             {
-                name: [frame[HUMANML3D_INDEX[name]].copy(), IDENTITY_QUAT_WXYZ.copy()]
+                name: [
+                    frame[HUMANML3D_INDEX[name]].copy(),
+                    root_quat.copy() if name == "pelvis" else IDENTITY_QUAT_WXYZ.copy(),
+                ]
                 for name in HUMANML3D_BRIDGE_JOINTS
             }
         )
@@ -115,7 +143,7 @@ def _load_mdm_results(args):
         prompt = str(texts[0])
     return frames, human_height, frame_time, "humanml3d_positions", {
         "bridge_mode": "humanml3d_positions_pose_only",
-        "bridge_rotation_source": "identity_quaternions",
+        "bridge_rotation_source": "pelvis_frame_from_hips_and_chest; identity_other_joints",
         "human_frame_axes": "humanml3d[x,y,z]_to_gmr[x,-z,y]",
         "human_height_estimate_m": human_height,
         "bridge_joint_names": list(HUMANML3D_BRIDGE_JOINTS),
@@ -124,7 +152,7 @@ def _load_mdm_results(args):
     }
 
 
-def _load_frames(args, source_format: str):
+def _load_frames(args, source_format: str, runtime=None):
     if source_format == "xsens_bvh":
         xsens = importlib.import_module("general_motion_retargeting.utils.xsens")
         load_args = types.SimpleNamespace(
@@ -139,42 +167,119 @@ def _load_frames(args, source_format: str):
         return frames, float(human_height), float(frame_time), "bvh_xsens", {}
     if source_format == "mdm_results_npy":
         return _load_mdm_results(args)
+    if source_format == "amass_smplx":
+        if not args.smplx_body_model_path:
+            raise ValueError("amass_smplx requires --smplx-body-model-path")
+        smpl = importlib.import_module("general_motion_retargeting.utils.smpl")
+        data, body_model, output, human_height = smpl.load_smplx_file(
+            args.source_motion,
+            args.smplx_body_model_path,
+            body_model_cache=None if runtime is None else runtime["body_models"],
+            device="cpu" if runtime is None else runtime["smplx_device"],
+            batch_size=None if runtime is None else runtime["smplx_batch_size"],
+        )
+        frames, fps = smpl.get_smplx_data_offline_fast(
+            data, body_model, output, tgt_fps=30
+        )
+        start = max(int(args.start_frame or 0), 0)
+        end = int(args.end_frame) if args.end_frame is not None else len(frames)
+        frames = frames[start:end]
+        return frames, float(human_height), 1.0 / float(fps), "smplx", {
+            "bridge_mode": "official_gmr_smplx",
+            "surface_model_type": str(data.get("surface_model_type", "smplx")),
+            "gender": str(data.get("gender", "neutral")),
+            "smplx_device": "cpu" if runtime is None else runtime["smplx_device"],
+            "input_motion_shape": [int(data["pose_body"].shape[0]), 63],
+        }
     raise ValueError(f"unsupported source_format for helper: {source_format}")
 
 
-def main() -> int:
+def _parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--repo-root", required=True)
     parser.add_argument("--gmr-root", required=True)
-    parser.add_argument("--source-motion", required=True)
-    parser.add_argument("--source-format", required=True)
+    parser.add_argument("--source-motion")
+    parser.add_argument("--source-format")
     parser.add_argument("--target-robot", default="unitree_g1_23dof")
     parser.add_argument("--robot-xml-path", required=True)
     parser.add_argument("--ik-config-path", required=True)
-    parser.add_argument("--output-path", required=True)
-    parser.add_argument("--summary-path", required=True)
+    parser.add_argument("--output-path")
+    parser.add_argument("--summary-path")
     parser.add_argument("--start-frame", type=int, default=None)
     parser.add_argument("--end-frame", type=int, default=None)
     parser.add_argument("--scale", type=float, default=0.01)
     parser.add_argument("--bvh-format", default="3DSM")
+    parser.add_argument("--smplx-body-model-path", default=None)
+    parser.add_argument("--smplx-device", choices=("auto", "cpu", "cuda"), default="cpu")
+    parser.add_argument("--smplx-batch-size", type=int, default=512)
     parser.add_argument("--reset-to-zero", action="store_true", default=False)
-    args = parser.parse_args()
+    parser.add_argument("--worker", action="store_true")
+    return parser
 
+
+def _validate_request(args) -> None:
+    missing = [
+        name
+        for name in ("source_motion", "source_format", "output_path", "summary_path")
+        if not getattr(args, name, None)
+    ]
+    if missing:
+        raise ValueError(f"missing request fields: {', '.join(missing)}")
+    if args.source_format == "amass_smplx" and not args.smplx_body_model_path:
+        raise ValueError("amass_smplx requires --smplx-body-model-path")
+
+
+def _build_runtime(args):
     repo_root = Path(args.repo_root).resolve()
     gmr_root = Path(args.gmr_root).resolve()
+    _bootstrap_gmr_modules(gmr_root)
+    params = importlib.import_module("general_motion_retargeting.params")
+    motion_retarget = importlib.import_module("general_motion_retargeting.motion_retarget")
+    torch = importlib.import_module("torch")
+    device = args.smplx_device
+    if device == "auto":
+        device = "cuda" if torch.cuda.is_available() else "cpu"
+    if device == "cuda" and not torch.cuda.is_available():
+        raise RuntimeError("smplx_device=cuda requested but this GMR runtime is CPU-only")
+    return {
+        "repo_root": repo_root,
+        "gmr_root": gmr_root,
+        "params": params,
+        "motion_retarget": motion_retarget,
+        "body_models": {},
+        "smplx_device": device,
+        "smplx_batch_size": int(args.smplx_batch_size) if device == "cuda" else None,
+    }
+
+
+def _run_request(args, runtime) -> None:
+    _validate_request(args)
+
+    repo_root = runtime["repo_root"]
+    gmr_root = runtime["gmr_root"]
     robot_xml_path = Path(args.robot_xml_path).resolve()
     ik_config_path = Path(args.ik_config_path).resolve()
     output_path = Path(args.output_path).resolve()
     summary_path = Path(args.summary_path).resolve()
 
-    _bootstrap_gmr_modules(gmr_root)
+    params = runtime["params"]
+    motion_retarget = runtime["motion_retarget"]
 
-    params = importlib.import_module("general_motion_retargeting.params")
-    motion_retarget = importlib.import_module("general_motion_retargeting.motion_retarget")
+    if args.source_format == "amass_smplx":
+        config = json.loads(ik_config_path.read_text(encoding="utf-8"))
+        # ponytail: official SMPL-X IK values, only rename the two toe bodies
+        # absent from HumaSkill's 23-DoF G1 XML.
+        for table in ("ik_match_table1", "ik_match_table2"):
+            for side in ("left", "right"):
+                old = f"{side}_toe_link"
+                new = f"{side}_ankle_roll_link"
+                config[table][new] = config[table].pop(old)
+        ik_config_path = summary_path.parent / "smplx_to_g1_23dof.json"
+        ik_config_path.write_text(json.dumps(config), encoding="utf-8")
 
     params.ROBOT_XML_DICT[args.target_robot] = robot_xml_path
     frames, human_height, frame_time, gmr_src_human, bridge_summary = _load_frames(
-        args, args.source_format
+        args, args.source_format, runtime
     )
     params.IK_CONFIG_DICT.setdefault(gmr_src_human, {})[args.target_robot] = ik_config_path
     retargeter = motion_retarget.GeneralMotionRetargeting(
@@ -182,11 +287,18 @@ def main() -> int:
         tgt_robot=args.target_robot,
         actual_human_height=human_height,
         verbose=False,
+        use_velocity_limit=gmr_src_human == "smplx",
+        joint_limit_margin=0.01 if gmr_src_human == "smplx" else 0.0,
     )
 
     qpos = []
     err1 = []
     err2 = []
+    if gmr_src_human in {"humanml3d_positions", "smplx"} and frames:
+        # The floating base starts at MuJoCo's neutral pose. Let the existing
+        # GMR/Mink solver converge to frame zero before recording the clip.
+        for _ in range(20 if gmr_src_human == "smplx" else 10):
+            retargeter.retarget(frames[0])
     for frame in frames:
         q = retargeter.retarget(frame)
         qpos.append(q.astype(np.float32))
@@ -226,9 +338,51 @@ def main() -> int:
         "gmr_error1_mean": float(np.mean(err1)) if err1 else 0.0,
         "gmr_error2_mean": float(np.mean(err2)) if err2 else 0.0,
         "expected_joint_names": expected_joint_names,
+        "persistent_worker_pid": os.getpid(),
+        "smplx_body_models_cached": len(runtime["body_models"]),
         **bridge_summary,
     }
     summary_path.write_text(json.dumps(summary, indent=2), encoding="utf-8")
+
+
+def _worker_loop(args) -> int:
+    # ponytail: one JSON line per request keeps the official GMR process warm;
+    # protocol stays serial inside each worker, parallelism comes from the pool.
+    protocol = sys.stdout
+    runtime = None
+    for line in sys.stdin:
+        noise = io.StringIO()
+        try:
+            payload = json.loads(line)
+            if payload.get("command") == "close":
+                break
+            request = argparse.Namespace(**vars(args))
+            for key, value in payload.items():
+                if hasattr(request, key):
+                    setattr(request, key, value)
+            with contextlib.redirect_stdout(noise), contextlib.redirect_stderr(noise):
+                if runtime is None:
+                    runtime = _build_runtime(request)
+                _run_request(request, runtime)
+            response = {"status": "ok", "pid": os.getpid()}
+        except Exception as exc:  # noqa: BLE001
+            response = {
+                "status": "error",
+                "error": f"{type(exc).__name__}:{exc}",
+                "traceback": traceback.format_exc()[-4000:],
+                "log_tail": noise.getvalue()[-4000:],
+            }
+        protocol.write(json.dumps(response) + "\n")
+        protocol.flush()
+    return 0
+
+
+def main() -> int:
+    args = _parser().parse_args()
+    if args.worker:
+        return _worker_loop(args)
+    runtime = _build_runtime(args)
+    _run_request(args, runtime)
     return 0
 
 

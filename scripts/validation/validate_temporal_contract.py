@@ -109,7 +109,7 @@ def main() -> int:
     transitions_doc = yaml.safe_load(bundle.transitions_yaml.read_text(encoding="utf-8"))
 
     walk = sequence_doc["sequence"][0]
-    bridge = sequence_doc["sequence"][1]
+    crouch = sequence_doc["sequence"][1]
     walk_contract = walk["temporal_contract"]
     assert walk["skill"] == "walk_forward", walk
     assert walk["end_frame_exclusive"] == 150, walk
@@ -124,27 +124,18 @@ def main() -> int:
     }, walk_contract
     print("1. walk_forward keeps the 150-frame active range and carries temporal_contract")
 
-    assert bridge["skill"] == "walk_to_double_support_stop", bridge
-    assert "temporal_contract" not in bridge, bridge
-    assert bridge["duration_seconds"] > 0.0, bridge
+    assert crouch["skill"] == "crouch_down", crouch
+    assert "temporal_contract" not in crouch, crouch
     assert walk["duration_seconds"] == 5.0, walk
-    assert walk["duration_seconds"] + bridge["duration_seconds"] > 5.0
-    print("2. bridge duration is compiled separately and is not counted into walk active duration")
+    print("2. requested active duration remains separate from runtime transition duration")
 
     transition = transitions_doc["transitions"][0]
     route = transition["route"]
-    assert route["kind"] == "library_bridge", transition
-    assert route["bridge_skill"] == "walk_to_double_support_stop", transition
-    temporal_budget = route["temporal_budget"]
-    assert temporal_budget["selected_bridge_entry_motion_frame"] >= 96, temporal_budget
-    assert temporal_budget["selected_bridge_exit_motion_frame"] >= temporal_budget["selected_bridge_entry_motion_frame"], temporal_budget
-    assert abs(temporal_budget["planned_bridge_duration_s"] - bridge["duration_seconds"]) <= (1.0 / 30.0), (
-        temporal_budget,
-        bridge,
-    )
-    assert temporal_budget["planned_bridge_duration_s"] <= temporal_budget["transition_budget_s"], temporal_budget
-    assert temporal_budget["active_tail_duration_s"] >= 0.0, temporal_budget
-    print("3. transitions.yaml carries bridge budget, selected bridge window, and tail-deceleration diagnostics")
+    assert route["kind"] == "runtime_boundary_search", transition
+    assert transition["bridge_skill"] is None, transition
+    assert "temporal_budget" not in route, route
+    assert walk_contract["transition_budget_s"] == 0.8
+    print("3. transitions defer route choice while the active Skill retains its transition budget")
 
     exact_bundle = _bundle(
         OUT_DIR / "exact_phrase",
@@ -164,12 +155,14 @@ def main() -> int:
     print("4. exact/about wording widens or tightens temporal tolerance as expected")
 
     strict_bundle = _bundle(STRICT_OUT_DIR, budget=0.05)
+    strict_sequence = yaml.safe_load(strict_bundle.sequence_yaml.read_text(encoding="utf-8"))
     strict_transitions = yaml.safe_load(strict_bundle.transitions_yaml.read_text(encoding="utf-8"))
-    strict_budget = strict_transitions["transitions"][0]["route"]["temporal_budget"]
-    assert strict_budget["planned_bridge_duration_s"] > strict_budget["transition_budget_s"], strict_budget
-    assert strict_budget["bridge_budget_exceeded"] is True, strict_budget
-    assert strict_budget["semantic_fidelity"] == "degraded", strict_budget
-    print("5. over-budget transitions are marked degraded instead of being silently accepted")
+    strict_contract = strict_sequence["sequence"][0]["temporal_contract"]
+    strict_route = strict_transitions["transitions"][0]["route"]
+    assert strict_contract["transition_budget_s"] == 0.05, strict_contract
+    assert strict_route["kind"] == "runtime_boundary_search", strict_route
+    assert "temporal_budget" not in strict_route, strict_route
+    print("5. strict transition budgets remain explicit for the runtime boundary planner")
 
     print("Temporal contract compile-time validation passed.")
     return 0

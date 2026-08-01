@@ -78,10 +78,13 @@ def main():
         config=config,
     )
     try:
-        results = orchestrator.execute(skill_plan)
-    except TrajectoryGenerationError as exc:
-        print(f"trajectory generation failed: {exc}")
-        raise SystemExit(1)
+        try:
+            results = orchestrator.execute(skill_plan)
+        except TrajectoryGenerationError as exc:
+            print(f"trajectory generation failed: {exc}")
+            raise SystemExit(1)
+    finally:
+        orchestrator.close()
 
     for result in results:
         print(

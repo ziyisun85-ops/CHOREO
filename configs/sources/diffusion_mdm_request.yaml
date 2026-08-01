@@ -1,0 +1,41 @@
+schema_version: 1
+source_name: mdm_request_generator
+source_type: diffusion_generated
+license: MIT
+model:
+  name: mdm
+  repository: https://github.com/GuyTevet/motion-diffusion-model
+  repo_dir: external/motion_sources/diffusion_models/mdm/repo
+  checkpoint_path: external/motion_sources/diffusion_models/mdm/checkpoints/humanml_enc_512_50steps/model000750000.pt
+generation:
+  entrypoint:
+    - external/motion_sources/diffusion_models/mdm/venv/Scripts/python.exe
+    - scripts/diffusion/generate_mdm_motion.py
+    - --text
+    - "{prompt}"
+    - --motion-length
+    - "{duration}"
+    - --seed
+    - "{seed}"
+    - --out
+    - "{output_dir}/results.npy"
+  prompt: request supplied at runtime
+output:
+  representation: human_joints
+  skeleton: humanml3d_22
+  fps: 20.0
+  raw_output_dir: external/motion_sources/diffusion_models/mdm/generated
+  raw_output_format: mdm_results_npy
+  skill_name: mdm_generated_motion
+  skill_export_path: assets/actions/skills/mdm_generated_motion
+role:
+  skill_type: full_body
+  recovery_tag: dynamic
+target_robot: unitree_g1
+retargeting:
+  retarget_profile: full_body_humanml3d_gmr_v1
+  base_pose_skill: stable_stand_bridge
+  base_library_root: assets/actions/skills
+  active_side: full_body
+  controlled_joints: []
+  output_fps: 30.0

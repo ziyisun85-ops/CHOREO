@@ -45,7 +45,14 @@ def gmt_tracker_audit(
     )
 
     repo = Path(repo_root)
-    skill = skill or library_entry
+    tracker_spec = yaml.safe_load(
+        (repo / "configs" / "trackers" / "gmt_g1.yaml").read_text(encoding="utf-8")
+    ) or {}
+    if skill is None:
+        from source_adapter.skill import load_skill
+
+        candidate = load_skill(library_root, library_entry)
+        skill = str(candidate.action_id or candidate.name or library_entry)
     python_executable = python_executable or sys.executable
     source_library = Path(library_root)
     from task_plan.skill_registry import SkillRegistry
@@ -121,6 +128,7 @@ def gmt_tracker_audit(
         if not summary_path.exists():
             return {
                 "passed": False,
+                "initialized": False,
                 "status": "no_summary",
                 "reason": "harness produced no run_summary.json",
                 "returncode": proc.returncode,
@@ -140,10 +148,39 @@ def gmt_tracker_audit(
                     failed_segment_results.append(
                         json.loads(Path(log_path).read_text(encoding="utf-8"))
                     )
-        passed = bool(summary.get("success")) and proc.returncode == 0
+        per_segment = list((summary_metrics or {}).get("per_segment") or [])
+        candidate_metrics = next(
+            (item for item in reversed(per_segment) if str(item.get("segment_id", "")).startswith("skill_")),
+            per_segment[-1] if per_segment else {},
+        )
+        slip = candidate_metrics.get("foot_sliding_mean_mps")
+        slip_limit = float(
+            (raw_config.get("execution_monitor") or {}).get(
+                "max_foot_slip_speed_mps", 0.20
+            )
+        )
+        playback_passed = bool(summary.get("success")) and proc.returncode == 0
+        slip_passed = slip is not None and float(slip) <= slip_limit
+        admitted = bool(playback_passed and slip_passed)
         return {
-            "passed": passed,
-            "status": "tracked" if passed else "failed",
+            "passed": playback_passed,
+            "admitted": admitted,
+            "initialized": True,
+            "tracker_id": str(tracker_spec.get("name") or "gmt_g1"),
+            "checkpoint": str(tracker_spec.get("checkpoint") or ""),
+            "observation_dim": tracker_spec.get("observation_dimension"),
+            "reference_dim": tracker_spec.get("reference_joint_dimension"),
+            "tracking_error_mean": candidate_metrics.get("maje"),
+            "foot_sliding_mps": slip,
+            "foot_sliding_distance_m": candidate_metrics.get("foot_sliding"),
+            "foot_sliding_limit_mps": slip_limit,
+            "playback_passed": playback_passed,
+            "fell": any(
+                any(word in str(item.get("failed_reason") or "").lower() for word in ("fall", "fell"))
+                for item in execution_log
+            ),
+            "early_terminated": bool(summary.get("failed_segments")),
+            "status": "tracked" if playback_passed else "failed",
             "run_summary": summary,
             "summary_metrics": summary_metrics,
             "execution_log": execution_log,
@@ -151,8 +188,17 @@ def gmt_tracker_audit(
             "failed_segment_results": failed_segment_results,
             "failed_segments": summary.get("failed_segments", []),
             "returncode": proc.returncode,
-            "reason": None if passed else (
+            "reason": None if playback_passed else (
                 f"harness_failed_segments:{summary.get('failed_segments')}"
+            ),
+            "admission_reason": (
+                None
+                if admitted
+                else (
+                    f"foot_sliding_threshold:{slip}>{slip_limit}"
+                    if playback_passed and not slip_passed
+                    else f"harness_failed_segments:{summary.get('failed_segments')}"
+                )
             ),
         }
     finally:

@@ -6,8 +6,10 @@ from pathlib import Path
 import shutil
 from typing import Optional
 
+import numpy as np
 import yaml
 
+from source_adapter.skill import load_skill
 from source_adapter.validation_gate.approval_record import ApprovalRecord
 
 
@@ -58,33 +60,71 @@ class ApprovedSkillRegistrar:
                 else None
             ),
         )
-        if target.exists():
-            raise ValueError(f"approved target already exists: {target}")
-        target.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copytree(candidate, target)
-        record.approved_library_path = str(target)
-        source_report = Path(record.report_path)
-        if source_report.is_file():
-            validation_report = target / "validation_report.json"
-            shutil.copy2(source_report, validation_report)
-            record.report_path = str(validation_report)
-        if self.callable_config.resolve() == self.planner_config.resolve():
-            self._append_skill(self.callable_config, record, stand_visible=planner_visible)
-            record.planner_config_updated = bool(planner_visible)
-        else:
-            # Read-only migration compatibility for callers that explicitly
-            # supply the old split registries.
-            self._append_skill(self.callable_config, record, stand_visible=False)
-        if planner_visible and self.callable_config.resolve() != self.planner_config.resolve():
-            self._append_skill(self.planner_config, record, stand_visible=True)
-            record.planner_config_updated = True
-        return token
+        try:
+            if target.exists():
+                candidate_skill = load_skill(str(candidate.parent), candidate.name)
+                approved_skill = load_skill(str(self.approved_root), asset_id)
+                for field_name in ("qpos", "qvel", "local_body_pos"):
+                    left = getattr(candidate_skill, field_name)
+                    right = getattr(approved_skill, field_name)
+                    if (left is None) != (right is None) or (
+                        left is not None and not np.array_equal(left, right)
+                    ):
+                        raise ValueError(
+                            f"approved target conflict for {asset_id}: {field_name} differs"
+                        )
+            else:
+                target.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copytree(candidate, target)
+            record.approved_library_path = str(target)
+            if record.report_path:
+                source_report = Path(record.report_path)
+                if source_report.is_file():
+                    validation_report = target / "validation_report.json"
+                    shutil.copy2(source_report, validation_report)
+                    record.report_path = str(validation_report)
+            if self.callable_config.resolve() == self.planner_config.resolve():
+                self._append_skill(self.callable_config, record, stand_visible=planner_visible)
+                record.planner_config_updated = bool(planner_visible)
+            else:
+                # Read-only migration compatibility for callers that explicitly
+                # supply the old split registries.
+                self._append_skill(self.callable_config, record, stand_visible=False)
+            if planner_visible and self.callable_config.resolve() != self.planner_config.resolve():
+                self._append_skill(self.planner_config, record, stand_visible=True)
+                record.planner_config_updated = True
+            return token
+        except Exception:
+            self.rollback(token)
+            raise
 
     def rollback(self, token: RollbackToken) -> None:
         if not token.approved_existed and token.approved_path.exists():
             shutil.rmtree(token.approved_path)
         self._restore_file(token.callable_config, token.callable_before)
         self._restore_file(token.planner_config, token.planner_before)
+
+    def mark_invalid(self, asset_id: str, reason: str) -> int:
+        """Remove a falsely admitted asset from planner selection without deleting it."""
+        path = self.callable_config
+        if not path.is_file():
+            return 0
+        doc = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+        changed = 0
+        for spec in (doc.get("skills") or {}).values():
+            for source in spec.get("sources") or []:
+                if str(source.get("asset_id") or "") != str(asset_id):
+                    continue
+                source["validation"] = {
+                    "single_skill": {"status": "failed", "reason": reason},
+                    "stand_transition": {"status": "failed", "reason": reason},
+                }
+                changed += 1
+        if changed:
+            temporary = path.with_suffix(path.suffix + ".tmp")
+            temporary.write_text(yaml.safe_dump(doc, sort_keys=False), encoding="utf-8")
+            temporary.replace(path)
+        return changed
 
     def _append_skill(
         self,

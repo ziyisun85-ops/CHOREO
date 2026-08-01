@@ -349,10 +349,8 @@ class DiffusionMotionAdapter:
         present, returns status 'blocked' with a clear reason instead of
         producing output.
 
-        ``overrides`` substitutes the literal argv tokens ``{prompt}``, ``{seed}``,
-        and ``{output_dir}`` (and redirects ``raw_output_dir``) so a missing-skill
-        intent/seed/output dir can drive generation per request. When None, the
-        entrypoint runs exactly as authored in the config (backward compatible).
+        ``overrides`` substitutes request fields in the argv template so one
+        source profile can serve different semantic and completion contracts.
         """
         availability = self.model_available()
         argv = list(self.config.generate_entrypoint)
@@ -362,6 +360,9 @@ class DiffusionMotionAdapter:
                 "{prompt}": str(overrides.get("prompt", self.config.prompt)),
                 "{seed}": str(overrides.get("seed", "")),
                 "{output_dir}": str(overrides.get("output_dir", out_dir or "")),
+                "{duration}": str(overrides.get("duration", "")),
+                "{cycle_count}": str(overrides.get("cycle_count", "")),
+                "{target_angle_deg}": str(overrides.get("target_angle_deg", "")),
             }
             argv = [
                 tok if tok in repl else "".join(
@@ -373,6 +374,9 @@ class DiffusionMotionAdapter:
                 tok.replace("{prompt}", repl["{prompt}"])
                    .replace("{seed}", repl["{seed}"])
                    .replace("{output_dir}", repl["{output_dir}"])
+                   .replace("{duration}", repl["{duration}"])
+                   .replace("{cycle_count}", repl["{cycle_count}"])
+                   .replace("{target_angle_deg}", repl["{target_angle_deg}"])
                 for tok in argv
             ]
             if overrides.get("output_dir"):
@@ -593,6 +597,7 @@ class DiffusionMotionAdapter:
         path: str,
         detection: DiffusionMotionDetection,
         library_root: Optional[str],
+        tracker_audit: bool = True,
     ) -> Optional[DiffusionConversionStatus]:
         profile = str(self.config.retarget_profile or "")
         if detection.detected_type != DiffusionMotionType.HUMAN_JOINTS:
@@ -612,38 +617,39 @@ class DiffusionMotionAdapter:
                 end_frame=self.config.end_frame,
             )
             if result["status"] == "ok":
-                with tempfile.TemporaryDirectory(prefix="diffusion_gmr_audit_") as td:
-                    tmp_library = Path(td) / "library"
-                    tmp_asset = SkillExporter().export(result["skill"], str(tmp_library))
-                    audit = gmt_tracker_audit(
-                        str(tmp_library),
-                        tmp_asset.name,
-                        repo_root=REPO_ROOT,
-                        skill=self.config.skill_name,
-                        source_type="diffusion_generated",
-                        fps=float(result["skill"].fps),
-                    )
                 diagnostics = dict(result["diagnostics"] or {})
                 diagnostics["source_frame_window"] = {
                     "start_frame": self.config.start_frame,
                     "end_frame": self.config.end_frame,
                 }
                 diagnostics["route_evidence"] = dict(route_evidence)
-                diagnostics["tracker_audit"] = audit
-                if not audit.get("passed", False):
-                    return DiffusionConversionStatus(
-                        status="failed_tracker_audit",
-                        detected_type=detection.detected_type.value,
-                        confidence=float(detection.confidence),
-                        parser=detection.required_parser,
-                        conversion_path="gmr_full_body_retarget",
-                        retarget_profile=profile,
-                        output_skill=None,
-                        warnings=list(detection.warnings),
-                        errors=[],
-                        reason="tracker_audit_failed",
-                        diagnostics=diagnostics,
-                    )
+                if tracker_audit:
+                    with tempfile.TemporaryDirectory(prefix="diffusion_gmr_audit_") as td:
+                        tmp_library = Path(td) / "library"
+                        tmp_asset = SkillExporter().export(result["skill"], str(tmp_library))
+                        audit = gmt_tracker_audit(
+                            str(tmp_library),
+                            tmp_asset.name,
+                            repo_root=REPO_ROOT,
+                            skill=self.config.skill_name,
+                            source_type="diffusion_generated",
+                            fps=float(result["skill"].fps),
+                        )
+                    diagnostics["tracker_audit"] = audit
+                    if not audit.get("passed", False):
+                        return DiffusionConversionStatus(
+                            status="failed_tracker_audit",
+                            detected_type=detection.detected_type.value,
+                            confidence=float(detection.confidence),
+                            parser=detection.required_parser,
+                            conversion_path="gmr_full_body_retarget",
+                            retarget_profile=profile,
+                            output_skill=None,
+                            warnings=list(detection.warnings),
+                            errors=[],
+                            reason="tracker_audit_failed",
+                            diagnostics=diagnostics,
+                        )
                 target_root = library_root
                 if target_root is None:
                     export_path = Path(self.config.skill_export_path)
@@ -722,6 +728,7 @@ class DiffusionMotionAdapter:
         path: str,
         library_root: Optional[str] = None,
         status_dir: Optional[str] = None,
+        tracker_audit: bool = True,
     ) -> Dict[str, Any]:
         """Detect, parse, convert, export, and record a conversion status.
 
@@ -744,7 +751,9 @@ class DiffusionMotionAdapter:
             )
             self.write_status(status, status_dir=status_dir)
             return status.to_dict()
-        gmr_status = self._gmr_full_body_status(path, detection, library_root)
+        gmr_status = self._gmr_full_body_status(
+            path, detection, library_root, tracker_audit=tracker_audit
+        )
         if gmr_status is not None:
             self.write_status(gmr_status, status_dir=status_dir)
             return gmr_status.to_dict()

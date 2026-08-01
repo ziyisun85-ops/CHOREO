@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Dict, List, Optional
+from typing import Dict, List, Optional, Sequence
 
 import numpy as np
 
@@ -26,6 +26,9 @@ class SegmentMetrics:
     foot_contact_switch_count: int = 0
     foot_contact_consistency: float = 1.0
     foot_sliding: float = 0.0
+    foot_sliding_mean_mps: float = 0.0
+    joint_limit_violation_frames: int = 0
+    joint_limit_violation_frame_ratio: float = 0.0
 
 
 class EvaluationBuffer:
@@ -44,6 +47,7 @@ class EvaluationBuffer:
         self._root_velocity_norm: List[float] = []
         self._foot_contacts: List[Dict[str, bool]] = []
         self._foot_positions: List[Dict[str, np.ndarray]] = []
+        self._joint_limit_violations: List[bool] = []
 
     def record(
         self,
@@ -62,6 +66,7 @@ class EvaluationBuffer:
         root_velocity_norm: Optional[float] = None,
         foot_contacts: Optional[Dict[str, bool]] = None,
         foot_positions: Optional[Dict[str, np.ndarray]] = None,
+        joint_limit_violation: bool = False,
     ) -> None:
         q = np.asarray(tracked_root_quat_wxyz, dtype=np.float32)
         tracked_xyzw = np.array([q[1], q[2], q[3], q[0]], dtype=np.float32)
@@ -85,6 +90,7 @@ class EvaluationBuffer:
         self._foot_positions.append(
             {k: np.asarray(v, dtype=np.float32).copy() for k, v in (foot_positions or {}).items()}
         )
+        self._joint_limit_violations.append(bool(joint_limit_violation))
 
     def num_steps(self) -> int:
         return len(self._tracked_root_pos)
@@ -100,6 +106,50 @@ class EvaluationBuffer:
             np.stack(self._ref_dof_pos, axis=0),
             np.stack(self._ref_lin_vel, axis=0),
         )
+
+
+def joint_limit_diagnostics(
+    joints: np.ndarray,
+    limits: np.ndarray,
+    joint_names: Sequence[str],
+    tolerance: float = 1e-5,
+) -> dict:
+    """Report real limit excess by frame, joint, and bound."""
+    values = np.asarray(joints, dtype=np.float32)
+    if values.ndim == 1:
+        values = values[None, :]
+    bounds = np.asarray(limits, dtype=np.float32)
+    if values.ndim != 2 or bounds.shape != (values.shape[1], 2):
+        raise ValueError(
+            f"joint/limit shape mismatch: joints={values.shape}, limits={bounds.shape}"
+        )
+    lower = bounds[:, 0] - values
+    upper = values - bounds[:, 1]
+    violations = (lower > tolerance) | (upper > tolerance)
+    offenders = {}
+    for index in np.flatnonzero(np.any(violations, axis=0)):
+        frames = np.flatnonzero(violations[:, index])
+        lower_frames = np.flatnonzero(lower[:, index] > tolerance)
+        upper_frames = np.flatnonzero(upper[:, index] > tolerance)
+        offenders[str(joint_names[index])] = {
+            "frames": frames.astype(int).tolist(),
+            "lower_frames": lower_frames.astype(int).tolist(),
+            "upper_frames": upper_frames.astype(int).tolist(),
+            "limit_rad": bounds[index].astype(float).tolist(),
+            "max_excess_rad": float(
+                max(
+                    np.max(lower[frames, index], initial=0.0),
+                    np.max(upper[frames, index], initial=0.0),
+                )
+            ),
+        }
+    frame_count = int(np.count_nonzero(np.any(violations, axis=1)))
+    return {
+        "tolerance_rad": float(tolerance),
+        "violation_frames": frame_count,
+        "violation_frame_ratio": frame_count / float(len(values)) if len(values) else 0.0,
+        "joints": offenders,
+    }
 
 
 def compute_step_diagnostics(
@@ -223,7 +273,7 @@ def compute_segment_metrics(
             best_k = k
     phase_lag_frame = best_k - expected_frame
 
-    visual = compute_visual_smoothness_metrics(buffer)
+    visual = compute_visual_smoothness_metrics(buffer, control_dt=control_dt)
 
     return SegmentMetrics(
         maje=maje,
@@ -244,10 +294,17 @@ def compute_segment_metrics(
         foot_contact_switch_count=visual["foot_contact_switch_count"],
         foot_contact_consistency=visual["foot_contact_consistency"],
         foot_sliding=visual["foot_sliding"],
+        foot_sliding_mean_mps=visual["foot_sliding_mean_mps"],
+        joint_limit_violation_frames=int(sum(buffer._joint_limit_violations)),
+        joint_limit_violation_frame_ratio=(
+            float(sum(buffer._joint_limit_violations) / T) if T else 0.0
+        ),
     )
 
 
-def compute_visual_smoothness_metrics(buffer: EvaluationBuffer) -> dict:
+def compute_visual_smoothness_metrics(
+    buffer: EvaluationBuffer, control_dt: float = 1.0
+) -> dict:
     T = buffer.num_steps()
     if T == 0:
         return {
@@ -260,6 +317,7 @@ def compute_visual_smoothness_metrics(buffer: EvaluationBuffer) -> dict:
             "foot_contact_switch_count": 0,
             "foot_contact_consistency": 1.0,
             "foot_sliding": 0.0,
+            "foot_sliding_mean_mps": 0.0,
         }
 
     roll = np.asarray(buffer._base_roll, dtype=np.float32)
@@ -288,6 +346,7 @@ def compute_visual_smoothness_metrics(buffer: EvaluationBuffer) -> dict:
     )
 
     foot_sliding = 0.0
+    contact_steps = 0
     for i in range(1, T):
         for foot in foot_names:
             if not (
@@ -300,6 +359,7 @@ def compute_visual_smoothness_metrics(buffer: EvaluationBuffer) -> dict:
             if prev_pos is None or cur_pos is None:
                 continue
             foot_sliding += float(np.linalg.norm(cur_pos[:2] - prev_pos[:2]))
+            contact_steps += 1
 
     return {
         "max_abs_roll": float(np.max(np.abs(roll))) if roll.size else 0.0,
@@ -311,6 +371,11 @@ def compute_visual_smoothness_metrics(buffer: EvaluationBuffer) -> dict:
         "foot_contact_switch_count": int(switch_count),
         "foot_contact_consistency": float(np.clip(foot_contact_consistency, 0.0, 1.0)),
         "foot_sliding": float(foot_sliding),
+        "foot_sliding_mean_mps": (
+            float(foot_sliding / (contact_steps * control_dt))
+            if contact_steps and control_dt > 0.0
+            else 0.0
+        ),
     }
 
 

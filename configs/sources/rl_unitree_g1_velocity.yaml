@@ -1,0 +1,51 @@
+schema_version: 1
+mode: real
+upstream_revision: 276801e46c5d433564f24658bac64f254b7d2d4b
+
+output:
+  skill_name: unitree_velocity_generated
+  library_root: assets/actions/skills
+
+policy:
+  path: third_party/unitree_rl_gym/deploy/pre_train/g1/motion.pt
+  format: torchscript
+
+rollout:
+  method: unitree_velocity_command
+  simulator: mujoco
+  model_path: third_party/unitree_rl_gym/resources/robots/g1_description/scene.xml
+  robot: g1
+  dof: 12
+  joint_order: unitree_g1_12
+  fps: 50.0
+  control_dt: 0.02
+  duration_seconds: 4.0
+  base_pose_skill: stable_stand_bridge
+  base_library_root: assets/actions/skills
+  initial_noise_std: 0.002
+  settling_seconds: 1.0
+  termination:
+    min_root_height: 0.20
+  initial_state: stand_ready
+  unitree_deployment:
+    simulation_dt: 0.002
+    control_decimation: 10
+    kps: [100, 100, 100, 150, 40, 40, 100, 100, 100, 150, 40, 40]
+    kds: [2, 2, 2, 4, 2, 2, 2, 2, 2, 4, 2, 2]
+    default_angles: [-0.1, 0, 0, 0.3, -0.2, 0, -0.1, 0, 0, 0.3, -0.2, 0]
+    ang_vel_scale: 0.25
+    dof_pos_scale: 1.0
+    dof_vel_scale: 0.05
+    action_scale: 0.25
+    cmd_scale: [2.0, 2.0, 0.25]
+    period: 0.8
+
+recording:
+  qpos: true
+  qvel: true
+  root_quat_order: xyzw
+  contacts: simulator
+
+role:
+  skill_type: locomotion
+  recovery_tag: normal

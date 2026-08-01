@@ -2,7 +2,10 @@
 from __future__ import annotations
 
 from dataclasses import asdict, dataclass, field
+import json
 from pathlib import Path
+import subprocess
+import sys
 from typing import Any, Dict, List, Optional
 
 from source_adapter.generation.candidate_store import CandidateStore
@@ -49,10 +52,12 @@ class CandidateGenerator:
         candidate_root: str | Path = "assets/actions/candidates/generated/pending",
         source_config_dir: str | Path = "configs/sources",
         runtime_config_path: str | Path = "configs/harness.yaml",
+        reuse_verified_motion: bool = True,
     ) -> None:
         self.store = CandidateStore(pending_root=candidate_root)
         self.source_config_dir = Path(source_config_dir)
         self.verified_registry = VerifiedMotionRegistry(config_path=runtime_config_path)
+        self.reuse_verified_motion = bool(reuse_verified_motion)
 
     def generate(
         self,
@@ -70,6 +75,8 @@ class CandidateGenerator:
                 return registry_candidate
             if decision.source_type == MotionSource.FUTURE_RL:
                 return self._blocked(candidate_dir, decision, "future_rl_interface_only")
+            if decision.source_type == MotionSource.RL_COMMAND:
+                return self._rl_command(candidate_dir, request, decision, execute=execute)
             if decision.source_type == MotionSource.MANUAL_RETARGET:
                 return self._manual_manifest(candidate_dir, request, decision)
             if decision.source_type in (
@@ -96,7 +103,7 @@ class CandidateGenerator:
         *,
         execute: bool,
     ) -> Optional[CandidateResult]:
-        if not execute:
+        if not execute or not self.reuse_verified_motion:
             return None
         selections = self.verified_registry.resolve_candidates(request)
         if not selections:
@@ -196,8 +203,11 @@ class CandidateGenerator:
 
         overrides = {
             "prompt": request.intent or config.prompt,
-            "seed": str((request.params or {}).get("seed", 10)),
+            "seed": str(request.seed),
             "output_dir": str(Path(candidate_dir) / "raw"),
+            "duration": str(request.requested_duration_s or request.max_duration_s or ""),
+            "cycle_count": str(request.cycle_count or ""),
+            "target_angle_deg": str(request.target_angle_deg or ""),
         }
         metadata: Dict[str, Any] = {
             "config": str(config_path),
@@ -227,6 +237,7 @@ class CandidateGenerator:
                     str(raw_path),
                     library_root=str(candidate_dir),
                     status_dir=str(candidate_dir),
+                    tracker_audit=False,
                 )
                 status = str(conversion_status.get("status", "failed"))
                 metadata["conversion_status"] = conversion_status
@@ -253,6 +264,73 @@ class CandidateGenerator:
                     or status
                 )
             ],
+        )
+
+    def _rl_command(
+        self,
+        candidate_dir: Path,
+        request: MissingSkillRequest,
+        decision: SourceDecision,
+        *,
+        execute: bool,
+    ) -> CandidateResult:
+        config_path = str((decision.metadata or {}).get("source_config") or "")
+        if not config_path:
+            return self._blocked(candidate_dir, decision, "no_rl_source_config_selected")
+        request_path = candidate_dir / "generation_request.json"
+        request_path.write_text(json.dumps(request.to_dict(), indent=2), encoding="utf-8")
+        argv = [
+            sys.executable,
+            "scripts/rollout_rl_policy_to_skill.py",
+            "--config",
+            config_path,
+            "--output",
+            str(candidate_dir),
+            "--request-json",
+            str(request_path),
+            "--seed",
+            str(request.seed),
+        ]
+        self._record(
+            candidate_dir,
+            request,
+            decision,
+            {
+                "dry_run": not execute,
+                "model_name": (decision.metadata or {}).get("generator_id"),
+                "retarget_method": "g1_12_to_gmt_g1_23_joint_map",
+                "argv": argv,
+            },
+        )
+        if not execute:
+            return CandidateResult(
+                status="dry_run",
+                candidate_path=str(candidate_dir),
+                source_type=decision.source_type,
+                metadata={"argv": argv},
+            )
+        proc = subprocess.run(argv, cwd=Path.cwd(), capture_output=True, text=True)
+        entries = [
+            path for path in candidate_dir.iterdir()
+            if path.is_dir() and (path / "metadata.yaml").is_file()
+        ]
+        if proc.returncode or len(entries) != 1:
+            reason = (
+                f"rl_rollout_failed:returncode={proc.returncode}:entries={len(entries)}:"
+                f"{(proc.stderr or proc.stdout or '')[-1000:]}"
+            )
+            return CandidateResult(
+                status="failed",
+                candidate_path=str(candidate_dir),
+                source_type=decision.source_type,
+                metadata={"argv": argv, "stdout_tail": (proc.stdout or "")[-2000:]},
+                errors=[reason],
+            )
+        return CandidateResult(
+            status="ran",
+            candidate_path=str(candidate_dir),
+            source_type=decision.source_type,
+            metadata={"argv": argv, "library_entry": entries[0].name},
         )
 
     @staticmethod

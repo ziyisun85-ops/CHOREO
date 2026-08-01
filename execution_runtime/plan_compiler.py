@@ -1322,117 +1322,21 @@ def _compile_sequence_and_transitions(
         route: Dict[str, object]
         preflight: Dict[str, object]
         bridge_item_override: Optional[CompiledSequenceItem] = None
-        if pair == ("walk_forward", "crouch_down"):
-            route, preflight, selected_source_match, selected_target_match, bridge_item_override = _bridge_route(
-                "walk_to_double_support_stop",
-                "walk_tail_decelerate_then_enter_crouch",
-            )
-        elif pair == ("kick_leg", "dance"):
-            route, preflight, selected_source_match, selected_target_match, bridge_item_override = _bridge_route(
-                "kick_recover_to_stand",
-                "kick_recover_and_settle_before_dance",
-            )
-        elif pair == ("crouch_down", "kick_leg"):
-            route = {
-                "kind": "short_interpolation",
-                "reason": "half_crouch_entry_to_kick_is_viable",
-                "mode": "interpolation",
-                "num_frames": 18,
-                "interpolation_mode": "hermite",
-                "hermite_tension": 0.6,
-            }
-            preflight = _preflight_from_match(
-                selected_target_match,
-                route,
-                reanchor_yaw_only=reanchor_yaw_only,
-            )
-            accepted_short = False
-            for candidate in ranked[:TOP_K_TRANSITION_CANDIDATES]:
-                if float(candidate["root_height_error"]) > 0.12 or float(candidate["pose_error"]) > 0.55:
-                    continue
-                candidate_preflight = _preflight_from_match(
-                    candidate,
-                    route,
-                    reanchor_yaw_only=reanchor_yaw_only,
-                )
-                selected_source_match = dict(candidate)
-                selected_target_match = dict(candidate)
-                preflight = candidate_preflight
-                if candidate_preflight["accepted"]:
-                    accepted_short = True
-                    break
-            if not accepted_short:
-                route, preflight, selected_source_match, selected_target_match, bridge_item_override = _bridge_route(
-                    "crouch_to_stand_ready",
-                    "kick_requires_more_upright_ready_pose",
-                    allow_single_support_target=True,
-                )
-        else:
-            route = {
-                "kind": "direct",
-                "reason": "direct_pose_match",
-                "mode": "interpolation",
-                "num_frames": 8,
-                "interpolation_mode": "hermite",
-                "hermite_tension": 0.8,
-            }
-            preflight = _preflight_from_match(
-                selected_target_match,
-                route,
-                reanchor_yaw_only=reanchor_yaw_only,
-            )
-            accepted = False
-            for candidate in ranked[:TOP_K_TRANSITION_CANDIDATES]:
-                if (
-                    float(candidate["pose_error"]) <= MAX_DIRECT_POSE_ERROR
-                    and float(candidate["velocity_error"]) <= MAX_DIRECT_VELOCITY_ERROR
-                ):
-                    candidate_preflight = _preflight_from_match(
-                        candidate,
-                        route,
-                        reanchor_yaw_only=reanchor_yaw_only,
-                    )
-                    selected_source_match = dict(candidate)
-                    selected_target_match = dict(candidate)
-                    preflight = candidate_preflight
-                    if candidate_preflight["accepted"]:
-                        accepted = True
-                        break
-            if not accepted:
-                route = {
-                    "kind": "short_interpolation",
-                    "reason": "short_interpolation_after_frame_match",
-                    "mode": "interpolation",
-                    "num_frames": 16,
-                    "interpolation_mode": "hermite",
-                    "hermite_tension": 0.7,
-                }
-                for candidate in ranked[:TOP_K_TRANSITION_CANDIDATES]:
-                    candidate_preflight = _preflight_from_match(
-                        candidate,
-                        route,
-                        reanchor_yaw_only=reanchor_yaw_only,
-                    )
-                    selected_source_match = dict(candidate)
-                    selected_target_match = dict(candidate)
-                    preflight = candidate_preflight
-                    if candidate_preflight["accepted"]:
-                        accepted = True
-                        break
-            if not accepted:
-                route = {
-                    "kind": "reject",
-                    "reason": "state_mismatch_exceeds_hard_constraints",
-                    "mode": "interpolation",
-                    "num_frames": 24,
-                    "interpolation_mode": "hermite",
-                    "hermite_tension": 1.0,
-                }
-                preflight = _preflight_from_match(
-                    selected_target_match,
-                    route,
-                    reanchor_yaw_only=reanchor_yaw_only,
-                )
+        # ponytail: compile no pair-specific route; runtime boundary search owns
+        # interpolation/bridge/reject and is the only formal transition decision.
+        route = {
+            "kind": "runtime_boundary_search",
+            "reason": "runtime_boundary_search",
+            "mode": "interpolation",
+            "num_frames": 24,
+            "interpolation_mode": "hermite",
+            "hermite_tension": 1.0,
+        }
+        preflight = _preflight_from_match(
+            selected_target_match,
+            route,
+            reanchor_yaw_only=reanchor_yaw_only,
+        )
         if route["kind"] == "transition_rejected" or not selected_target_match:
             rejection_reason = str(preflight.get("rejection_reason") or route["reason"])
             logical_transitions.append(

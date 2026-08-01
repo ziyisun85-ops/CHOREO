@@ -13,6 +13,8 @@ if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
 from execution_runtime.tracker.adapter import load_tracker_spec
+from execution_runtime.tracker.gmt_runner import _project_hard_joint_limits, _safe_joint_bounds
+from execution_runtime.metrics import joint_limit_diagnostics
 
 
 def main() -> None:
@@ -28,6 +30,26 @@ def main() -> None:
         spec.actuator_dimension,
     }
     assert all(value > 0 for value in dimensions)
+    limit_report = joint_limit_diagnostics(
+        np.array([[0.0, 1.000001], [0.0, 1.01]], np.float32),
+        np.array([[-1.0, 1.0], [-1.0, 1.0]], np.float32),
+        ["a", "b"],
+    )
+    assert limit_report["violation_frames"] == 1
+    assert limit_report["joints"]["b"]["frames"] == [1]
+    safe_lower, safe_upper = _safe_joint_bounds(
+        np.array([[-1.0, 1.0], [-0.01, 0.01]], np.float32), 0.05
+    )
+    assert np.all(safe_lower < safe_upper)
+    assert np.allclose([safe_lower[0], safe_upper[0]], [-0.95, 0.95])
+    projected_pos, projected_vel, changed = _project_hard_joint_limits(
+        np.array([-1.1, 1.1, 0.0]),
+        np.array([-0.5, 0.5, 0.5]),
+        np.array([[-1.0, 1.0]] * 3),
+    )
+    assert changed
+    assert np.allclose(projected_pos, [-1.0, 1.0, 0.0])
+    assert np.allclose(projected_vel, [0.0, 0.0, 0.5])
     if not args.real:
         print("Tracker dimension config contract passed (use --real for asset evidence).")
         return

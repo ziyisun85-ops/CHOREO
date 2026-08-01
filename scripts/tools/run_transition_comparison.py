@@ -51,27 +51,30 @@ INTERNAL_SKILLS = {
 # Category groups for ensuring diversity
 SKILL_CATEGORIES = {
     "locomotion": [
-        "walk_forward", "sem_walk_01", "sem_walk_04", "sem_walk_07",
+        "walk_forward", "step_forward_once", "walk_forward_short",
+        "walk_forward_leaning",
     ],
     "turning": [
-        "sem_walk_08", "sem_run_03", "sem_run_04", "sem_run_06",
-        "sem_jump_03",
+        "turn_left_crouched", "step_back_right_face_right_diagonal",
+        "step_back_turn_right_45_slow", "turn_left_110", "turn_right_90",
     ],
     "pose_shift": [
-        "sem_run_01", "sem_run_02", "sem_run_05", "crouch_down",
-        "sem_stand_01", "sem_stand_03", "sem_stand_08", "sem_walk_03",
+        "jolt_then_stand_tall", "shy_body_sway", "at_ease_then_step_back",
+        "crouch_down", "hands_rest_forward", "stand_idle", "squat_back",
     ],
     "upper_body": [
-        "sem_run_07", "sem_dance_01", "sem_dance_03", "sem_dance_06",
-        "sem_dance_08", "sem_stand_07", "diffusion_wave_right_hand",
-        "diffusion_mdm_wave_right_hand", "sem_jump_04", "sem_jump_06",
+        "raise_both_arms", "spread_both_arms", "raise_and_spread_both_arms",
+        "raise_right_hand_fast", "hold_arms_out", "diffusion_wave_right_hand",
+        "diffusion_mdm_wave_right_hand", "raise_arms_then_lean_forward",
+        "raise_arms_forward_arc",
     ],
     "extreme_pose": [
-        "sem_stand_02", "sem_stand_05", "sem_fight_03", "sem_fight_05",
+        "bend_forward_hands_between_legs", "fighting_ready_stance",
+        "lean_forward_arms_open",
     ],
     "kick": ["kick_leg", "kick_walk"],
-    "composite": ["sem_stand_06"],
-    "dance": ["dance", "dance_waltz", "sem_dance_05"],
+    "composite": ["step_forward_then_torso_twist"],
+    "dance": ["dance", "dance_waltz", "put_down_raised_hands"],
 }
 
 

@@ -56,12 +56,25 @@ def make_motion(fps: float = 30.0) -> Skill:
     )
 
 
+def copy_entry(source: Path, target: Path):
+    shutil.copytree(source, target)
+    metadata_path = target / "metadata.yaml"
+    metadata = yaml.safe_load(metadata_path.read_text(encoding="utf-8"))
+    metadata["identity"]["asset_id"] = target.name
+    metadata_path.write_text(yaml.safe_dump(metadata, sort_keys=False), encoding="utf-8")
+    audit_path = target / "tracker_audit.json"
+    audit = json.loads(audit_path.read_text(encoding="utf-8"))
+    audit["identity"]["asset_id"] = target.name
+    audit_path.write_text(json.dumps(audit, indent=2), encoding="utf-8")
+    return metadata
+
+
 def expect_value_error(label, fn):
     try:
         fn()
     except ValueError as exc:
         message = str(exc)
-        assert label in message or message, message
+        assert label in message, message
         print(f"expected ValueError for {label}: {message}")
         return
     raise AssertionError(f"expected ValueError for {label}")
@@ -87,6 +100,35 @@ with tempfile.TemporaryDirectory() as tmp:
     assert loaded.tracking.recommended_tracker == "gmt_g1"
     print("round-trip save/load OK")
 
+    asset_id = loaded.asset_id
+    qpos_before = (entry / "qpos.npy").read_bytes()
+    loaded.action_id = "renamed_action"
+    loaded.semantic_metadata["description"] = "updated metadata"
+    save_skill(loaded, str(root))
+    updated = load_skill(str(root), asset_id)
+    assert updated.asset_id == asset_id
+    assert updated.action_id == "renamed_action"
+    assert updated.semantic_metadata["description"] == "updated metadata"
+    assert (entry / "qpos.npy").read_bytes() == qpos_before
+    print("action rename and metadata-only update preserve asset identity")
+
+    different_trajectory = make_motion()
+    different_trajectory.asset_id = asset_id
+    different_trajectory.qpos[0, 0] = 1.0
+    expect_value_error(
+        "trajectory.qpos differs",
+        lambda: save_skill(different_trajectory, str(root)),
+    )
+
+    different_source = make_motion()
+    different_source.asset_id = asset_id
+    different_source.source.original_asset = "assets/actions/raw/other.pkl"
+    expect_value_error(
+        "source.original_asset differs",
+        lambda: save_skill(different_source, str(root)),
+    )
+    print("asset_id collision checks OK")
+
     metadata = yaml.safe_load((entry / "metadata.yaml").read_text(encoding="utf-8"))
     text = json.dumps(metadata)
     assert "qpos.npy" in text and "qvel.npy" in text and "features.npz" in text
@@ -95,6 +137,7 @@ with tempfile.TemporaryDirectory() as tmp:
 
     source_fps = 29.932279909706544
     resampled = make_motion(fps=source_fps)
+    resampled.name = "resampled_skill"
     source_duration = (resampled.num_frames - 1) / source_fps
     resampled_entry = save_skill(resampled, str(root))
     normalized = load_skill(str(root), resampled_entry.name)
@@ -121,26 +164,28 @@ with tempfile.TemporaryDirectory() as tmp:
     print("non-30 Hz normalization and idempotence OK")
 
     bad_missing = root / "bad_missing"
-    shutil.copytree(entry, bad_missing)
-    raw = yaml.safe_load((bad_missing / "metadata.yaml").read_text(encoding="utf-8"))
+    raw = copy_entry(entry, bad_missing)
     del raw["source"]
-    (bad_missing / "metadata.yaml").write_text(yaml.safe_dump(raw), encoding="utf-8")
+    (bad_missing / "metadata.yaml").write_text(
+        yaml.safe_dump(raw, sort_keys=False), encoding="utf-8"
+    )
     expect_value_error("source", lambda: load_skill(str(root), "bad_missing"))
 
     bad_enum = root / "bad_enum"
-    shutil.copytree(entry, bad_enum)
-    raw = yaml.safe_load((bad_enum / "metadata.yaml").read_text(encoding="utf-8"))
+    raw = copy_entry(entry, bad_enum)
     raw["source"]["type"] = "unknown_source"
-    (bad_enum / "metadata.yaml").write_text(yaml.safe_dump(raw), encoding="utf-8")
+    (bad_enum / "metadata.yaml").write_text(
+        yaml.safe_dump(raw, sort_keys=False), encoding="utf-8"
+    )
     expect_value_error("source.type", lambda: load_skill(str(root), "bad_enum"))
 
     bad_shape = root / "bad_shape"
-    shutil.copytree(entry, bad_shape)
+    copy_entry(entry, bad_shape)
     np.save(bad_shape / "qpos.npy", motion.qpos[:, :-1])
     expect_value_error("qpos width", lambda: load_skill(str(root), "bad_shape"))
 
     bad_path = root / "bad_path"
-    shutil.copytree(entry, bad_path)
+    copy_entry(entry, bad_path)
     (bad_path / "qvel.npy").unlink()
     expect_value_error("arrays.qvel", lambda: load_skill(str(root), "bad_path"))
 

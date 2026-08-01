@@ -23,6 +23,11 @@ def main() -> None:
 
     root = Path("assets/actions/skills")
     registry = SkillRegistry.from_yaml("configs/skills.yaml")
+    registry_entries = len(registry.skills)
+    planner_actions = sum(spec.planner_visible for spec in registry.skills.values())
+    runtime_actions = len(registry.runtime_actions())
+    aliases = sum(spec.alias_of is not None for spec in registry.skills.values())
+    source_less = sum(not spec.sources and not spec.alias_of for spec in registry.skills.values())
     referenced: dict[str, str] = {}
     for action_id, spec in registry.skills.items():
         if spec.alias_of:
@@ -37,6 +42,7 @@ def main() -> None:
     assets = {}
     for metadata_path in sorted(root.glob("*/metadata.yaml")):
         metadata = yaml.safe_load(metadata_path.read_text(encoding="utf-8")) or {}
+        assert metadata.get("schema_version") == "skill_asset_v2", metadata_path
         identity = dict(metadata.get("identity") or {})
         asset_id = str(identity.get("asset_id") or "")
         action_id = str(identity.get("action_id") or "")
@@ -72,7 +78,15 @@ def main() -> None:
         assert observation_dimension == int(tracker["observation_dimension"])
         assert int(output.shape[-1]) == int(tracker["policy_output_dimension"])
 
-    print(json.dumps({"actions": len(registry.skills), "assets": len(assets), "actuators": actuator_dimension}))
+    print(json.dumps({
+        "registry_entries": registry_entries,
+        "planner_visible_actions": planner_actions,
+        "runtime_callable_actions": runtime_actions,
+        "alias_entries": aliases,
+        "source_less_entries": source_less,
+        "skillmotion_assets": len(assets),
+        "actuators": actuator_dimension,
+    }))
 
 
 if __name__ == "__main__":

@@ -1,0 +1,157 @@
+{
+  "method": "sonic",
+  "official_paper": "https://arxiv.org/abs/2511.07820",
+  "official_project_page": "https://nvlabs.github.io/GEAR-SONIC/",
+  "official_repository": "https://github.com/NVlabs/GR00T-WholeBodyControl",
+  "commit_sha": "4141c34280abb67c82e115342a8720f4a83d750d",
+  "repository_archive_sha256": "4586d219a8f440a9240e50feab4981cce340aaf4f8707791fdbe0843ce2d6ab8",
+  "license": "Apache-2.0 (code); NVIDIA Open Model License (weights)",
+  "environment_name": "external_baselines/sonic/.venv_sim",
+  "python_version": "managed by official uv installer",
+  "required_dependencies": [
+    "install_scripts/install_mujoco_sim.sh",
+    "MuJoCo",
+    "Pinocchio",
+    "Unitree SDK2",
+    "C++ ONNX deployment"
+  ],
+  "supported_embodiment": "Unitree G1",
+  "native_input": "SMPL pose, G1 reference, or VR 3-point reference",
+  "native_output": "whole-body G1 joint control",
+  "control_frequency_hz": 50,
+  "official_demo_command": "bash install_scripts/install_mujoco_sim.sh && (.venv_sim/bin/python gear_sonic/scripts/run_sim_loop.py & cd gear_sonic_deploy && bash deploy.sh sim)",
+  "unitree_g1_status": "native tracker in fixed ARDY + SONIC setting",
+  "blocking_reasons": [
+    "The official MuJoCo simulator and G1 assets pass in isolated Ubuntu-22.04, but the Table 1 ARDY + SONIC pair cannot receive official ARDY references while its gated Llama text encoder is unavailable.",
+    "The full C++ TensorRT controller was not executed independently because it cannot produce the language-conditioned pair without ARDY."
+  ],
+  "checkpoint_download_urls": [
+    "https://huggingface.co/nvidia/GEAR-SONIC/resolve/7c90a56cfe04788c4f041daeef5b1e12930675ad/model_encoder.onnx",
+    "https://huggingface.co/nvidia/GEAR-SONIC/resolve/7c90a56cfe04788c4f041daeef5b1e12930675ad/model_decoder.onnx",
+    "https://huggingface.co/nvidia/GEAR-SONIC/resolve/7c90a56cfe04788c4f041daeef5b1e12930675ad/observation_config.yaml",
+    "https://huggingface.co/nvidia/GEAR-SONIC/resolve/7c90a56cfe04788c4f041daeef5b1e12930675ad/planner_sonic.onnx"
+  ],
+  "checkpoint_repository_revisions": {
+    "nvidia/GEAR-SONIC": "7c90a56cfe04788c4f041daeef5b1e12930675ad"
+  },
+  "checkpoint_paths": [
+    "external_baselines/sonic/gear_sonic_deploy/policy/release/model_encoder.onnx",
+    "external_baselines/sonic/gear_sonic_deploy/policy/release/model_decoder.onnx",
+    "external_baselines/sonic/gear_sonic_deploy/policy/release/observation_config.yaml",
+    "external_baselines/sonic/gear_sonic_deploy/planner/target_vel/V2/planner_sonic.onnx"
+  ],
+  "checkpoint_hashes": {
+    "external_baselines/sonic/gear_sonic_deploy/policy/release/model_encoder.onnx": "013ab0287236aa2721e13f1e936d699db982302d0de0bfcdae76d5c3245362d3",
+    "external_baselines/sonic/gear_sonic_deploy/policy/release/model_decoder.onnx": "c7241a123eaa36b5d64bad19540efde93cac1ad443bd4572fd12ca99898118ed",
+    "external_baselines/sonic/gear_sonic_deploy/policy/release/observation_config.yaml": "466d05947c78af6c76388adfb86e3a2a77b2a1d921a64883ed3d085ebf58de1b",
+    "external_baselines/sonic/gear_sonic_deploy/planner/target_vel/V2/planner_sonic.onnx": "39b553e197f62f077975ba38512bc04781a3fc37c2af7c6756e04629f760edea"
+  },
+  "repository_verification_evidence": [
+    "https://nvlabs.github.io/GEAR-SONIC/",
+    "https://github.com/NVlabs/GR00T-WholeBodyControl",
+    "https://arxiv.org/abs/2511.07820"
+  ],
+  "local_path": "G:\\Code\\Python\\HumaSkill\\external_baselines\\sonic",
+  "repository_clean_tracked_files": null,
+  "dependency_file_hashes": {
+    "install_scripts/install_mujoco_sim.sh": "426f3f3a2d847351ce20c4d38c13512699e2f4f3d5aa1652fcf2f1af73cb7f32",
+    "gear_sonic/pyproject.toml": "ad1402e1499b524c2676b0654da3d624be5f7f595852bda02cd3cb91aac821fe"
+  },
+  "capability_audit": {
+    "instruction_format": "G1/SMPL/VR reference rather than language",
+    "single_action": true,
+    "multi_action": true,
+    "motion_representation": "64-D universal motion tokens and G1 joint control",
+    "native_tracker": "SONIC is the tracker",
+    "released_action_vocabulary": "reference-conditioned; no action vocabulary",
+    "released_maximum_sequence_length": "streaming",
+    "retarget_requirements": "ARDY supplies native G1 references",
+    "extra_tracker_requirements": "none",
+    "test_time_gradient_updates": 0
+  },
+  "environment_details": {
+    "local_host_os": "Windows",
+    "upstream_os": "Linux/bash",
+    "pytorch": "IsaacLab only for Python training/eval",
+    "cuda": "TensorRT/CUDA C++ deploy",
+    "simulator": "MuJoCo .venv_sim",
+    "system_packages": [
+      "uv",
+      "C++ deploy toolchain",
+      "Unitree SDK2",
+      "Pinocchio"
+    ],
+    "lock_source": [
+      "install_scripts/install_mujoco_sim.sh",
+      "gear_sonic/pyproject.toml"
+    ],
+    "gpu_requirement": "CUDA/TensorRT deployment; exact minimum not published"
+  },
+  "environment_created": true,
+  "environment_status": "ready",
+  "environment_provision": {
+    "method": "sonic",
+    "status": "ready",
+    "distro": "Ubuntu-22.04",
+    "environments": [
+      "table1_sonic:.venv_sim"
+    ],
+    "prerequisites": [
+      "unzip"
+    ],
+    "command": [
+      "wsl.exe",
+      "-d",
+      "Ubuntu-22.04",
+      "--",
+      "bash",
+      "-lc",
+      "export HTTP_PROXY=http://172.25.0.1:7897 HTTPS_PROXY=http://172.25.0.1:7897 ALL_PROXY=http://172.25.0.1:7897\n\nset -euo pipefail\nif [ ! -d \"/home/winersun/.local/share/humaskill-table1/src/GR00T-WholeBodyControl-4141c34280abb67c82e115342a8720f4a83d750d\" ]; then\n  # ponytail: local WSL user path; derive it only if this host becomes multi-user.\n  mkdir -p \"/home/winersun/.local/share/humaskill-table1/src\"\n  unzip -qo \"/mnt/g/Code/Python/HumaSkill/external_baselines/downloads/sonic_4141c34280abb67c82e115342a8720f4a83d750d.zip\" -d \"/home/winersun/.local/share/humaskill-table1/src\"\nfi\ncd \"/home/winersun/.local/share/humaskill-table1/src/GR00T-WholeBodyControl-4141c34280abb67c82e115342a8720f4a83d750d\"\nif [ ! -x .venv_sim/bin/python ] || ! .venv_sim/bin/python -c \"import gear_sonic, mujoco\"; then\n  bash install_scripts/install_mujoco_sim.sh\nfi\nsource .venv_sim/bin/activate\npython -c \"import gear_sonic, mujoco; print('sonic environment ready')\"\n"
+    ],
+    "choreo_completed_at_start": 500,
+    "choreo_expected": 500,
+    "allowed_while_choreo_running": true,
+    "wsl_proxy": "http://172.25.0.1:7897",
+    "stdout": "experiments\\main_table\\logs\\baseline_environments\\sonic\\stdout.log",
+    "stderr": "experiments\\main_table\\logs\\baseline_environments\\sonic\\stderr.log",
+    "exit_code": 0,
+    "started_at": "2026-07-28T18:28:47.608700+09:00",
+    "finished_at": "2026-07-28T18:28:51.031296+09:00"
+  },
+  "official_demo_status": "attempted_integration_blocked",
+  "official_demo_attempt": {
+    "method": "sonic",
+    "command": [
+      ".venv_sim/bin/python",
+      "gear_sonic/scripts/run_sim_loop.py",
+      "--no-enable-onscreen",
+      "--no-with-hands",
+      "--no-enable-real-device",
+      "--no-data-collection"
+    ],
+    "working_directory": "/home/winersun/.local/share/humaskill-table1/src/GR00T-WholeBodyControl-4141c34280abb67c82e115342a8720f4a83d750d",
+    "environment": "WSL Ubuntu-22.04: official .venv_sim",
+    "exit_code": 124,
+    "timed_out": true,
+    "runtime_seconds": 18.163,
+    "gpu_memory_before_mib": 0,
+    "gpu_memory_peak_mib": 0,
+    "gpu_memory_after_mib": 0,
+    "stdout": "experiments/main_table/logs/official_demos/sonic_wsl.stdout.log",
+    "stderr": "experiments/main_table/logs/official_demos/sonic_wsl.stderr.log",
+    "generated_outputs": [
+      "experiments/main_table/results/sonic_g1_lfs_validation.json"
+    ],
+    "status": "component_verified",
+    "validation": "Official headless MuJoCo simulator remained healthy for the full 15-second bounded smoke; no traceback."
+  },
+  "adapter_status": "pending",
+  "adapter_validation": null,
+  "readiness_states": [
+    "source_verified",
+    "repository_downloaded",
+    "environment_ready",
+    "checkpoint_ready",
+    "integration_blocked"
+  ]
+}

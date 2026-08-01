@@ -108,34 +108,30 @@ def main() -> int:
     print("2. transitions.yaml carries route, frame picks, and diagnostics")
 
     by_pair = {(item["source_skill"], item["target_skill"]): item for item in transitions}
-    walk_crouch = by_pair[("walk_forward", "crouch_down")]
-    assert walk_crouch["route"]["kind"] == "library_bridge", walk_crouch
-    assert walk_crouch["route"]["bridge_skill"] == "walk_to_double_support_stop", walk_crouch
-
-    crouch_kick = by_pair[("crouch_down", "kick_leg")]
-    assert crouch_kick["route"]["kind"] == "library_bridge", crouch_kick
-    assert crouch_kick["route"]["bridge_skill"] == "crouch_to_stand_ready", crouch_kick
-
-    kick_dance = by_pair[("kick_leg", "dance")]
-    assert kick_dance["route"]["kind"] == "library_bridge", kick_dance
-    assert kick_dance["route"]["bridge_skill"] == "kick_recover_to_stand", kick_dance
-    assert all(item["preflight"]["accepted"] for item in transitions), transitions
-    print("3. semantic route selection now picks three bridge routes with accepted preflight gates")
-
-    bridge_skills = {
-        item["route"].get("bridge_skill")
-        for item in transitions
-        if item["route"]["kind"] == "library_bridge"
+    assert set(by_pair) == {
+        ("walk_forward", "crouch_down"),
+        ("crouch_down", "kick_leg"),
+        ("kick_leg", "dance"),
     }
+    assert all(
+        item["route"]["kind"] == "runtime_boundary_search"
+        and item["bridge_skill"] is None
+        and item["rejection_reason"]
+        for item in transitions
+    ), transitions
+    print("3. compile-time diagnostics defer formal bridge/interpolation decisions to runtime")
+
     bridge_segments = [
         item for item in executable_segments if item.get("kind") == "bridge"
     ]
-    assert bridge_segments, executable_segments
-    assert bridge_skills <= {item["skill"] for item in bridge_segments}, bridge_segments
-    assert {"walk_to_double_support_stop", "crouch_to_stand_ready", "kick_recover_to_stand"} <= {
-        item["skill"] for item in bridge_segments
-    }, bridge_segments
-    print("4. bridge routes materialize explicit bridge segments in sequence.yaml")
+    assert not bridge_segments, executable_segments
+    assert [item["skill"] for item in executable_segments] == [
+        "walk_forward",
+        "crouch_down",
+        "kick_leg",
+        "dance",
+    ]
+    print("4. sequence.yaml contains only requested Skills; runtime owns transition insertion")
 
     for item in executable_segments:
         if item.get("status", "ready") not in {"ready", "generated"}:

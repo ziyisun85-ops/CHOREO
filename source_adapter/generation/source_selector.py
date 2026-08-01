@@ -10,6 +10,7 @@ from typing import Any, Dict, List, Optional, Set
 import yaml
 
 from source_adapter.generation.missing_skill import MissingSkillRequest
+from source_adapter.generation.profiles import GeneratorProfile, GeneratorRegistry
 
 
 class MotionSource(str, Enum):
@@ -18,6 +19,7 @@ class MotionSource(str, Enum):
     DIFFUSION_UPPER_BODY = "diffusion_upper_body"
     DIFFUSION_FULL_BODY = "diffusion_full_body"
     MANUAL_RETARGET = "manual_retarget"
+    RL_COMMAND = "rl_command"
     FUTURE_RL = "future_rl"
     UNSUPPORTED = "unsupported"
 
@@ -53,22 +55,29 @@ CATEGORY_SOURCE_MAP: Dict[str, MotionSource] = {
 class RuleBasedSourceSelector:
     """Conservative source routing for missing skills.
 
-    It never auto-selects RL. RL remains the `future_rl` enum and blocked backend
-    until policy selection/rollout is explicitly implemented.
+    Verified command policies may be selected from GeneratorRegistry. Legacy
+    speculative RL routes remain blocked as ``future_rl``.
     """
 
     def __init__(
         self,
         source_config_dir: str | Path = "configs/sources",
         planner_skills_config: str | Path = "configs/skills.yaml",
+        generator_registry_path: str | Path = "configs/generators.yaml",
+        generator_registry: Optional[GeneratorRegistry] = None,
     ) -> None:
         self.source_config_dir = Path(source_config_dir)
         self.planner_skills_config = Path(planner_skills_config)
         self.qpos_skills = self._load_qpos_source_skills()
         self.diffusion_sources = self._load_diffusion_sources()
+        registry_path = Path(generator_registry_path)
+        self.generator_registry = generator_registry
+        if self.generator_registry is None and registry_path.exists():
+            self.generator_registry = GeneratorRegistry.from_yaml(registry_path)
 
     def select(self, request: MissingSkillRequest) -> SourceDecision:
-        decision = self._route(request)
+        profile = self._generator_profile(request)
+        decision = self._profile_decision(profile) if profile is not None else self._route(request)
         ctx = request.task_context
         context_meta: Dict[str, Any] = {
             "action_category": str(getattr(request, "action_category", "") or ""),
@@ -96,6 +105,35 @@ class RuleBasedSourceSelector:
                     }
                 )
         return replace(decision, metadata=merged)
+
+    def _generator_profile(self, request: MissingSkillRequest) -> Optional[GeneratorProfile]:
+        if request.library_matches or self.generator_registry is None:
+            return None
+        candidates = self.generator_registry.candidates(request)
+        return candidates[0] if candidates else None
+
+    @staticmethod
+    def _profile_decision(profile: GeneratorProfile) -> SourceDecision:
+        if profile.kind == "rl_command":
+            source = MotionSource.RL_COMMAND
+        elif profile.output_representation.asset_type == "human_motion":
+            source = MotionSource.DIFFUSION_FULL_BODY
+        else:
+            source = MotionSource.DIFFUSION_FULL_BODY
+        return SourceDecision(
+            source_type=source,
+            confidence=0.95,
+            risk_level="medium",
+            reason=f"verified generator profile {profile.generator_id} matches the request contract",
+            required_pipeline=["generate_motion", "retarget_to_g1", "gmt_tracker_audit", "skill_registration"],
+            fallback_source=MotionSource.UNSUPPORTED,
+            metadata={
+                "generator_id": profile.generator_id,
+                "generator_kind": profile.kind,
+                "generator_profile": profile.to_dict(),
+                "source_config": profile.source_config,
+            },
+        )
 
     def _route(self, request: MissingSkillRequest) -> SourceDecision:
         text = self._norm(" ".join([request.intent, request.canonical_skill]))

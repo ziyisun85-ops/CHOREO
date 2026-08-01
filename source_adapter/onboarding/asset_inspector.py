@@ -26,7 +26,7 @@ SUFFIX_SOURCE_TYPE = {
 # Source types with a real offline conversion adapter in this repo today
 # (qpos_clip = GMT pkl; motion_dataset = LAFAN1 Unitree-G1 CSV; robot_qpos = G1
 # qpos .npz/.npy). Conversion is only confirmed once the file actually loads.
-OFFLINE_CONVERTIBLE = {"qpos_clip", "motion_dataset", "robot_qpos"}
+OFFLINE_CONVERTIBLE = {"qpos_clip", "motion_dataset", "robot_qpos", "openhe_qpos"}
 
 # coarse motion label -> (skill_type in SKILL_TYPES, action_category, recovery_tag)
 LABEL_TO_TYPE = {
@@ -77,6 +77,23 @@ def _slug(value: str) -> str:
 def inspect_asset(path: str | Path, motions_root: str | Path = ".") -> AssetInspection:
     p = Path(path)
     suffix = p.suffix.lower()
+    if "amass" in {part.lower() for part in p.parts} and (
+        p.name.lower().endswith((".npz", ".tar.bz2", ".zip"))
+    ):
+        convertible = p.name.lower().endswith(".npz")
+        return AssetInspection(
+            path=str(p),
+            name=_slug(p.stem),
+            suffix=suffix,
+            source_type="amass_smplx",
+            offline_convertible=convertible,
+            loadable_qpos=False,
+            notes=(
+                "AMASS SMPL-X parameters identified; use the official GMR SMPL-X route."
+                if convertible
+                else "AMASS archive identified; extract it before retargeting."
+            ),
+        )
     if suffix in {".npy", ".npz"}:
         return _inspect_robot_qpos(p)
     source_type = SUFFIX_SOURCE_TYPE.get(suffix, "manual_clip")
@@ -98,7 +115,15 @@ def inspect_asset(path: str | Path, motions_root: str | Path = ".") -> AssetInsp
 
     try:
         if source_type == "qpos_clip":
-            qpos, qvel, fps, dof, local = _load_pkl(p, motions_root)
+            if "openhe_g1" in {part.lower() for part in p.parts}:
+                qpos, qvel, fps, dof, local = _load_openhe_pkl(p)
+                inspection.source_type = "openhe_qpos"
+            else:
+                try:
+                    qpos, qvel, fps, dof, local = _load_pkl(p, motions_root)
+                except Exception:
+                    qpos, qvel, fps, dof, local = _load_openhe_pkl(p)
+                    inspection.source_type = "openhe_qpos"
         else:  # motion_dataset (LAFAN1 CSV)
             qpos, qvel, fps, dof, local = _load_lafan_csv(p, motions_root)
     except Exception as exc:  # noqa: BLE001 — inspection must never crash onboarding
@@ -106,7 +131,9 @@ def inspect_asset(path: str | Path, motions_root: str | Path = ".") -> AssetInsp
         inspection.notes = f"{source_type} inspection failed: {type(exc).__name__}: {exc}"
         return inspection
 
-    _classify_from_qpos(inspection, qpos, qvel, fps, dof, local, p.stem)
+    # ponytail: include the parent path because official datasets often put the
+    # semantic label in a category directory (for example karate/M_Move1.pkl).
+    _classify_from_qpos(inspection, qpos, qvel, fps, dof, local, str(p))
     return inspection
 
 
@@ -151,7 +178,7 @@ def _inspect_robot_qpos(p: Path) -> AssetInspection:
         inspection.notes = f"robot_qpos inspection failed: {type(exc).__name__}: {exc}"
         return inspection
     inspection.offline_convertible = True
-    _classify_from_qpos(inspection, qpos, qvel, float(canonical.fps), 23, None, p.stem)
+    _classify_from_qpos(inspection, qpos, qvel, float(canonical.fps), 23, None, str(p))
     return inspection
 
 
@@ -170,6 +197,33 @@ def _load_pkl(p: Path, motions_root):
     )
     return (qpos_from_gmt_motion(motion), qvel_from_gmt_motion(motion),
             float(motion.fps), int(motion.dof_pos.shape[1]), local)
+
+
+def _load_openhe_pkl(p: Path):
+    import tempfile
+
+    from execution_runtime.gmt_motion_adapter import GMTMotion
+    from source_adapter.qpos.openhe_g1_onboardbench import normalize_openhe_clip
+    from source_adapter.qpos.qpos_clip import qvel_from_gmt_motion
+
+    with tempfile.TemporaryDirectory() as tmp:
+        result = normalize_openhe_clip(p, normalized_root=tmp)
+        if result.get("status") != "normalized":
+            raise ValueError(result.get("failure_reason") or "OpenHE normalization failed")
+        with np.load(result["normalized_path"], allow_pickle=True) as payload:
+            qpos = np.asarray(payload["qpos"], dtype=np.float32)
+            fps = float(np.asarray(payload["fps"]).reshape(()).item())
+    motion = GMTMotion(
+        name=p.stem,
+        path=str(p),
+        fps=fps,
+        root_pos=qpos[:, :3],
+        root_rot=qpos[:, 3:7],
+        dof_pos=qpos[:, 7:],
+        local_body_pos=None,
+        num_frames=int(qpos.shape[0]),
+    )
+    return qpos, qvel_from_gmt_motion(motion), fps, 23, None
 
 
 def _load_lafan_csv(p: Path, motions_root):

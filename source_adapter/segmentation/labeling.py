@@ -52,7 +52,10 @@ def source_label_hint(source_name: str) -> str:
         return "fall_getup"
     if "kick" in text:
         return "kick"
-    if "fightandsports" in compact or "fight" in text or "sport" in text:
+    if (
+        "fightandsports" in compact
+        or any(token in text for token in ("fight", "sport", "karate", "punch", "chop", "attack", "fence"))
+    ):
         return "fight"
     if "sprint" in text or "run" in text:
         return "run"

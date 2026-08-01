@@ -30,14 +30,19 @@ from source_adapter.skill import (
     load_skill,
 )
 from source_adapter.base import SourceAdapter
+from source_adapter.diffusion.humanml3d_retarget import G1_DOF_INDICES
 
 SUPPORTED_MODES = {"placeholder", "real"}
 SUPPORTED_CONTACT_SOURCES = {"simulator", "kinematic_heuristic", "none"}
-SUPPORTED_JOINT_ORDERS = {"gmt_g1_23"}
+SUPPORTED_JOINT_ORDERS = {"gmt_g1_23", "unitree_g1_12"}
 SUPPORTED_ROBOTS = {"g1"}
 # Real-rollout methods. gmt_reference_tracking rolls out the GMT RL tracking
 # policy against a reference skill in MuJoCo and records the simulated states.
-SUPPORTED_ROLLOUT_METHODS = {"gmt_reference_tracking", "external_command"}
+SUPPORTED_ROLLOUT_METHODS = {
+    "gmt_reference_tracking",
+    "external_command",
+    "unitree_velocity_command",
+}
 # clip: track the reference skill's clip frames; hold_start_frame: track a
 # static hold of the reference skill's start frame (policy-controlled hold).
 SUPPORTED_REFERENCE_MODES = {"clip", "hold_start_frame"}
@@ -88,6 +93,8 @@ class RLRolloutSourceConfig:
     reference_skill: Optional[str] = None
     reference_mode: str = "clip"
     action_ramp_frames: int = 0
+    base_pose_skill: str = "stable_stand_bridge"
+    base_library_root: str = "assets/actions/skills"
     raw: Dict[str, Any] = field(default_factory=dict)
 
     @staticmethod
@@ -185,6 +192,8 @@ class RLRolloutSourceConfig:
             reference_skill=str(reference_skill) if reference_skill else None,
             reference_mode=reference_mode,
             action_ramp_frames=int(rollout.get("action_ramp_frames", 0)),
+            base_pose_skill=str(rollout.get("base_pose_skill", "stable_stand_bridge")),
+            base_library_root=str(rollout.get("base_library_root", "assets/actions/skills")),
             raw=data,
         )
 
@@ -300,6 +309,14 @@ class RLPolicyRolloutAdapter(SourceAdapter):
     def convert(self, recording: RLRolloutRecording) -> Skill:
         self._check_compatibility(recording)
         cfg = self.config
+        source_dof = cfg.dof
+        if cfg.joint_order == "unitree_g1_12":
+            recording = expand_unitree_g1_12_recording(
+                recording,
+                base_library_root=cfg.base_library_root,
+                base_pose_skill=cfg.base_pose_skill,
+            )
+        target_dof = int(recording.qpos.shape[1] - 7)
         name = cfg.skill_name + ("_placeholder" if recording.placeholder else "")
         source_metadata: Dict[str, Any] = {
             "config_path": cfg.config_path,
@@ -307,6 +324,10 @@ class RLPolicyRolloutAdapter(SourceAdapter):
             "initial_state": cfg.initial_state,
             "contacts_source": cfg.contacts if recording.contacts is not None else "none",
             "placeholder": bool(recording.placeholder),
+            "source_dof": int(source_dof),
+            "source_joint_order": cfg.joint_order,
+            "target_dof": target_dof,
+            "target_joint_order": "gmt_g1_23",
         }
         if recording.placeholder:
             source_metadata["placeholder_basis"] = recording.placeholder_basis
@@ -326,7 +347,7 @@ class RLPolicyRolloutAdapter(SourceAdapter):
             name=name,
             action_id=cfg.skill_name,
             fps=float(recording.fps),
-            dof=int(cfg.dof),
+            dof=target_dof,
             qpos=np.asarray(recording.qpos, dtype=np.float32),
             qvel=np.asarray(recording.qvel, dtype=np.float32),
             source=SkillSource(
@@ -384,3 +405,49 @@ class RLPolicyRolloutAdapter(SourceAdapter):
             semantic["feature_extraction"] = extraction
             motion.semantic_metadata = semantic
         return motion
+
+
+def expand_unitree_g1_12_recording(
+    recording: RLRolloutRecording,
+    *,
+    base_library_root: str = "assets/actions/skills",
+    base_pose_skill: str = "stable_stand_bridge",
+) -> RLRolloutRecording:
+    """Insert Unitree's 12 actuated leg joints into the runtime G1-23 order."""
+    source_qpos = np.asarray(recording.qpos, dtype=np.float32)
+    source_qvel = np.asarray(recording.qvel, dtype=np.float32)
+    if source_qpos.ndim != 2 or source_qpos.shape[1] != 19:
+        raise ValueError(f"Unitree G1-12 qpos must have shape (N, 19), got {source_qpos.shape}")
+    if source_qvel.shape != (source_qpos.shape[0], 18):
+        raise ValueError(
+            f"Unitree G1-12 qvel must have shape ({source_qpos.shape[0]}, 18), got {source_qvel.shape}"
+        )
+    root = Path(base_library_root)
+    entry = base_pose_skill
+    if not (root / entry / "metadata.yaml").is_file():
+        from task_plan.skill_registry import SkillRegistry
+
+        entry = SkillRegistry.from_yaml("configs/skills.yaml").get(base_pose_skill).asset_id or ""
+    base = load_skill(str(root), entry)
+    if base.dof != 23:
+        raise ValueError(f"base pose {base_pose_skill} must have 23 DoF, got {base.dof}")
+    frames = source_qpos.shape[0]
+    target_qpos = np.empty((frames, 30), dtype=np.float32)
+    target_qpos[:, :7] = source_qpos[:, :7]
+    target_qpos[:, 7:] = base.qpos[0, 7:]
+    target_qvel = np.zeros((frames, 29), dtype=np.float32)
+    target_qvel[:, :6] = source_qvel[:, :6]
+    for index, joint_name in enumerate(list(G1_DOF_INDICES)[:12]):
+        target_index = G1_DOF_INDICES[joint_name]
+        target_qpos[:, 7 + target_index] = source_qpos[:, 7 + index]
+        target_qvel[:, 6 + target_index] = source_qvel[:, 6 + index]
+    return RLRolloutRecording(
+        qpos=target_qpos,
+        qvel=target_qvel,
+        fps=recording.fps,
+        root_quat_order=recording.root_quat_order,
+        contacts=recording.contacts,
+        local_body_pos=None,
+        placeholder=recording.placeholder,
+        placeholder_basis=recording.placeholder_basis,
+    )

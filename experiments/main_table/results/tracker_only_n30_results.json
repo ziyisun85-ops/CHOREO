@@ -1,0 +1,103 @@
+{
+  "schema_version": 1,
+  "benchmark": "tracker_only_shared_choreo_trajectories",
+  "sample_count": 30,
+  "manifest": "experiments/main_table/data/tracker_only_500_manifest.json",
+  "manifest_sha256": "624c273fe38e7977f8defb5372f17332f27a76272662241fe10f3bcba8a54662",
+  "serial_only": true,
+  "summaries": [
+    {
+      "tracker_id": "gmt_g1",
+      "method": "GMT",
+      "n": 30,
+      "tracking_sr_pct": 100.0,
+      "fall_rate_pct": 0.0,
+      "joint_mae_rad": 0.09666653859118621,
+      "root_error_m": 0.21798211759887637,
+      "realtime_factor": 5.576494938997253,
+      "runtime_failures": 0
+    },
+    {
+      "tracker_id": "opentrack_g1",
+      "method": "OpenTrack",
+      "n": 30,
+      "tracking_sr_pct": 46.666666666666664,
+      "fall_rate_pct": 53.333333333333336,
+      "joint_mae_rad": 0.10860912712911765,
+      "root_error_m": 0.6959246583282948,
+      "realtime_factor": 1.8274773145692025,
+      "runtime_failures": 0
+    },
+    {
+      "tracker_id": "twist2_g1",
+      "method": "TWIST2",
+      "n": 30,
+      "tracking_sr_pct": 86.66666666666667,
+      "fall_rate_pct": 13.333333333333334,
+      "joint_mae_rad": 0.11146875557800134,
+      "root_error_m": 0.2594758483891686,
+      "realtime_factor": 3.611568578808106,
+      "runtime_failures": 0
+    },
+    {
+      "tracker_id": "holomotion_g1",
+      "method": "HoloMotion",
+      "n": 30,
+      "tracking_sr_pct": 100.0,
+      "fall_rate_pct": 0.0,
+      "joint_mae_rad": 0.08554081805050373,
+      "root_error_m": 0.06177672287449241,
+      "realtime_factor": 5.881732568764514,
+      "runtime_failures": 0
+    },
+    {
+      "tracker_id": "sonic_g1",
+      "method": "SONIC",
+      "n": 30,
+      "tracking_sr_pct": 100.0,
+      "fall_rate_pct": 0.0,
+      "joint_mae_rad": 0.10685747178892295,
+      "root_error_m": 0.28349557062610986,
+      "realtime_factor": 0.9648791253777124,
+      "runtime_failures": 0
+    },
+    {
+      "tracker_id": "hact_g1",
+      "method": "H-ACT",
+      "n": 30,
+      "tracking_sr_pct": 100.0,
+      "fall_rate_pct": 0.0,
+      "joint_mae_rad": 0.3902899459004402,
+      "root_error_m": 0.17733475094040235,
+      "realtime_factor": 6.123255387983533,
+      "runtime_failures": 0
+    },
+    {
+      "tracker_id": "choreo_selector",
+      "method": "CHOREO (admission selector)",
+      "n": 30,
+      "tracking_sr_pct": 100.0,
+      "fall_rate_pct": 0.0,
+      "joint_mae_rad": 0.07337037871281306,
+      "root_error_m": 0.30634504950915775,
+      "realtime_factor": 3.75245804345525,
+      "runtime_failures": 0
+    }
+  ],
+  "choreo_selected_tracker_counts": {
+    "gmt_g1": 4,
+    "opentrack_g1": 12,
+    "twist2_g1": 3,
+    "holomotion_g1": 9,
+    "sonic_g1": 2,
+    "hact_g1": 0
+  },
+  "raw_sha256": {
+    "gmt_g1": "916a9b0415f8cc2d1ffb32236e5107ff213c62faa2cd2ee21bf8800d5781cb2f",
+    "opentrack_g1": "9f9d908a410b93a2bd093fc475cde67c94ca9a1076e5dd31878da7066a509e34",
+    "twist2_g1": "c1df3c243a6b9c87c4946e7a3ab0a82645f457e84d8b30ee9b65b80c465c8f17",
+    "holomotion_g1": "6a8058a79c2ddd15a7a501a4a5cb301cc7adcc81fa0696af2c3768c2637a936b",
+    "sonic_g1": "76c90cca9562e44378db6517bdc4bd4347ab904f28d739da56d7cb92bd4b59cc",
+    "hact_g1": "8abb3ffa6a9ae497693081ffd2b31e2e9b3835610c1698b475d6608756cdba4d"
+  }
+}

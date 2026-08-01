@@ -16,6 +16,8 @@ from source_adapter.validation_gate.checks import (
     check_contact,
     check_features,
     check_joint_limits,
+    check_semantic_phases,
+    check_semantic_root_height,
     check_schema,
     check_single_skill,
     check_stand_skill_stand,
@@ -57,6 +59,8 @@ class ValidationGate:
             checks.append(check_features(motion))
             checks.append(check_joint_limits(motion))
             checks.append(check_contact(motion))
+            checks.append(check_semantic_root_height(motion))
+            checks.append(check_semantic_phases(motion))
             if not self._has_hard_failure(checks):
                 checks.append(check_single_skill(candidate, self.gmt_config, self.run_gmt_checks))
             if not self._has_hard_failure(checks):
@@ -96,7 +100,9 @@ class ValidationGate:
         target = self.quarantine_root / candidate.name
         target.parent.mkdir(parents=True, exist_ok=True)
         if target.exists():
-            shutil.rmtree(target)
+            # Historical rejection evidence is immutable. A corrective rerun
+            # gets a separate quarantine entry instead of replacing it.
+            target = self.quarantine_root / f"{candidate.name}__rerun_{time.time_ns()}"
         if candidate.exists():
             shutil.move(str(candidate), str(target))
         (target / "rejection_record.json").write_text(

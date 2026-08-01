@@ -565,7 +565,7 @@ class ExperimentSuite:
                     skill=action,
                     duration=(
                         float(self.config["runtime"]["locomotion_duration_s"])
-                        if action in {"walk_forward", "sem_run_01"} else None
+                        if action == "walk_forward" else None
                     ),
                 )
                 for action in sequence

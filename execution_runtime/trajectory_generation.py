@@ -167,12 +167,19 @@ def prepare_skill_source(
         )
 
     generated = sorted(path.parent for path in runtime_root.glob("*/metadata.yaml"))
-    if len(generated) != 1:
+    matching = []
+    for entry in generated:
+        metadata = yaml.safe_load((entry / "metadata.yaml").read_text(encoding="utf-8")) or {}
+        identity = dict(metadata.get("identity") or {})
+        if str(identity.get("action_id") or identity.get("name") or "") == skill_name:
+            matching.append(entry)
+    if not matching:
         raise TrajectoryGenerationError(
-            f"{skill_name}: rollout must export exactly one Skill under {runtime_root}; "
-            f"found {len(generated)}"
+            f"{skill_name}: rollout exported no matching Skill under {runtime_root}"
         )
-    entry_dir = generated[0]
+    # ponytail: newest matching metadata is enough for a process-local runtime
+    # directory; switch to an explicit output manifest if concurrent writers are added.
+    entry_dir = max(matching, key=lambda path: (path / "metadata.yaml").stat().st_mtime_ns)
     metadata = yaml.safe_load((entry_dir / "metadata.yaml").read_text(encoding="utf-8")) or {}
     identity = dict(metadata.get("identity") or {})
     asset_id = str(identity.get("asset_id") or entry_dir.name)

@@ -1,170 +1,269 @@
-"""Validate the middle-layer TransitionPlanner decisions against the configured fallbacks."""
+"""Validate CHOREO's boundary interpolation and bounded transition-library search."""
+from __future__ import annotations
+
 import sys
 from pathlib import Path
+from types import SimpleNamespace
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 import numpy as np
-import yaml
 
-from execution_runtime.matcher import MatchResult
 from execution_runtime.reference_ops import concat_reference_frames, slice_motion_to_reference_frames
 from execution_runtime.robot_state import RobotState
-from source_adapter.skill import SkillLibraryAdapter
 from execution_runtime.transition.builder import TransitionBuilder
 from execution_runtime.transition.planner import TransitionPlanner
-from execution_runtime.transition.registry import TransitionRegistry
+from execution_runtime.transition.registry import TransitionSpec
+from source_adapter.skill import (
+    Skill,
+    SkillBoundaries,
+    SkillRole,
+    SkillSource,
+    SkillLibraryAdapter,
+)
 from task_plan.skill_registry import SkillRegistry
 
 
-# Matches the production runtime: the TransitionPlanner resolves motions through
-# the Skill library adapter (load_for_skill), not raw motion_file pkls.
-HARNESS_CONFIG = "configs/harness.yaml"
-SKILLS_CONFIG = "configs/skills.yaml"
-TRANSITIONS_CONFIG = "configs/transitions.yaml"
-
-
-def state_from_motion_frame(motion, frame_idx, root_lin_vel=None, dof_vel=None):
-    q_xyzw = motion.root_rot[frame_idx]
-    return RobotState(
-        root_pos=motion.root_pos[frame_idx].copy(),
-        root_quat=np.array([q_xyzw[3], q_xyzw[0], q_xyzw[1], q_xyzw[2]], dtype=np.float32),
-        dof_pos=motion.dof_pos[frame_idx].copy(),
-        root_lin_vel=np.asarray(root_lin_vel if root_lin_vel is not None else [0.0, 0.0, 0.0], dtype=np.float32),
-        root_ang_vel=np.zeros(3, dtype=np.float32),
-        dof_vel=np.asarray(
-            dof_vel if dof_vel is not None else np.zeros(motion.dof_pos.shape[1]), dtype=np.float32
+def motion(name: str, start: float, end: float, *, frames: int = 8, velocity: float = 0.0) -> Skill:
+    joint = np.linspace(start, end, frames, dtype=np.float32)
+    qpos = np.zeros((frames, 8), dtype=np.float32)
+    qpos[:, 2] = 0.8
+    qpos[:, 6] = 1.0
+    qpos[:, 7] = joint
+    qvel = np.zeros((frames, 7), dtype=np.float32)
+    qvel[:, 6] = velocity
+    contacts = np.ones(frames, dtype=bool)
+    return Skill(
+        name=name,
+        action_id=name,
+        asset_id=f"sm_{name}",
+        fps=30.0,
+        dof=1,
+        qpos=qpos,
+        qvel=qvel,
+        source=SkillSource(type="manual_clip", original_asset=name),
+        role=SkillRole(skill_type="transition"),
+        boundaries=SkillBoundaries(
+            entry_window_start=0,
+            entry_window_end=2,
+            exit_window_start=frames - 2,
+            exit_window_end=frames,
         ),
+        features={
+            "left_foot_contact": contacts,
+            "right_foot_contact": contacts,
+            "root_linear_velocity_world": qvel[:, :3],
+            "root_angular_velocity": qvel[:, 3:6],
+        },
     )
 
 
-def match_for(skill_spec, motion, start_frame=0):
-    return MatchResult(
-        motion_path=f"skill:{skill_spec.library_entry}",
-        start_frame=start_frame,
-        end_frame=motion.num_frames,
-        score=0.0,
-        reason="validate_transition_planner",
+class Registry:
+    def __init__(self, motions):
+        self.skills = {
+            name: SimpleNamespace(
+                name=name,
+                action_id=name,
+                default_start_frame=0,
+                default_end_frame=None,
+                source_candidates=lambda: [{
+                    "source_type": "skill",
+                    "validation": {
+                        "single_skill": {"status": "passed"},
+                        "stand_transition": {"status": "passed"},
+                    },
+                }],
+            )
+            for name in motions
+        }
+
+    def get(self, name):
+        return self.skills[name]
+
+
+class Adapter:
+    def __init__(self, motions):
+        self.motions = motions
+
+    def load_skill(self, name):
+        return self.motions[name]
+
+    def load_for_skill(self, name):
+        return self.load_skill(name).to_gmt_motion()
+
+
+CONFIG = {
+    "enabled": True,
+    "interpolation_frames": 24,
+    "max_inserted_transitions": 5,
+    "duration_penalty": 0.01,
+    "compatibility": {
+        "max_joint_pose_error": 0.20,
+        "max_joint_velocity_error": 0.20,
+        "max_root_position_error": 0.20,
+        "max_root_height_error": 0.05,
+        "max_root_orientation_error": 0.10,
+        "max_root_linear_velocity_error": 0.10,
+        "max_root_angular_velocity_error": 0.10,
+        "max_foot_contact_error": 0.0,
+    },
+}
+
+
+def planner_for(motions, candidates=()):
+    registry = Registry(motions)
+    adapter = Adapter(motions)
+    return TransitionPlanner(registry, adapter, CONFIG, candidates), registry, adapter
+
+
+def state_at(skill: Skill, frame: int) -> RobotState:
+    quat = skill.qpos[frame, 3:7]
+    vel = skill.qvel[frame]
+    return RobotState(
+        root_pos=skill.qpos[frame, :3].copy(),
+        root_quat=np.array([quat[3], quat[0], quat[1], quat[2]], dtype=np.float32),
+        dof_pos=skill.qpos[frame, 7:].copy(),
+        root_lin_vel=vel[:3].copy(),
+        root_ang_vel=vel[3:6].copy(),
+        dof_vel=vel[6:].copy(),
     )
 
 
-with open(HARNESS_CONFIG, "r", encoding="utf-8") as f:
-    harness_config = yaml.safe_load(f)
-planner_config = harness_config["transition_planner"]
-assert planner_config.get("enabled") is True, "transition_planner should be enabled in harness.yaml"
+def cubic_endpoint_velocity(values: np.ndarray, fps: float) -> tuple[np.ndarray, np.ndarray]:
+    start = fps * (-11.0 * values[0] + 18.0 * values[1] - 9.0 * values[2] + 2.0 * values[3]) / 6.0
+    end = fps * (11.0 * values[-1] - 18.0 * values[-2] + 9.0 * values[-3] - 2.0 * values[-4]) / 6.0
+    return start, end
 
-skill_registry = SkillRegistry.from_yaml(SKILLS_CONFIG)
-transition_registry = TransitionRegistry.from_yaml(TRANSITIONS_CONFIG)
-library_root = (harness_config.get("skill") or {}).get("library_root", "assets/actions/skills")
-motion_adapter = SkillLibraryAdapter(library_root, skill_registry)
 
-kick_spec = skill_registry.get("kick_leg")
-kick_motion = motion_adapter.load_for_skill("kick_leg")
-crouch_spec = skill_registry.get("crouch_down")
-crouch_motion = motion_adapter.load_for_skill("crouch_down")
-stable_stand_bridge_spec = skill_registry.get("stable_stand_bridge")
-stable_stand_bridge_motion = motion_adapter.load_for_skill("stable_stand_bridge")
-walk_motion = motion_adapter.load_for_skill("walk_forward")
-stand_bridge_spec = skill_registry.get(planner_config["stand_ready_skill"])
-stand_motion = motion_adapter.load_for_skill(stand_bridge_spec.name)
-
-stand_ready_state = state_from_motion_frame(stand_motion, int(stand_bridge_spec.default_start_frame))
-walking_state = state_from_motion_frame(
-    walk_motion, walk_motion.num_frames // 2, root_lin_vel=[0.6, 0.0, 0.0]
+# 1-3. Direct selection, exact endpoints, and endpoint derivative preservation.
+source = motion("source", 0.0, 0.0, velocity=0.03)
+target = motion("target", 0.1, 0.1, velocity=-0.02)
+planner, registry, adapter = planner_for({"source": source, "target": target})
+direct = planner.plan_pair("source", "target")
+assert direct.decision == "interpolation", direct
+match = direct.diagnostics["direct_match"]
+builder = TransitionBuilder(registry, adapter, reference_fps=30.0)
+segment = builder.build_transition(
+    direct.spec,
+    state_at(source, match["source_frame"]),
+    registry.get("target"),
 )
-
-pairs = [
-    ("walk_forward", "kick_leg", kick_spec, kick_motion),
-    ("kick_leg", "crouch_down", crouch_spec, crouch_motion),
-    ("crouch_down", "stable_stand_bridge", stable_stand_bridge_spec, stable_stand_bridge_motion),
-]
-
-# 1. Disabled planner returns every fallback spec untouched.
-disabled_planner = TransitionPlanner(skill_registry, motion_adapter, {**planner_config, "enabled": False})
-for from_skill, to_skill, next_spec, next_motion in pairs:
-    fallback = transition_registry.get(from_skill, to_skill)
-    plan = disabled_planner.plan(fallback, walking_state, next_spec, next_motion, match_for(next_spec, next_motion))
-    assert plan.spec is fallback, (from_skill, to_skill)
-    assert plan.decision == "fallback_config", plan.decision
-print("1. disabled planner returns fallback specs unchanged")
-
-planner = TransitionPlanner(skill_registry, motion_adapter, planner_config)
-
-# 2. Configured interpolation transitions pass through unchanged.
-for from_skill, to_skill, next_spec, next_motion in pairs[1:]:
-    fallback = transition_registry.get(from_skill, to_skill)
-    plan = planner.plan(fallback, stand_ready_state, next_spec, next_motion, match_for(next_spec, next_motion))
-    assert plan.decision == "keep_config_interpolation", plan.decision
-    assert plan.spec is fallback, (from_skill, to_skill)
-    assert plan.spec.mode == "interpolation"
-    assert plan.spec.interpolation_mode == fallback.interpolation_mode
-    assert plan.spec.hermite_tension == fallback.hermite_tension
-    assert plan.spec.num_frames == fallback.num_frames
-print("2. interpolation transitions pass through unchanged")
-
-# 3. A mid-gait walking state keeps the configured bridge.
-bridge_fallback = transition_registry.get("walk_forward", "kick_leg")
-plan = planner.plan(bridge_fallback, walking_state, kick_spec, kick_motion, match_for(kick_spec, kick_motion))
-assert plan.decision == "keep_bridge_not_stand_ready", plan.decision
-assert plan.spec is bridge_fallback
-failed = [k for k, c in plan.diagnostics["criteria"].items() if not c["passed"]]
-assert "root_lin_vel_norm" in failed, failed
-print(f"3. walking state keeps bridge; failed criteria: {failed}")
-
-# 4. A stand-ready state skips the bridge for a short Hermite interpolation.
-plan = planner.plan(bridge_fallback, stand_ready_state, kick_spec, kick_motion, match_for(kick_spec, kick_motion))
-for name, check in plan.diagnostics["criteria"].items():
-    print(f"   {name}: value={check['value']:.4f} threshold={check['threshold']:.4f} passed={check['passed']}")
-assert plan.decision == "skip_bridge_near_stand_ready", plan.decision
-short_interp = planner_config["short_interp"]
-assert plan.spec.mode == "interpolation"
-assert plan.spec.interpolation_mode == short_interp["interpolation_mode"]
-assert plan.spec.num_frames == int(short_interp["num_frames"])
-assert plan.spec.hermite_tension == float(short_interp["hermite_tension"])
-assert bridge_fallback.mode == "bridge", "fallback spec must not be mutated"
-print("4. stand-ready state skips bridge with short hermite interpolation")
-
-# 5. The derived spec builds a valid transition segment.
-builder = TransitionBuilder(motion_source=skill_registry, motion_adapter=motion_adapter)
-segment = builder.build_transition(plan.spec, stand_ready_state, kick_spec, target_frame_idx=0)
 frames = segment.reference_frames
-assert frames.dof_pos.shape[0] == int(short_interp["num_frames"]), frames.dof_pos.shape
-assert np.allclose(frames.dof_pos[0], stand_ready_state.dof_pos, atol=1e-4)
-assert np.allclose(frames.dof_pos[-1], kick_motion.dof_pos[0], atol=1e-4)
-print("5. derived spec builds a 24-frame hermite segment with matching endpoints")
+assert np.array_equal(frames.root_pos[0], source.qpos[match["source_frame"], :3])
+assert np.array_equal(frames.root_pos[-1], target.qpos[match["target_frame"], :3])
+assert np.array_equal(frames.dof_pos[0], source.qpos[match["source_frame"], 7:])
+assert np.array_equal(frames.dof_pos[-1], target.qpos[match["target_frame"], 7:])
+root_start_vel, root_end_vel = cubic_endpoint_velocity(frames.root_pos, frames.fps)
+joint_start_vel, joint_end_vel = cubic_endpoint_velocity(frames.dof_pos, frames.fps)
+assert np.allclose(root_start_vel, source.qvel[match["source_frame"], :3], atol=2e-5)
+assert np.allclose(root_end_vel, target.qvel[match["target_frame"], :3], atol=2e-5)
+assert np.allclose(joint_start_vel, source.qvel[match["source_frame"], 6:], atol=2e-5)
+assert np.allclose(joint_end_vel, target.qvel[match["target_frame"], 6:], atol=2e-5)
+assert np.all(np.sum(frames.root_rot[:-1] * frames.root_rot[1:], axis=1) >= 0.0)
+print("1-3. compatible pair interpolates with exact endpoints and endpoint velocity error < 2e-5")
 
-# 6. Retrieval keeps semantic action_id separate from the concrete asset_id.
-retrieved = planner.plan_with_retrieval(
-    bridge_fallback,
-    stand_ready_state,
-    kick_spec,
-    kick_motion,
-    match_for(kick_spec, kick_motion),
+
+# 4. One transition motion closes a large gap.
+motions = {
+    "source": motion("source", 0.0, 0.0),
+    "target": motion("target", 3.0, 3.0),
+    "bridge_one": motion("bridge_one", 0.0, 3.0),
+}
+planner, _, _ = planner_for(motions, ["bridge_one"])
+one_bridge = planner.plan_pair("source", "target")
+assert one_bridge.decision == "bridge", one_bridge
+assert [item["action_id"] for item in one_bridge.diagnostics["selected_transitions"]] == ["bridge_one"]
+print("4. large gap reaches target through one validated transition motion")
+
+# A bridge whose independently matched exit precedes its entry is never executable.
+reverse = motion("bridge_reverse", 3.0, 0.0)
+reverse.boundaries.entry_window_start = 6
+reverse.boundaries.entry_window_end = 8
+reverse.boundaries.exit_window_start = 0
+reverse.boundaries.exit_window_end = 2
+planner, _, _ = planner_for(
+    {
+        "source": motion("source", 0.0, 0.0),
+        "target": motion("target", 3.0, 3.0),
+        "bridge_reverse": reverse,
+    },
+    ["bridge_reverse"],
 )
-assert retrieved.decision == "single_bridge_retrieval", retrieved.decision
-selected_action_id = retrieved.diagnostics["selected_action_id"]
-selected_asset_id = retrieved.diagnostics["selected_asset_id"]
-assert selected_action_id in skill_registry.skills
-assert selected_asset_id.startswith("sm_")
-assert (Path(library_root) / selected_asset_id / "metadata.yaml").exists()
-assert retrieved.diagnostics["retrieval_report"]["pool_size"] >= 1
-print("6. bridge retrieval resolves action_id to a validated concrete asset_id")
+assert planner.plan_pair("source", "target").decision == "reject"
+print("4b. reversed bridge frame ranges are rejected before execution")
 
-# 7. The longest experiment sequence shares one canonical timebase. This is the
-# exact boundary that previously failed with 30.0 vs 29.932... Hz assets.
+
+# 5-6. Two-stage search chains motions and never reuses one.
+motions = {
+    "source": motion("source", 0.0, 0.0),
+    "target": motion("target", 3.0, 3.0),
+    "bridge_a": motion("bridge_a", 0.0, 1.0),
+    "bridge_b": motion("bridge_b", 1.0, 3.0),
+}
+planner, _, _ = planner_for(motions, ["bridge_a", "bridge_b"])
+multi = planner.plan_pair("source", "target")
+selected = [item["action_id"] for item in multi.diagnostics["selected_transitions"]]
+assert multi.decision == "bridge", multi
+assert selected == ["bridge_a", "bridge_b"], selected
+assert len(selected) == len(set(selected))
+print("5-6. multi-motion search succeeds with bridge_a -> bridge_b and no reuse")
+
+
+# 7. Five unsuccessful insertions terminate in reject.
+motions = {"source": motion("source", 0.0, 0.0), "target": motion("target", 6.0, 6.0)}
+for index in range(1, 6):
+    motions[f"step_{index}"] = motion(f"step_{index}", float(index - 1), float(index))
+planner, _, _ = planner_for(motions, [f"step_{index}" for index in range(1, 6)])
+rejected = planner.plan_pair("source", "target")
+assert rejected.decision == "reject", rejected
+assert rejected.reason == "target_unreachable_within_five_transition_motions"
+assert rejected.diagnostics["selected_action_ids"] == [f"step_{index}" for index in range(1, 6)]
+assert len(rejected.diagnostics["searches"]) == 5
+print("7. unreachable target rejects after exactly five selected transition motions")
+
+
+# 8. A configured fixed stand route is ignored by the formal decision path.
+fixed = TransitionSpec(
+    "source",
+    "target",
+    mode="bridge",
+    bridge_skill="stable_stand_bridge",
+    route={"kind": "library_bridge", "bridge_skill": "stable_stand_bridge"},
+)
+formal = planner.plan(fixed, None, None, None, None)
+assert formal.decision == "reject"
+assert "stable_stand_bridge" not in formal.diagnostics["selected_action_ids"]
+print("8. fixed stand fallback is ignored; no valid path returns reject")
+
+
+# Preserve the fixed 30 Hz SkillMotion trajectory contract on real assets.
+real_registry = SkillRegistry.from_yaml("configs/skills.yaml")
+real_adapter = SkillLibraryAdapter("assets/actions/skills", real_registry)
 long_sequence = [
     "walk_forward", "kick_leg", "crouch_down", "diffusion_wave_right_hand",
-    "stable_stand_bridge", "dance", "sem_jump_03", "sem_fight_03", "sem_run_01",
+    "stable_stand_bridge", "dance", "turn_right_90", "fighting_ready_stance",
+    "jolt_then_stand_tall",
 ]
-long_frames = []
+parts = []
 for action_id in long_sequence:
-    motion = motion_adapter.load_for_skill(action_id)
-    assert motion.fps == 30.0, (action_id, motion.fps)
-    long_frames.append(slice_motion_to_reference_frames(motion, 0, motion.num_frames))
-combined = concat_reference_frames(long_frames)
+    real_motion = real_adapter.load_for_skill(action_id)
+    assert real_motion.fps == 30.0, (action_id, real_motion.fps)
+    parts.append(slice_motion_to_reference_frames(real_motion, 0, real_motion.num_frames))
+combined = concat_reference_frames(parts)
 assert combined.fps == 30.0
-assert combined.root_pos.shape[0] == sum(part.root_pos.shape[0] for part in long_frames)
-print("7. nine-skill experiment sequence concatenates on the canonical 30 Hz timebase")
+assert combined.root_pos.shape[0] == sum(part.root_pos.shape[0] for part in parts)
+print("9. real SkillMotion assets retain the canonical 30 Hz trajectory contract")
+
+# Zero-confidence contact labels are unknown, not airborne.
+known_contact = motion("known_contact", 0.0, 0.0)
+unknown_contact = motion("unknown_contact", 0.0, 0.0)
+unknown_contact.features["left_foot_contact"][:] = False
+unknown_contact.features["right_foot_contact"][:] = False
+unknown_contact.features["foot_contact_confidence"] = np.zeros((8, 2), dtype=np.float32)
+planner, _, _ = planner_for(
+    {"known_contact": known_contact, "unknown_contact": unknown_contact}
+)
+assert planner.plan_pair("known_contact", "unknown_contact").decision == "interpolation"
+print("10. zero-confidence contact labels do not create false transition mismatches")
 
 print("\nAll assertions passed.")
-

@@ -330,6 +330,9 @@ def _request_for_descriptor(descriptor: DiffusionSourceDescriptor) -> MissingSki
         constraints=GenerationConstraints(must_return_to_stand=True),
         library_matches=[],
         action_category=category,
+        motion_semantics=descriptor.skill_name,
+        semantic_category=category,
+        complete_event=True,
     )
 
 
