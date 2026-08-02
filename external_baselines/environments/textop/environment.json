@@ -1,0 +1,35 @@
+{
+  "method": "textop",
+  "name": "table1_textop (upstream additionally requires env_isaaclab)",
+  "python": "not specified; upstream tested Ubuntu 20.04, ROS2 Foxy, RTX 4090",
+  "created": false,
+  "status": "integration_blocked_before_install",
+  "required_dependencies": [
+    "TextOpRobotMDAR/pyproject.toml",
+    "TextOpTracker/pyproject.toml",
+    "IsaacLab",
+    "ROS2 Foxy"
+  ],
+  "details": {
+    "local_host_os": "Windows",
+    "upstream_os": "Ubuntu 20.04",
+    "pytorch": "two upstream environments",
+    "cuda": "RTX 4090-tested",
+    "simulator": "IsaacLab and Unitree MuJoCo",
+    "system_packages": [
+      "ROS2 Foxy"
+    ],
+    "lock_source": [
+      "TextOpRobotMDAR/pyproject.toml",
+      "TextOpTracker/pyproject.toml"
+    ],
+    "gpu_requirement": "1x RTX 4090 documented"
+  },
+  "dependency_file_hashes": {
+    "TextOpRobotMDAR/pyproject.toml": "5471468011091f47f028b75ebc7a838bfffddb91870afd6e41b512538eb08a77",
+    "TextOpTracker/pyproject.toml": "b96fbe094b9eebde303762b6d780be272ada7af823762411187cf88bff31ab43"
+  },
+  "blocking_reasons": [
+    "Upstream requires Ubuntu 20.04, ROS2 Foxy, IsaacLab, and two environments; host is Windows."
+  ]
+}

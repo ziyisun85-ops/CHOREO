@@ -15,6 +15,8 @@ research repository.
 - Table 3 and Table 4 runners, aggregate reports, manifests, validation reports,
   and raw JSONL records for the paper configurations.
 - Dependency declarations, reviewer commands, and configuration documentation.
+- The tracked paper under `docs/paper/` and audit manifests for local-only
+  media/reference material under `docs/manifests/`.
 
 ## Intentionally excluded
 
@@ -43,5 +45,5 @@ python demo.py --config configs/harness.yaml \
   --sequence configs/sequences/reviewer_smoke.yaml
 python scripts/validation/validate_tracker_dimensions.py --real
 python experiments/transition/run.py --self-check
-python experiments/Ablation/run.py --self-check
+python experiments/ablation/run.py --self-check
 ```

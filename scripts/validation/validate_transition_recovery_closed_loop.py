@@ -15,7 +15,7 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
-from execution_runtime.orchestrator import HarnessOrchestrator
+from execution_runtime.orchestrator import HarnessOrchestrator, _short_path_id
 from execution_runtime.robot_state import RobotState
 from execution_runtime.transition.registry import TransitionRegistry
 from scripts.validation.validate_transition_semantic_chain import _spec
@@ -147,7 +147,9 @@ def main() -> int:
     )
     print("1. unreachable boundary rejects without fixed bridge or stand recovery")
 
-    runtime_root = Path(config["runtime"]["output_root"]) / skill_plan.task_id
+    runtime_root = Path(config["runtime"]["output_root"]) / _short_path_id(
+        "trial", skill_plan.task_id
+    )
     execution_log = runtime_root / "execution_log.json"
     transition_diag = runtime_root / "transition_diagnostics.json"
     assert execution_log.exists(), execution_log

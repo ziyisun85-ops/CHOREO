@@ -1,0 +1,30 @@
+{
+  "method": "ardy",
+  "status": "ready",
+  "distro": "Ubuntu-22.04",
+  "environments": [
+    "table1_ardy"
+  ],
+  "prerequisites": [
+    "Meta-Llama-3-8B-Instruct access",
+    "ARDY checkpoints"
+  ],
+  "command": [
+    "wsl.exe",
+    "-d",
+    "Ubuntu-22.04",
+    "--",
+    "bash",
+    "-lc",
+    "export HTTP_PROXY=http://172.25.0.1:7897 HTTPS_PROXY=http://172.25.0.1:7897 ALL_PROXY=http://172.25.0.1:7897\n\nset -euo pipefail\n\nif ! command -v uv >/dev/null; then\n  curl -LsSf https://astral.sh/uv/install.sh | sh\nfi\nexport PATH=\"$HOME/.local/bin:$HOME/.cargo/bin:$PATH\"\n\nuv venv --python 3.11 \"$HOME/.local/share/humaskill-table1/envs/table1_ardy\"\nsource \"$HOME/.local/share/humaskill-table1/envs/table1_ardy/bin/activate\"\nuv pip install torch torchvision --index-url https://download.pytorch.org/whl/cu126\nuv pip install -e \"/mnt/g/Code/Python/HumaSkill/external_baselines/ardy[demo]\"\nTEXT_ENCODER_DEVICE=cpu python -c \"import ardy, torch; print(torch.__version__)\"\n"
+  ],
+  "choreo_completed_at_start": 500,
+  "choreo_expected": 500,
+  "allowed_while_choreo_running": true,
+  "wsl_proxy": "http://172.25.0.1:7897",
+  "stdout": "experiments\\main_table\\logs\\baseline_environments\\ardy\\stdout.log",
+  "stderr": "experiments\\main_table\\logs\\baseline_environments\\ardy\\stderr.log",
+  "exit_code": 0,
+  "started_at": "2026-07-28T12:51:06.683117+09:00",
+  "finished_at": "2026-07-28T12:56:37.300358+09:00"
+}

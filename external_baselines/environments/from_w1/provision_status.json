@@ -1,0 +1,31 @@
+{
+  "method": "from_w1",
+  "status": "ready",
+  "distro": "Ubuntu-22.04",
+  "environments": [
+    "table1_from_w1"
+  ],
+  "prerequisites": [
+    "Meta-Llama-3.1-8B access",
+    "SMPL/SMPL-X/SMPL-H/MANO licenses",
+    "FRoM-W1 checkpoints"
+  ],
+  "command": [
+    "wsl.exe",
+    "-d",
+    "Ubuntu-22.04",
+    "--",
+    "bash",
+    "-lc",
+    "export HTTP_PROXY=http://172.25.0.1:7897 HTTPS_PROXY=http://172.25.0.1:7897 ALL_PROXY=http://172.25.0.1:7897\n\nset -euo pipefail\n\nif ! command -v uv >/dev/null; then\n  curl -LsSf https://astral.sh/uv/install.sh | sh\nfi\nexport PATH=\"$HOME/.local/bin:$HOME/.cargo/bin:$PATH\"\n\nif [ ! -x \"/home/winersun/.local/share/humaskill-table1/envs/table1_from_w1/bin/python\" ]; then\n  uv venv --python 3.10 \"/home/winersun/.local/share/humaskill-table1/envs/table1_from_w1\"\nfi\nsource \"/home/winersun/.local/share/humaskill-table1/envs/table1_from_w1/bin/activate\"\nuv pip install pip setuptools wheel\nuv pip install chumpy==0.70 --no-build-isolation\nuv pip install -r \"/mnt/g/Code/Python/HumaSkill/external_baselines/from_w1/requirements.txt\"\npython -c \"import torch, smplx, mujoco; print(torch.__version__, torch.cuda.is_available())\"\n"
+  ],
+  "choreo_completed_at_start": 500,
+  "choreo_expected": 500,
+  "allowed_while_choreo_running": true,
+  "wsl_proxy": "http://172.25.0.1:7897",
+  "stdout": "experiments\\main_table\\logs\\baseline_environments\\from_w1\\stdout.log",
+  "stderr": "experiments\\main_table\\logs\\baseline_environments\\from_w1\\stderr.log",
+  "exit_code": 0,
+  "started_at": "2026-07-28T18:49:38.066796+09:00",
+  "finished_at": "2026-07-28T18:50:26.044495+09:00"
+}

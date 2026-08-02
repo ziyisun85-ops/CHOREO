@@ -49,7 +49,7 @@ def build_registry(output_dir: Path) -> Path:
         {
             "source_type": "skill",
             "asset_id": "sm_ce6a8d60ac06",
-            "skills_root": "experiments/main_table/outputs/choreo_sequence_visuals/demo_skills",
+            "skills_root": "demo/assets/skills",
             "priority": 100,
             "validation": {
                 "single_skill": {"status": "passed"},

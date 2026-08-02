@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import dataclasses
 from dataclasses import dataclass
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -46,6 +47,10 @@ from execution_runtime.transition.validation import (
     reference_frame_count,
     validate_reference_frames,
 )
+
+
+def _short_path_id(prefix: str, value: str) -> str:
+    return f"{prefix}_{hashlib.sha256(value.encode('utf-8')).hexdigest()[:16]}"
 
 
 @dataclass
@@ -190,8 +195,18 @@ class HarnessOrchestrator:
         self._applied_perturbation_boundaries = set()
         self._pending_runtime_replan = None
         self._pending_temporal_execution = None
-        task_output_dir = self.output_root / skill_plan.task_id
+        task_output_dir = self.output_root / _short_path_id("trial", skill_plan.task_id)
         task_output_dir.mkdir(parents=True, exist_ok=True)
+        (task_output_dir / "trial_manifest.json").write_text(
+            json.dumps(
+                {
+                    "task_id": skill_plan.task_id,
+                    "action_ids": [item.skill for item in skill_plan.sequence],
+                },
+                indent=2,
+            ),
+            encoding="utf-8",
+        )
 
         results = []
         state = self._get_robot_state()
@@ -1776,8 +1791,20 @@ class HarnessOrchestrator:
         future_reference_frames: Optional[ReferenceFrames] = None,
         next_entry_context: Optional[tuple[str, int]] = None,
     ) -> ExecutionResult:
-        segment_dir = task_output_dir / segment.segment_id
+        segment_dir = task_output_dir / _short_path_id("segment", segment.segment_id)
         segment_dir.mkdir(parents=True, exist_ok=True)
+        (segment_dir / "segment_manifest.json").write_text(
+            json.dumps(
+                {
+                    "segment_id": segment.segment_id,
+                    "segment_type": segment.segment_type,
+                    "action_id": segment.skill_name,
+                    "asset_id": (segment.metadata or {}).get("asset_id"),
+                },
+                indent=2,
+            ),
+            encoding="utf-8",
+        )
         guard_diagnostic = self._guard_segment_before_track(segment, task_output_dir)
         if guard_diagnostic is None:
             track_kwargs = self._runner_track_kwargs(segment, future_reference_frames)

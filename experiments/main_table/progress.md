@@ -2291,3 +2291,99 @@ SHA256 2AE9C1C6ABA4984D2E24C7BBEC4F23F836F64B30F91616083F762295076240A8
 - Final GPU snapshot: 8,188 MiB total, 98 MiB used, 7,860 MiB free,
   0% utilization.
 - Git commit, staging, pull, and push were skipped.
+
+## Repository cleanup C0-C5: snapshot, cleanup, and acceptance (2026-08-02)
+
+- Confirmed that no protected expansion, conversion, validation, admission, or
+  benchmark worker was active. Recorded formal SHA-256 values before changes.
+- Created and remotely verified snapshot branch `codex/pre-cleanup-20260802`
+  at commit `db356638cf66a4f647f36003544ac067afce1a31`, then switched to local
+  cleanup branch `codex/repository-cleanup-20260802`.
+- Removed 295 generated/runtime directories, nine reprovisionable external
+  targets, 7,954 explicitly rejected candidates, and regenerable Python
+  caches. Inventory fell from 137,410,233,723 to 71,284,720,797 bytes.
+- Preserved formal raw/results/config hashes, compact paper reports, failure
+  summaries, external provenance and patches, unknown pending candidates,
+  unique licensed assets, and the recorded reviewer demo.
+- Renamed the live directory to `experiments/ablation`; historical progress
+  text remains unchanged.
+- Added `.editorconfig`, minimal Ruff/pytest configuration, generated-output
+  ignore rules, deterministic short runtime paths, compiler type extraction,
+  and onboarding report extraction. Public imports and entry points remain.
+- Rematerialized `demo/assets/skills/sm_ce6a8d60ac06` from its retained official
+  source and passed real frozen-GMT validation.
+
+Final validation:
+
+```text
+Ruff, compileall, pytest, git diff --check                 PASS
+Task Plan / Source Adapter / Execution Runtime             PASS
+Main Table / Transition / Ablation / demo self-checks      PASS
+independent reviewer smoke (real G1 MuJoCo + frozen GMT)   PASS
+two-action adaptive-transition G1 smoke                    PASS
+formal SHA-256 set                                         PASS
+Table 1 regenerated CSV and Markdown                       byte-identical
+maximum new runtime path                                   118 characters
+```
+
+- The only complete-project validator failure remains the pre-existing strict
+  digital-asset finding for `sm_a7f5bdc4093b`; no check was weakened.
+- Final report: `outputs/project_cleanup/final_cleanup_report.md` and `.json`.
+- Cleanup changes were not staged, committed, or pushed.
+
+## Repository cleanup S1-S2: scattered-file inventory and relocation (2026-08-02)
+
+- Reconfirmed the cleanup branch and remotely verified snapshot commit
+  `db356638cf66a4f647f36003544ac067afce1a31`; no protected job was active.
+- Generated a 1,259-file, 1,232,522,345-byte relocation plan with per-file
+  SHA256 and explicit destinations.
+- Moved all 672 tracked `github_videos` files into the ignored local archive,
+  18 academic-reference files into the ignored external asset library, and
+  487 AAAI Demo input files out of the source package.
+- Archived 11 loose Demo media files, 48 Transition probe logs, and nine
+  unreferenced root output files. Moved ten internal Demo utilities under
+  `scripts/demo/` and the tracked paper under `docs/paper/`.
+- Deleted three interrupted Tracker compatibility-matrix temporary files and
+  seven allowlisted empty directories. The valid compatibility matrix parsed
+  before deletion.
+- Verified every destination SHA256 and all protected formal artifact hashes
+  after every relocation batch. No video or reference file was deduplicated.
+
+Generated audit evidence:
+
+```text
+outputs/project_cleanup/scattered_file_plan.json
+outputs/project_cleanup/scattered_file_result.json
+docs/manifests/github_videos_20260802.csv
+docs/manifests/reference_assets.csv
+```
+
+Next: finish path/documentation updates, run full validation, and create the
+authorized local-only cleanup commit.
+
+## Repository cleanup S3-S4: structure and validation complete (2026-08-02)
+
+- Updated moved Demo utilities to resolve the repository from `scripts/demo/`
+  and changed the AAAI renderer to the local external asset root. Public Demo
+  commands and configuration keys remain unchanged.
+- Updated README, project structure, artifact contents, Demo documentation,
+  ignore rules, and the two tracked media/reference manifests.
+- Removed 33 regenerated cache directories; final inventory reports zero cache
+  or delete candidates and 71,273,189,272 bytes.
+- Ruff, compileall, pytest, framework, Task Plan, Source Adapter, Runtime,
+  Transition, Ablation, and Demo checks passed.
+- Real reviewer and two-action adaptive G1/MuJoCo smoke runs passed. Protected
+  artifact hashes remained unchanged; regenerated Table 1 CSV, Markdown, and
+  LaTeX were byte-identical.
+- The aggregate validator retains only the pre-existing strict asset finding
+  for `sm_a7f5bdc4093b`; no check or asset was changed to hide it.
+
+Final report:
+
+```text
+outputs/project_cleanup/scattered_file_cleanup_report.md
+outputs/project_cleanup/scattered_file_cleanup_report.json
+```
+
+Next: perform the authorized whitelist staging audit and create one local
+cleanup commit without pushing it.

@@ -1,0 +1,23 @@
+diff --git a/server.py b/server.py
+index 04f0454..d3e21a6 100644
+--- a/server.py
++++ b/server.py
+@@ -144,7 +144,9 @@ class MotionServer:
+         self.message_buffer = ""
+         self.message_delimiter = '\n'  # Use newline as message delimiter
+
+-        self.decoder = torch.jit.load('your_decoder_file_path.pt')
++        self.decoder = torch.jit.load(
++            os.environ.get("UNIACT_DECODER_PATH", "your_decoder_file_path.pt")
++        )
+         self.decoder.eval()
+         levels = [8, 8, 8, 6, 5]
+         self.quantize = FSQ(levels=levels)
+@@ -618,6 +620,6 @@ class MotionServer:
+
+ def main():
+     # Configuration
+-    MODEL_PATH = "your_model_path"
++    MODEL_PATH = os.environ.get("UNIACT_MODEL_PATH", "your_model_path")
+     HOST = '0.0.0.0'  # Listen on all interfaces, allow external access
+     PORT = 8000

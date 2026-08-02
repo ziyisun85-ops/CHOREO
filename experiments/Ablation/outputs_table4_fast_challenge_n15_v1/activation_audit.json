@@ -1,0 +1,5838 @@
+{
+  "protocol": "reference-only; no MuJoCo outcomes used",
+  "goals": {
+    "boundary_window": 6,
+    "velocity": 6,
+    "contact": 6,
+    "bridge_retrieval": 4,
+    "bridge_validation": 4
+  },
+  "available_activation_tasks": {
+    "boundary_window": 57,
+    "velocity": 57,
+    "contact": 0,
+    "bridge_retrieval": 53,
+    "bridge_validation": 57
+  },
+  "selected_activation_tasks": {
+    "boundary_window": 15,
+    "velocity": 15,
+    "contact": 0,
+    "bridge_retrieval": 14,
+    "bridge_validation": 15
+  },
+  "goals_met": {
+    "boundary_window": true,
+    "velocity": true,
+    "contact": false,
+    "bridge_retrieval": true,
+    "bridge_validation": true
+  },
+  "resource_complete_candidates": 57,
+  "excluded_actions": {
+    "rl_horse_squat": "missing_frozen_trajectory",
+    "rl_walk_forward": "missing_frozen_trajectory"
+  },
+  "selected": [
+    {
+      "task_id": "sequence_8_029_v0",
+      "activation": {
+        "boundary_window": true,
+        "velocity": true,
+        "contact": false,
+        "bridge_retrieval": true,
+        "bridge_validation": true
+      },
+      "boundaries": [
+        {
+          "from_action_id": "stand_idle",
+          "to_action_id": "raise_both_arms",
+          "activation": {
+            "boundary_window": false,
+            "velocity": true,
+            "contact": false,
+            "bridge_retrieval": false,
+            "bridge_validation": false
+          },
+          "signatures": {
+            "wo_boundary_window": {
+              "decision": "interpolation",
+              "source_frame": 78,
+              "target_frame": 0,
+              "bridge_action_ids": []
+            },
+            "wo_velocity": {
+              "decision": "interpolation",
+              "source_frame": 78,
+              "target_frame": 1,
+              "bridge_action_ids": []
+            },
+            "wo_contact": {
+              "decision": "interpolation",
+              "source_frame": 78,
+              "target_frame": 0,
+              "bridge_action_ids": []
+            },
+            "interpolation_only": {
+              "decision": "interpolation",
+              "source_frame": 78,
+              "target_frame": 0,
+              "bridge_action_ids": []
+            },
+            "wo_bridge_validation": {
+              "decision": "interpolation",
+              "source_frame": 78,
+              "target_frame": 0,
+              "bridge_action_ids": []
+            },
+            "choreo_full": {
+              "decision": "interpolation",
+              "source_frame": 78,
+              "target_frame": 0,
+              "bridge_action_ids": []
+            }
+          }
+        },
+        {
+          "from_action_id": "raise_both_arms",
+          "to_action_id": "dance_waltz",
+          "activation": {
+            "boundary_window": true,
+            "velocity": true,
+            "contact": false,
+            "bridge_retrieval": true,
+            "bridge_validation": true
+          },
+          "signatures": {
+            "wo_boundary_window": {
+              "decision": "reject",
+              "source_frame": 46,
+              "target_frame": 0,
+              "bridge_action_ids": [
+                "fighting_ready_stance"
+              ]
+            },
+            "wo_velocity": {
+              "decision": "reject",
+              "source_frame": 46,
+              "target_frame": 27,
+              "bridge_action_ids": [
+                "fighting_ready_stance"
+              ]
+            },
+            "wo_contact": {
+              "decision": "reject",
+              "source_frame": 46,
+              "target_frame": 9,
+              "bridge_action_ids": [
+                "fighting_ready_stance"
+              ]
+            },
+            "interpolation_only": {
+              "decision": "reject",
+              "source_frame": 46,
+              "target_frame": 9,
+              "bridge_action_ids": []
+            },
+            "wo_bridge_validation": {
+              "decision": "bridge",
+              "source_frame": 46,
+              "target_frame": 9,
+              "bridge_action_ids": [
+                "raise_arms_forward_arc",
+                "step_back_right_face_right_diagonal",
+                "at_ease_then_step_back",
+                "stable_stand_bridge"
+              ]
+            },
+            "choreo_full": {
+              "decision": "reject",
+              "source_frame": 46,
+              "target_frame": 9,
+              "bridge_action_ids": [
+                "fighting_ready_stance"
+              ]
+            }
+          }
+        },
+        {
+          "from_action_id": "dance_waltz",
+          "to_action_id": "lean_forward_arms_open",
+          "activation": {
+            "boundary_window": true,
+            "velocity": true,
+            "contact": false,
+            "bridge_retrieval": true,
+            "bridge_validation": true
+          },
+          "signatures": {
+            "wo_boundary_window": {
+              "decision": "reject",
+              "source_frame": 242,
+              "target_frame": 0,
+              "bridge_action_ids": [
+                "rl_stabilize_stand",
+                "at_ease_then_step_back",
+                "stable_stand_bridge"
+              ]
+            },
+            "wo_velocity": {
+              "decision": "reject",
+              "source_frame": 197,
+              "target_frame": 5,
+              "bridge_action_ids": [
+                "stable_stand_bridge",
+                "rl_stabilize_stand",
+                "at_ease_then_step_back"
+              ]
+            },
+            "wo_contact": {
+              "decision": "reject",
+              "source_frame": 197,
+              "target_frame": 5,
+              "bridge_action_ids": [
+                "rl_stabilize_stand"
+              ]
+            },
+            "interpolation_only": {
+              "decision": "reject",
+              "source_frame": 197,
+              "target_frame": 5,
+              "bridge_action_ids": []
+            },
+            "wo_bridge_validation": {
+              "decision": "reject",
+              "source_frame": 197,
+              "target_frame": 5,
+              "bridge_action_ids": [
+                "rl_stabilize_stand"
+              ]
+            },
+            "choreo_full": {
+              "decision": "reject",
+              "source_frame": 197,
+              "target_frame": 5,
+              "bridge_action_ids": [
+                "rl_stabilize_stand"
+              ]
+            }
+          }
+        },
+        {
+          "from_action_id": "lean_forward_arms_open",
+          "to_action_id": "0023_throwing_hard2_stageii",
+          "activation": {
+            "boundary_window": true,
+            "velocity": true,
+            "contact": false,
+            "bridge_retrieval": true,
+            "bridge_validation": true
+          },
+          "signatures": {
+            "wo_boundary_window": {
+              "decision": "reject",
+              "source_frame": 51,
+              "target_frame": 0,
+              "bridge_action_ids": [
+                "fighting_ready_stance"
+              ]
+            },
+            "wo_velocity": {
+              "decision": "reject",
+              "source_frame": 12,
+              "target_frame": 0,
+              "bridge_action_ids": [
+                "fighting_ready_stance"
+              ]
+            },
+            "wo_contact": {
+              "decision": "reject",
+              "source_frame": 12,
+              "target_frame": 4,
+              "bridge_action_ids": [
+                "fighting_ready_stance"
+              ]
+            },
+            "interpolation_only": {
+              "decision": "reject",
+              "source_frame": 12,
+              "target_frame": 4,
+              "bridge_action_ids": []
+            },
+            "wo_bridge_validation": {
+              "decision": "bridge",
+              "source_frame": 12,
+              "target_frame": 4,
+              "bridge_action_ids": [
+                "raise_arms_forward_arc",
+                "step_back_right_face_right_diagonal"
+              ]
+            },
+            "choreo_full": {
+              "decision": "reject",
+              "source_frame": 12,
+              "target_frame": 4,
+              "bridge_action_ids": [
+                "fighting_ready_stance"
+              ]
+            }
+          }
+        },
+        {
+          "from_action_id": "0023_throwing_hard2_stageii",
+          "to_action_id": "c11_-_run_turn_left_90_stageii",
+          "activation": {
+            "boundary_window": true,
+            "velocity": true,
+            "contact": false,
+            "bridge_retrieval": false,
+            "bridge_validation": true
+          },
+          "signatures": {
+            "wo_boundary_window": {
+              "decision": "reject",
+              "source_frame": 206,
+              "target_frame": 0,
+              "bridge_action_ids": []
+            },
+            "wo_velocity": {
+              "decision": "reject",
+              "source_frame": 190,
+              "target_frame": 9,
+              "bridge_action_ids": []
+            },
+            "wo_contact": {
+              "decision": "reject",
+              "source_frame": 190,
+              "target_frame": 0,
+              "bridge_action_ids": []
+            },
+            "interpolation_only": {
+              "decision": "reject",
+              "source_frame": 190,
+              "target_frame": 0,
+              "bridge_action_ids": []
+            },
+            "wo_bridge_validation": {
+              "decision": "reject",
+              "source_frame": 190,
+              "target_frame": 0,
+              "bridge_action_ids": []
+            },
+            "choreo_full": {
+              "decision": "reject",
+              "source_frame": 190,
+              "target_frame": 0,
+              "bridge_action_ids": []
+            }
+          }
+        },
+        {
+          "from_action_id": "c11_-_run_turn_left_90_stageii",
+          "to_action_id": "g10-_roundhouse_leading_left_stageii",
+          "activation": {
+            "boundary_window": true,
+            "velocity": true,
+            "contact": false,
+            "bridge_retrieval": false,
+            "bridge_validation": true
+          },
+          "signatures": {
+            "wo_boundary_window": {
+              "decision": "reject",
+              "source_frame": 102,
+              "target_frame": 0,
+              "bridge_action_ids": []
+            },
+            "wo_velocity": {
+              "decision": "reject",
+              "source_frame": 93,
+              "target_frame": 8,
+              "bridge_action_ids": []
+            },
+            "wo_contact": {
+              "decision": "reject",
+              "source_frame": 93,
+              "target_frame": 5,
+              "bridge_action_ids": []
+            },
+            "interpolation_only": {
+              "decision": "reject",
+              "source_frame": 93,
+              "target_frame": 5,
+              "bridge_action_ids": []
+            },
+            "wo_bridge_validation": {
+              "decision": "reject",
+              "source_frame": 93,
+              "target_frame": 5,
+              "bridge_action_ids": []
+            },
+            "choreo_full": {
+              "decision": "reject",
+              "source_frame": 93,
+              "target_frame": 5,
+              "bridge_action_ids": []
+            }
+          }
+        },
+        {
+          "from_action_id": "g10-_roundhouse_leading_left_stageii",
+          "to_action_id": "stand_ready",
+          "activation": {
+            "boundary_window": false,
+            "velocity": true,
+            "contact": false,
+            "bridge_retrieval": false,
+            "bridge_validation": true
+          },
+          "signatures": {
+            "wo_boundary_window": {
+              "decision": "reject",
+              "source_frame": 77,
+              "target_frame": 0,
+              "bridge_action_ids": []
+            },
+            "wo_velocity": {
+              "decision": "reject",
+              "source_frame": 77,
+              "target_frame": 1,
+              "bridge_action_ids": []
+            },
+            "wo_contact": {
+              "decision": "reject",
+              "source_frame": 77,
+              "target_frame": 0,
+              "bridge_action_ids": []
+            },
+            "interpolation_only": {
+              "decision": "reject",
+              "source_frame": 77,
+              "target_frame": 0,
+              "bridge_action_ids": []
+            },
+            "wo_bridge_validation": {
+              "decision": "reject",
+              "source_frame": 77,
+              "target_frame": 0,
+              "bridge_action_ids": []
+            },
+            "choreo_full": {
+              "decision": "reject",
+              "source_frame": 77,
+              "target_frame": 0,
+              "bridge_action_ids": []
+            }
+          }
+        }
+      ]
+    },
+    {
+      "task_id": "sequence_8_025_v0",
+      "activation": {
+        "boundary_window": true,
+        "velocity": true,
+        "contact": false,
+        "bridge_retrieval": true,
+        "bridge_validation": true
+      },
+      "boundaries": [
+        {
+          "from_action_id": "fighting_ready_stance",
+          "to_action_id": "dance_waltz",
+          "activation": {
+            "boundary_window": true,
+            "velocity": true,
+            "contact": false,
+            "bridge_retrieval": false,
+            "bridge_validation": true
+          },
+          "signatures": {
+            "wo_boundary_window": {
+              "decision": "reject",
+              "source_frame": 123,
+              "target_frame": 0,
+              "bridge_action_ids": []
+            },
+            "wo_velocity": {
+              "decision": "reject",
+              "source_frame": 112,
+              "target_frame": 1,
+              "bridge_action_ids": []
+            },
+            "wo_contact": {
+              "decision": "reject",
+              "source_frame": 123,
+              "target_frame": 9,
+              "bridge_action_ids": []
+            },
+            "interpolation_only": {
+              "decision": "reject",
+              "source_frame": 123,
+              "target_frame": 9,
+              "bridge_action_ids": []
+            },
+            "wo_bridge_validation": {
+              "decision": "reject",
+              "source_frame": 123,
+              "target_frame": 9,
+              "bridge_action_ids": []
+            },
+            "choreo_full": {
+              "decision": "reject",
+              "source_frame": 123,
+              "target_frame": 9,
+              "bridge_action_ids": []
+            }
+          }
+        },
+        {
+          "from_action_id": "dance_waltz",
+          "to_action_id": "spread_both_arms",
+          "activation": {
+            "boundary_window": true,
+            "velocity": true,
+            "contact": false,
+            "bridge_retrieval": true,
+            "bridge_validation": true
+          },
+          "signatures": {
+            "wo_boundary_window": {
+              "decision": "reject",
+              "source_frame": 242,
+              "target_frame": 0,
+              "bridge_action_ids": [
+                "rl_stabilize_stand",
+                "at_ease_then_step_back",
+                "stable_stand_bridge"
+              ]
+            },
+            "wo_velocity": {
+              "decision": "reject",
+              "source_frame": 197,
+              "target_frame": 33,
+              "bridge_action_ids": [
+                "stable_stand_bridge",
+                "rl_stabilize_stand",
+                "at_ease_then_step_back"
+              ]
+            },
+            "wo_contact": {
+              "decision": "reject",
+              "source_frame": 242,
+              "target_frame": 72,
+              "bridge_action_ids": [
+                "rl_stabilize_stand"
+              ]
+            },
+            "interpolation_only": {
+              "decision": "reject",
+              "source_frame": 242,
+              "target_frame": 72,
+              "bridge_action_ids": []
+            },
+            "wo_bridge_validation": {
+              "decision": "reject",
+              "source_frame": 242,
+              "target_frame": 72,
+              "bridge_action_ids": [
+                "rl_stabilize_stand"
+              ]
+            },
+            "choreo_full": {
+              "decision": "reject",
+              "source_frame": 242,
+              "target_frame": 72,
+              "bridge_action_ids": [
+                "rl_stabilize_stand"
+              ]
+            }
+          }
+        },
+        {
+          "from_action_id": "spread_both_arms",
+          "to_action_id": "b13_-_walk_turn_right_45_stageii",
+          "activation": {
+            "boundary_window": true,
+            "velocity": true,
+            "contact": false,
+            "bridge_retrieval": false,
+            "bridge_validation": true
+          },
+          "signatures": {
+            "wo_boundary_window": {
+              "decision": "reject",
+              "source_frame": 94,
+              "target_frame": 0,
+              "bridge_action_ids": []
+            },
+            "wo_velocity": {
+              "decision": "reject",
+              "source_frame": 58,
+              "target_frame": 6,
+              "bridge_action_ids": []
+            },
+            "wo_contact": {
+              "decision": "reject",
+              "source_frame": 57,
+              "target_frame": 0,
+              "bridge_action_ids": []
+            },
+            "interpolation_only": {
+              "decision": "reject",
+              "source_frame": 57,
+              "target_frame": 0,
+              "bridge_action_ids": []
+            },
+            "wo_bridge_validation": {
+              "decision": "reject",
+              "source_frame": 57,
+              "target_frame": 0,
+              "bridge_action_ids": []
+            },
+            "choreo_full": {
+              "decision": "reject",
+              "source_frame": 57,
+              "target_frame": 0,
+              "bridge_action_ids": []
+            }
+          }
+        },
+        {
+          "from_action_id": "b13_-_walk_turn_right_45_stageii",
+          "to_action_id": "g10-_roundhouse_leading_left_stageii",
+          "activation": {
+            "boundary_window": true,
+            "velocity": true,
+            "contact": false,
+            "bridge_retrieval": false,
+            "bridge_validation": true
+          },
+          "signatures": {
+            "wo_boundary_window": {
+              "decision": "reject",
+              "source_frame": 248,
+              "target_frame": 0,
+              "bridge_action_ids": []
+            },
+            "wo_velocity": {
+              "decision": "reject",
+              "source_frame": 239,
+              "target_frame": 3,
+              "bridge_action_ids": []
+            },
+            "wo_contact": {
+              "decision": "reject",
+              "source_frame": 239,
+              "target_frame": 0,
+              "bridge_action_ids": []
+            },
+            "interpolation_only": {
+              "decision": "reject",
+              "source_frame": 239,
+              "target_frame": 0,
+              "bridge_action_ids": []
+            },
+            "wo_bridge_validation": {
+              "decision": "reject",
+              "source_frame": 239,
+              "target_frame": 0,
+              "bridge_action_ids": []
+            },
+            "choreo_full": {
+              "decision": "reject",
+              "source_frame": 239,
+              "target_frame": 0,
+              "bridge_action_ids": []
+            }
+          }
+        },
+        {
+          "from_action_id": "g10-_roundhouse_leading_left_stageii",
+          "to_action_id": "at_ease_then_step_back",
+          "activation": {
+            "boundary_window": true,
+            "velocity": true,
+            "contact": false,
+            "bridge_retrieval": false,
+            "bridge_validation": true
+          },
+          "signatures": {
+            "wo_boundary_window": {
+              "decision": "reject",
+              "source_frame": 77,
+              "target_frame": 0,
+              "bridge_action_ids": []
+            },
+            "wo_velocity": {
+              "decision": "reject",
+              "source_frame": 77,
+              "target_frame": 38,
+              "bridge_action_ids": []
+            },
+            "wo_contact": {
+              "decision": "reject",
+              "source_frame": 77,
+              "target_frame": 21,
+              "bridge_action_ids": []
+            },
+            "interpolation_only": {
+              "decision": "reject",
+              "source_frame": 77,
+              "target_frame": 21,
+              "bridge_action_ids": []
+            },
+            "wo_bridge_validation": {
+              "decision": "reject",
+              "source_frame": 77,
+              "target_frame": 21,
+              "bridge_action_ids": []
+            },
+            "choreo_full": {
+              "decision": "reject",
+              "source_frame": 77,
+              "target_frame": 21,
+              "bridge_action_ids": []
+            }
+          }
+        },
+        {
+          "from_action_id": "at_ease_then_step_back",
+          "to_action_id": "hold_arms_out",
+          "activation": {
+            "boundary_window": true,
+            "velocity": true,
+            "contact": false,
+            "bridge_retrieval": true,
+            "bridge_validation": true
+          },
+          "signatures": {
+            "wo_boundary_window": {
+              "decision": "reject",
+              "source_frame": 100,
+              "target_frame": 0,
+              "bridge_action_ids": [
+                "rl_stabilize_stand",
+                "stable_stand_bridge"
+              ]
+            },
+            "wo_velocity": {
+              "decision": "reject",
+              "source_frame": 100,
+              "target_frame": 1,
+              "bridge_action_ids": [
+                "stable_stand_bridge",
+                "rl_stabilize_stand"
+              ]
+            },
+            "wo_contact": {
+              "decision": "reject",
+              "source_frame": 100,
+              "target_frame": 1,
+              "bridge_action_ids": [
+                "stable_stand_bridge"
+              ]
+            },
+            "interpolation_only": {
+              "decision": "reject",
+              "source_frame": 100,
+              "target_frame": 1,
+              "bridge_action_ids": []
+            },
+            "wo_bridge_validation": {
+              "decision": "reject",
+              "source_frame": 100,
+              "target_frame": 1,
+              "bridge_action_ids": [
+                "stable_stand_bridge"
+              ]
+            },
+            "choreo_full": {
+              "decision": "reject",
+              "source_frame": 100,
+              "target_frame": 1,
+              "bridge_action_ids": [
+                "stable_stand_bridge"
+              ]
+            }
+          }
+        },
+        {
+          "from_action_id": "hold_arms_out",
+          "to_action_id": "crouch_down",
+          "activation": {
+            "boundary_window": true,
+            "velocity": true,
+            "contact": false,
+            "bridge_retrieval": true,
+            "bridge_validation": true
+          },
+          "signatures": {
+            "wo_boundary_window": {
+              "decision": "reject",
+              "source_frame": 107,
+              "target_frame": 0,
+              "bridge_action_ids": [
+                "fighting_ready_stance"
+              ]
+            },
+            "wo_velocity": {
+              "decision": "reject",
+              "source_frame": 22,
+              "target_frame": 0,
+              "bridge_action_ids": [
+                "fighting_ready_stance"
+              ]
+            },
+            "wo_contact": {
+              "decision": "reject",
+              "source_frame": 47,
+              "target_frame": 0,
+              "bridge_action_ids": [
+                "fighting_ready_stance"
+              ]
+            },
+            "interpolation_only": {
+              "decision": "reject",
+              "source_frame": 47,
+              "target_frame": 0,
+              "bridge_action_ids": []
+            },
+            "wo_bridge_validation": {
+              "decision": "bridge",
+              "source_frame": 47,
+              "target_frame": 0,
+              "bridge_action_ids": [
+                "raise_arms_forward_arc",
+                "step_back_right_face_right_diagonal",
+                "at_ease_then_step_back",
+                "stable_stand_bridge"
+              ]
+            },
+            "choreo_full": {
+              "decision": "reject",
+              "source_frame": 47,
+              "target_frame": 0,
+              "bridge_action_ids": [
+                "fighting_ready_stance"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "task_id": "sequence_8_058_v0",
+      "activation": {
+        "boundary_window": true,
+        "velocity": true,
+        "contact": false,
+        "bridge_retrieval": true,
+        "bridge_validation": true
+      },
+      "boundaries": [
+        {
+          "from_action_id": "squat_back",
+          "to_action_id": "g3_-_sidekick_leading_right_stageii",
+          "activation": {
+            "boundary_window": false,
+            "velocity": true,
+            "contact": false,
+            "bridge_retrieval": false,
+            "bridge_validation": true
+          },
+          "signatures": {
+            "wo_boundary_window": {
+              "decision": "reject",
+              "source_frame": 86,
+              "target_frame": 0,
+              "bridge_action_ids": []
+            },
+            "wo_velocity": {
+              "decision": "reject",
+              "source_frame": 86,
+              "target_frame": 6,
+              "bridge_action_ids": []
+            },
+            "wo_contact": {
+              "decision": "reject",
+              "source_frame": 86,
+              "target_frame": 0,
+              "bridge_action_ids": []
+            },
+            "interpolation_only": {
+              "decision": "reject",
+              "source_frame": 86,
+              "target_frame": 0,
+              "bridge_action_ids": []
+            },
+            "wo_bridge_validation": {
+              "decision": "reject",
+              "source_frame": 86,
+              "target_frame": 0,
+              "bridge_action_ids": []
+            },
+            "choreo_full": {
+              "decision": "reject",
+              "source_frame": 86,
+              "target_frame": 0,
+              "bridge_action_ids": []
+            }
+          }
+        },
+        {
+          "from_action_id": "g3_-_sidekick_leading_right_stageii",
+          "to_action_id": "50020_shake_arms_stageii",
+          "activation": {
+            "boundary_window": true,
+            "velocity": false,
+            "contact": false,
+            "bridge_retrieval": false,
+            "bridge_validation": true
+          },
+          "signatures": {
+            "wo_boundary_window": {
+              "decision": "reject",
+              "source_frame": 58,
+              "target_frame": 0,
+              "bridge_action_ids": []
+            },
+            "wo_velocity": {
+              "decision": "reject",
+              "source_frame": 49,
+              "target_frame": 9,
+              "bridge_action_ids": []
+            },
+            "wo_contact": {
+              "decision": "reject",
+              "source_frame": 49,
+              "target_frame": 9,
+              "bridge_action_ids": []
+            },
+            "interpolation_only": {
+              "decision": "reject",
+              "source_frame": 49,
+              "target_frame": 9,
+              "bridge_action_ids": []
+            },
+            "wo_bridge_validation": {
+              "decision": "reject",
+              "source_frame": 49,
+              "target_frame": 9,
+              "bridge_action_ids": []
+            },
+            "choreo_full": {
+              "decision": "reject",
+              "source_frame": 49,
+              "target_frame": 9,
+              "bridge_action_ids": []
+            }
+          }
+        },
+        {
+          "from_action_id": "50020_shake_arms_stageii",
+          "to_action_id": "g15-_roundhouse_body_right_stageii",
+          "activation": {
+            "boundary_window": true,
+            "velocity": true,
+            "contact": false,
+            "bridge_retrieval": false,
+            "bridge_validation": true
+          },
+          "signatures": {
+            "wo_boundary_window": {
+              "decision": "reject",
+              "source_frame": 42,
+              "target_frame": 0,
+              "bridge_action_ids": []
+            },
+            "wo_velocity": {
+              "decision": "reject",
+              "source_frame": 36,
+              "target_frame": 9,
+              "bridge_action_ids": []
+            },
+            "wo_contact": {
+              "decision": "reject",
+              "source_frame": 36,
+              "target_frame": 3,
+              "bridge_action_ids": []
+            },
+            "interpolation_only": {
+              "decision": "reject",
+              "source_frame": 36,
+              "target_frame": 3,
+              "bridge_action_ids": []
+            },
+            "wo_bridge_validation": {
+              "decision": "reject",
+              "source_frame": 36,
+              "target_frame": 3,
+              "bridge_action_ids": []
+            },
+            "choreo_full": {
+              "decision": "reject",
+              "source_frame": 36,
+              "target_frame": 3,
+              "bridge_action_ids": []
+            }
+          }
+        },
+        {
+          "from_action_id": "g15-_roundhouse_body_right_stageii",
+          "to_action_id": "b13_-_walk_turn_right_45_stageii",
+          "activation": {
+            "boundary_window": false,
+            "velocity": true,
+            "contact": false,
+            "bridge_retrieval": false,
+            "bridge_validation": true
+          },
+          "signatures": {
+            "wo_boundary_window": {
+              "decision": "reject",
+              "source_frame": 100,
+              "target_frame": 0,
+              "bridge_action_ids": []
+            },
+            "wo_velocity": {
+              "decision": "reject",
+              "source_frame": 99,
+              "target_frame": 3,
+              "bridge_action_ids": []
+            },
+            "wo_contact": {
+              "decision": "reject",
+              "source_frame": 100,
+              "target_frame": 0,
+              "bridge_action_ids": []
+            },
+            "interpolation_only": {
+              "decision": "reject",
+              "source_frame": 100,
+              "target_frame": 0,
+              "bridge_action_ids": []
+            },
+            "wo_bridge_validation": {
+              "decision": "reject",
+              "source_frame": 100,
+              "target_frame": 0,
+              "bridge_action_ids": []
+            },
+            "choreo_full": {
+              "decision": "reject",
+              "source_frame": 100,
+              "target_frame": 0,
+              "bridge_action_ids": []
+            }
+          }
+        },
+        {
+          "from_action_id": "b13_-_walk_turn_right_45_stageii",
+          "to_action_id": "c19_-_run_to_hop_to_walk_stageii",
+          "activation": {
+            "boundary_window": true,
+            "velocity": true,
+            "contact": false,
+            "bridge_retrieval": false,
+            "bridge_validation": true
+          },
+          "signatures": {
+            "wo_boundary_window": {
+              "decision": "reject",
+              "source_frame": 248,
+              "target_frame": 0,
+              "bridge_action_ids": []
+            },
+            "wo_velocity": {
+              "decision": "reject",
+              "source_frame": 242,
+              "target_frame": 2,
+              "bridge_action_ids": []
+            },
+            "wo_contact": {
+              "decision": "reject",
+              "source_frame": 241,
+              "target_frame": 1,
+              "bridge_action_ids": []
+            },
+            "interpolation_only": {
+              "decision": "reject",
+              "source_frame": 241,
+              "target_frame": 1,
+              "bridge_action_ids": []
+            },
+            "wo_bridge_validation": {
+              "decision": "reject",
+              "source_frame": 241,
+              "target_frame": 1,
+              "bridge_action_ids": []
+            },
+            "choreo_full": {
+              "decision": "reject",
+              "source_frame": 241,
+              "target_frame": 1,
+              "bridge_action_ids": []
+            }
+          }
+        },
+        {
+          "from_action_id": "c19_-_run_to_hop_to_walk_stageii",
+          "to_action_id": "rl_turn_right_180",
+          "activation": {
+            "boundary_window": true,
+            "velocity": true,
+            "contact": false,
+            "bridge_retrieval": false,
+            "bridge_validation": true
+          },
+          "signatures": {
+            "wo_boundary_window": {
+              "decision": "reject",
+              "source_frame": 162,
+              "target_frame": 0,
+              "bridge_action_ids": []
+            },
+            "wo_velocity": {
+              "decision": "reject",
+              "source_frame": 153,
+              "target_frame": 0,
+              "bridge_action_ids": []
+            },
+            "wo_contact": {
+              "decision": "reject",
+              "source_frame": 162,
+              "target_frame": 1,
+              "bridge_action_ids": []
+            },
+            "interpolation_only": {
+              "decision": "reject",
+              "source_frame": 162,
+              "target_frame": 1,
+              "bridge_action_ids": []
+            },
+            "wo_bridge_validation": {
+              "decision": "reject",
+              "source_frame": 162,
+              "target_frame": 1,
+              "bridge_action_ids": []
+            },
+            "choreo_full": {
+              "decision": "reject",
+              "source_frame": 162,
+              "target_frame": 1,
+              "bridge_action_ids": []
+            }
+          }
+        },
+        {
+          "from_action_id": "rl_turn_right_180",
+          "to_action_id": "crouch_down",
+          "activation": {
+            "boundary_window": true,
+            "velocity": true,
+            "contact": false,
+            "bridge_retrieval": true,
+            "bridge_validation": true
+          },
+          "signatures": {
+            "wo_boundary_window": {
+              "decision": "bridge",
+              "source_frame": 225,
+              "target_frame": 0,
+              "bridge_action_ids": [
+                "rl_stabilize_stand",
+                "stable_stand_bridge"
+              ]
+            },
+            "wo_velocity": {
+              "decision": "bridge",
+              "source_frame": 35,
+              "target_frame": 9,
+              "bridge_action_ids": [
+                "stable_stand_bridge"
+              ]
+            },
+            "wo_contact": {
+              "decision": "bridge",
+              "source_frame": 35,
+              "target_frame": 6,
+              "bridge_action_ids": [
+                "at_ease_then_step_back",
+                "stable_stand_bridge"
+              ]
+            },
+            "interpolation_only": {
+              "decision": "reject",
+              "source_frame": 35,
+              "target_frame": 6,
+              "bridge_action_ids": []
+            },
+            "wo_bridge_validation": {
+              "decision": "bridge",
+              "source_frame": 35,
+              "target_frame": 6,
+              "bridge_action_ids": [
+                "at_ease_then_step_back",
+                "stable_stand_bridge"
+              ]
+            },
+            "choreo_full": {
+              "decision": "bridge",
+              "source_frame": 35,
+              "target_frame": 6,
+              "bridge_action_ids": [
+                "at_ease_then_step_back",
+                "stable_stand_bridge"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "task_id": "sequence_8_076_v0",
+      "activation": {
+        "boundary_window": true,
+        "velocity": true,
+        "contact": false,
+        "bridge_retrieval": true,
+        "bridge_validation": true
+      },
+      "boundaries": [
+        {
+          "from_action_id": "0011_normal_jog3_stageii",
+          "to_action_id": "raise_and_spread_both_arms",
+          "activation": {
+            "boundary_window": true,
+            "velocity": false,
+            "contact": false,
+            "bridge_retrieval": false,
+            "bridge_validation": true
+          },
+          "signatures": {
+            "wo_boundary_window": {
+              "decision": "reject",
+              "source_frame": 56,
+              "target_frame": 0,
+              "bridge_action_ids": []
+            },
+            "wo_velocity": {
+              "decision": "reject",
+              "source_frame": 47,
+              "target_frame": 39,
+              "bridge_action_ids": []
+            },
+            "wo_contact": {
+              "decision": "reject",
+              "source_frame": 47,
+              "target_frame": 39,
+              "bridge_action_ids": []
+            },
+            "interpolation_only": {
+              "decision": "reject",
+              "source_frame": 47,
+              "target_frame": 39,
+              "bridge_action_ids": []
+            },
+            "wo_bridge_validation": {
+              "decision": "reject",
+              "source_frame": 47,
+              "target_frame": 39,
+              "bridge_action_ids": []
+            },
+            "choreo_full": {
+              "decision": "reject",
+              "source_frame": 47,
+              "target_frame": 39,
+              "bridge_action_ids": []
+            }
+          }
+        },
+        {
+          "from_action_id": "raise_and_spread_both_arms",
+          "to_action_id": "g3_-_sidekick_leading_right_stageii",
+          "activation": {
+            "boundary_window": true,
+            "velocity": true,
+            "contact": false,
+            "bridge_retrieval": true,
+            "bridge_validation": true
+          },
+          "signatures": {
+            "wo_boundary_window": {
+              "decision": "reject",
+              "source_frame": 79,
+              "target_frame": 0,
+              "bridge_action_ids": [
+                "step_back_right_face_right_diagonal",
+                "at_ease_then_step_back",
+                "rl_stabilize_stand",
+                "stable_stand_bridge"
+              ]
+            },
+            "wo_velocity": {
+              "decision": "reject",
+              "source_frame": 69,
+              "target_frame": 0,
+              "bridge_action_ids": [
+                "step_back_right_face_right_diagonal",
+                "at_ease_then_step_back",
+                "stable_stand_bridge",
+                "rl_stabilize_stand"
+              ]
+            },
+            "wo_contact": {
+              "decision": "reject",
+              "source_frame": 70,
+              "target_frame": 0,
+              "bridge_action_ids": [
+                "step_back_right_face_right_diagonal",
+                "at_ease_then_step_back",
+                "stable_stand_bridge",
+                "rl_stabilize_stand"
+              ]
+            },
+            "interpolation_only": {
+              "decision": "reject",
+              "source_frame": 70,
+              "target_frame": 0,
+              "bridge_action_ids": []
+            },
+            "wo_bridge_validation": {
+              "decision": "reject",
+              "source_frame": 70,
+              "target_frame": 0,
+              "bridge_action_ids": [
+                "raise_arms_forward_arc",
+                "step_back_right_face_right_diagonal",
+                "at_ease_then_step_back",
+                "stable_stand_bridge",
+                "rl_stabilize_stand"
+              ]
+            },
+            "choreo_full": {
+              "decision": "reject",
+              "source_frame": 70,
+              "target_frame": 0,
+              "bridge_action_ids": [
+                "step_back_right_face_right_diagonal",
+                "at_ease_then_step_back",
+                "stable_stand_bridge",
+                "rl_stabilize_stand"
+              ]
+            }
+          }
+        },
+        {
+          "from_action_id": "g3_-_sidekick_leading_right_stageii",
+          "to_action_id": "b7_-_walk_backwards_turn_forwards_stageii",
+          "activation": {
+            "boundary_window": false,
+            "velocity": true,
+            "contact": false,
+            "bridge_retrieval": false,
+            "bridge_validation": true
+          },
+          "signatures": {
+            "wo_boundary_window": {
+              "decision": "reject",
+              "source_frame": 58,
+              "target_frame": 0,
+              "bridge_action_ids": []
+            },
+            "wo_velocity": {
+              "decision": "reject",
+              "source_frame": 58,
+              "target_frame": 2,
+              "bridge_action_ids": []
+            },
+            "wo_contact": {
+              "decision": "reject",
+              "source_frame": 58,
+              "target_frame": 0,
+              "bridge_action_ids": []
+            },
+            "interpolation_only": {
+              "decision": "reject",
+              "source_frame": 58,
+              "target_frame": 0,
+              "bridge_action_ids": []
+            },
+            "wo_bridge_validation": {
+              "decision": "reject",
+              "source_frame": 58,
+              "target_frame": 0,
+              "bridge_action_ids": []
+            },
+            "choreo_full": {
+              "decision": "reject",
+              "source_frame": 58,
+              "target_frame": 0,
+              "bridge_action_ids": []
+            }
+          }
+        },
+        {
+          "from_action_id": "b7_-_walk_backwards_turn_forwards_stageii",
+          "to_action_id": "c20_-_run_to_jump_to_walk_stageii",
+          "activation": {
+            "boundary_window": true,
+            "velocity": true,
+            "contact": false,
+            "bridge_retrieval": false,
+            "bridge_validation": true
+          },
+          "signatures": {
+            "wo_boundary_window": {
+              "decision": "reject",
+              "source_frame": 259,
+              "target_frame": 0,
+              "bridge_action_ids": []
+            },
+            "wo_velocity": {
+              "decision": "reject",
+              "source_frame": 250,
+              "target_frame": 0,
+              "bridge_action_ids": []
+            },
+            "wo_contact": {
+              "decision": "reject",
+              "source_frame": 256,
+              "target_frame": 0,
+              "bridge_action_ids": []
+            },
+            "interpolation_only": {
+              "decision": "reject",
+              "source_frame": 256,
+              "target_frame": 0,
+              "bridge_action_ids": []
+            },
+            "wo_bridge_validation": {
+              "decision": "reject",
+              "source_frame": 256,
+              "target_frame": 0,
+              "bridge_action_ids": []
+            },
+            "choreo_full": {
+              "decision": "reject",
+              "source_frame": 256,
+              "target_frame": 0,
+              "bridge_action_ids": []
+            }
+          }
+        },
+        {
+          "from_action_id": "c20_-_run_to_jump_to_walk_stageii",
+          "to_action_id": "rl_turn_left_45",
+          "activation": {
+            "boundary_window": false,
+            "velocity": true,
+            "contact": false,
+            "bridge_retrieval": false,
+            "bridge_validation": true
+          },
+          "signatures": {
+            "wo_boundary_window": {
+              "decision": "reject",
+              "source_frame": 155,
+              "target_frame": 0,
+              "bridge_action_ids": []
+            },
+            "wo_velocity": {
+              "decision": "interpolation",
+              "source_frame": 146,
+              "target_frame": 0,
+              "bridge_action_ids": []
+            },
+            "wo_contact": {
+              "decision": "reject",
+              "source_frame": 155,
+              "target_frame": 0,
+              "bridge_action_ids": []
+            },
+            "interpolation_only": {
+              "decision": "reject",
+              "source_frame": 155,
+              "target_frame": 0,
+              "bridge_action_ids": []
+            },
+            "wo_bridge_validation": {
+              "decision": "reject",
+              "source_frame": 155,
+              "target_frame": 0,
+              "bridge_action_ids": []
+            },
+            "choreo_full": {
+              "decision": "reject",
+              "source_frame": 155,
+              "target_frame": 0,
+              "bridge_action_ids": []
+            }
+          }
+        },
+        {
+          "from_action_id": "rl_turn_left_45",
+          "to_action_id": "raise_right_hand_fast",
+          "activation": {
+            "boundary_window": true,
+            "velocity": true,
+            "contact": false,
+            "bridge_retrieval": true,
+            "bridge_validation": true
+          },
+          "signatures": {
+            "wo_boundary_window": {
+              "decision": "reject",
+              "source_frame": 82,
+              "target_frame": 0,
+              "bridge_action_ids": [
+                "rl_stabilize_stand",
+                "stable_stand_bridge",
+                "at_ease_then_step_back"
+              ]
+            },
+            "wo_velocity": {
+              "decision": "reject",
+              "source_frame": 24,
+              "target_frame": 30,
+              "bridge_action_ids": [
+                "at_ease_then_step_back",
+                "stable_stand_bridge"
+              ]
+            },
+            "wo_contact": {
+              "decision": "reject",
+              "source_frame": 72,
+              "target_frame": 29,
+              "bridge_action_ids": [
+                "at_ease_then_step_back",
+                "stable_stand_bridge"
+              ]
+            },
+            "interpolation_only": {
+              "decision": "reject",
+              "source_frame": 72,
+              "target_frame": 29,
+              "bridge_action_ids": []
+            },
+            "wo_bridge_validation": {
+              "decision": "reject",
+              "source_frame": 72,
+              "target_frame": 29,
+              "bridge_action_ids": [
+                "at_ease_then_step_back",
+                "stable_stand_bridge"
+              ]
+            },
+            "choreo_full": {
+              "decision": "reject",
+              "source_frame": 72,
+              "target_frame": 29,
+              "bridge_action_ids": [
+                "at_ease_then_step_back",
+                "stable_stand_bridge"
+              ]
+            }
+          }
+        },
+        {
+          "from_action_id": "raise_right_hand_fast",
+          "to_action_id": "fighting_ready_stance",
+          "activation": {
+            "boundary_window": true,
+            "velocity": true,
+            "contact": false,
+            "bridge_retrieval": false,
+            "bridge_validation": true
+          },
+          "signatures": {
+            "wo_boundary_window": {
+              "decision": "reject",
+              "source_frame": 53,
+              "target_frame": 0,
+              "bridge_action_ids": []
+            },
+            "wo_velocity": {
+              "decision": "reject",
+              "source_frame": 40,
+              "target_frame": 7,
+              "bridge_action_ids": []
+            },
+            "wo_contact": {
+              "decision": "reject",
+              "source_frame": 40,
+              "target_frame": 0,
+              "bridge_action_ids": []
+            },
+            "interpolation_only": {
+              "decision": "reject",
+              "source_frame": 40,
+              "target_frame": 0,
+              "bridge_action_ids": []
+            },
+            "wo_bridge_validation": {
+              "decision": "reject",
+              "source_frame": 40,
+              "target_frame": 0,
+              "bridge_action_ids": []
+            },
+            "choreo_full": {
+              "decision": "reject",
+              "source_frame": 40,
+              "target_frame": 0,
+              "bridge_action_ids": []
+            }
+          }
+        }
+      ]
+    },
+    {
+      "task_id": "sequence_8_026_v0",
+      "activation": {
+        "boundary_window": true,
+        "velocity": true,
+        "contact": false,
+        "bridge_retrieval": true,
+        "bridge_validation": true
+      },
+      "boundaries": [
+        {
+          "from_action_id": "c16_-_run_turn_right_135_stageii",
+          "to_action_id": "hold_arms_out",
+          "activation": {
+            "boundary_window": true,
+            "velocity": true,
+            "contact": false,
+            "bridge_retrieval": false,
+            "bridge_validation": true
+          },
+          "signatures": {
+            "wo_boundary_window": {
+              "decision": "reject",
+              "source_frame": 188,
+              "target_frame": 0,
+              "bridge_action_ids": []
+            },
+            "wo_velocity": {
+              "decision": "reject",
+              "source_frame": 179,
+              "target_frame": 0,
+              "bridge_action_ids": []
+            },
+            "wo_contact": {
+              "decision": "reject",
+              "source_frame": 188,
+              "target_frame": 2,
+              "bridge_action_ids": []
+            },
+            "interpolation_only": {
+              "decision": "reject",
+              "source_frame": 188,
+              "target_frame": 2,
+              "bridge_action_ids": []
+            },
+            "wo_bridge_validation": {
+              "decision": "reject",
+              "source_frame": 188,
+              "target_frame": 2,
+              "bridge_action_ids": []
+            },
+            "choreo_full": {
+              "decision": "reject",
+              "source_frame": 188,
+              "target_frame": 2,
+              "bridge_action_ids": []
+            }
+          }
+        },
+        {
+          "from_action_id": "hold_arms_out",
+          "to_action_id": "kick_walk",
+          "activation": {
+            "boundary_window": true,
+            "velocity": true,
+            "contact": false,
+            "bridge_retrieval": true,
+            "bridge_validation": true
+          },
+          "signatures": {
+            "wo_boundary_window": {
+              "decision": "reject",
+              "source_frame": 107,
+              "target_frame": 0,
+              "bridge_action_ids": [
+                "fighting_ready_stance"
+              ]
+            },
+            "wo_velocity": {
+              "decision": "reject",
+              "source_frame": 52,
+              "target_frame": 9,
+              "bridge_action_ids": [
+                "fighting_ready_stance"
+              ]
+            },
+            "wo_contact": {
+              "decision": "reject",
+              "source_frame": 55,
+              "target_frame": 8,
+              "bridge_action_ids": [
+                "fighting_ready_stance"
+              ]
+            },
+            "interpolation_only": {
+              "decision": "reject",
+              "source_frame": 55,
+              "target_frame": 8,
+              "bridge_action_ids": []
+            },
+            "wo_bridge_validation": {
+              "decision": "reject",
+              "source_frame": 55,
+              "target_frame": 8,
+              "bridge_action_ids": [
+                "raise_arms_forward_arc",
+                "step_back_right_face_right_diagonal",
+                "at_ease_then_step_back",
+                "stable_stand_bridge"
+              ]
+            },
+            "choreo_full": {
+              "decision": "reject",
+              "source_frame": 55,
+              "target_frame": 8,
+              "bridge_action_ids": [
+                "fighting_ready_stance"
+              ]
+            }
+          }
+        },
+        {
+          "from_action_id": "kick_walk",
+          "to_action_id": "b12_-_walk_turn_right_90_stageii",
+          "activation": {
+            "boundary_window": false,
+            "velocity": true,
+            "contact": false,
+            "bridge_retrieval": false,
+            "bridge_validation": true
+          },
+          "signatures": {
+            "wo_boundary_window": {
+              "decision": "reject",
+              "source_frame": 290,
+              "target_frame": 0,
+              "bridge_action_ids": []
+            },
+            "wo_velocity": {
+              "decision": "reject",
+              "source_frame": 267,
+              "target_frame": 13,
+              "bridge_action_ids": []
+            },
+            "wo_contact": {
+              "decision": "reject",
+              "source_frame": 290,
+              "target_frame": 0,
+              "bridge_action_ids": []
+            },
+            "interpolation_only": {
+              "decision": "reject",
+              "source_frame": 290,
+              "target_frame": 0,
+              "bridge_action_ids": []
+            },
+            "wo_bridge_validation": {
+              "decision": "reject",
+              "source_frame": 290,
+              "target_frame": 0,
+              "bridge_action_ids": []
+            },
+            "choreo_full": {
+              "decision": "reject",
+              "source_frame": 290,
+              "target_frame": 0,
+              "bridge_action_ids": []
+            }
+          }
+        },
+        {
+          "from_action_id": "b12_-_walk_turn_right_90_stageii",
+          "to_action_id": "b24_-_walk_to_crouch_stageii",
+          "activation": {
+            "boundary_window": true,
+            "velocity": true,
+            "contact": false,
+            "bridge_retrieval": false,
+            "bridge_validation": true
+          },
+          "signatures": {
+            "wo_boundary_window": {
+              "decision": "reject",
+              "source_frame": 232,
+              "target_frame": 0,
+              "bridge_action_ids": []
+            },
+            "wo_velocity": {
+              "decision": "reject",
+              "source_frame": 223,
+              "target_frame": 32,
+              "bridge_action_ids": []
+            },
+            "wo_contact": {
+              "decision": "reject",
+              "source_frame": 232,
+              "target_frame": 32,
+              "bridge_action_ids": []
+            },
+            "interpolation_only": {
+              "decision": "reject",
+              "source_frame": 232,
+              "target_frame": 32,
+              "bridge_action_ids": []
+            },
+            "wo_bridge_validation": {
+              "decision": "reject",
+              "source_frame": 232,
+              "target_frame": 32,
+              "bridge_action_ids": []
+            },
+            "choreo_full": {
+              "decision": "reject",
+              "source_frame": 232,
+              "target_frame": 32,
+              "bridge_action_ids": []
+            }
+          }
+        },
+        {
+          "from_action_id": "b24_-_walk_to_crouch_stageii",
+          "to_action_id": "b11_-_walk_turn_left_135_stageii",
+          "activation": {
+            "boundary_window": true,
+            "velocity": true,
+            "contact": false,
+            "bridge_retrieval": false,
+            "bridge_validation": true
+          },
+          "signatures": {
+            "wo_boundary_window": {
+              "decision": "reject",
+              "source_frame": 211,
+              "target_frame": 0,
+              "bridge_action_ids": []
+            },
+            "wo_velocity": {
+              "decision": "reject",
+              "source_frame": 164,
+              "target_frame": 4,
+              "bridge_action_ids": []
+            },
+            "wo_contact": {
+              "decision": "reject",
+              "source_frame": 179,
+              "target_frame": 2,
+              "bridge_action_ids": []
+            },
+            "interpolation_only": {
+              "decision": "reject",
+              "source_frame": 179,
+              "target_frame": 2,
+              "bridge_action_ids": []
+            },
+            "wo_bridge_validation": {
+              "decision": "reject",
+              "source_frame": 179,
+              "target_frame": 2,
+              "bridge_action_ids": []
+            },
+            "choreo_full": {
+              "decision": "reject",
+              "source_frame": 179,
+              "target_frame": 2,
+              "bridge_action_ids": []
+            }
+          }
+        },
+        {
+          "from_action_id": "b11_-_walk_turn_left_135_stageii",
+          "to_action_id": "d3_-_conversation_gestures_stageii",
+          "activation": {
+            "boundary_window": true,
+            "velocity": true,
+            "contact": false,
+            "bridge_retrieval": false,
+            "bridge_validation": true
+          },
+          "signatures": {
+            "wo_boundary_window": {
+              "decision": "reject",
+              "source_frame": 194,
+              "target_frame": 0,
+              "bridge_action_ids": []
+            },
+            "wo_velocity": {
+              "decision": "interpolation",
+              "source_frame": 187,
+              "target_frame": 1,
+              "bridge_action_ids": []
+            },
+            "wo_contact": {
+              "decision": "reject",
+              "source_frame": 187,
+              "target_frame": 1,
+              "bridge_action_ids": []
+            },
+            "interpolation_only": {
+              "decision": "reject",
+              "source_frame": 187,
+              "target_frame": 1,
+              "bridge_action_ids": []
+            },
+            "wo_bridge_validation": {
+              "decision": "reject",
+              "source_frame": 187,
+              "target_frame": 1,
+              "bridge_action_ids": []
+            },
+            "choreo_full": {
+              "decision": "reject",
+              "source_frame": 187,
+              "target_frame": 1,
+              "bridge_action_ids": []
+            }
+          }
+        },
+        {
+          "from_action_id": "d3_-_conversation_gestures_stageii",
+          "to_action_id": "a2_-_sway_stageii",
+          "activation": {
+            "boundary_window": true,
+            "velocity": true,
+            "contact": false,
+            "bridge_retrieval": false,
+            "bridge_validation": true
+          },
+          "signatures": {
+            "wo_boundary_window": {
+              "decision": "reject",
+              "source_frame": 1520,
+              "target_frame": 0,
+              "bridge_action_ids": []
+            },
+            "wo_velocity": {
+              "decision": "interpolation",
+              "source_frame": 1513,
+              "target_frame": 39,
+              "bridge_action_ids": []
+            },
+            "wo_contact": {
+              "decision": "reject",
+              "source_frame": 1517,
+              "target_frame": 6,
+              "bridge_action_ids": []
+            },
+            "interpolation_only": {
+              "decision": "reject",
+              "source_frame": 1517,
+              "target_frame": 6,
+              "bridge_action_ids": []
+            },
+            "wo_bridge_validation": {
+              "decision": "reject",
+              "source_frame": 1517,
+              "target_frame": 6,
+              "bridge_action_ids": []
+            },
+            "choreo_full": {
+              "decision": "reject",
+              "source_frame": 1517,
+              "target_frame": 6,
+              "bridge_action_ids": []
+            }
+          }
+        }
+      ]
+    },
+    {
+      "task_id": "sequence_8_059_v0",
+      "activation": {
+        "boundary_window": true,
+        "velocity": true,
+        "contact": false,
+        "bridge_retrieval": true,
+        "bridge_validation": true
+      },
+      "boundaries": [
+        {
+          "from_action_id": "stand_up",
+          "to_action_id": "lean_forward_arms_open",
+          "activation": {
+            "boundary_window": true,
+            "velocity": false,
+            "contact": false,
+            "bridge_retrieval": true,
+            "bridge_validation": true
+          },
+          "signatures": {
+            "wo_boundary_window": {
+              "decision": "reject",
+              "source_frame": 222,
+              "target_frame": 0,
+              "bridge_action_ids": [
+                "rl_stabilize_stand",
+                "at_ease_then_step_back",
+                "stable_stand_bridge"
+              ]
+            },
+            "wo_velocity": {
+              "decision": "reject",
+              "source_frame": 196,
+              "target_frame": 5,
+              "bridge_action_ids": [
+                "rl_stabilize_stand",
+                "at_ease_then_step_back",
+                "stable_stand_bridge"
+              ]
+            },
+            "wo_contact": {
+              "decision": "reject",
+              "source_frame": 196,
+              "target_frame": 5,
+              "bridge_action_ids": [
+                "rl_stabilize_stand",
+                "at_ease_then_step_back",
+                "stable_stand_bridge"
+              ]
+            },
+            "interpolation_only": {
+              "decision": "reject",
+              "source_frame": 196,
+              "target_frame": 5,
+              "bridge_action_ids": []
+            },
+            "wo_bridge_validation": {
+              "decision": "reject",
+              "source_frame": 196,
+              "target_frame": 5,
+              "bridge_action_ids": [
+                "rl_stabilize_stand",
+                "at_ease_then_step_back",
+                "stable_stand_bridge"
+              ]
+            },
+            "choreo_full": {
+              "decision": "reject",
+              "source_frame": 196,
+              "target_frame": 5,
+              "bridge_action_ids": [
+                "rl_stabilize_stand",
+                "at_ease_then_step_back",
+                "stable_stand_bridge"
+              ]
+            }
+          }
+        },
+        {
+          "from_action_id": "lean_forward_arms_open",
+          "to_action_id": "dance_waltz",
+          "activation": {
+            "boundary_window": true,
+            "velocity": false,
+            "contact": false,
+            "bridge_retrieval": true,
+            "bridge_validation": true
+          },
+          "signatures": {
+            "wo_boundary_window": {
+              "decision": "reject",
+              "source_frame": 51,
+              "target_frame": 0,
+              "bridge_action_ids": [
+                "fighting_ready_stance"
+              ]
+            },
+            "wo_velocity": {
+              "decision": "reject",
+              "source_frame": 30,
+              "target_frame": 1,
+              "bridge_action_ids": [
+                "fighting_ready_stance"
+              ]
+            },
+            "wo_contact": {
+              "decision": "reject",
+              "source_frame": 30,
+              "target_frame": 1,
+              "bridge_action_ids": [
+                "fighting_ready_stance"
+              ]
+            },
+            "interpolation_only": {
+              "decision": "reject",
+              "source_frame": 30,
+              "target_frame": 1,
+              "bridge_action_ids": []
+            },
+            "wo_bridge_validation": {
+              "decision": "bridge",
+              "source_frame": 30,
+              "target_frame": 1,
+              "bridge_action_ids": [
+                "raise_arms_forward_arc",
+                "step_back_right_face_right_diagonal",
+                "at_ease_then_step_back",
+                "stable_stand_bridge"
+              ]
+            },
+            "choreo_full": {
+              "decision": "reject",
+              "source_frame": 30,
+              "target_frame": 1,
+              "bridge_action_ids": [
+                "fighting_ready_stance"
+              ]
+            }
+          }
+        },
+        {
+          "from_action_id": "dance_waltz",
+          "to_action_id": "50020_shake_arms_stageii",
+          "activation": {
+            "boundary_window": true,
+            "velocity": true,
+            "contact": false,
+            "bridge_retrieval": true,
+            "bridge_validation": true
+          },
+          "signatures": {
+            "wo_boundary_window": {
+              "decision": "reject",
+              "source_frame": 242,
+              "target_frame": 0,
+              "bridge_action_ids": [
+                "rl_stabilize_stand",
+                "at_ease_then_step_back",
+                "stable_stand_bridge"
+              ]
+            },
+            "wo_velocity": {
+              "decision": "reject",
+              "source_frame": 197,
+              "target_frame": 3,
+              "bridge_action_ids": [
+                "rl_stabilize_stand",
+                "at_ease_then_step_back",
+                "stable_stand_bridge"
+              ]
+            },
+            "wo_contact": {
+              "decision": "reject",
+              "source_frame": 197,
+              "target_frame": 3,
+              "bridge_action_ids": [
+                "rl_stabilize_stand"
+              ]
+            },
+            "interpolation_only": {
+              "decision": "reject",
+              "source_frame": 197,
+              "target_frame": 3,
+              "bridge_action_ids": []
+            },
+            "wo_bridge_validation": {
+              "decision": "reject",
+              "source_frame": 197,
+              "target_frame": 3,
+              "bridge_action_ids": [
+                "rl_stabilize_stand"
+              ]
+            },
+            "choreo_full": {
+              "decision": "reject",
+              "source_frame": 197,
+              "target_frame": 3,
+              "bridge_action_ids": [
+                "rl_stabilize_stand"
+              ]
+            }
+          }
+        },
+        {
+          "from_action_id": "50020_shake_arms_stageii",
+          "to_action_id": "b21_-_put_down_box_to_walk_stageii",
+          "activation": {
+            "boundary_window": true,
+            "velocity": false,
+            "contact": false,
+            "bridge_retrieval": false,
+            "bridge_validation": true
+          },
+          "signatures": {
+            "wo_boundary_window": {
+              "decision": "reject",
+              "source_frame": 42,
+              "target_frame": 0,
+              "bridge_action_ids": []
+            },
+            "wo_velocity": {
+              "decision": "reject",
+              "source_frame": 42,
+              "target_frame": 1,
+              "bridge_action_ids": []
+            },
+            "wo_contact": {
+              "decision": "reject",
+              "source_frame": 42,
+              "target_frame": 1,
+              "bridge_action_ids": []
+            },
+            "interpolation_only": {
+              "decision": "reject",
+              "source_frame": 42,
+              "target_frame": 1,
+              "bridge_action_ids": []
+            },
+            "wo_bridge_validation": {
+              "decision": "reject",
+              "source_frame": 42,
+              "target_frame": 1,
+              "bridge_action_ids": []
+            },
+            "choreo_full": {
+              "decision": "reject",
+              "source_frame": 42,
+              "target_frame": 1,
+              "bridge_action_ids": []
+            }
+          }
+        },
+        {
+          "from_action_id": "b21_-_put_down_box_to_walk_stageii",
+          "to_action_id": "c16_-_run_turn_right_135_stageii",
+          "activation": {
+            "boundary_window": true,
+            "velocity": true,
+            "contact": false,
+            "bridge_retrieval": false,
+            "bridge_validation": true
+          },
+          "signatures": {
+            "wo_boundary_window": {
+              "decision": "reject",
+              "source_frame": 165,
+              "target_frame": 0,
+              "bridge_action_ids": []
+            },
+            "wo_velocity": {
+              "decision": "reject",
+              "source_frame": 156,
+              "target_frame": 4,
+              "bridge_action_ids": []
+            },
+            "wo_contact": {
+              "decision": "reject",
+              "source_frame": 156,
+              "target_frame": 9,
+              "bridge_action_ids": []
+            },
+            "interpolation_only": {
+              "decision": "reject",
+              "source_frame": 156,
+              "target_frame": 9,
+              "bridge_action_ids": []
+            },
+            "wo_bridge_validation": {
+              "decision": "reject",
+              "source_frame": 156,
+              "target_frame": 9,
+              "bridge_action_ids": []
+            },
+            "choreo_full": {
+              "decision": "reject",
+              "source_frame": 156,
+              "target_frame": 9,
+              "bridge_action_ids": []
+            }
+          }
+        },
+        {
+          "from_action_id": "c16_-_run_turn_right_135_stageii",
+          "to_action_id": "g4_-spinning_back_kick_stageii",
+          "activation": {
+            "boundary_window": true,
+            "velocity": true,
+            "contact": false,
+            "bridge_retrieval": false,
+            "bridge_validation": true
+          },
+          "signatures": {
+            "wo_boundary_window": {
+              "decision": "reject",
+              "source_frame": 188,
+              "target_frame": 0,
+              "bridge_action_ids": []
+            },
+            "wo_velocity": {
+              "decision": "reject",
+              "source_frame": 179,
+              "target_frame": 9,
+              "bridge_action_ids": []
+            },
+            "wo_contact": {
+              "decision": "reject",
+              "source_frame": 179,
+              "target_frame": 4,
+              "bridge_action_ids": []
+            },
+            "interpolation_only": {
+              "decision": "reject",
+              "source_frame": 179,
+              "target_frame": 4,
+              "bridge_action_ids": []
+            },
+            "wo_bridge_validation": {
+              "decision": "reject",
+              "source_frame": 179,
+              "target_frame": 4,
+              "bridge_action_ids": []
+            },
+            "choreo_full": {
+              "decision": "reject",
+              "source_frame": 179,
+              "target_frame": 4,
+              "bridge_action_ids": []
+            }
+          }
+        },
+        {
+          "from_action_id": "g4_-spinning_back_kick_stageii",
+          "to_action_id": "0012_sitting2_stageii",
+          "activation": {
+            "boundary_window": false,
+            "velocity": true,
+            "contact": false,
+            "bridge_retrieval": false,
+            "bridge_validation": true
+          },
+          "signatures": {
+            "wo_boundary_window": {
+              "decision": "reject",
+              "source_frame": 81,
+              "target_frame": 0,
+              "bridge_action_ids": []
+            },
+            "wo_velocity": {
+              "decision": "reject",
+              "source_frame": 80,
+              "target_frame": 0,
+              "bridge_action_ids": []
+            },
+            "wo_contact": {
+              "decision": "reject",
+              "source_frame": 81,
+              "target_frame": 0,
+              "bridge_action_ids": []
+            },
+            "interpolation_only": {
+              "decision": "reject",
+              "source_frame": 81,
+              "target_frame": 0,
+              "bridge_action_ids": []
+            },
+            "wo_bridge_validation": {
+              "decision": "reject",
+              "source_frame": 81,
+              "target_frame": 0,
+              "bridge_action_ids": []
+            },
+            "choreo_full": {
+              "decision": "reject",
+              "source_frame": 81,
+              "target_frame": 0,
+              "bridge_action_ids": []
+            }
+          }
+        }
+      ]
+    },
+    {
+      "task_id": "sequence_8_088_v0",
+      "activation": {
+        "boundary_window": true,
+        "velocity": true,
+        "contact": false,
+        "bridge_retrieval": true,
+        "bridge_validation": true
+      },
+      "boundaries": [
+        {
+          "from_action_id": "squat_back",
+          "to_action_id": "g15-_roundhouse_body_right_stageii",
+          "activation": {
+            "boundary_window": false,
+            "velocity": true,
+            "contact": false,
+            "bridge_retrieval": false,
+            "bridge_validation": true
+          },
+          "signatures": {
+            "wo_boundary_window": {
+              "decision": "reject",
+              "source_frame": 86,
+              "target_frame": 0,
+              "bridge_action_ids": []
+            },
+            "wo_velocity": {
+              "decision": "reject",
+              "source_frame": 86,
+              "target_frame": 5,
+              "bridge_action_ids": []
+            },
+            "wo_contact": {
+              "decision": "reject",
+              "source_frame": 86,
+              "target_frame": 0,
+              "bridge_action_ids": []
+            },
+            "interpolation_only": {
+              "decision": "reject",
+              "source_frame": 86,
+              "target_frame": 0,
+              "bridge_action_ids": []
+            },
+            "wo_bridge_validation": {
+              "decision": "reject",
+              "source_frame": 86,
+              "target_frame": 0,
+              "bridge_action_ids": []
+            },
+            "choreo_full": {
+              "decision": "reject",
+              "source_frame": 86,
+              "target_frame": 0,
+              "bridge_action_ids": []
+            }
+          }
+        },
+        {
+          "from_action_id": "g15-_roundhouse_body_right_stageii",
+          "to_action_id": "lean_forward_arms_open",
+          "activation": {
+            "boundary_window": true,
+            "velocity": true,
+            "contact": false,
+            "bridge_retrieval": false,
+            "bridge_validation": true
+          },
+          "signatures": {
+            "wo_boundary_window": {
+              "decision": "reject",
+              "source_frame": 100,
+              "target_frame": 0,
+              "bridge_action_ids": []
+            },
+            "wo_velocity": {
+              "decision": "reject",
+              "source_frame": 99,
+              "target_frame": 0,
+              "bridge_action_ids": []
+            },
+            "wo_contact": {
+              "decision": "reject",
+              "source_frame": 87,
+              "target_frame": 0,
+              "bridge_action_ids": []
+            },
+            "interpolation_only": {
+              "decision": "reject",
+              "source_frame": 87,
+              "target_frame": 0,
+              "bridge_action_ids": []
+            },
+            "wo_bridge_validation": {
+              "decision": "reject",
+              "source_frame": 87,
+              "target_frame": 0,
+              "bridge_action_ids": []
+            },
+            "choreo_full": {
+              "decision": "reject",
+              "source_frame": 87,
+              "target_frame": 0,
+              "bridge_action_ids": []
+            }
+          }
+        },
+        {
+          "from_action_id": "lean_forward_arms_open",
+          "to_action_id": "kick_leg",
+          "activation": {
+            "boundary_window": false,
+            "velocity": false,
+            "contact": false,
+            "bridge_retrieval": true,
+            "bridge_validation": true
+          },
+          "signatures": {
+            "wo_boundary_window": {
+              "decision": "reject",
+              "source_frame": 51,
+              "target_frame": 0,
+              "bridge_action_ids": [
+                "fighting_ready_stance"
+              ]
+            },
+            "wo_velocity": {
+              "decision": "reject",
+              "source_frame": 51,
+              "target_frame": 0,
+              "bridge_action_ids": [
+                "fighting_ready_stance"
+              ]
+            },
+            "wo_contact": {
+              "decision": "reject",
+              "source_frame": 51,
+              "target_frame": 0,
+              "bridge_action_ids": [
+                "fighting_ready_stance"
+              ]
+            },
+            "interpolation_only": {
+              "decision": "reject",
+              "source_frame": 51,
+              "target_frame": 0,
+              "bridge_action_ids": []
+            },
+            "wo_bridge_validation": {
+              "decision": "reject",
+              "source_frame": 51,
+              "target_frame": 0,
+              "bridge_action_ids": [
+                "raise_arms_forward_arc",
+                "step_back_right_face_right_diagonal",
+                "at_ease_then_step_back",
+                "rl_stabilize_stand"
+              ]
+            },
+            "choreo_full": {
+              "decision": "reject",
+              "source_frame": 51,
+              "target_frame": 0,
+              "bridge_action_ids": [
+                "fighting_ready_stance"
+              ]
+            }
+          }
+        },
+        {
+          "from_action_id": "kick_leg",
+          "to_action_id": "b12_-_walk_turn_right_90_stageii",
+          "activation": {
+            "boundary_window": true,
+            "velocity": false,
+            "contact": false,
+            "bridge_retrieval": false,
+            "bridge_validation": true
+          },
+          "signatures": {
+            "wo_boundary_window": {
+              "decision": "reject",
+              "source_frame": 200,
+              "target_frame": 0,
+              "bridge_action_ids": []
+            },
+            "wo_velocity": {
+              "decision": "reject",
+              "source_frame": 199,
+              "target_frame": 0,
+              "bridge_action_ids": []
+            },
+            "wo_contact": {
+              "decision": "reject",
+              "source_frame": 199,
+              "target_frame": 0,
+              "bridge_action_ids": []
+            },
+            "interpolation_only": {
+              "decision": "reject",
+              "source_frame": 199,
+              "target_frame": 0,
+              "bridge_action_ids": []
+            },
+            "wo_bridge_validation": {
+              "decision": "reject",
+              "source_frame": 199,
+              "target_frame": 0,
+              "bridge_action_ids": []
+            },
+            "choreo_full": {
+              "decision": "reject",
+              "source_frame": 199,
+              "target_frame": 0,
+              "bridge_action_ids": []
+            }
+          }
+        },
+        {
+          "from_action_id": "b12_-_walk_turn_right_90_stageii",
+          "to_action_id": "c19_-_run_to_hop_to_walk_stageii",
+          "activation": {
+            "boundary_window": true,
+            "velocity": false,
+            "contact": false,
+            "bridge_retrieval": false,
+            "bridge_validation": true
+          },
+          "signatures": {
+            "wo_boundary_window": {
+              "decision": "reject",
+              "source_frame": 232,
+              "target_frame": 0,
+              "bridge_action_ids": []
+            },
+            "wo_velocity": {
+              "decision": "reject",
+              "source_frame": 223,
+              "target_frame": 3,
+              "bridge_action_ids": []
+            },
+            "wo_contact": {
+              "decision": "reject",
+              "source_frame": 223,
+              "target_frame": 3,
+              "bridge_action_ids": []
+            },
+            "interpolation_only": {
+              "decision": "reject",
+              "source_frame": 223,
+              "target_frame": 3,
+              "bridge_action_ids": []
+            },
+            "wo_bridge_validation": {
+              "decision": "reject",
+              "source_frame": 223,
+              "target_frame": 3,
+              "bridge_action_ids": []
+            },
+            "choreo_full": {
+              "decision": "reject",
+              "source_frame": 223,
+              "target_frame": 3,
+              "bridge_action_ids": []
+            }
+          }
+        },
+        {
+          "from_action_id": "c19_-_run_to_hop_to_walk_stageii",
+          "to_action_id": "turn_left_110",
+          "activation": {
+            "boundary_window": true,
+            "velocity": true,
+            "contact": false,
+            "bridge_retrieval": false,
+            "bridge_validation": true
+          },
+          "signatures": {
+            "wo_boundary_window": {
+              "decision": "reject",
+              "source_frame": 162,
+              "target_frame": 0,
+              "bridge_action_ids": []
+            },
+            "wo_velocity": {
+              "decision": "reject",
+              "source_frame": 153,
+              "target_frame": 5,
+              "bridge_action_ids": []
+            },
+            "wo_contact": {
+              "decision": "reject",
+              "source_frame": 162,
+              "target_frame": 2,
+              "bridge_action_ids": []
+            },
+            "interpolation_only": {
+              "decision": "reject",
+              "source_frame": 162,
+              "target_frame": 2,
+              "bridge_action_ids": []
+            },
+            "wo_bridge_validation": {
+              "decision": "reject",
+              "source_frame": 162,
+              "target_frame": 2,
+              "bridge_action_ids": []
+            },
+            "choreo_full": {
+              "decision": "reject",
+              "source_frame": 162,
+              "target_frame": 2,
+              "bridge_action_ids": []
+            }
+          }
+        },
+        {
+          "from_action_id": "turn_left_110",
+          "to_action_id": "stand_ready",
+          "activation": {
+            "boundary_window": true,
+            "velocity": false,
+            "contact": false,
+            "bridge_retrieval": false,
+            "bridge_validation": false
+          },
+          "signatures": {
+            "wo_boundary_window": {
+              "decision": "interpolation",
+              "source_frame": 57,
+              "target_frame": 0,
+              "bridge_action_ids": []
+            },
+            "wo_velocity": {
+              "decision": "interpolation",
+              "source_frame": 51,
+              "target_frame": 0,
+              "bridge_action_ids": []
+            },
+            "wo_contact": {
+              "decision": "interpolation",
+              "source_frame": 51,
+              "target_frame": 0,
+              "bridge_action_ids": []
+            },
+            "interpolation_only": {
+              "decision": "interpolation",
+              "source_frame": 51,
+              "target_frame": 0,
+              "bridge_action_ids": []
+            },
+            "wo_bridge_validation": {
+              "decision": "interpolation",
+              "source_frame": 51,
+              "target_frame": 0,
+              "bridge_action_ids": []
+            },
+            "choreo_full": {
+              "decision": "interpolation",
+              "source_frame": 51,
+              "target_frame": 0,
+              "bridge_action_ids": []
+            }
+          }
+        }
+      ]
+    },
+    {
+      "task_id": "sequence_8_070_v0",
+      "activation": {
+        "boundary_window": true,
+        "velocity": true,
+        "contact": false,
+        "bridge_retrieval": true,
+        "bridge_validation": true
+      },
+      "boundaries": [
+        {
+          "from_action_id": "stand_up",
+          "to_action_id": "b9_-_walk_turn_left_90_stageii",
+          "activation": {
+            "boundary_window": true,
+            "velocity": false,
+            "contact": false,
+            "bridge_retrieval": true,
+            "bridge_validation": true
+          },
+          "signatures": {
+            "wo_boundary_window": {
+              "decision": "reject",
+              "source_frame": 222,
+              "target_frame": 0,
+              "bridge_action_ids": [
+                "rl_stabilize_stand",
+                "at_ease_then_step_back",
+                "stable_stand_bridge"
+              ]
+            },
+            "wo_velocity": {
+              "decision": "reject",
+              "source_frame": 196,
+              "target_frame": 2,
+              "bridge_action_ids": [
+                "rl_stabilize_stand",
+                "at_ease_then_step_back",
+                "stable_stand_bridge"
+              ]
+            },
+            "wo_contact": {
+              "decision": "reject",
+              "source_frame": 196,
+              "target_frame": 2,
+              "bridge_action_ids": [
+                "rl_stabilize_stand",
+                "at_ease_then_step_back",
+                "stable_stand_bridge"
+              ]
+            },
+            "interpolation_only": {
+              "decision": "reject",
+              "source_frame": 196,
+              "target_frame": 2,
+              "bridge_action_ids": []
+            },
+            "wo_bridge_validation": {
+              "decision": "reject",
+              "source_frame": 196,
+              "target_frame": 2,
+              "bridge_action_ids": [
+                "rl_stabilize_stand",
+                "at_ease_then_step_back",
+                "stable_stand_bridge"
+              ]
+            },
+            "choreo_full": {
+              "decision": "reject",
+              "source_frame": 196,
+              "target_frame": 2,
+              "bridge_action_ids": [
+                "rl_stabilize_stand",
+                "at_ease_then_step_back",
+                "stable_stand_bridge"
+              ]
+            }
+          }
+        },
+        {
+          "from_action_id": "b9_-_walk_turn_left_90_stageii",
+          "to_action_id": "general_a3_-_swing_arms_while_stand_stageii",
+          "activation": {
+            "boundary_window": true,
+            "velocity": true,
+            "contact": false,
+            "bridge_retrieval": false,
+            "bridge_validation": true
+          },
+          "signatures": {
+            "wo_boundary_window": {
+              "decision": "reject",
+              "source_frame": 150,
+              "target_frame": 0,
+              "bridge_action_ids": []
+            },
+            "wo_velocity": {
+              "decision": "interpolation",
+              "source_frame": 148,
+              "target_frame": 25,
+              "bridge_action_ids": []
+            },
+            "wo_contact": {
+              "decision": "reject",
+              "source_frame": 148,
+              "target_frame": 25,
+              "bridge_action_ids": []
+            },
+            "interpolation_only": {
+              "decision": "reject",
+              "source_frame": 148,
+              "target_frame": 25,
+              "bridge_action_ids": []
+            },
+            "wo_bridge_validation": {
+              "decision": "reject",
+              "source_frame": 148,
+              "target_frame": 25,
+              "bridge_action_ids": []
+            },
+            "choreo_full": {
+              "decision": "reject",
+              "source_frame": 148,
+              "target_frame": 25,
+              "bridge_action_ids": []
+            }
+          }
+        },
+        {
+          "from_action_id": "general_a3_-_swing_arms_while_stand_stageii",
+          "to_action_id": "step_back_right_face_right_diagonal",
+          "activation": {
+            "boundary_window": true,
+            "velocity": false,
+            "contact": false,
+            "bridge_retrieval": true,
+            "bridge_validation": true
+          },
+          "signatures": {
+            "wo_boundary_window": {
+              "decision": "reject",
+              "source_frame": 171,
+              "target_frame": 0,
+              "bridge_action_ids": []
+            },
+            "wo_velocity": {
+              "decision": "reject",
+              "source_frame": 152,
+              "target_frame": 21,
+              "bridge_action_ids": [
+                "rl_stabilize_stand",
+                "at_ease_then_step_back",
+                "stable_stand_bridge"
+              ]
+            },
+            "wo_contact": {
+              "decision": "reject",
+              "source_frame": 152,
+              "target_frame": 21,
+              "bridge_action_ids": [
+                "rl_stabilize_stand",
+                "at_ease_then_step_back",
+                "stable_stand_bridge"
+              ]
+            },
+            "interpolation_only": {
+              "decision": "reject",
+              "source_frame": 152,
+              "target_frame": 21,
+              "bridge_action_ids": []
+            },
+            "wo_bridge_validation": {
+              "decision": "reject",
+              "source_frame": 152,
+              "target_frame": 21,
+              "bridge_action_ids": [
+                "rl_stabilize_stand",
+                "at_ease_then_step_back",
+                "stable_stand_bridge"
+              ]
+            },
+            "choreo_full": {
+              "decision": "reject",
+              "source_frame": 152,
+              "target_frame": 21,
+              "bridge_action_ids": [
+                "rl_stabilize_stand",
+                "at_ease_then_step_back",
+                "stable_stand_bridge"
+              ]
+            }
+          }
+        },
+        {
+          "from_action_id": "step_back_right_face_right_diagonal",
+          "to_action_id": "g4_-spinning_back_kick_stageii",
+          "activation": {
+            "boundary_window": true,
+            "velocity": true,
+            "contact": false,
+            "bridge_retrieval": true,
+            "bridge_validation": true
+          },
+          "signatures": {
+            "wo_boundary_window": {
+              "decision": "reject",
+              "source_frame": 133,
+              "target_frame": 0,
+              "bridge_action_ids": [
+                "at_ease_then_step_back",
+                "rl_stabilize_stand",
+                "stable_stand_bridge"
+              ]
+            },
+            "wo_velocity": {
+              "decision": "reject",
+              "source_frame": 127,
+              "target_frame": 9,
+              "bridge_action_ids": [
+                "at_ease_then_step_back",
+                "stable_stand_bridge",
+                "rl_stabilize_stand"
+              ]
+            },
+            "wo_contact": {
+              "decision": "reject",
+              "source_frame": 127,
+              "target_frame": 4,
+              "bridge_action_ids": [
+                "at_ease_then_step_back",
+                "stable_stand_bridge"
+              ]
+            },
+            "interpolation_only": {
+              "decision": "reject",
+              "source_frame": 127,
+              "target_frame": 4,
+              "bridge_action_ids": []
+            },
+            "wo_bridge_validation": {
+              "decision": "reject",
+              "source_frame": 127,
+              "target_frame": 4,
+              "bridge_action_ids": [
+                "at_ease_then_step_back",
+                "stable_stand_bridge"
+              ]
+            },
+            "choreo_full": {
+              "decision": "reject",
+              "source_frame": 127,
+              "target_frame": 4,
+              "bridge_action_ids": [
+                "at_ease_then_step_back",
+                "stable_stand_bridge"
+              ]
+            }
+          }
+        },
+        {
+          "from_action_id": "g4_-spinning_back_kick_stageii",
+          "to_action_id": "rl_turn_right_180",
+          "activation": {
+            "boundary_window": true,
+            "velocity": true,
+            "contact": false,
+            "bridge_retrieval": false,
+            "bridge_validation": true
+          },
+          "signatures": {
+            "wo_boundary_window": {
+              "decision": "reject",
+              "source_frame": 81,
+              "target_frame": 0,
+              "bridge_action_ids": []
+            },
+            "wo_velocity": {
+              "decision": "reject",
+              "source_frame": 65,
+              "target_frame": 2,
+              "bridge_action_ids": []
+            },
+            "wo_contact": {
+              "decision": "reject",
+              "source_frame": 66,
+              "target_frame": 2,
+              "bridge_action_ids": []
+            },
+            "interpolation_only": {
+              "decision": "reject",
+              "source_frame": 66,
+              "target_frame": 2,
+              "bridge_action_ids": []
+            },
+            "wo_bridge_validation": {
+              "decision": "reject",
+              "source_frame": 66,
+              "target_frame": 2,
+              "bridge_action_ids": []
+            },
+            "choreo_full": {
+              "decision": "reject",
+              "source_frame": 66,
+              "target_frame": 2,
+              "bridge_action_ids": []
+            }
+          }
+        },
+        {
+          "from_action_id": "rl_turn_right_180",
+          "to_action_id": "d3_-_conversation_gestures_stageii",
+          "activation": {
+            "boundary_window": true,
+            "velocity": true,
+            "contact": false,
+            "bridge_retrieval": true,
+            "bridge_validation": true
+          },
+          "signatures": {
+            "wo_boundary_window": {
+              "decision": "reject",
+              "source_frame": 225,
+              "target_frame": 0,
+              "bridge_action_ids": [
+                "rl_stabilize_stand",
+                "at_ease_then_step_back",
+                "stable_stand_bridge"
+              ]
+            },
+            "wo_velocity": {
+              "decision": "bridge",
+              "source_frame": 36,
+              "target_frame": 72,
+              "bridge_action_ids": [
+                "at_ease_then_step_back",
+                "stable_stand_bridge"
+              ]
+            },
+            "wo_contact": {
+              "decision": "bridge",
+              "source_frame": 216,
+              "target_frame": 72,
+              "bridge_action_ids": [
+                "at_ease_then_step_back",
+                "stable_stand_bridge"
+              ]
+            },
+            "interpolation_only": {
+              "decision": "reject",
+              "source_frame": 216,
+              "target_frame": 72,
+              "bridge_action_ids": []
+            },
+            "wo_bridge_validation": {
+              "decision": "bridge",
+              "source_frame": 216,
+              "target_frame": 72,
+              "bridge_action_ids": [
+                "at_ease_then_step_back",
+                "stable_stand_bridge"
+              ]
+            },
+            "choreo_full": {
+              "decision": "bridge",
+              "source_frame": 216,
+              "target_frame": 72,
+              "bridge_action_ids": [
+                "at_ease_then_step_back",
+                "stable_stand_bridge"
+              ]
+            }
+          }
+        },
+        {
+          "from_action_id": "d3_-_conversation_gestures_stageii",
+          "to_action_id": "crouch_down",
+          "activation": {
+            "boundary_window": true,
+            "velocity": true,
+            "contact": false,
+            "bridge_retrieval": false,
+            "bridge_validation": true
+          },
+          "signatures": {
+            "wo_boundary_window": {
+              "decision": "reject",
+              "source_frame": 1520,
+              "target_frame": 0,
+              "bridge_action_ids": []
+            },
+            "wo_velocity": {
+              "decision": "reject",
+              "source_frame": 1511,
+              "target_frame": 6,
+              "bridge_action_ids": []
+            },
+            "wo_contact": {
+              "decision": "reject",
+              "source_frame": 1518,
+              "target_frame": 9,
+              "bridge_action_ids": []
+            },
+            "interpolation_only": {
+              "decision": "reject",
+              "source_frame": 1518,
+              "target_frame": 9,
+              "bridge_action_ids": []
+            },
+            "wo_bridge_validation": {
+              "decision": "reject",
+              "source_frame": 1518,
+              "target_frame": 9,
+              "bridge_action_ids": []
+            },
+            "choreo_full": {
+              "decision": "reject",
+              "source_frame": 1518,
+              "target_frame": 9,
+              "bridge_action_ids": []
+            }
+          }
+        }
+      ]
+    },
+    {
+      "task_id": "sequence_8_089_v0",
+      "activation": {
+        "boundary_window": true,
+        "velocity": true,
+        "contact": false,
+        "bridge_retrieval": true,
+        "bridge_validation": true
+      },
+      "boundaries": [
+        {
+          "from_action_id": "crouch_down",
+          "to_action_id": "raise_right_hand_fast",
+          "activation": {
+            "boundary_window": true,
+            "velocity": true,
+            "contact": false,
+            "bridge_retrieval": true,
+            "bridge_validation": true
+          },
+          "signatures": {
+            "wo_boundary_window": {
+              "decision": "reject",
+              "source_frame": 152,
+              "target_frame": 0,
+              "bridge_action_ids": [
+                "rl_stabilize_stand",
+                "stable_stand_bridge",
+                "at_ease_then_step_back"
+              ]
+            },
+            "wo_velocity": {
+              "decision": "reject",
+              "source_frame": 142,
+              "target_frame": 16,
+              "bridge_action_ids": [
+                "stable_stand_bridge",
+                "at_ease_then_step_back"
+              ]
+            },
+            "wo_contact": {
+              "decision": "reject",
+              "source_frame": 152,
+              "target_frame": 1,
+              "bridge_action_ids": [
+                "stable_stand_bridge",
+                "at_ease_then_step_back"
+              ]
+            },
+            "interpolation_only": {
+              "decision": "reject",
+              "source_frame": 152,
+              "target_frame": 1,
+              "bridge_action_ids": []
+            },
+            "wo_bridge_validation": {
+              "decision": "reject",
+              "source_frame": 152,
+              "target_frame": 1,
+              "bridge_action_ids": [
+                "stable_stand_bridge",
+                "at_ease_then_step_back"
+              ]
+            },
+            "choreo_full": {
+              "decision": "reject",
+              "source_frame": 152,
+              "target_frame": 1,
+              "bridge_action_ids": [
+                "stable_stand_bridge",
+                "at_ease_then_step_back"
+              ]
+            }
+          }
+        },
+        {
+          "from_action_id": "raise_right_hand_fast",
+          "to_action_id": "dance_waltz",
+          "activation": {
+            "boundary_window": true,
+            "velocity": true,
+            "contact": false,
+            "bridge_retrieval": false,
+            "bridge_validation": true
+          },
+          "signatures": {
+            "wo_boundary_window": {
+              "decision": "reject",
+              "source_frame": 53,
+              "target_frame": 0,
+              "bridge_action_ids": []
+            },
+            "wo_velocity": {
+              "decision": "reject",
+              "source_frame": 29,
+              "target_frame": 28,
+              "bridge_action_ids": []
+            },
+            "wo_contact": {
+              "decision": "reject",
+              "source_frame": 29,
+              "target_frame": 10,
+              "bridge_action_ids": []
+            },
+            "interpolation_only": {
+              "decision": "reject",
+              "source_frame": 29,
+              "target_frame": 10,
+              "bridge_action_ids": []
+            },
+            "wo_bridge_validation": {
+              "decision": "reject",
+              "source_frame": 29,
+              "target_frame": 10,
+              "bridge_action_ids": []
+            },
+            "choreo_full": {
+              "decision": "reject",
+              "source_frame": 29,
+              "target_frame": 10,
+              "bridge_action_ids": []
+            }
+          }
+        },
+        {
+          "from_action_id": "dance_waltz",
+          "to_action_id": "bend_forward_hands_between_legs",
+          "activation": {
+            "boundary_window": true,
+            "velocity": true,
+            "contact": false,
+            "bridge_retrieval": true,
+            "bridge_validation": true
+          },
+          "signatures": {
+            "wo_boundary_window": {
+              "decision": "reject",
+              "source_frame": 242,
+              "target_frame": 0,
+              "bridge_action_ids": [
+                "rl_stabilize_stand",
+                "at_ease_then_step_back",
+                "stable_stand_bridge"
+              ]
+            },
+            "wo_velocity": {
+              "decision": "reject",
+              "source_frame": 197,
+              "target_frame": 0,
+              "bridge_action_ids": [
+                "rl_stabilize_stand",
+                "at_ease_then_step_back",
+                "stable_stand_bridge"
+              ]
+            },
+            "wo_contact": {
+              "decision": "reject",
+              "source_frame": 197,
+              "target_frame": 0,
+              "bridge_action_ids": [
+                "rl_stabilize_stand"
+              ]
+            },
+            "interpolation_only": {
+              "decision": "reject",
+              "source_frame": 197,
+              "target_frame": 0,
+              "bridge_action_ids": []
+            },
+            "wo_bridge_validation": {
+              "decision": "reject",
+              "source_frame": 197,
+              "target_frame": 0,
+              "bridge_action_ids": [
+                "rl_stabilize_stand"
+              ]
+            },
+            "choreo_full": {
+              "decision": "reject",
+              "source_frame": 197,
+              "target_frame": 0,
+              "bridge_action_ids": [
+                "rl_stabilize_stand"
+              ]
+            }
+          }
+        },
+        {
+          "from_action_id": "bend_forward_hands_between_legs",
+          "to_action_id": "0023_throwing_hard2_stageii",
+          "activation": {
+            "boundary_window": true,
+            "velocity": true,
+            "contact": false,
+            "bridge_retrieval": true,
+            "bridge_validation": true
+          },
+          "signatures": {
+            "wo_boundary_window": {
+              "decision": "reject",
+              "source_frame": 82,
+              "target_frame": 0,
+              "bridge_action_ids": [
+                "jolt_then_stand_tall",
+                "rl_stabilize_stand",
+                "at_ease_then_step_back",
+                "stable_stand_bridge"
+              ]
+            },
+            "wo_velocity": {
+              "decision": "reject",
+              "source_frame": 0,
+              "target_frame": 9,
+              "bridge_action_ids": [
+                "jolt_then_stand_tall",
+                "stable_stand_bridge",
+                "rl_stabilize_stand",
+                "at_ease_then_step_back"
+              ]
+            },
+            "wo_contact": {
+              "decision": "reject",
+              "source_frame": 0,
+              "target_frame": 8,
+              "bridge_action_ids": [
+                "jolt_then_stand_tall",
+                "stable_stand_bridge",
+                "rl_stabilize_stand",
+                "at_ease_then_step_back"
+              ]
+            },
+            "interpolation_only": {
+              "decision": "reject",
+              "source_frame": 0,
+              "target_frame": 8,
+              "bridge_action_ids": []
+            },
+            "wo_bridge_validation": {
+              "decision": "reject",
+              "source_frame": 0,
+              "target_frame": 8,
+              "bridge_action_ids": [
+                "jolt_then_stand_tall",
+                "stable_stand_bridge",
+                "rl_stabilize_stand",
+                "at_ease_then_step_back"
+              ]
+            },
+            "choreo_full": {
+              "decision": "reject",
+              "source_frame": 0,
+              "target_frame": 8,
+              "bridge_action_ids": [
+                "jolt_then_stand_tall",
+                "stable_stand_bridge",
+                "rl_stabilize_stand",
+                "at_ease_then_step_back"
+              ]
+            }
+          }
+        },
+        {
+          "from_action_id": "0023_throwing_hard2_stageii",
+          "to_action_id": "a14_-_stand_to_skip_stageii",
+          "activation": {
+            "boundary_window": true,
+            "velocity": true,
+            "contact": false,
+            "bridge_retrieval": false,
+            "bridge_validation": false
+          },
+          "signatures": {
+            "wo_boundary_window": {
+              "decision": "interpolation",
+              "source_frame": 206,
+              "target_frame": 0,
+              "bridge_action_ids": []
+            },
+            "wo_velocity": {
+              "decision": "interpolation",
+              "source_frame": 197,
+              "target_frame": 0,
+              "bridge_action_ids": []
+            },
+            "wo_contact": {
+              "decision": "interpolation",
+              "source_frame": 198,
+              "target_frame": 0,
+              "bridge_action_ids": []
+            },
+            "interpolation_only": {
+              "decision": "interpolation",
+              "source_frame": 198,
+              "target_frame": 0,
+              "bridge_action_ids": []
+            },
+            "wo_bridge_validation": {
+              "decision": "interpolation",
+              "source_frame": 198,
+              "target_frame": 0,
+              "bridge_action_ids": []
+            },
+            "choreo_full": {
+              "decision": "interpolation",
+              "source_frame": 198,
+              "target_frame": 0,
+              "bridge_action_ids": []
+            }
+          }
+        },
+        {
+          "from_action_id": "a14_-_stand_to_skip_stageii",
+          "to_action_id": "g17-_push_kick_left_stageii",
+          "activation": {
+            "boundary_window": true,
+            "velocity": false,
+            "contact": false,
+            "bridge_retrieval": false,
+            "bridge_validation": true
+          },
+          "signatures": {
+            "wo_boundary_window": {
+              "decision": "reject",
+              "source_frame": 153,
+              "target_frame": 0,
+              "bridge_action_ids": []
+            },
+            "wo_velocity": {
+              "decision": "reject",
+              "source_frame": 147,
+              "target_frame": 45,
+              "bridge_action_ids": []
+            },
+            "wo_contact": {
+              "decision": "reject",
+              "source_frame": 147,
+              "target_frame": 45,
+              "bridge_action_ids": []
+            },
+            "interpolation_only": {
+              "decision": "reject",
+              "source_frame": 147,
+              "target_frame": 45,
+              "bridge_action_ids": []
+            },
+            "wo_bridge_validation": {
+              "decision": "reject",
+              "source_frame": 147,
+              "target_frame": 45,
+              "bridge_action_ids": []
+            },
+            "choreo_full": {
+              "decision": "reject",
+              "source_frame": 147,
+              "target_frame": 45,
+              "bridge_action_ids": []
+            }
+          }
+        },
+        {
+          "from_action_id": "g17-_push_kick_left_stageii",
+          "to_action_id": "stand_ready",
+          "activation": {
+            "boundary_window": true,
+            "velocity": false,
+            "contact": false,
+            "bridge_retrieval": false,
+            "bridge_validation": true
+          },
+          "signatures": {
+            "wo_boundary_window": {
+              "decision": "reject",
+              "source_frame": 135,
+              "target_frame": 0,
+              "bridge_action_ids": []
+            },
+            "wo_velocity": {
+              "decision": "reject",
+              "source_frame": 112,
+              "target_frame": 0,
+              "bridge_action_ids": []
+            },
+            "wo_contact": {
+              "decision": "reject",
+              "source_frame": 112,
+              "target_frame": 0,
+              "bridge_action_ids": []
+            },
+            "interpolation_only": {
+              "decision": "reject",
+              "source_frame": 112,
+              "target_frame": 0,
+              "bridge_action_ids": []
+            },
+            "wo_bridge_validation": {
+              "decision": "reject",
+              "source_frame": 112,
+              "target_frame": 0,
+              "bridge_action_ids": []
+            },
+            "choreo_full": {
+              "decision": "reject",
+              "source_frame": 112,
+              "target_frame": 0,
+              "bridge_action_ids": []
+            }
+          }
+        }
+      ]
+    },
+    {
+      "task_id": "sequence_8_060_v0",
+      "activation": {
+        "boundary_window": true,
+        "velocity": true,
+        "contact": false,
+        "bridge_retrieval": false,
+        "bridge_validation": true
+      },
+      "boundaries": [
+        {
+          "from_action_id": "fighting_ready_stance",
+          "to_action_id": "b23_-_side_step_right_stageii",
+          "activation": {
+            "boundary_window": true,
+            "velocity": true,
+            "contact": false,
+            "bridge_retrieval": false,
+            "bridge_validation": true
+          },
+          "signatures": {
+            "wo_boundary_window": {
+              "decision": "reject",
+              "source_frame": 123,
+              "target_frame": 0,
+              "bridge_action_ids": []
+            },
+            "wo_velocity": {
+              "decision": "reject",
+              "source_frame": 123,
+              "target_frame": 5,
+              "bridge_action_ids": []
+            },
+            "wo_contact": {
+              "decision": "reject",
+              "source_frame": 123,
+              "target_frame": 3,
+              "bridge_action_ids": []
+            },
+            "interpolation_only": {
+              "decision": "reject",
+              "source_frame": 123,
+              "target_frame": 3,
+              "bridge_action_ids": []
+            },
+            "wo_bridge_validation": {
+              "decision": "reject",
+              "source_frame": 123,
+              "target_frame": 3,
+              "bridge_action_ids": []
+            },
+            "choreo_full": {
+              "decision": "reject",
+              "source_frame": 123,
+              "target_frame": 3,
+              "bridge_action_ids": []
+            }
+          }
+        },
+        {
+          "from_action_id": "b23_-_side_step_right_stageii",
+          "to_action_id": "general_a3_-_swing_arms_while_stand_stageii",
+          "activation": {
+            "boundary_window": true,
+            "velocity": false,
+            "contact": false,
+            "bridge_retrieval": false,
+            "bridge_validation": true
+          },
+          "signatures": {
+            "wo_boundary_window": {
+              "decision": "reject",
+              "source_frame": 249,
+              "target_frame": 0,
+              "bridge_action_ids": []
+            },
+            "wo_velocity": {
+              "decision": "reject",
+              "source_frame": 240,
+              "target_frame": 0,
+              "bridge_action_ids": []
+            },
+            "wo_contact": {
+              "decision": "reject",
+              "source_frame": 240,
+              "target_frame": 0,
+              "bridge_action_ids": []
+            },
+            "interpolation_only": {
+              "decision": "reject",
+              "source_frame": 240,
+              "target_frame": 0,
+              "bridge_action_ids": []
+            },
+            "wo_bridge_validation": {
+              "decision": "reject",
+              "source_frame": 240,
+              "target_frame": 0,
+              "bridge_action_ids": []
+            },
+            "choreo_full": {
+              "decision": "reject",
+              "source_frame": 240,
+              "target_frame": 0,
+              "bridge_action_ids": []
+            }
+          }
+        },
+        {
+          "from_action_id": "general_a3_-_swing_arms_while_stand_stageii",
+          "to_action_id": "walk_b15_-_walk_turn_around_stageii",
+          "activation": {
+            "boundary_window": true,
+            "velocity": true,
+            "contact": false,
+            "bridge_retrieval": false,
+            "bridge_validation": false
+          },
+          "signatures": {
+            "wo_boundary_window": {
+              "decision": "interpolation",
+              "source_frame": 171,
+              "target_frame": 0,
+              "bridge_action_ids": []
+            },
+            "wo_velocity": {
+              "decision": "interpolation",
+              "source_frame": 158,
+              "target_frame": 16,
+              "bridge_action_ids": []
+            },
+            "wo_contact": {
+              "decision": "interpolation",
+              "source_frame": 157,
+              "target_frame": 0,
+              "bridge_action_ids": []
+            },
+            "interpolation_only": {
+              "decision": "interpolation",
+              "source_frame": 157,
+              "target_frame": 0,
+              "bridge_action_ids": []
+            },
+            "wo_bridge_validation": {
+              "decision": "interpolation",
+              "source_frame": 157,
+              "target_frame": 0,
+              "bridge_action_ids": []
+            },
+            "choreo_full": {
+              "decision": "interpolation",
+              "source_frame": 157,
+              "target_frame": 0,
+              "bridge_action_ids": []
+            }
+          }
+        },
+        {
+          "from_action_id": "walk_b15_-_walk_turn_around_stageii",
+          "to_action_id": "g15-_roundhouse_body_right_stageii",
+          "activation": {
+            "boundary_window": true,
+            "velocity": true,
+            "contact": false,
+            "bridge_retrieval": false,
+            "bridge_validation": true
+          },
+          "signatures": {
+            "wo_boundary_window": {
+              "decision": "reject",
+              "source_frame": 341,
+              "target_frame": 0,
+              "bridge_action_ids": []
+            },
+            "wo_velocity": {
+              "decision": "reject",
+              "source_frame": 335,
+              "target_frame": 9,
+              "bridge_action_ids": []
+            },
+            "wo_contact": {
+              "decision": "reject",
+              "source_frame": 335,
+              "target_frame": 0,
+              "bridge_action_ids": []
+            },
+            "interpolation_only": {
+              "decision": "reject",
+              "source_frame": 335,
+              "target_frame": 0,
+              "bridge_action_ids": []
+            },
+            "wo_bridge_validation": {
+              "decision": "reject",
+              "source_frame": 335,
+              "target_frame": 0,
+              "bridge_action_ids": []
+            },
+            "choreo_full": {
+              "decision": "reject",
+              "source_frame": 335,
+              "target_frame": 0,
+              "bridge_action_ids": []
+            }
+          }
+        },
+        {
+          "from_action_id": "g15-_roundhouse_body_right_stageii",
+          "to_action_id": "c5_-_walk_to_run_stageii",
+          "activation": {
+            "boundary_window": true,
+            "velocity": true,
+            "contact": false,
+            "bridge_retrieval": false,
+            "bridge_validation": true
+          },
+          "signatures": {
+            "wo_boundary_window": {
+              "decision": "reject",
+              "source_frame": 100,
+              "target_frame": 0,
+              "bridge_action_ids": []
+            },
+            "wo_velocity": {
+              "decision": "reject",
+              "source_frame": 82,
+              "target_frame": 14,
+              "bridge_action_ids": []
+            },
+            "wo_contact": {
+              "decision": "reject",
+              "source_frame": 81,
+              "target_frame": 14,
+              "bridge_action_ids": []
+            },
+            "interpolation_only": {
+              "decision": "reject",
+              "source_frame": 81,
+              "target_frame": 14,
+              "bridge_action_ids": []
+            },
+            "wo_bridge_validation": {
+              "decision": "reject",
+              "source_frame": 81,
+              "target_frame": 14,
+              "bridge_action_ids": []
+            },
+            "choreo_full": {
+              "decision": "reject",
+              "source_frame": 81,
+              "target_frame": 14,
+              "bridge_action_ids": []
+            }
+          }
+        },
+        {
+          "from_action_id": "c5_-_walk_to_run_stageii",
+          "to_action_id": "d3_-_conversation_gestures_stageii",
+          "activation": {
+            "boundary_window": true,
+            "velocity": false,
+            "contact": false,
+            "bridge_retrieval": false,
+            "bridge_validation": true
+          },
+          "signatures": {
+            "wo_boundary_window": {
+              "decision": "reject",
+              "source_frame": 161,
+              "target_frame": 0,
+              "bridge_action_ids": []
+            },
+            "wo_velocity": {
+              "decision": "reject",
+              "source_frame": 152,
+              "target_frame": 69,
+              "bridge_action_ids": []
+            },
+            "wo_contact": {
+              "decision": "reject",
+              "source_frame": 152,
+              "target_frame": 69,
+              "bridge_action_ids": []
+            },
+            "interpolation_only": {
+              "decision": "reject",
+              "source_frame": 152,
+              "target_frame": 69,
+              "bridge_action_ids": []
+            },
+            "wo_bridge_validation": {
+              "decision": "reject",
+              "source_frame": 152,
+              "target_frame": 69,
+              "bridge_action_ids": []
+            },
+            "choreo_full": {
+              "decision": "reject",
+              "source_frame": 152,
+              "target_frame": 69,
+              "bridge_action_ids": []
+            }
+          }
+        },
+        {
+          "from_action_id": "d3_-_conversation_gestures_stageii",
+          "to_action_id": "0012_sitting2_stageii",
+          "activation": {
+            "boundary_window": true,
+            "velocity": true,
+            "contact": false,
+            "bridge_retrieval": false,
+            "bridge_validation": true
+          },
+          "signatures": {
+            "wo_boundary_window": {
+              "decision": "reject",
+              "source_frame": 1520,
+              "target_frame": 0,
+              "bridge_action_ids": []
+            },
+            "wo_velocity": {
+              "decision": "interpolation",
+              "source_frame": 1515,
+              "target_frame": 0,
+              "bridge_action_ids": []
+            },
+            "wo_contact": {
+              "decision": "reject",
+              "source_frame": 1515,
+              "target_frame": 0,
+              "bridge_action_ids": []
+            },
+            "interpolation_only": {
+              "decision": "reject",
+              "source_frame": 1515,
+              "target_frame": 0,
+              "bridge_action_ids": []
+            },
+            "wo_bridge_validation": {
+              "decision": "reject",
+              "source_frame": 1515,
+              "target_frame": 0,
+              "bridge_action_ids": []
+            },
+            "choreo_full": {
+              "decision": "reject",
+              "source_frame": 1515,
+              "target_frame": 0,
+              "bridge_action_ids": []
+            }
+          }
+        }
+      ]
+    },
+    {
+      "task_id": "sequence_8_069_v0",
+      "activation": {
+        "boundary_window": true,
+        "velocity": true,
+        "contact": false,
+        "bridge_retrieval": true,
+        "bridge_validation": true
+      },
+      "boundaries": [
+        {
+          "from_action_id": "stand_idle",
+          "to_action_id": "diffusion_wave_right_hand",
+          "activation": {
+            "boundary_window": true,
+            "velocity": true,
+            "contact": false,
+            "bridge_retrieval": false,
+            "bridge_validation": false
+          },
+          "signatures": {
+            "wo_boundary_window": {
+              "decision": "interpolation",
+              "source_frame": 78,
+              "target_frame": 0,
+              "bridge_action_ids": []
+            },
+            "wo_velocity": {
+              "decision": "interpolation",
+              "source_frame": 76,
+              "target_frame": 82,
+              "bridge_action_ids": []
+            },
+            "wo_contact": {
+              "decision": "interpolation",
+              "source_frame": 78,
+              "target_frame": 82,
+              "bridge_action_ids": []
+            },
+            "interpolation_only": {
+              "decision": "interpolation",
+              "source_frame": 78,
+              "target_frame": 82,
+              "bridge_action_ids": []
+            },
+            "wo_bridge_validation": {
+              "decision": "interpolation",
+              "source_frame": 78,
+              "target_frame": 82,
+              "bridge_action_ids": []
+            },
+            "choreo_full": {
+              "decision": "interpolation",
+              "source_frame": 78,
+              "target_frame": 82,
+              "bridge_action_ids": []
+            }
+          }
+        },
+        {
+          "from_action_id": "diffusion_wave_right_hand",
+          "to_action_id": "dance",
+          "activation": {
+            "boundary_window": true,
+            "velocity": false,
+            "contact": false,
+            "bridge_retrieval": true,
+            "bridge_validation": true
+          },
+          "signatures": {
+            "wo_boundary_window": {
+              "decision": "reject",
+              "source_frame": 88,
+              "target_frame": 0,
+              "bridge_action_ids": [
+                "rl_stabilize_stand",
+                "at_ease_then_step_back",
+                "stable_stand_bridge"
+              ]
+            },
+            "wo_velocity": {
+              "decision": "reject",
+              "source_frame": 60,
+              "target_frame": 3,
+              "bridge_action_ids": [
+                "at_ease_then_step_back",
+                "stable_stand_bridge",
+                "rl_stabilize_stand"
+              ]
+            },
+            "wo_contact": {
+              "decision": "reject",
+              "source_frame": 60,
+              "target_frame": 3,
+              "bridge_action_ids": [
+                "at_ease_then_step_back",
+                "stable_stand_bridge",
+                "rl_stabilize_stand"
+              ]
+            },
+            "interpolation_only": {
+              "decision": "reject",
+              "source_frame": 60,
+              "target_frame": 3,
+              "bridge_action_ids": []
+            },
+            "wo_bridge_validation": {
+              "decision": "reject",
+              "source_frame": 60,
+              "target_frame": 3,
+              "bridge_action_ids": [
+                "at_ease_then_step_back",
+                "stable_stand_bridge",
+                "rl_stabilize_stand"
+              ]
+            },
+            "choreo_full": {
+              "decision": "reject",
+              "source_frame": 60,
+              "target_frame": 3,
+              "bridge_action_ids": [
+                "at_ease_then_step_back",
+                "stable_stand_bridge",
+                "rl_stabilize_stand"
+              ]
+            }
+          }
+        },
+        {
+          "from_action_id": "dance",
+          "to_action_id": "raise_right_hand_fast",
+          "activation": {
+            "boundary_window": true,
+            "velocity": true,
+            "contact": false,
+            "bridge_retrieval": false,
+            "bridge_validation": true
+          },
+          "signatures": {
+            "wo_boundary_window": {
+              "decision": "reject",
+              "source_frame": 689,
+              "target_frame": 0,
+              "bridge_action_ids": []
+            },
+            "wo_velocity": {
+              "decision": "reject",
+              "source_frame": 682,
+              "target_frame": 43,
+              "bridge_action_ids": []
+            },
+            "wo_contact": {
+              "decision": "reject",
+              "source_frame": 682,
+              "target_frame": 53,
+              "bridge_action_ids": []
+            },
+            "interpolation_only": {
+              "decision": "reject",
+              "source_frame": 682,
+              "target_frame": 53,
+              "bridge_action_ids": []
+            },
+            "wo_bridge_validation": {
+              "decision": "reject",
+              "source_frame": 682,
+              "target_frame": 53,
+              "bridge_action_ids": []
+            },
+            "choreo_full": {
+              "decision": "reject",
+              "source_frame": 682,
+              "target_frame": 53,
+              "bridge_action_ids": []
+            }
+          }
+        },
+        {
+          "from_action_id": "raise_right_hand_fast",
+          "to_action_id": "0021_catching_and_throwing_stageii",
+          "activation": {
+            "boundary_window": true,
+            "velocity": false,
+            "contact": false,
+            "bridge_retrieval": false,
+            "bridge_validation": true
+          },
+          "signatures": {
+            "wo_boundary_window": {
+              "decision": "reject",
+              "source_frame": 53,
+              "target_frame": 0,
+              "bridge_action_ids": []
+            },
+            "wo_velocity": {
+              "decision": "reject",
+              "source_frame": 40,
+              "target_frame": 0,
+              "bridge_action_ids": []
+            },
+            "wo_contact": {
+              "decision": "reject",
+              "source_frame": 40,
+              "target_frame": 0,
+              "bridge_action_ids": []
+            },
+            "interpolation_only": {
+              "decision": "reject",
+              "source_frame": 40,
+              "target_frame": 0,
+              "bridge_action_ids": []
+            },
+            "wo_bridge_validation": {
+              "decision": "reject",
+              "source_frame": 40,
+              "target_frame": 0,
+              "bridge_action_ids": []
+            },
+            "choreo_full": {
+              "decision": "reject",
+              "source_frame": 40,
+              "target_frame": 0,
+              "bridge_action_ids": []
+            }
+          }
+        },
+        {
+          "from_action_id": "0021_catching_and_throwing_stageii",
+          "to_action_id": "c13_-_run_turn_left_135_stageii",
+          "activation": {
+            "boundary_window": true,
+            "velocity": false,
+            "contact": false,
+            "bridge_retrieval": false,
+            "bridge_validation": true
+          },
+          "signatures": {
+            "wo_boundary_window": {
+              "decision": "reject",
+              "source_frame": 843,
+              "target_frame": 0,
+              "bridge_action_ids": []
+            },
+            "wo_velocity": {
+              "decision": "reject",
+              "source_frame": 837,
+              "target_frame": 0,
+              "bridge_action_ids": []
+            },
+            "wo_contact": {
+              "decision": "reject",
+              "source_frame": 837,
+              "target_frame": 0,
+              "bridge_action_ids": []
+            },
+            "interpolation_only": {
+              "decision": "reject",
+              "source_frame": 837,
+              "target_frame": 0,
+              "bridge_action_ids": []
+            },
+            "wo_bridge_validation": {
+              "decision": "reject",
+              "source_frame": 837,
+              "target_frame": 0,
+              "bridge_action_ids": []
+            },
+            "choreo_full": {
+              "decision": "reject",
+              "source_frame": 837,
+              "target_frame": 0,
+              "bridge_action_ids": []
+            }
+          }
+        },
+        {
+          "from_action_id": "c13_-_run_turn_left_135_stageii",
+          "to_action_id": "g10-_roundhouse_leading_left_stageii",
+          "activation": {
+            "boundary_window": true,
+            "velocity": true,
+            "contact": false,
+            "bridge_retrieval": false,
+            "bridge_validation": true
+          },
+          "signatures": {
+            "wo_boundary_window": {
+              "decision": "reject",
+              "source_frame": 110,
+              "target_frame": 0,
+              "bridge_action_ids": []
+            },
+            "wo_velocity": {
+              "decision": "reject",
+              "source_frame": 101,
+              "target_frame": 5,
+              "bridge_action_ids": []
+            },
+            "wo_contact": {
+              "decision": "reject",
+              "source_frame": 103,
+              "target_frame": 0,
+              "bridge_action_ids": []
+            },
+            "interpolation_only": {
+              "decision": "reject",
+              "source_frame": 103,
+              "target_frame": 0,
+              "bridge_action_ids": []
+            },
+            "wo_bridge_validation": {
+              "decision": "reject",
+              "source_frame": 103,
+              "target_frame": 0,
+              "bridge_action_ids": []
+            },
+            "choreo_full": {
+              "decision": "reject",
+              "source_frame": 103,
+              "target_frame": 0,
+              "bridge_action_ids": []
+            }
+          }
+        },
+        {
+          "from_action_id": "g10-_roundhouse_leading_left_stageii",
+          "to_action_id": "at_ease_then_step_back",
+          "activation": {
+            "boundary_window": true,
+            "velocity": true,
+            "contact": false,
+            "bridge_retrieval": false,
+            "bridge_validation": true
+          },
+          "signatures": {
+            "wo_boundary_window": {
+              "decision": "reject",
+              "source_frame": 77,
+              "target_frame": 0,
+              "bridge_action_ids": []
+            },
+            "wo_velocity": {
+              "decision": "reject",
+              "source_frame": 77,
+              "target_frame": 38,
+              "bridge_action_ids": []
+            },
+            "wo_contact": {
+              "decision": "reject",
+              "source_frame": 77,
+              "target_frame": 21,
+              "bridge_action_ids": []
+            },
+            "interpolation_only": {
+              "decision": "reject",
+              "source_frame": 77,
+              "target_frame": 21,
+              "bridge_action_ids": []
+            },
+            "wo_bridge_validation": {
+              "decision": "reject",
+              "source_frame": 77,
+              "target_frame": 21,
+              "bridge_action_ids": []
+            },
+            "choreo_full": {
+              "decision": "reject",
+              "source_frame": 77,
+              "target_frame": 21,
+              "bridge_action_ids": []
+            }
+          }
+        }
+      ]
+    },
+    {
+      "task_id": "sequence_8_037_v0",
+      "activation": {
+        "boundary_window": true,
+        "velocity": true,
+        "contact": false,
+        "bridge_retrieval": true,
+        "bridge_validation": true
+      },
+      "boundaries": [
+        {
+          "from_action_id": "stand_idle",
+          "to_action_id": "c15_-_run_turn_right_45_stageii",
+          "activation": {
+            "boundary_window": true,
+            "velocity": true,
+            "contact": false,
+            "bridge_retrieval": true,
+            "bridge_validation": true
+          },
+          "signatures": {
+            "wo_boundary_window": {
+              "decision": "reject",
+              "source_frame": 78,
+              "target_frame": 0,
+              "bridge_action_ids": [
+                "rl_stabilize_stand",
+                "at_ease_then_step_back",
+                "stable_stand_bridge"
+              ]
+            },
+            "wo_velocity": {
+              "decision": "reject",
+              "source_frame": 77,
+              "target_frame": 0,
+              "bridge_action_ids": [
+                "at_ease_then_step_back",
+                "stable_stand_bridge"
+              ]
+            },
+            "wo_contact": {
+              "decision": "reject",
+              "source_frame": 78,
+              "target_frame": 0,
+              "bridge_action_ids": [
+                "at_ease_then_step_back",
+                "stable_stand_bridge"
+              ]
+            },
+            "interpolation_only": {
+              "decision": "reject",
+              "source_frame": 78,
+              "target_frame": 0,
+              "bridge_action_ids": []
+            },
+            "wo_bridge_validation": {
+              "decision": "reject",
+              "source_frame": 78,
+              "target_frame": 0,
+              "bridge_action_ids": [
+                "at_ease_then_step_back",
+                "stable_stand_bridge"
+              ]
+            },
+            "choreo_full": {
+              "decision": "reject",
+              "source_frame": 78,
+              "target_frame": 0,
+              "bridge_action_ids": [
+                "at_ease_then_step_back",
+                "stable_stand_bridge"
+              ]
+            }
+          }
+        },
+        {
+          "from_action_id": "c15_-_run_turn_right_45_stageii",
+          "to_action_id": "b21_-_put_down_box_to_walk_stageii",
+          "activation": {
+            "boundary_window": true,
+            "velocity": true,
+            "contact": false,
+            "bridge_retrieval": false,
+            "bridge_validation": true
+          },
+          "signatures": {
+            "wo_boundary_window": {
+              "decision": "reject",
+              "source_frame": 71,
+              "target_frame": 0,
+              "bridge_action_ids": []
+            },
+            "wo_velocity": {
+              "decision": "reject",
+              "source_frame": 62,
+              "target_frame": 1,
+              "bridge_action_ids": []
+            },
+            "wo_contact": {
+              "decision": "reject",
+              "source_frame": 67,
+              "target_frame": 1,
+              "bridge_action_ids": []
+            },
+            "interpolation_only": {
+              "decision": "reject",
+              "source_frame": 67,
+              "target_frame": 1,
+              "bridge_action_ids": []
+            },
+            "wo_bridge_validation": {
+              "decision": "reject",
+              "source_frame": 67,
+              "target_frame": 1,
+              "bridge_action_ids": []
+            },
+            "choreo_full": {
+              "decision": "reject",
+              "source_frame": 67,
+              "target_frame": 1,
+              "bridge_action_ids": []
+            }
+          }
+        },
+        {
+          "from_action_id": "b21_-_put_down_box_to_walk_stageii",
+          "to_action_id": "b9_-_walk_turn_left_90_stageii",
+          "activation": {
+            "boundary_window": true,
+            "velocity": true,
+            "contact": false,
+            "bridge_retrieval": false,
+            "bridge_validation": true
+          },
+          "signatures": {
+            "wo_boundary_window": {
+              "decision": "reject",
+              "source_frame": 165,
+              "target_frame": 0,
+              "bridge_action_ids": []
+            },
+            "wo_velocity": {
+              "decision": "interpolation",
+              "source_frame": 157,
+              "target_frame": 9,
+              "bridge_action_ids": []
+            },
+            "wo_contact": {
+              "decision": "reject",
+              "source_frame": 157,
+              "target_frame": 9,
+              "bridge_action_ids": []
+            },
+            "interpolation_only": {
+              "decision": "reject",
+              "source_frame": 157,
+              "target_frame": 9,
+              "bridge_action_ids": []
+            },
+            "wo_bridge_validation": {
+              "decision": "reject",
+              "source_frame": 157,
+              "target_frame": 9,
+              "bridge_action_ids": []
+            },
+            "choreo_full": {
+              "decision": "reject",
+              "source_frame": 157,
+              "target_frame": 9,
+              "bridge_action_ids": []
+            }
+          }
+        },
+        {
+          "from_action_id": "b9_-_walk_turn_left_90_stageii",
+          "to_action_id": "g10-_roundhouse_leading_left_stageii",
+          "activation": {
+            "boundary_window": true,
+            "velocity": true,
+            "contact": false,
+            "bridge_retrieval": false,
+            "bridge_validation": true
+          },
+          "signatures": {
+            "wo_boundary_window": {
+              "decision": "reject",
+              "source_frame": 150,
+              "target_frame": 0,
+              "bridge_action_ids": []
+            },
+            "wo_velocity": {
+              "decision": "reject",
+              "source_frame": 144,
+              "target_frame": 9,
+              "bridge_action_ids": []
+            },
+            "wo_contact": {
+              "decision": "reject",
+              "source_frame": 144,
+              "target_frame": 7,
+              "bridge_action_ids": []
+            },
+            "interpolation_only": {
+              "decision": "reject",
+              "source_frame": 144,
+              "target_frame": 7,
+              "bridge_action_ids": []
+            },
+            "wo_bridge_validation": {
+              "decision": "reject",
+              "source_frame": 144,
+              "target_frame": 7,
+              "bridge_action_ids": []
+            },
+            "choreo_full": {
+              "decision": "reject",
+              "source_frame": 144,
+              "target_frame": 7,
+              "bridge_action_ids": []
+            }
+          }
+        },
+        {
+          "from_action_id": "g10-_roundhouse_leading_left_stageii",
+          "to_action_id": "hands_rest_forward",
+          "activation": {
+            "boundary_window": true,
+            "velocity": true,
+            "contact": false,
+            "bridge_retrieval": false,
+            "bridge_validation": true
+          },
+          "signatures": {
+            "wo_boundary_window": {
+              "decision": "reject",
+              "source_frame": 77,
+              "target_frame": 0,
+              "bridge_action_ids": []
+            },
+            "wo_velocity": {
+              "decision": "reject",
+              "source_frame": 60,
+              "target_frame": 79,
+              "bridge_action_ids": []
+            },
+            "wo_contact": {
+              "decision": "reject",
+              "source_frame": 72,
+              "target_frame": 78,
+              "bridge_action_ids": []
+            },
+            "interpolation_only": {
+              "decision": "reject",
+              "source_frame": 72,
+              "target_frame": 78,
+              "bridge_action_ids": []
+            },
+            "wo_bridge_validation": {
+              "decision": "reject",
+              "source_frame": 72,
+              "target_frame": 78,
+              "bridge_action_ids": []
+            },
+            "choreo_full": {
+              "decision": "reject",
+              "source_frame": 72,
+              "target_frame": 78,
+              "bridge_action_ids": []
+            }
+          }
+        },
+        {
+          "from_action_id": "hands_rest_forward",
+          "to_action_id": "step_forward_once",
+          "activation": {
+            "boundary_window": true,
+            "velocity": true,
+            "contact": false,
+            "bridge_retrieval": true,
+            "bridge_validation": true
+          },
+          "signatures": {
+            "wo_boundary_window": {
+              "decision": "reject",
+              "source_frame": 117,
+              "target_frame": 0,
+              "bridge_action_ids": [
+                "rl_stabilize_stand",
+                "at_ease_then_step_back",
+                "stable_stand_bridge"
+              ]
+            },
+            "wo_velocity": {
+              "decision": "reject",
+              "source_frame": 87,
+              "target_frame": 0,
+              "bridge_action_ids": [
+                "rl_stabilize_stand"
+              ]
+            },
+            "wo_contact": {
+              "decision": "reject",
+              "source_frame": 0,
+              "target_frame": 0,
+              "bridge_action_ids": [
+                "rl_stabilize_stand"
+              ]
+            },
+            "interpolation_only": {
+              "decision": "reject",
+              "source_frame": 0,
+              "target_frame": 0,
+              "bridge_action_ids": []
+            },
+            "wo_bridge_validation": {
+              "decision": "reject",
+              "source_frame": 0,
+              "target_frame": 0,
+              "bridge_action_ids": [
+                "rl_stabilize_stand"
+              ]
+            },
+            "choreo_full": {
+              "decision": "reject",
+              "source_frame": 0,
+              "target_frame": 0,
+              "bridge_action_ids": [
+                "rl_stabilize_stand"
+              ]
+            }
+          }
+        },
+        {
+          "from_action_id": "step_forward_once",
+          "to_action_id": "fighting_ready_stance",
+          "activation": {
+            "boundary_window": false,
+            "velocity": false,
+            "contact": false,
+            "bridge_retrieval": false,
+            "bridge_validation": true
+          },
+          "signatures": {
+            "wo_boundary_window": {
+              "decision": "reject",
+              "source_frame": 84,
+              "target_frame": 0,
+              "bridge_action_ids": []
+            },
+            "wo_velocity": {
+              "decision": "reject",
+              "source_frame": 84,
+              "target_frame": 0,
+              "bridge_action_ids": []
+            },
+            "wo_contact": {
+              "decision": "reject",
+              "source_frame": 84,
+              "target_frame": 0,
+              "bridge_action_ids": []
+            },
+            "interpolation_only": {
+              "decision": "reject",
+              "source_frame": 84,
+              "target_frame": 0,
+              "bridge_action_ids": []
+            },
+            "wo_bridge_validation": {
+              "decision": "reject",
+              "source_frame": 84,
+              "target_frame": 0,
+              "bridge_action_ids": []
+            },
+            "choreo_full": {
+              "decision": "reject",
+              "source_frame": 84,
+              "target_frame": 0,
+              "bridge_action_ids": []
+            }
+          }
+        }
+      ]
+    },
+    {
+      "task_id": "sequence_8_044_v0",
+      "activation": {
+        "boundary_window": true,
+        "velocity": true,
+        "contact": false,
+        "bridge_retrieval": true,
+        "bridge_validation": true
+      },
+      "boundaries": [
+        {
+          "from_action_id": "a2_-_sway_stageii",
+          "to_action_id": "a5_-_pick_up_box_stageii",
+          "activation": {
+            "boundary_window": true,
+            "velocity": true,
+            "contact": false,
+            "bridge_retrieval": false,
+            "bridge_validation": false
+          },
+          "signatures": {
+            "wo_boundary_window": {
+              "decision": "interpolation",
+              "source_frame": 360,
+              "target_frame": 0,
+              "bridge_action_ids": []
+            },
+            "wo_velocity": {
+              "decision": "interpolation",
+              "source_frame": 322,
+              "target_frame": 0,
+              "bridge_action_ids": []
+            },
+            "wo_contact": {
+              "decision": "interpolation",
+              "source_frame": 340,
+              "target_frame": 0,
+              "bridge_action_ids": []
+            },
+            "interpolation_only": {
+              "decision": "interpolation",
+              "source_frame": 340,
+              "target_frame": 0,
+              "bridge_action_ids": []
+            },
+            "wo_bridge_validation": {
+              "decision": "interpolation",
+              "source_frame": 340,
+              "target_frame": 0,
+              "bridge_action_ids": []
+            },
+            "choreo_full": {
+              "decision": "interpolation",
+              "source_frame": 340,
+              "target_frame": 0,
+              "bridge_action_ids": []
+            }
+          }
+        },
+        {
+          "from_action_id": "a5_-_pick_up_box_stageii",
+          "to_action_id": "hands_rest_forward",
+          "activation": {
+            "boundary_window": true,
+            "velocity": true,
+            "contact": false,
+            "bridge_retrieval": false,
+            "bridge_validation": true
+          },
+          "signatures": {
+            "wo_boundary_window": {
+              "decision": "reject",
+              "source_frame": 187,
+              "target_frame": 0,
+              "bridge_action_ids": []
+            },
+            "wo_velocity": {
+              "decision": "reject",
+              "source_frame": 168,
+              "target_frame": 43,
+              "bridge_action_ids": []
+            },
+            "wo_contact": {
+              "decision": "reject",
+              "source_frame": 173,
+              "target_frame": 43,
+              "bridge_action_ids": []
+            },
+            "interpolation_only": {
+              "decision": "reject",
+              "source_frame": 173,
+              "target_frame": 43,
+              "bridge_action_ids": []
+            },
+            "wo_bridge_validation": {
+              "decision": "reject",
+              "source_frame": 173,
+              "target_frame": 43,
+              "bridge_action_ids": []
+            },
+            "choreo_full": {
+              "decision": "reject",
+              "source_frame": 173,
+              "target_frame": 43,
+              "bridge_action_ids": []
+            }
+          }
+        },
+        {
+          "from_action_id": "hands_rest_forward",
+          "to_action_id": "throwcatch_3_stageii",
+          "activation": {
+            "boundary_window": true,
+            "velocity": true,
+            "contact": false,
+            "bridge_retrieval": true,
+            "bridge_validation": true
+          },
+          "signatures": {
+            "wo_boundary_window": {
+              "decision": "reject",
+              "source_frame": 117,
+              "target_frame": 0,
+              "bridge_action_ids": [
+                "rl_stabilize_stand",
+                "at_ease_then_step_back",
+                "stable_stand_bridge"
+              ]
+            },
+            "wo_velocity": {
+              "decision": "reject",
+              "source_frame": 81,
+              "target_frame": 4,
+              "bridge_action_ids": [
+                "stable_stand_bridge",
+                "at_ease_then_step_back"
+              ]
+            },
+            "wo_contact": {
+              "decision": "reject",
+              "source_frame": 3,
+              "target_frame": 4,
+              "bridge_action_ids": [
+                "stable_stand_bridge",
+                "at_ease_then_step_back"
+              ]
+            },
+            "interpolation_only": {
+              "decision": "reject",
+              "source_frame": 3,
+              "target_frame": 4,
+              "bridge_action_ids": []
+            },
+            "wo_bridge_validation": {
+              "decision": "reject",
+              "source_frame": 3,
+              "target_frame": 4,
+              "bridge_action_ids": [
+                "stable_stand_bridge",
+                "at_ease_then_step_back"
+              ]
+            },
+            "choreo_full": {
+              "decision": "reject",
+              "source_frame": 3,
+              "target_frame": 4,
+              "bridge_action_ids": [
+                "stable_stand_bridge",
+                "at_ease_then_step_back"
+              ]
+            }
+          }
+        },
+        {
+          "from_action_id": "throwcatch_3_stageii",
+          "to_action_id": "a14_-_stand_to_skip_stageii",
+          "activation": {
+            "boundary_window": false,
+            "velocity": true,
+            "contact": false,
+            "bridge_retrieval": false,
+            "bridge_validation": false
+          },
+          "signatures": {
+            "wo_boundary_window": {
+              "decision": "interpolation",
+              "source_frame": 518,
+              "target_frame": 0,
+              "bridge_action_ids": []
+            },
+            "wo_velocity": {
+              "decision": "interpolation",
+              "source_frame": 516,
+              "target_frame": 0,
+              "bridge_action_ids": []
+            },
+            "wo_contact": {
+              "decision": "interpolation",
+              "source_frame": 518,
+              "target_frame": 0,
+              "bridge_action_ids": []
+            },
+            "interpolation_only": {
+              "decision": "interpolation",
+              "source_frame": 518,
+              "target_frame": 0,
+              "bridge_action_ids": []
+            },
+            "wo_bridge_validation": {
+              "decision": "interpolation",
+              "source_frame": 518,
+              "target_frame": 0,
+              "bridge_action_ids": []
+            },
+            "choreo_full": {
+              "decision": "interpolation",
+              "source_frame": 518,
+              "target_frame": 0,
+              "bridge_action_ids": []
+            }
+          }
+        },
+        {
+          "from_action_id": "a14_-_stand_to_skip_stageii",
+          "to_action_id": "raise_arms_then_lean_forward",
+          "activation": {
+            "boundary_window": true,
+            "velocity": false,
+            "contact": false,
+            "bridge_retrieval": false,
+            "bridge_validation": true
+          },
+          "signatures": {
+            "wo_boundary_window": {
+              "decision": "reject",
+              "source_frame": 153,
+              "target_frame": 0,
+              "bridge_action_ids": []
+            },
+            "wo_velocity": {
+              "decision": "reject",
+              "source_frame": 150,
+              "target_frame": 3,
+              "bridge_action_ids": []
+            },
+            "wo_contact": {
+              "decision": "reject",
+              "source_frame": 150,
+              "target_frame": 3,
+              "bridge_action_ids": []
+            },
+            "interpolation_only": {
+              "decision": "reject",
+              "source_frame": 150,
+              "target_frame": 3,
+              "bridge_action_ids": []
+            },
+            "wo_bridge_validation": {
+              "decision": "reject",
+              "source_frame": 150,
+              "target_frame": 3,
+              "bridge_action_ids": []
+            },
+            "choreo_full": {
+              "decision": "reject",
+              "source_frame": 150,
+              "target_frame": 3,
+              "bridge_action_ids": []
+            }
+          }
+        },
+        {
+          "from_action_id": "raise_arms_then_lean_forward",
+          "to_action_id": "c5_-_walk_to_run_stageii",
+          "activation": {
+            "boundary_window": true,
+            "velocity": true,
+            "contact": false,
+            "bridge_retrieval": true,
+            "bridge_validation": true
+          },
+          "signatures": {
+            "wo_boundary_window": {
+              "decision": "reject",
+              "source_frame": 48,
+              "target_frame": 0,
+              "bridge_action_ids": [
+                "fighting_ready_stance"
+              ]
+            },
+            "wo_velocity": {
+              "decision": "reject",
+              "source_frame": 23,
+              "target_frame": 16,
+              "bridge_action_ids": [
+                "fighting_ready_stance"
+              ]
+            },
+            "wo_contact": {
+              "decision": "reject",
+              "source_frame": 45,
+              "target_frame": 14,
+              "bridge_action_ids": [
+                "fighting_ready_stance"
+              ]
+            },
+            "interpolation_only": {
+              "decision": "reject",
+              "source_frame": 45,
+              "target_frame": 14,
+              "bridge_action_ids": []
+            },
+            "wo_bridge_validation": {
+              "decision": "bridge",
+              "source_frame": 45,
+              "target_frame": 14,
+              "bridge_action_ids": [
+                "raise_arms_forward_arc",
+                "step_back_right_face_right_diagonal",
+                "at_ease_then_step_back",
+                "stable_stand_bridge"
+              ]
+            },
+            "choreo_full": {
+              "decision": "reject",
+              "source_frame": 45,
+              "target_frame": 14,
+              "bridge_action_ids": [
+                "fighting_ready_stance"
+              ]
+            }
+          }
+        },
+        {
+          "from_action_id": "c5_-_walk_to_run_stageii",
+          "to_action_id": "stand_ready",
+          "activation": {
+            "boundary_window": true,
+            "velocity": false,
+            "contact": false,
+            "bridge_retrieval": false,
+            "bridge_validation": true
+          },
+          "signatures": {
+            "wo_boundary_window": {
+              "decision": "reject",
+              "source_frame": 161,
+              "target_frame": 0,
+              "bridge_action_ids": []
+            },
+            "wo_velocity": {
+              "decision": "reject",
+              "source_frame": 152,
+              "target_frame": 7,
+              "bridge_action_ids": []
+            },
+            "wo_contact": {
+              "decision": "reject",
+              "source_frame": 152,
+              "target_frame": 7,
+              "bridge_action_ids": []
+            },
+            "interpolation_only": {
+              "decision": "reject",
+              "source_frame": 152,
+              "target_frame": 7,
+              "bridge_action_ids": []
+            },
+            "wo_bridge_validation": {
+              "decision": "reject",
+              "source_frame": 152,
+              "target_frame": 7,
+              "bridge_action_ids": []
+            },
+            "choreo_full": {
+              "decision": "reject",
+              "source_frame": 152,
+              "target_frame": 7,
+              "bridge_action_ids": []
+            }
+          }
+        }
+      ]
+    },
+    {
+      "task_id": "sequence_8_038_v0",
+      "activation": {
+        "boundary_window": true,
+        "velocity": true,
+        "contact": false,
+        "bridge_retrieval": true,
+        "bridge_validation": true
+      },
+      "boundaries": [
+        {
+          "from_action_id": "at_ease_then_step_back",
+          "to_action_id": "g4_-spinning_back_kick_stageii",
+          "activation": {
+            "boundary_window": true,
+            "velocity": true,
+            "contact": false,
+            "bridge_retrieval": true,
+            "bridge_validation": true
+          },
+          "signatures": {
+            "wo_boundary_window": {
+              "decision": "reject",
+              "source_frame": 100,
+              "target_frame": 0,
+              "bridge_action_ids": [
+                "rl_stabilize_stand",
+                "stable_stand_bridge"
+              ]
+            },
+            "wo_velocity": {
+              "decision": "reject",
+              "source_frame": 93,
+              "target_frame": 0,
+              "bridge_action_ids": [
+                "stable_stand_bridge",
+                "rl_stabilize_stand"
+              ]
+            },
+            "wo_contact": {
+              "decision": "reject",
+              "source_frame": 100,
+              "target_frame": 0,
+              "bridge_action_ids": [
+                "stable_stand_bridge"
+              ]
+            },
+            "interpolation_only": {
+              "decision": "reject",
+              "source_frame": 100,
+              "target_frame": 0,
+              "bridge_action_ids": []
+            },
+            "wo_bridge_validation": {
+              "decision": "reject",
+              "source_frame": 100,
+              "target_frame": 0,
+              "bridge_action_ids": [
+                "stable_stand_bridge"
+              ]
+            },
+            "choreo_full": {
+              "decision": "reject",
+              "source_frame": 100,
+              "target_frame": 0,
+              "bridge_action_ids": [
+                "stable_stand_bridge"
+              ]
+            }
+          }
+        },
+        {
+          "from_action_id": "g4_-spinning_back_kick_stageii",
+          "to_action_id": "jolt_then_stand_tall",
+          "activation": {
+            "boundary_window": true,
+            "velocity": true,
+            "contact": false,
+            "bridge_retrieval": false,
+            "bridge_validation": true
+          },
+          "signatures": {
+            "wo_boundary_window": {
+              "decision": "reject",
+              "source_frame": 81,
+              "target_frame": 0,
+              "bridge_action_ids": []
+            },
+            "wo_velocity": {
+              "decision": "reject",
+              "source_frame": 81,
+              "target_frame": 17,
+              "bridge_action_ids": []
+            },
+            "wo_contact": {
+              "decision": "reject",
+              "source_frame": 81,
+              "target_frame": 10,
+              "bridge_action_ids": []
+            },
+            "interpolation_only": {
+              "decision": "reject",
+              "source_frame": 81,
+              "target_frame": 10,
+              "bridge_action_ids": []
+            },
+            "wo_bridge_validation": {
+              "decision": "reject",
+              "source_frame": 81,
+              "target_frame": 10,
+              "bridge_action_ids": []
+            },
+            "choreo_full": {
+              "decision": "reject",
+              "source_frame": 81,
+              "target_frame": 10,
+              "bridge_action_ids": []
+            }
+          }
+        },
+        {
+          "from_action_id": "jolt_then_stand_tall",
+          "to_action_id": "g17-_push_kick_left_stageii",
+          "activation": {
+            "boundary_window": true,
+            "velocity": false,
+            "contact": false,
+            "bridge_retrieval": true,
+            "bridge_validation": true
+          },
+          "signatures": {
+            "wo_boundary_window": {
+              "decision": "reject",
+              "source_frame": 71,
+              "target_frame": 0,
+              "bridge_action_ids": [
+                "rl_stabilize_stand",
+                "at_ease_then_step_back",
+                "stable_stand_bridge"
+              ]
+            },
+            "wo_velocity": {
+              "decision": "reject",
+              "source_frame": 67,
+              "target_frame": 0,
+              "bridge_action_ids": [
+                "stable_stand_bridge",
+                "rl_stabilize_stand",
+                "at_ease_then_step_back"
+              ]
+            },
+            "wo_contact": {
+              "decision": "reject",
+              "source_frame": 67,
+              "target_frame": 0,
+              "bridge_action_ids": [
+                "stable_stand_bridge",
+                "rl_stabilize_stand",
+                "at_ease_then_step_back"
+              ]
+            },
+            "interpolation_only": {
+              "decision": "reject",
+              "source_frame": 67,
+              "target_frame": 0,
+              "bridge_action_ids": []
+            },
+            "wo_bridge_validation": {
+              "decision": "reject",
+              "source_frame": 67,
+              "target_frame": 0,
+              "bridge_action_ids": [
+                "stable_stand_bridge",
+                "rl_stabilize_stand",
+                "at_ease_then_step_back"
+              ]
+            },
+            "choreo_full": {
+              "decision": "reject",
+              "source_frame": 67,
+              "target_frame": 0,
+              "bridge_action_ids": [
+                "stable_stand_bridge",
+                "rl_stabilize_stand",
+                "at_ease_then_step_back"
+              ]
+            }
+          }
+        },
+        {
+          "from_action_id": "g17-_push_kick_left_stageii",
+          "to_action_id": "0011_normal_jog3_stageii",
+          "activation": {
+            "boundary_window": true,
+            "velocity": false,
+            "contact": false,
+            "bridge_retrieval": false,
+            "bridge_validation": true
+          },
+          "signatures": {
+            "wo_boundary_window": {
+              "decision": "reject",
+              "source_frame": 135,
+              "target_frame": 0,
+              "bridge_action_ids": []
+            },
+            "wo_velocity": {
+              "decision": "reject",
+              "source_frame": 112,
+              "target_frame": 0,
+              "bridge_action_ids": []
+            },
+            "wo_contact": {
+              "decision": "reject",
+              "source_frame": 112,
+              "target_frame": 0,
+              "bridge_action_ids": []
+            },
+            "interpolation_only": {
+              "decision": "reject",
+              "source_frame": 112,
+              "target_frame": 0,
+              "bridge_action_ids": []
+            },
+            "wo_bridge_validation": {
+              "decision": "reject",
+              "source_frame": 112,
+              "target_frame": 0,
+              "bridge_action_ids": []
+            },
+            "choreo_full": {
+              "decision": "reject",
+              "source_frame": 112,
+              "target_frame": 0,
+              "bridge_action_ids": []
+            }
+          }
+        },
+        {
+          "from_action_id": "0011_normal_jog3_stageii",
+          "to_action_id": "c26_-_run_to_crouch_stageii",
+          "activation": {
+            "boundary_window": true,
+            "velocity": false,
+            "contact": false,
+            "bridge_retrieval": false,
+            "bridge_validation": true
+          },
+          "signatures": {
+            "wo_boundary_window": {
+              "decision": "reject",
+              "source_frame": 56,
+              "target_frame": 0,
+              "bridge_action_ids": []
+            },
+            "wo_velocity": {
+              "decision": "reject",
+              "source_frame": 49,
+              "target_frame": 0,
+              "bridge_action_ids": []
+            },
+            "wo_contact": {
+              "decision": "reject",
+              "source_frame": 49,
+              "target_frame": 0,
+              "bridge_action_ids": []
+            },
+            "interpolation_only": {
+              "decision": "reject",
+              "source_frame": 49,
+              "target_frame": 0,
+              "bridge_action_ids": []
+            },
+            "wo_bridge_validation": {
+              "decision": "reject",
+              "source_frame": 49,
+              "target_frame": 0,
+              "bridge_action_ids": []
+            },
+            "choreo_full": {
+              "decision": "reject",
+              "source_frame": 49,
+              "target_frame": 0,
+              "bridge_action_ids": []
+            }
+          }
+        },
+        {
+          "from_action_id": "c26_-_run_to_crouch_stageii",
+          "to_action_id": "b11_-_walk_turn_left_135_stageii",
+          "activation": {
+            "boundary_window": true,
+            "velocity": true,
+            "contact": false,
+            "bridge_retrieval": false,
+            "bridge_validation": true
+          },
+          "signatures": {
+            "wo_boundary_window": {
+              "decision": "reject",
+              "source_frame": 116,
+              "target_frame": 0,
+              "bridge_action_ids": []
+            },
+            "wo_velocity": {
+              "decision": "reject",
+              "source_frame": 116,
+              "target_frame": 4,
+              "bridge_action_ids": []
+            },
+            "wo_contact": {
+              "decision": "reject",
+              "source_frame": 116,
+              "target_frame": 3,
+              "bridge_action_ids": []
+            },
+            "interpolation_only": {
+              "decision": "reject",
+              "source_frame": 116,
+              "target_frame": 3,
+              "bridge_action_ids": []
+            },
+            "wo_bridge_validation": {
+              "decision": "reject",
+              "source_frame": 116,
+              "target_frame": 3,
+              "bridge_action_ids": []
+            },
+            "choreo_full": {
+              "decision": "reject",
+              "source_frame": 116,
+              "target_frame": 3,
+              "bridge_action_ids": []
+            }
+          }
+        },
+        {
+          "from_action_id": "b11_-_walk_turn_left_135_stageii",
+          "to_action_id": "crouch_down",
+          "activation": {
+            "boundary_window": true,
+            "velocity": true,
+            "contact": false,
+            "bridge_retrieval": false,
+            "bridge_validation": true
+          },
+          "signatures": {
+            "wo_boundary_window": {
+              "decision": "reject",
+              "source_frame": 194,
+              "target_frame": 0,
+              "bridge_action_ids": []
+            },
+            "wo_velocity": {
+              "decision": "reject",
+              "source_frame": 187,
+              "target_frame": 11,
+              "bridge_action_ids": []
+            },
+            "wo_contact": {
+              "decision": "reject",
+              "source_frame": 187,
+              "target_frame": 8,
+              "bridge_action_ids": []
+            },
+            "interpolation_only": {
+              "decision": "reject",
+              "source_frame": 187,
+              "target_frame": 8,
+              "bridge_action_ids": []
+            },
+            "wo_bridge_validation": {
+              "decision": "reject",
+              "source_frame": 187,
+              "target_frame": 8,
+              "bridge_action_ids": []
+            },
+            "choreo_full": {
+              "decision": "reject",
+              "source_frame": 187,
+              "target_frame": 8,
+              "bridge_action_ids": []
+            }
+          }
+        }
+      ]
+    },
+    {
+      "task_id": "sequence_8_049_v0",
+      "activation": {
+        "boundary_window": true,
+        "velocity": true,
+        "contact": false,
+        "bridge_retrieval": true,
+        "bridge_validation": true
+      },
+      "boundaries": [
+        {
+          "from_action_id": "crouch_down",
+          "to_action_id": "lean_forward_arms_open",
+          "activation": {
+            "boundary_window": true,
+            "velocity": true,
+            "contact": false,
+            "bridge_retrieval": true,
+            "bridge_validation": true
+          },
+          "signatures": {
+            "wo_boundary_window": {
+              "decision": "reject",
+              "source_frame": 152,
+              "target_frame": 0,
+              "bridge_action_ids": [
+                "rl_stabilize_stand",
+                "at_ease_then_step_back",
+                "stable_stand_bridge"
+              ]
+            },
+            "wo_velocity": {
+              "decision": "reject",
+              "source_frame": 148,
+              "target_frame": 5,
+              "bridge_action_ids": [
+                "stable_stand_bridge",
+                "rl_stabilize_stand",
+                "at_ease_then_step_back"
+              ]
+            },
+            "wo_contact": {
+              "decision": "reject",
+              "source_frame": 152,
+              "target_frame": 5,
+              "bridge_action_ids": [
+                "stable_stand_bridge",
+                "rl_stabilize_stand",
+                "at_ease_then_step_back"
+              ]
+            },
+            "interpolation_only": {
+              "decision": "reject",
+              "source_frame": 152,
+              "target_frame": 5,
+              "bridge_action_ids": []
+            },
+            "wo_bridge_validation": {
+              "decision": "reject",
+              "source_frame": 152,
+              "target_frame": 5,
+              "bridge_action_ids": [
+                "stable_stand_bridge",
+                "rl_stabilize_stand",
+                "at_ease_then_step_back"
+              ]
+            },
+            "choreo_full": {
+              "decision": "reject",
+              "source_frame": 152,
+              "target_frame": 5,
+              "bridge_action_ids": [
+                "stable_stand_bridge",
+                "rl_stabilize_stand",
+                "at_ease_then_step_back"
+              ]
+            }
+          }
+        },
+        {
+          "from_action_id": "lean_forward_arms_open",
+          "to_action_id": "dance",
+          "activation": {
+            "boundary_window": true,
+            "velocity": false,
+            "contact": false,
+            "bridge_retrieval": false,
+            "bridge_validation": false
+          },
+          "signatures": {
+            "wo_boundary_window": {
+              "decision": "reject",
+              "source_frame": 51,
+              "target_frame": 0,
+              "bridge_action_ids": [
+                "fighting_ready_stance"
+              ]
+            },
+            "wo_velocity": {
+              "decision": "interpolation",
+              "source_frame": 12,
+              "target_frame": 0,
+              "bridge_action_ids": []
+            },
+            "wo_contact": {
+              "decision": "interpolation",
+              "source_frame": 12,
+              "target_frame": 0,
+              "bridge_action_ids": []
+            },
+            "interpolation_only": {
+              "decision": "interpolation",
+              "source_frame": 12,
+              "target_frame": 0,
+              "bridge_action_ids": []
+            },
+            "wo_bridge_validation": {
+              "decision": "interpolation",
+              "source_frame": 12,
+              "target_frame": 0,
+              "bridge_action_ids": []
+            },
+            "choreo_full": {
+              "decision": "interpolation",
+              "source_frame": 12,
+              "target_frame": 0,
+              "bridge_action_ids": []
+            }
+          }
+        },
+        {
+          "from_action_id": "dance",
+          "to_action_id": "put_down_raised_hands",
+          "activation": {
+            "boundary_window": true,
+            "velocity": true,
+            "contact": false,
+            "bridge_retrieval": false,
+            "bridge_validation": true
+          },
+          "signatures": {
+            "wo_boundary_window": {
+              "decision": "reject",
+              "source_frame": 689,
+              "target_frame": 0,
+              "bridge_action_ids": []
+            },
+            "wo_velocity": {
+              "decision": "reject",
+              "source_frame": 683,
+              "target_frame": 0,
+              "bridge_action_ids": []
+            },
+            "wo_contact": {
+              "decision": "reject",
+              "source_frame": 683,
+              "target_frame": 6,
+              "bridge_action_ids": []
+            },
+            "interpolation_only": {
+              "decision": "reject",
+              "source_frame": 683,
+              "target_frame": 6,
+              "bridge_action_ids": []
+            },
+            "wo_bridge_validation": {
+              "decision": "reject",
+              "source_frame": 683,
+              "target_frame": 6,
+              "bridge_action_ids": []
+            },
+            "choreo_full": {
+              "decision": "reject",
+              "source_frame": 683,
+              "target_frame": 6,
+              "bridge_action_ids": []
+            }
+          }
+        },
+        {
+          "from_action_id": "put_down_raised_hands",
+          "to_action_id": "0021_catching_and_throwing_stageii",
+          "activation": {
+            "boundary_window": true,
+            "velocity": true,
+            "contact": false,
+            "bridge_retrieval": true,
+            "bridge_validation": true
+          },
+          "signatures": {
+            "wo_boundary_window": {
+              "decision": "reject",
+              "source_frame": 67,
+              "target_frame": 0,
+              "bridge_action_ids": [
+                "rl_stabilize_stand",
+                "at_ease_then_step_back",
+                "stable_stand_bridge"
+              ]
+            },
+            "wo_velocity": {
+              "decision": "reject",
+              "source_frame": 67,
+              "target_frame": 0,
+              "bridge_action_ids": [
+                "at_ease_then_step_back",
+                "stable_stand_bridge",
+                "rl_stabilize_stand"
+              ]
+            },
+            "wo_contact": {
+              "decision": "reject",
+              "source_frame": 67,
+              "target_frame": 0,
+              "bridge_action_ids": [
+                "rl_stabilize_stand"
+              ]
+            },
+            "interpolation_only": {
+              "decision": "reject",
+              "source_frame": 67,
+              "target_frame": 0,
+              "bridge_action_ids": []
+            },
+            "wo_bridge_validation": {
+              "decision": "reject",
+              "source_frame": 67,
+              "target_frame": 0,
+              "bridge_action_ids": [
+                "rl_stabilize_stand"
+              ]
+            },
+            "choreo_full": {
+              "decision": "reject",
+              "source_frame": 67,
+              "target_frame": 0,
+              "bridge_action_ids": [
+                "rl_stabilize_stand"
+              ]
+            }
+          }
+        },
+        {
+          "from_action_id": "0021_catching_and_throwing_stageii",
+          "to_action_id": "b1_-_stand_to_walk_stageii",
+          "activation": {
+            "boundary_window": true,
+            "velocity": false,
+            "contact": false,
+            "bridge_retrieval": false,
+            "bridge_validation": true
+          },
+          "signatures": {
+            "wo_boundary_window": {
+              "decision": "reject",
+              "source_frame": 843,
+              "target_frame": 0,
+              "bridge_action_ids": []
+            },
+            "wo_velocity": {
+              "decision": "reject",
+              "source_frame": 835,
+              "target_frame": 10,
+              "bridge_action_ids": []
+            },
+            "wo_contact": {
+              "decision": "reject",
+              "source_frame": 835,
+              "target_frame": 10,
+              "bridge_action_ids": []
+            },
+            "interpolation_only": {
+              "decision": "reject",
+              "source_frame": 835,
+              "target_frame": 10,
+              "bridge_action_ids": []
+            },
+            "wo_bridge_validation": {
+              "decision": "reject",
+              "source_frame": 835,
+              "target_frame": 10,
+              "bridge_action_ids": []
+            },
+            "choreo_full": {
+              "decision": "reject",
+              "source_frame": 835,
+              "target_frame": 10,
+              "bridge_action_ids": []
+            }
+          }
+        },
+        {
+          "from_action_id": "b1_-_stand_to_walk_stageii",
+          "to_action_id": "g14-_roundhouse_body_left_stageii",
+          "activation": {
+            "boundary_window": true,
+            "velocity": false,
+            "contact": false,
+            "bridge_retrieval": false,
+            "bridge_validation": true
+          },
+          "signatures": {
+            "wo_boundary_window": {
+              "decision": "reject",
+              "source_frame": 186,
+              "target_frame": 0,
+              "bridge_action_ids": []
+            },
+            "wo_velocity": {
+              "decision": "reject",
+              "source_frame": 177,
+              "target_frame": 0,
+              "bridge_action_ids": []
+            },
+            "wo_contact": {
+              "decision": "reject",
+              "source_frame": 177,
+              "target_frame": 0,
+              "bridge_action_ids": []
+            },
+            "interpolation_only": {
+              "decision": "reject",
+              "source_frame": 177,
+              "target_frame": 0,
+              "bridge_action_ids": []
+            },
+            "wo_bridge_validation": {
+              "decision": "reject",
+              "source_frame": 177,
+              "target_frame": 0,
+              "bridge_action_ids": []
+            },
+            "choreo_full": {
+              "decision": "reject",
+              "source_frame": 177,
+              "target_frame": 0,
+              "bridge_action_ids": []
+            }
+          }
+        },
+        {
+          "from_action_id": "g14-_roundhouse_body_left_stageii",
+          "to_action_id": "stand_idle",
+          "activation": {
+            "boundary_window": true,
+            "velocity": true,
+            "contact": false,
+            "bridge_retrieval": false,
+            "bridge_validation": true
+          },
+          "signatures": {
+            "wo_boundary_window": {
+              "decision": "reject",
+              "source_frame": 105,
+              "target_frame": 0,
+              "bridge_action_ids": []
+            },
+            "wo_velocity": {
+              "decision": "reject",
+              "source_frame": 78,
+              "target_frame": 18,
+              "bridge_action_ids": []
+            },
+            "wo_contact": {
+              "decision": "reject",
+              "source_frame": 104,
+              "target_frame": 14,
+              "bridge_action_ids": []
+            },
+            "interpolation_only": {
+              "decision": "reject",
+              "source_frame": 104,
+              "target_frame": 14,
+              "bridge_action_ids": []
+            },
+            "wo_bridge_validation": {
+              "decision": "reject",
+              "source_frame": 104,
+              "target_frame": 14,
+              "bridge_action_ids": []
+            },
+            "choreo_full": {
+              "decision": "reject",
+              "source_frame": 104,
+              "target_frame": 14,
+              "bridge_action_ids": []
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,8 +1,6 @@
 """One-command external motion source onboarding into imported Skill assets."""
 from __future__ import annotations
 
-import csv
-from dataclasses import asdict, dataclass
 from fnmatch import fnmatch
 import hashlib
 import json
@@ -40,6 +38,14 @@ from source_adapter.qpos.openhe_g1_onboardbench import (
 )
 from source_adapter.diffusion.humanml3d_retarget import G1_DOF_INDICES
 from task_plan.planner import PlannerError, RealLLMPlanner
+from source_adapter.onboarding.reporting import (
+    FAILURE_STAGES,
+    MotionSourceOnboardingRunResult,
+    failure_row as _failure_row,
+    write_csv as _write_csv,
+    write_json as _write_json,
+    write_summary_md as _write_summary_md,
+)
 
 
 RUNTIME_G1_JOINT_ORDER = [
@@ -55,113 +61,6 @@ SUPPORTED_HUMAN_RETARGET_FORMATS = {
     "xsens_bvh",
     "humanml3d_22_joint_positions",
 }
-FAILURE_STAGES = (
-    "unlabeled_clip",
-    "adapter_required",
-    "retarget_route_unavailable",
-    "source_incompatible",
-    "source_semantics_uncertain",
-    "qpos_validation_failed",
-    "runtime_failed",
-    "contract_failed",
-    "import_failed",
-)
-
-
-@dataclass
-class MotionSourceOnboardingRunResult:
-    summary_path: str
-    summary_csv_path: str
-    summary_md_path: str
-    failed_clips_path: str
-    per_clip_root: str
-    source_profile_path: str
-    adapter_decision_path: str
-    deepseek_plan_path: str
-    skill_root: str
-
-
-def _write_json(path: Path, payload: Any) -> Path:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(payload, indent=2), encoding="utf-8")
-    return path
-
-
-def _write_csv(path: Path, rows: List[Dict[str, Any]]) -> Path:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    columns: List[str] = []
-    for row in rows:
-        for key in row:
-            if key not in columns:
-                columns.append(key)
-    with path.open("w", encoding="utf-8", newline="") as handle:
-        writer = csv.DictWriter(handle, fieldnames=columns)
-        writer.writeheader()
-        for row in rows:
-            writer.writerow(
-                {
-                    key: json.dumps(value, sort_keys=True)
-                    if isinstance(value, (dict, list, tuple))
-                    else value
-                    for key, value in row.items()
-                }
-            )
-    return path
-
-
-def _write_summary_md(path: Path, summary: Dict[str, Any]) -> Path:
-    lines = [
-        "# Motion Source Onboarding",
-        "",
-        f"- discovered clips: {summary['totals']['discovered_clips']}",
-        f"- imported clips: {summary['totals']['imported_clips']}",
-        f"- manual contract review clips: {summary['totals']['manual_contract_review_clips']}",
-        f"- unlabeled clips: {summary['totals']['unlabeled_clips']}",
-        f"- failed clips: {summary['totals']['failed_clips']}",
-        f"- apply: {summary['apply']}",
-        f"- validate_runtime: {summary['validate_runtime']}",
-        "",
-        "## Failure Counts",
-        "",
-    ]
-    for stage in FAILURE_STAGES:
-        lines.append(f"- {stage}: {summary['failure_counts'].get(stage, 0)}")
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text("\n".join(lines) + "\n", encoding="utf-8")
-    return path
-
-
-def _failure_row(
-    *,
-    clip_path: Path,
-    source_clip_id: Optional[str],
-    action_id: Optional[str],
-    display_name: Optional[str],
-    route: Optional[str],
-    adapter_id: Optional[str],
-    failure_stage: str,
-    failure_reason: str,
-    source_hash: str,
-    per_clip_report_path: Path,
-) -> Dict[str, Any]:
-    return {
-        "source_path": str(clip_path),
-        "source_clip_id": source_clip_id,
-        "action_id": action_id,
-        "display_name": display_name,
-        "route": route,
-        "adapter_id": adapter_id,
-        "final_status": "failed",
-        "failure_stage": failure_stage,
-        "failure_reason": failure_reason,
-        "imported_asset_path": None,
-        "source_hash": source_hash,
-        "runtime_metrics": {},
-        "source_metadata": {},
-        "per_clip_report_path": str(per_clip_report_path),
-    }
-
-
 def _plain_data(value: Any) -> Any:
     if isinstance(value, np.generic):
         return value.item()

@@ -1,0 +1,199 @@
+{
+  "attempted": 5,
+  "runtime_event_count": 3,
+  "last_strategy": "stabilize",
+  "recovery_events": [
+    {
+      "segment_id": "transition_001_rl_walk_forward_to_rl_horse_squat_post",
+      "events": [
+        {
+          "event_type": "foot_contact_mismatch",
+          "severity": "warning",
+          "segment_id": "transition_001_rl_walk_forward_to_rl_horse_squat_post",
+          "message": "foot contact mismatch exceeded monitor threshold",
+          "metric": "foot_contact_mismatch",
+          "value": 1.0,
+          "threshold": 0.25
+        }
+      ],
+      "recommendations": []
+    },
+    {
+      "segment_id": "transition_002_rl_horse_squat_to_rl_turn_right_45_post",
+      "events": [
+        {
+          "event_type": "foot_contact_mismatch",
+          "severity": "warning",
+          "segment_id": "transition_002_rl_horse_squat_to_rl_turn_right_45_post",
+          "message": "foot contact mismatch exceeded monitor threshold",
+          "metric": "foot_contact_mismatch",
+          "value": 1.0,
+          "threshold": 0.25
+        }
+      ],
+      "recommendations": []
+    },
+    {
+      "segment_id": "transition_003_rl_turn_right_45_to_kick_leg",
+      "events": [
+        {
+          "event_type": "foot_contact_mismatch",
+          "severity": "warning",
+          "segment_id": "transition_003_rl_turn_right_45_to_kick_leg",
+          "message": "foot contact mismatch exceeded monitor threshold",
+          "metric": "foot_contact_mismatch",
+          "value": 0.5,
+          "threshold": 0.25
+        }
+      ],
+      "recommendations": []
+    },
+    {
+      "segment_id": "transition_003_rl_turn_right_45_to_kick_leg",
+      "recovery_decisions": [
+        {
+          "event_type": "foot_contact_mismatch",
+          "strategy": "stabilize",
+          "action": "insert_recovery_segment",
+          "execute": true,
+          "skill": "rl_stabilize_stand",
+          "target_safe_state": "stand_ready",
+          "rematch_next_skill": true,
+          "reason": "stabilize: all executable-recovery gates passed",
+          "gates": {
+            "recovery_skill": {
+              "passed": true,
+              "reason": "rl_stabilize_stand satisfies recovery role requirements",
+              "target_safe_state": "stand_ready",
+              "checked": [
+                {
+                  "skill": "rl_stabilize_stand",
+                  "accepted": true
+                },
+                {
+                  "skill": "rl_stabilize_stand",
+                  "accepted": true
+                }
+              ]
+            },
+            "robot_state": {
+              "passed": true,
+              "reason": "state compatible with recovery tracking",
+              "checks": {
+                "max_root_lin_vel": {
+                  "value": 0.050055522471666336,
+                  "threshold": 1.5,
+                  "passed": true
+                },
+                "max_roll_pitch": {
+                  "value": 0.17351385965455976,
+                  "threshold": 0.6,
+                  "passed": true
+                },
+                "min_root_height": {
+                  "value": 0.7553009390830994,
+                  "threshold": 0.35,
+                  "passed": true
+                }
+              }
+            },
+            "attempt_budget": {
+              "passed": true,
+              "reason": "attempt budget available",
+              "checks": {
+                "per_segment": {
+                  "value": 0,
+                  "threshold": 1,
+                  "passed": true
+                },
+                "per_sequence": {
+                  "value": 0,
+                  "threshold": 2,
+                  "passed": true
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "segment_id": "recovery_001_rl_stabilize_stand",
+      "recovery_insertion": {
+        "action_id": "rl_stabilize_stand",
+        "asset_id": "sm_9490b4c9a287",
+        "trigger_segment": "transition_003_rl_turn_right_45_to_kick_leg",
+        "decision": {
+          "event_type": "foot_contact_mismatch",
+          "strategy": "stabilize",
+          "action": "insert_recovery_segment",
+          "execute": true,
+          "skill": "rl_stabilize_stand",
+          "target_safe_state": "stand_ready",
+          "rematch_next_skill": true,
+          "reason": "stabilize: all executable-recovery gates passed",
+          "gates": {
+            "recovery_skill": {
+              "passed": true,
+              "reason": "rl_stabilize_stand satisfies recovery role requirements",
+              "target_safe_state": "stand_ready",
+              "checked": [
+                {
+                  "skill": "rl_stabilize_stand",
+                  "accepted": true
+                },
+                {
+                  "skill": "rl_stabilize_stand",
+                  "accepted": true
+                }
+              ]
+            },
+            "robot_state": {
+              "passed": true,
+              "reason": "state compatible with recovery tracking",
+              "checks": {
+                "max_root_lin_vel": {
+                  "value": 0.050055522471666336,
+                  "threshold": 1.5,
+                  "passed": true
+                },
+                "max_roll_pitch": {
+                  "value": 0.17351385965455976,
+                  "threshold": 0.6,
+                  "passed": true
+                },
+                "min_root_height": {
+                  "value": 0.7553009390830994,
+                  "threshold": 0.35,
+                  "passed": true
+                }
+              }
+            },
+            "attempt_budget": {
+              "passed": true,
+              "reason": "attempt budget available",
+              "checks": {
+                "per_segment": {
+                  "value": 0,
+                  "threshold": 1,
+                  "passed": true
+                },
+                "per_sequence": {
+                  "value": 0,
+                  "threshold": 2,
+                  "passed": true
+                }
+              }
+            }
+          }
+        },
+        "inserted_segment": "recovery_001_rl_stabilize_stand",
+        "resume": {
+          "recovery_success": true,
+          "rematch_next_skill": true,
+          "previous_skill_reset": true
+        }
+      }
+    }
+  ]
+}

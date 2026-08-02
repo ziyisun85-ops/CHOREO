@@ -1,0 +1,30 @@
+{
+  "method": "omg",
+  "status": "ready",
+  "distro": "Ubuntu-22.04",
+  "environments": [
+    "table1_omg"
+  ],
+  "prerequisites": [
+    "HoloMotion G1 ONNX checkpoint",
+    "t5-base"
+  ],
+  "command": [
+    "wsl.exe",
+    "-d",
+    "Ubuntu-22.04",
+    "--",
+    "bash",
+    "-lc",
+    "export HTTP_PROXY=http://172.25.0.1:7897 HTTPS_PROXY=http://172.25.0.1:7897 ALL_PROXY=http://172.25.0.1:7897\n\nset -euo pipefail\n\nif ! command -v uv >/dev/null; then\n  curl -LsSf https://astral.sh/uv/install.sh | sh\nfi\nexport PATH=\"$HOME/.local/bin:$HOME/.cargo/bin:$PATH\"\n\nif [ ! -f \"$HOME/.local/share/humaskill-table1/envs/table1_omg/pyvenv.cfg\" ]; then\n  uv venv --python 3.10 \"$HOME/.local/share/humaskill-table1/envs/table1_omg\"\nfi\nsource \"$HOME/.local/share/humaskill-table1/envs/table1_omg/bin/activate\"\nuv pip install torch==2.6.0 --index-url https://download.pytorch.org/whl/cu124\nuv pip install -e \"/mnt/g/Code/Python/HumaSkill/external_baselines/omg[all]\"\npython -c \"import torch, omg; print(torch.__version__, torch.cuda.is_available())\"\n"
+  ],
+  "choreo_completed_at_start": 423,
+  "choreo_expected": 500,
+  "allowed_while_choreo_running": true,
+  "wsl_proxy": "http://172.25.0.1:7897",
+  "stdout": "experiments\\main_table\\logs\\baseline_environments\\omg\\stdout.log",
+  "stderr": "experiments\\main_table\\logs\\baseline_environments\\omg\\stderr.log",
+  "exit_code": 0,
+  "started_at": "2026-07-27T22:52:13.663683+09:00",
+  "finished_at": "2026-07-27T22:52:21.724623+09:00"
+}

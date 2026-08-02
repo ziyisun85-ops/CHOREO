@@ -42,7 +42,8 @@ explicit demo-only selections:
   `sm_f70c911901b7`.
 - `rl_horse_squat` uses the official RoboJuDo-derived horse-stance asset
   `sm_ce6a8d60ac06`, previously executed successfully for 315 MuJoCo control
-  steps with frozen GMT.
+  steps with frozen GMT. The compact validated copy lives under
+  `demo/assets/skills/`, outside generated experiment runtime trees.
 
 The selected source type and original source asset remain visible in the demo
 output. No animation or fabricated trajectory is substituted.
@@ -115,6 +116,12 @@ python demo/app.py             # then open http://127.0.0.1:7860
   also usable standalone: `python demo/render_split_screen.py <run_dir>`.
 
 Runs are written under `outputs/app/run_<timestamp>/`.
+
+Presentation-only renderers, matrix generators, and selection utilities live
+under `scripts/demo/`. Their large local inputs are stored in
+`external_assets/demo_assets/aaai27/`; repository-facing metadata remains in
+`docs/manifests/`. The public Demo, Web UI, reviewer-video renderer, and
+split-screen renderer keep their existing paths under `demo/`.
 
 ## Configuration
 

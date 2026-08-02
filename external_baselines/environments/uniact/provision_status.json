@@ -1,0 +1,31 @@
+{
+  "method": "uniact",
+  "status": "ready",
+  "distro": "Ubuntu-22.04",
+  "environments": [
+    "table1_uniact"
+  ],
+  "prerequisites": [
+    "official motion-generator",
+    "decoder.pt",
+    "policy.pt"
+  ],
+  "command": [
+    "wsl.exe",
+    "-d",
+    "Ubuntu-22.04",
+    "--",
+    "bash",
+    "-lc",
+    "export HTTP_PROXY=http://172.25.0.1:7897 HTTPS_PROXY=http://172.25.0.1:7897 ALL_PROXY=http://172.25.0.1:7897\n\nset -euo pipefail\n\nif ! command -v uv >/dev/null; then\n  curl -LsSf https://astral.sh/uv/install.sh | sh\nfi\nexport PATH=\"$HOME/.local/bin:$HOME/.cargo/bin:$PATH\"\n\nif [ ! -f \"$HOME/.local/share/humaskill-table1/envs/table1_uniact/pyvenv.cfg\" ]; then\n  uv venv --python 3.11 \"$HOME/.local/share/humaskill-table1/envs/table1_uniact\"\nfi\nsource \"$HOME/.local/share/humaskill-table1/envs/table1_uniact/bin/activate\"\nuv pip install -r \"/mnt/g/Code/Python/HumaSkill/external_baselines/uniact/requirements_qwen.txt\"\npython -c \"import torch, mujoco; print(torch.__version__, torch.cuda.is_available())\"\n"
+  ],
+  "choreo_completed_at_start": 1905,
+  "choreo_expected": 2500,
+  "allowed_while_choreo_running": true,
+  "wsl_proxy": "http://172.25.0.1:7897",
+  "stdout": "experiments\\main_table\\logs\\baseline_environments\\uniact\\stdout.log",
+  "stderr": "experiments\\main_table\\logs\\baseline_environments\\uniact\\stderr.log",
+  "exit_code": 0,
+  "started_at": "2026-07-27T21:43:26.947929+09:00",
+  "finished_at": "2026-07-27T21:51:11.984531+09:00"
+}

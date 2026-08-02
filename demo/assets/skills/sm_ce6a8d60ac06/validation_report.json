@@ -1,0 +1,103 @@
+{
+  "asset_id": "sm_7f4858f2d37d",
+  "source_path": "G:\\codex\\tmp\\humaskill_horse_restore\\work\\normalized_qpos\\rl_horse_squat.npz",
+  "source_hash": "fc706f0435a84b208f717f8ae6b2e9e3e50e452fe7fd66618148c870e77d8860",
+  "input_format": "npz",
+  "qpos_layout": "root_translation(3) + root_quaternion_xyzw(4) + dof_positions_gmt_g1_23(23)",
+  "qpos_dim": 30,
+  "qvel_dim": 29,
+  "fps": 30.0,
+  "duration_s": 6.9666666984558105,
+  "conversion_warnings": [],
+  "validation_metrics": {
+    "clip_completion_status": "completed",
+    "rollout_duration_s": 6.98,
+    "tracking_error_mean": 0.08948963135480881,
+    "tracking_error_max": 0.14921531081199646,
+    "root_height_deviation": 0.012126537039875984,
+    "max_roll": 0.06672369688749313,
+    "max_pitch": 0.15344861149787903,
+    "root_linear_velocity": {
+      "mean": 0.151131272315979,
+      "max": 0.815411388874054
+    },
+    "foot_slip": {
+      "total": 0.39929539480908716,
+      "max_step": 0.010886475443840027,
+      "mean_step": 0.0011441128791091324
+    },
+    "joint_limit_violations": 0,
+    "fell": false,
+    "termination_reason": null,
+    "safety_trigger_status": "clear",
+    "safety_triggers": [],
+    "safety_trigger_errors": [],
+    "safety_trigger_warnings": [],
+    "safety_event_details": [],
+    "first_second_stability": {
+      "num_steps": 50,
+      "min_base_height": 0.7811798453330994,
+      "mean_base_height": 0.783994734287262,
+      "max_base_height": 0.7980198264122009,
+      "max_abs_roll": 0.011114227585494518,
+      "max_abs_pitch": 0.03363404422998428,
+      "max_qvel_norm": 4.329863548278809,
+      "mean_qvel_norm": 0.8934985399246216,
+      "max_root_velocity_norm": 0.3259845972061157,
+      "mean_root_velocity_norm": 0.05415325611829758,
+      "left_foot_contact_ratio": 0.98,
+      "right_foot_contact_ratio": 0.98,
+      "both_feet_contact_ratio": 0.98,
+      "no_foot_contact_ratio": 0.02
+    }
+  },
+  "video_path": null,
+  "current_status": "runtime_valid",
+  "status_history": [
+    {
+      "status": "converted",
+      "changed_at": "2026-08-01T17:44:29+00:00",
+      "reason": null
+    },
+    {
+      "status": "representation_valid",
+      "changed_at": "2026-08-01T17:44:29+00:00",
+      "reason": null
+    },
+    {
+      "status": "runtime_valid",
+      "changed_at": "2026-08-01T17:44:31+00:00",
+      "reason": null
+    }
+  ],
+  "failure_reason": null,
+  "quarantine_reason": null,
+  "conversion_metadata": {
+    "source_hash": "fc706f0435a84b208f717f8ae6b2e9e3e50e452fe7fd66618148c870e77d8860",
+    "input_format": "npz",
+    "detected_layout": "root_translation(3) + root_quaternion_xyzw(4) + dof_positions_gmt_g1_23(23)",
+    "joint_order": "gmt_g1_23",
+    "qvel_source": "derived",
+    "fps": 30.0,
+    "timestamp_start": 0.0,
+    "timestamp_end": 6.9666666984558105,
+    "conversion_warnings": [],
+    "coordinate_assumptions": "root position meters, root quaternion xyzw, dof radians, gmt_g1_23 order",
+    "source_metadata": {
+      "fps": 30.0,
+      "robot": "g1",
+      "joint_order": "gmt_g1_23",
+      "prompt": "Hold a horse squat.",
+      "source_dataset": "openhe/g1-retargeted-motions",
+      "source_dataset_revision": "ed9c2541c2e6014ce8154ac9feee478351b7eeb6",
+      "source_original_file_name": "Horse-stance_pose.pkl",
+      "source_clip_id": "/home/bai/ASAP/SharedMotions/fightAndSports1_subject4_150_300_cont_mask_inter0.5",
+      "source_metadata_json": "{\"contact_available\": true, \"dataset\": \"openhe/g1-retargeted-motions\", \"dataset_revision\": \"ed9c2541c2e6014ce8154ac9feee478351b7eeb6\", \"fps\": 30.0, \"original_file_name\": \"Horse-stance_pose.pkl\", \"payload_keys\": [\"contact_mask\", \"dof\", \"fps\", \"pose_aa\", \"root_rot\", \"root_trans_offset\", \"smpl_joints\"], \"reorder_map\": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22], \"runtime_joint_order\": [\"left_hip_pitch_joint\", \"left_hip_roll_joint\", \"left_hip_yaw_joint\", \"left_knee_joint\", \"left_ankle_pitch_joint\", \"left_ankle_roll_joint\", \"right_hip_pitch_joint\", \"right_hip_roll_joint\", \"right_hip_yaw_joint\", \"right_knee_joint\", \"right_ankle_pitch_joint\", \"right_ankle_roll_joint\", \"waist_yaw_joint\", \"waist_roll_joint\", \"waist_pitch_joint\", \"left_shoulder_pitch_joint\", \"left_shoulder_roll_joint\", \"left_shoulder_yaw_joint\", \"left_elbow_joint\", \"right_shoulder_pitch_joint\", \"right_shoulder_roll_joint\", \"right_shoulder_yaw_joint\", \"right_elbow_joint\"], \"smpl_joints_available\": true, \"source_clip_id\": \"/home/bai/ASAP/SharedMotions/fightAndSports1_subject4_150_300_cont_mask_inter0.5\", \"source_format\": \"openhe_g1_joblib_pkl\", \"source_joint_order\": [\"left_hip_pitch_joint\", \"left_hip_roll_joint\", \"left_hip_yaw_joint\", \"left_knee_joint\", \"left_ankle_pitch_joint\", \"left_ankle_roll_joint\", \"right_hip_pitch_joint\", \"right_hip_roll_joint\", \"right_hip_yaw_joint\", \"right_knee_joint\", \"right_ankle_pitch_joint\", \"right_ankle_roll_joint\", \"waist_yaw_joint\", \"waist_roll_joint\", \"waist_pitch_joint\", \"left_shoulder_pitch_joint\", \"left_shoulder_roll_joint\", \"left_shoulder_yaw_joint\", \"left_elbow_joint\", \"right_shoulder_pitch_joint\", \"right_shoulder_roll_joint\", \"right_shoulder_yaw_joint\", \"right_elbow_joint\"], \"source_path\": \"external_assets\\\\motion_sources\\\\openhe_g1\\\\raw\\\\kungfu_retargeted\\\\Horse-stance_pose.pkl\"}"
+    },
+    "detected_type": "robot_qpos"
+  },
+  "motion_profile": {},
+  "auto_planner_gate": {},
+  "report_path": "G:\\codex\\tmp\\humaskill_horse_restore\\work\\admission\\sm_7f4858f2d37d\\admission_report.json",
+  "pending_skill_path": "G:\\codex\\tmp\\humaskill_horse_restore\\work\\pending_assets\\sm_7f4858f2d37d"
+}

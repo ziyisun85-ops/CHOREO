@@ -49,15 +49,24 @@ assets/robots/g1/          Unitree G1 MuJoCo model
 assets/trackers/           frozen tracker checkpoints
 configs/                   runtime, source, tracker, and benchmark configs
 scripts/                   stable user-facing CLIs
+scripts/demo/              internal demo rendering and matrix tools
 scripts/validation/        focused contract checks
 scripts/benchmarks/        paper experiment entry points
 experiments/main_table/    language-conditioned benchmark and Table 1
 experiments/transition/    transition comparison and Table 3
-experiments/Ablation/      ablation study and Table 4
+experiments/ablation/      ablation study and Table 4
+docs/paper/                tracked paper artifact
+docs/manifests/            local-only media/reference audit manifests
+outputs/                   generated local runs and compact retained evidence
+external_assets/           ignored local datasets, references, and demo inputs
+external_baselines/        baseline manifests, patches, and environment records
+third_party/               ignored optional external runtimes
+archive/                   ignored local historical material
 ```
 
-The scripts remain in their original locations to preserve experiment
-commands. See [configuration documentation](docs/CONFIGURATION.md) and
+Stable public scripts remain in their original locations to preserve experiment
+commands; internal presentation tools live under `scripts/demo/`. See
+[configuration documentation](docs/CONFIGURATION.md) and
 [artifact contents](docs/ARTIFACT_CONTENTS.md) for details.
 
 ## Environment
@@ -100,6 +109,14 @@ python -m pip install -r requirements.txt
 
 Run all commands from the repository root. No editable package installation is
 required.
+
+Optional development checks use the single extra tool listed in
+`requirements-dev.txt`:
+
+```bash
+python -m pip install -r requirements-dev.txt
+python -m ruff check task_plan source_adapter execution_runtime experiments scripts demo demo.py
+```
 
 ### Model preparation
 
@@ -160,6 +177,11 @@ python demo.py \
 Add `--render` for the interactive reference/tracker viewer. The default is
 headless and writes runtime evidence under `outputs/`.
 
+New runtime directories use fixed-length trial and segment hashes. Their
+manifests retain the original task and action identifiers; benchmark raw JSONL
+retains the complete prompt and deterministic trial key. Historical output
+directories remain readable.
+
 Natural-language planning uses a live external LLM and is separate from the
 offline reviewer demo:
 
@@ -180,7 +202,7 @@ Fast, non-training checks:
 ```bash
 python scripts/benchmarks/validate_main_table_framework.py
 python experiments/transition/run.py --self-check
-python experiments/Ablation/run.py --self-check
+python experiments/ablation/run.py --self-check
 ```
 
 Minimal smoke runs:
@@ -207,7 +229,7 @@ failure categories, commands, hashes, and result paths are documented in:
 - `experiments/main_table/docs/`
 - `experiments/main_table/results/experiment_summary.md`
 - `experiments/transition/HANDOFF.md`
-- `experiments/Ablation/progress.md`
+- `experiments/ablation/progress.md`
 
 ## Validation
 
@@ -215,7 +237,7 @@ failure categories, commands, hashes, and result paths are documented in:
 python demo.py
 python scripts/validation/validate_tracker_dimensions.py --real
 python experiments/transition/run.py --self-check
-python experiments/Ablation/run.py --self-check
+python experiments/ablation/run.py --self-check
 ```
 
 The `--real` tracker check loads the bundled model assets. The full development

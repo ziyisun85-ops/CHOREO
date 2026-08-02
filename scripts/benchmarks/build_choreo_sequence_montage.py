@@ -23,7 +23,7 @@ OPACITIES = (1.0, 0.34, 0.60, 1.0, 0.34, 1.0)
 ROBOT_MODEL = Path("assets/robots/g1/g1.xml")
 WALK_QPOS = Path("assets/actions/skills/sm_07dfa47e4929/qpos.npy")
 HORSE_QPOS = Path(
-    "experiments/main_table/outputs/choreo_sequence_visuals/demo_skills/sm_ce6a8d60ac06/qpos.npy"
+    "demo/assets/skills/sm_ce6a8d60ac06/qpos.npy"
 )
 
 

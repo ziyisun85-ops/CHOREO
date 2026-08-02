@@ -305,12 +305,21 @@ def _preflight(
         })
 
     tracker_specs = []
+    required_trackers = {
+        Path(
+            harness.get("tracking", {}).get(
+                "tracker_spec", "configs/trackers/gmt_g1.yaml"
+            )
+        ).stem,
+        *[str(item["tracker_hint"]) for item in resolved if item.get("tracker_hint")],
+    }
     profile_root = _path(harness.get("trackers", {}).get("profiles_dir", "configs/trackers"))
     for profile_path in sorted(profile_root.glob("*.yaml")):
         profile = load_tracker_spec(str(profile_path))
         if profile.enabled and profile.status == "supported":
             tracker_checkpoint = _path(profile.checkpoint)
-            if not tracker_checkpoint.is_file():
+            available = tracker_checkpoint.is_file()
+            if not available and profile.name in required_trackers:
                 raise DemoError(
                     f"enabled Tracker checkpoint missing for {profile.name}: "
                     f"expected at {tracker_checkpoint}"
@@ -319,6 +328,7 @@ def _preflight(
                 "tracker_id": profile.name,
                 "checkpoint": str(tracker_checkpoint),
                 "checkpoint_sha256": profile.checkpoint_sha256,
+                "available": available,
             })
 
     packages = {

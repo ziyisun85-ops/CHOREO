@@ -1,7 +1,7 @@
 {
   "current_phase": 9,
-  "status": "reviewer_demo_continuous_video_passed",
-  "last_updated": "2026-07-30T20:46:45+09:00",
+  "status": "repository_cleanup_ready_for_local_commit",
+  "last_updated": "2026-08-02T13:35:00+09:00",
   "completed_steps": [
     "Phase 1: audited the formal CHOREO planner, registry, resolver, motion, transition, runtime, tracker, logs, monitor events, and metrics",
     "Phase 1: detected and preserved the active AMASS expansion parent and two tracker workers",
@@ -1814,6 +1814,111 @@
       "active_motion_library_or_benchmark_jobs": 0
     },
     "git_operations": "commit, stage, pull, and push skipped"
+  },
+  "repository_cleanup": {
+    "date": "2026-08-02",
+    "phase": "C5_final_acceptance_complete",
+    "active_protected_jobs": 0,
+    "snapshot": {
+      "branch": "codex/pre-cleanup-20260802",
+      "commit": "db356638cf66a4f647f36003544ac067afce1a31",
+      "remote_verified": true,
+      "files": 369,
+      "size_mib": 33.33,
+      "files_at_or_above_50_mib": 0,
+      "credential_pattern_hits": 0,
+      "external_or_third_party_trees": 0
+    },
+    "working_branch": "codex/repository-cleanup-20260802",
+    "validation": {
+      "task_plan": "passed_1992_planner_actions",
+      "source_adapter": "passed_2950_skill_assets",
+      "execution_runtime": "passed",
+      "main_table_framework": "passed",
+      "transition_self_check": "passed",
+      "ablation_self_check": "passed",
+      "reviewer_demo_self_check": "passed",
+      "digital_assets": "pre_existing_failure_sm_a7f5bdc4093b_unreferenced"
+    },
+    "formal_hash_manifest": "outputs/project_cleanup/pre_cleanup_baseline.json",
+    "generated_artifact_cleanup": {
+      "cache_directories_removed": 2011,
+      "planned_directories_removed": 295,
+      "planned_bytes_removed": 12497257256,
+      "protected_hashes_verified": true,
+      "post_cleanup_demo": "passed",
+      "post_cleanup_main_table_framework": "passed",
+      "external_patches": [
+        "experiments/main_table/baseline_patches/uniact-server-env.patch",
+        "experiments/main_table/baseline_patches/omg-holomotion-observation.patch"
+      ]
+    },
+    "final_cleanup": {
+      "pre_cleanup_bytes": 137410233723,
+      "final_inventory_bytes": 71284720797,
+      "inventory_delta_bytes": 66125512926,
+      "external_targets_removed": 9,
+      "rejected_candidates_removed": 7954,
+      "git_status_entries_before": 5873,
+      "git_status_entries_after": 105,
+      "max_new_runtime_path_chars": 118,
+      "formal_hashes_verified": true,
+      "table1_regeneration_byte_identical": true,
+      "real_reviewer_smoke": "passed",
+      "real_two_action_g1_smoke": "passed",
+      "report": "outputs/project_cleanup/final_cleanup_report.md"
+    },
+    "cleanup_commit_or_push_authorized": false
+  },
+  "scattered_file_cleanup": {
+    "date": "2026-08-02",
+    "phase": "S4_validation_complete",
+    "working_branch": "codex/repository-cleanup-20260802",
+    "snapshot_commit": "db356638cf66a4f647f36003544ac067afce1a31",
+    "active_protected_jobs": 0,
+    "phases": [
+      {
+        "phase": "S1_inventory",
+        "files": 1259,
+        "bytes": 1232522345,
+        "protected_hashes_verified": true,
+        "plan": "outputs/project_cleanup/scattered_file_plan.json"
+      },
+      {
+        "phase": "S2_relocation",
+        "files": 1259,
+        "protected_hashes_verified_after_each_batch": true,
+        "result": "outputs/project_cleanup/scattered_file_result.json"
+      },
+      {
+        "phase": "S3_structure",
+        "moved_internal_demo_tools": 10,
+        "public_interfaces_changed": false,
+        "documentation_updated": true
+      },
+      {
+        "phase": "S4_validation",
+        "ruff": "passed",
+        "compileall": "passed",
+        "pytest": "passed_1_test",
+        "task_plan": "passed_1992_actions",
+        "source_adapter": "passed_2950_assets",
+        "execution_runtime": "passed",
+        "main_table_framework": "passed",
+        "transition_self_check": "passed",
+        "ablation_self_check": "passed",
+        "demo_self_check": "passed",
+        "real_reviewer_smoke": "passed",
+        "real_two_action_g1_smoke": "passed",
+        "formal_hashes_verified": true,
+        "table1_regeneration": "byte_identical",
+        "digital_assets": "pre_existing_failure_sm_a7f5bdc4093b_unreferenced",
+        "final_inventory_bytes": 71273189272,
+        "cache_directories": 0
+      }
+    ],
+    "local_commit_authorized": true,
+    "push_authorized": false
   },
   "operator_skipped_methods": ["textop", "uniact"],
   "next_action": "Run the offline five-action reviewer command or replay outputs/demo_five_action_recorded_20260730; separately upload outputs/aaai27/choreo_aaai27_anonymous_source.final.zip."

@@ -1,0 +1,29 @@
+{
+  "method": "sonic",
+  "status": "ready",
+  "distro": "Ubuntu-22.04",
+  "environments": [
+    "table1_sonic:.venv_sim"
+  ],
+  "prerequisites": [
+    "unzip"
+  ],
+  "command": [
+    "wsl.exe",
+    "-d",
+    "Ubuntu-22.04",
+    "--",
+    "bash",
+    "-lc",
+    "export HTTP_PROXY=http://172.25.0.1:7897 HTTPS_PROXY=http://172.25.0.1:7897 ALL_PROXY=http://172.25.0.1:7897\n\nset -euo pipefail\nif [ ! -d \"/home/winersun/.local/share/humaskill-table1/src/GR00T-WholeBodyControl-4141c34280abb67c82e115342a8720f4a83d750d\" ]; then\n  # ponytail: local WSL user path; derive it only if this host becomes multi-user.\n  mkdir -p \"/home/winersun/.local/share/humaskill-table1/src\"\n  unzip -qo \"/mnt/g/Code/Python/HumaSkill/external_baselines/downloads/sonic_4141c34280abb67c82e115342a8720f4a83d750d.zip\" -d \"/home/winersun/.local/share/humaskill-table1/src\"\nfi\ncd \"/home/winersun/.local/share/humaskill-table1/src/GR00T-WholeBodyControl-4141c34280abb67c82e115342a8720f4a83d750d\"\nif [ ! -x .venv_sim/bin/python ] || ! .venv_sim/bin/python -c \"import gear_sonic, mujoco\"; then\n  bash install_scripts/install_mujoco_sim.sh\nfi\nsource .venv_sim/bin/activate\npython -c \"import gear_sonic, mujoco; print('sonic environment ready')\"\n"
+  ],
+  "choreo_completed_at_start": 500,
+  "choreo_expected": 500,
+  "allowed_while_choreo_running": true,
+  "wsl_proxy": "http://172.25.0.1:7897",
+  "stdout": "experiments\\main_table\\logs\\baseline_environments\\sonic\\stdout.log",
+  "stderr": "experiments\\main_table\\logs\\baseline_environments\\sonic\\stderr.log",
+  "exit_code": 0,
+  "started_at": "2026-07-28T18:28:47.608700+09:00",
+  "finished_at": "2026-07-28T18:28:51.031296+09:00"
+}
