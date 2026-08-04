@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 from collections import deque
 from contextlib import contextmanager
 from dataclasses import dataclass
@@ -16,8 +18,21 @@ from execution_runtime.metrics import (
     compute_step_diagnostics,
     compute_first_second_stability,
     compute_segment_metrics,
+    joint_limit_diagnostics,
 )
 from execution_runtime.robot_state import ReferenceFrames, RobotState
+
+
+GMT_DEFAULT_DOF_POS = np.array(
+    [
+        -0.2, 0.0, 0.0, 0.4, -0.2, 0.0,
+        -0.2, 0.0, 0.0, 0.4, -0.2, 0.0,
+        0.0, 0.0, 0.0,
+        0.0, 0.4, 0.0, 1.2,
+        0.0, -0.4, 0.0, 1.2,
+    ],
+    dtype=np.float32,
+)
 
 
 @dataclass
@@ -36,6 +51,7 @@ class FallConfig:
     enabled: bool = True
     min_root_height: float = 0.20
     max_body_tilt: float = 120.0
+    consecutive_frames: int = 1
 
 
 @contextmanager
@@ -65,6 +81,29 @@ def _quat_wxyz_to_euler(quat: np.ndarray) -> np.ndarray:
     cosy_cosp = 1.0 - 2.0 * (qy * qy + qz * qz)
     euler[2] = math.atan2(siny_cosp, cosy_cosp)
     return euler
+
+
+def _safe_joint_bounds(limits: np.ndarray, margin: float) -> tuple[np.ndarray, np.ndarray]:
+    bounds = np.asarray(limits, dtype=np.float32)
+    applied = np.minimum(float(margin), 0.49 * (bounds[:, 1] - bounds[:, 0]))
+    return bounds[:, 0] + applied, bounds[:, 1] - applied
+
+
+def _project_hard_joint_limits(
+    position: np.ndarray,
+    velocity: np.ndarray,
+    limits: np.ndarray,
+) -> tuple[np.ndarray, np.ndarray, bool]:
+    lower, upper = np.asarray(limits).T
+    below = position < lower
+    above = position > upper
+    if not np.any(below | above):
+        return position, velocity, False
+    projected_position = np.clip(position, lower, upper)
+    projected_velocity = velocity.copy()
+    projected_velocity[below & (velocity < 0.0)] = 0.0
+    projected_velocity[above & (velocity > 0.0)] = 0.0
+    return projected_position, projected_velocity, True
 
 
 def _quat_xyzw_to_euler_batch(quat: np.ndarray):
@@ -321,11 +360,17 @@ class GMTTrackingRunner:
         self._external_force = np.zeros(3, dtype=np.float64)
         self._external_force_body_id = 1
         self._external_force_steps_remaining = 0
+        self._fall_streak = 0
 
         self.sim_duration = 60.0
         self.sim_dt = 0.001
         self.sim_decimation = 20
         self.control_dt = self.sim_dt * self.sim_decimation
+        self.joint_limit_margin_rad = float(
+            os.environ.get("HUMASKILL_GMT_JOINT_MARGIN_RAD", "0.05")
+        )
+        if self.joint_limit_margin_rad < 0.0:
+            raise ValueError("HUMASKILL_GMT_JOINT_MARGIN_RAD must be non-negative")
 
         from execution_runtime.tracker.adapter import load_tracker_spec
 
@@ -340,34 +385,7 @@ class GMTTrackingRunner:
             )
         self.num_actions = self.tracker_spec.policy_output_dimension
         self.num_dofs = self.tracker_spec.controlled_joint_dimension
-        self.default_dof_pos = np.array(
-            [
-                -0.2,
-                0.0,
-                0.0,
-                0.4,
-                -0.2,
-                0.0,
-                -0.2,
-                0.0,
-                0.0,
-                0.4,
-                -0.2,
-                0.0,
-                0.0,
-                0.0,
-                0.0,
-                0.0,
-                0.4,
-                0.0,
-                1.2,
-                0.0,
-                -0.4,
-                0.0,
-                1.2,
-            ],
-            dtype=np.float32,
-        )
+        self.default_dof_pos = GMT_DEFAULT_DOF_POS.copy()
         if self.default_dof_pos.shape != (self.num_dofs,):
             raise ValueError(
                 f"GMT default pose has {self.default_dof_pos.size} joints, "
@@ -417,6 +435,7 @@ class GMTTrackingRunner:
         self.last_action = np.zeros(self.num_actions, dtype=np.float32)
         self.pd_target = self.default_dof_pos.copy()
         self.proprio_history_buf = deque(maxlen=self.history_len)
+        self._hard_limit_projection_count = 0
 
     def _coerce_fall_config(self, fall_config):
         if fall_config is None:
@@ -427,6 +446,7 @@ class GMTTrackingRunner:
             enabled=bool(fall_config.get("enabled", True)),
             min_root_height=float(fall_config.get("min_root_height", 0.20)),
             max_body_tilt=float(fall_config.get("max_body_tilt", 120.0)),
+            consecutive_frames=max(1, int(fall_config.get("consecutive_frames", 1))),
         )
 
     def _resolve_device(self):
@@ -498,6 +518,7 @@ class GMTTrackingRunner:
         self._last_runtime_diagnostics = None
         self._last_foot_positions = {}
         self._last_foot_sample_time = None
+        self._fall_streak = 0
         self._clear_external_force()
         for _ in range(self.history_len):
             self.proprio_history_buf.append(np.zeros(self.n_proprio, dtype=np.float32))
@@ -575,6 +596,7 @@ class GMTTrackingRunner:
         self._last_runtime_diagnostics = None
         self._last_foot_positions = {}
         self._last_foot_sample_time = None
+        self._fall_streak = 0
         self._fill_proprio_history_from_current_state()
 
     def apply_perturbation(self, spec: Dict[str, Any]) -> Dict[str, Any]:
@@ -664,12 +686,26 @@ class GMTTrackingRunner:
 
         # ── video recording via MuJoCo offscreen ──
         _record = os.environ.get("HUMASKILL_RECORD", "").strip() == "1"
+        _video_follow_yaw = os.environ.get("HUMASKILL_RECORD_VIEW", "").strip() == "robot_side"
         _video_frames = [] if _record else None
         _video_renderer = None
+        _video_camera = None
         if _record:
             import mujoco
             _video_renderer = mujoco.Renderer(self.model, height=480, width=640)
-            _video_renderer.update_scene(self.data)
+            _video_camera = mujoco.MjvCamera()
+            _video_camera.distance = 3.5
+            _video_camera.elevation = -15
+            _video_camera.azimuth = 90
+            _video_camera.lookat[:] = self.data.qpos[:3]
+            _video_renderer.update_scene(self.data, _video_camera)
+
+        def _finish_video():
+            try:
+                return _compile_video(_video_frames, video_output_dir) if _video_frames else None
+            finally:
+                if _video_renderer is not None:
+                    _video_renderer.close()
         if control_mode not in {"policy", "pd_hold"}:
             raise ValueError(f"Unsupported control_mode: {control_mode}")
         sampler = _ReferenceSampler(reference_frames)
@@ -680,6 +716,14 @@ class GMTTrackingRunner:
         )
         num_control_steps = max(1, int(math.ceil(sampler.length / self.control_dt)))
         _buffer = EvaluationBuffer()
+        self._hard_limit_projection_count = 0
+        joint_limits = np.asarray(
+            self.model.jnt_range[1 : 1 + self.num_dofs], dtype=np.float32
+        )
+        safe_joint_lower, safe_joint_upper = _safe_joint_bounds(
+            joint_limits, self.joint_limit_margin_rad
+        )
+        joint_names = list(self.tracker_spec.native_joint_names)
 
         for control_step in range(num_control_steps):
             step_started = time.perf_counter()
@@ -706,6 +750,9 @@ class GMTTrackingRunner:
                 self.last_action = raw_action.astype(np.float32).copy()
                 scaled_actions = raw_action * self.action_scale
                 self.pd_target = scaled_actions.astype(np.float32) + self.default_dof_pos
+            self.pd_target = np.clip(
+                self.pd_target, safe_joint_lower, safe_joint_upper
+            )
 
             for _ in range(self.sim_decimation):
                 self._step_mujoco_physics()
@@ -740,6 +787,14 @@ class GMTTrackingRunner:
                 root_velocity_norm=runtime_diag["root_velocity_norm"],
                 foot_contacts=runtime_diag["foot_contacts"],
                 foot_positions=runtime_diag["foot_positions"],
+                joint_limit_violation=bool(
+                    np.any(
+                        state.dof_pos < joint_limits[:, 0] - 1e-5
+                    )
+                    or np.any(
+                        state.dof_pos > joint_limits[:, 1] + 1e-5
+                    )
+                ),
             )
             if step_callback is not None:
                 step_callback(
@@ -760,10 +815,16 @@ class GMTTrackingRunner:
 
             # ── capture video frame ──
             if _record and _video_renderer is not None:
-                _video_renderer.update_scene(self.data)
+                _video_camera.lookat[:] = self.data.qpos[:3]
+                if _video_follow_yaw:
+                    _video_camera.azimuth = 90 + math.degrees(
+                        float(_quat_wxyz_to_euler(self.data.qpos[3:7])[2])
+                    )
+                _video_renderer.update_scene(self.data, _video_camera)
                 _video_frames.append(_video_renderer.render().copy())
 
-            if self._has_fallen():
+            self._fall_streak = self._fall_streak + 1 if self._has_fallen() else 0
+            if self._fall_streak >= self.fall_config.consecutive_frames:
                 metrics = compute_segment_metrics(
                     _buffer, self.control_dt, self.fall_config.min_root_height,
                     reference_fps=sampler.fps,
@@ -775,8 +836,15 @@ class GMTTrackingRunner:
                     "step_trace": compute_step_diagnostics(
                         _buffer, self.control_dt, self.fall_config.min_root_height
                     ) if capture_step_trace else [],
+                    "joint_limit_diagnostics": joint_limit_diagnostics(
+                        np.asarray(_buffer._tracked_dof_pos),
+                        joint_limits,
+                        joint_names,
+                    ),
+                    "pd_target_joint_margin_rad": self.joint_limit_margin_rad,
+                    "hard_limit_projection_substeps": self._hard_limit_projection_count,
                 }
-                _video_path = _compile_video(_video_frames, video_output_dir) if _record and _video_frames else None
+                _video_path = _finish_video()
                 return RunnerTrackResult(
                     success=False,
                     num_frames=control_step + 1,
@@ -797,8 +865,15 @@ class GMTTrackingRunner:
             "step_trace": compute_step_diagnostics(
                 _buffer, self.control_dt, self.fall_config.min_root_height
             ) if capture_step_trace else [],
+            "joint_limit_diagnostics": joint_limit_diagnostics(
+                np.asarray(_buffer._tracked_dof_pos),
+                joint_limits,
+                joint_names,
+            ),
+            "pd_target_joint_margin_rad": self.joint_limit_margin_rad,
+            "hard_limit_projection_substeps": self._hard_limit_projection_count,
         }
-        _video_path = _compile_video(_video_frames, video_output_dir) if _record and _video_frames else None
+        _video_path = _finish_video()
         return RunnerTrackResult(
             success=True,
             num_frames=num_control_steps,
@@ -1018,9 +1093,28 @@ class GMTTrackingRunner:
             if self._external_force_steps_remaining == 0:
                 # The current step still consumes the final force sample; clear after it.
                 mujoco.mj_step(self.model, self.data)
+                self._enforce_hard_joint_limits()
                 self.data.xfrc_applied[self._external_force_body_id, :3] = 0.0
                 return
         mujoco.mj_step(self.model, self.data)
+        self._enforce_hard_joint_limits()
+
+    def _enforce_hard_joint_limits(self) -> None:
+        """Model physical hard stops that MuJoCo's soft constraints may overshoot."""
+        import mujoco
+
+        joint_limits = self.model.jnt_range[1 : 1 + self.num_dofs]
+        dof_pos = self.data.qpos[-self.num_dofs :]
+        dof_vel = self.data.qvel[-self.num_dofs :]
+        projected_pos, projected_vel, changed = _project_hard_joint_limits(
+            dof_pos, dof_vel, joint_limits
+        )
+        if not changed:
+            return
+        dof_pos[:] = projected_pos
+        dof_vel[:] = projected_vel
+        self._hard_limit_projection_count += 1
+        mujoco.mj_forward(self.model, self.data)
 
     def _render_frame(self, ref_rp=None, ref_rr=None, ref_dof=None):
         if self.split_viewer is None:

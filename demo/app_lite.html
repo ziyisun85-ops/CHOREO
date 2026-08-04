@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>CHOREO · 语言到动作执行台</title>
+<style>
+  :root { color-scheme: dark; }
+  body { font-family: -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif;
+         background:#0f1420; color:#d6dbe5; margin:0; padding:24px; }
+  h1 { color:#5bd2ff; font-size:1.4rem; margin:0 0 4px; }
+  .sub { color:#9aa4b4; font-size:.85rem; margin-bottom:18px; }
+  .row { display:grid; grid-template-columns:1fr 1fr; gap:20px; }
+  @media (max-width:980px){ .row{ grid-template-columns:1fr; } }
+  .panel { background:#161c2a; border:1px solid #2a3346; border-radius:8px; padding:16px; margin-bottom:16px; }
+  label { display:block; font-size:.8rem; color:#9aa4b4; margin:10px 0 4px; }
+  input[type=text], textarea { width:100%; box-sizing:border-box; background:#0f1420;
+         border:1px solid #2a3346; color:#d6dbe5; padding:8px; border-radius:4px; font-family:inherit; }
+  .radio { display:flex; gap:16px; margin:8px 0; flex-wrap:wrap; }
+  .radio label { display:flex; align-items:center; gap:6px; margin:0; cursor:pointer; }
+  button { background:#5bd2ff; color:#0f1420; border:none; padding:9px 16px;
+          border-radius:4px; font-weight:600; cursor:pointer; margin-right:8px; }
+  button.secondary { background:#2a3346; color:#d6dbe5; }
+  button:disabled { opacity:.5; cursor:not-allowed; }
+  .status { min-height:24px; padding:8px 10px; background:#0f1420; border-radius:4px;
+            border-left:3px solid #5bd2ff; margin:10px 0; font-size:.85rem; }
+  .status.error { border-left-color:#ff6b6b; }
+  .status.done { border-left-color:#51cf8a; }
+  pre.log { background:#0a0e18; color:#8a93a6; padding:10px; border-radius:4px;
+           height:240px; overflow:auto; font-size:.75rem; line-height:1.4; white-space:pre-wrap; }
+  table { width:100%; border-collapse:collapse; font-size:.8rem; }
+  th, td { text-align:left; padding:6px 8px; border-bottom:1px solid #2a3346; }
+  th { color:#9aa4b4; font-weight:600; }
+  .md { font-size:.85rem; line-height:1.6; }
+  .md code { background:#0f1420; padding:1px 5px; border-radius:3px; color:#5bd2ff; }
+  video { width:100%; border-radius:4px; background:#000; }
+  .examples { font-size:.78rem; color:#9aa4b4; margin-top:6px; }
+  .examples a { color:#5bd2ff; cursor:pointer; margin-right:12px; text-decoration:underline; }
+</style>
+</head>
+<body>
+<h1>CHOREO · 语言到动作执行台</h1>
+<div class="sub">输入自然语言指令 → LLM 分解为动作序列 → 动作库匹配 SkillMotion → 自适应过渡 → 冻结 GMT Tracker 驱动 Unitree G1 (MuJoCo)</div>
+<div class="row">
+  <div>
+    <div class="panel">
+      <div class="radio">
+        <label><input type="radio" name="mode" value="llm" checked onchange="onMode()"> 自然语言指令（LLM 分解）</label>
+        <label><input type="radio" name="mode" value="manual" onchange="onMode()"> 手动动作序列（跳过 LLM）</label>
+      </div>
+      <label id="lbl-instr">自然语言指令</label>
+      <textarea id="instruction" rows="3" placeholder="例如：向前走，做马步，右转，踢腿，挥手"></textarea>
+      <label id="lbl-manual" style="display:none">动作序列（空格/逗号分隔，支持别名）</label>
+      <textarea id="manual" rows="2" style="display:none" placeholder="walk_forward horse_squat turn_right kick wave"></textarea>
+      <div style="margin-top:12px">
+        <button class="secondary" onclick="doPlan()">① 分解动作</button>
+        <button onclick="doRun()">② 执行动作序列</button>
+      </div>
+      <div class="examples" id="examples">
+        示例：
+        <a onclick="setInstr('Walk forward, perform a horse squat, turn right, kick, and wave.')">英文五动作</a>
+        <a onclick="setInstr('向前走，做马步，然后挥手')">中文三动作</a>
+        <a onclick="setInstr('walk forward and kick')">walk+kick</a>
+      </div>
+      <div class="status" id="status">准备就绪。先点 ① 查看分解与匹配，再点 ② 执行。</div>
+      <label>运行日志</label>
+      <pre class="log" id="log"></pre>
+    </div>
+  </div>
+  <div>
+    <div class="panel">
+      <div class="md" id="plan-md">分解结果将显示在这里。</div>
+      <label style="margin-top:12px">动作分解与动作库匹配</label>
+      <table id="plan-table"><thead><tr>
+        <th>#</th><th>action_id</th><th>状态</th><th>asset_id</th><th>来源</th><th>说明</th>
+      </tr></thead><tbody></tbody></table>
+    </div>
+    <div class="panel">
+      <label>Reference 轨迹 ｜ Tracker 追踪</label>
+      <video id="video" controls></video>
+      <label style="margin-top:12px">执行结果</label>
+      <table id="result-table"><thead><tr>
+        <th>#</th><th>action_id</th><th>asset_id</th><th>来源</th><th>Tracker</th><th>状态</th><th>失败原因</th>
+      </tr></thead><tbody></tbody></table>
+    </div>
+  </div>
+</div>
+<script>
+let planSkills = null;
+let pollTimer = null;
+
+function onMode() {
+  const m = document.querySelector('input[name=mode]:checked').value;
+  document.getElementById('lbl-instr').style.display = m === 'llm' ? 'block' : 'none';
+  document.getElementById('instruction').style.display = m === 'llm' ? 'block' : 'none';
+  document.getElementById('lbl-manual').style.display = m === 'manual' ? 'block' : 'none';
+  document.getElementById('manual').style.display = m === 'manual' ? 'block' : 'none';
+  document.getElementById('examples').style.display = m === 'llm' ? 'block' : 'none';
+}
+function setInstr(t){ document.getElementById('instruction').value = t; }
+function getMode(){ return document.querySelector('input[name=mode]:checked').value; }
+function setStatus(msg, cls){
+  const s = document.getElementById('status');
+  s.textContent = msg;
+  s.className = 'status' + (cls ? ' ' + cls : '');
+}
+async function doPlan(){
+  const mode = getMode();
+  const instruction = document.getElementById('instruction').value;
+  const manual = document.getElementById('manual').value;
+  setStatus('正在分解动作…');
+  try {
+    const res = await fetch('/api/plan', {method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({mode, instruction, manual})});
+    const data = await res.json();
+    if (data.error){ setStatus(data.error, 'error'); return; }
+    document.getElementById('plan-md').innerHTML = data.md;
+    renderTable('plan-table', data.rows);
+    planSkills = data.skills;
+    setStatus('分解完成。可点 ② 执行。');
+  } catch(e){ setStatus('请求失败：' + e, 'error'); }
+}
+async function doRun(){
+  const mode = getMode();
+  const instruction = document.getElementById('instruction').value;
+  const manual = document.getElementById('manual').value;
+  document.getElementById('log').textContent = '';
+  renderTable('result-table', []);
+  document.getElementById('video').src = '';
+  setStatus('启动执行…');
+  try {
+    const res = await fetch('/api/run', {method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({mode, instruction, manual, skills: planSkills})});
+    const data = await res.json();
+    if (data.error){ setStatus(data.error, 'error'); return; }
+    pollRun(data.run_id);
+  } catch(e){ setStatus('请求失败：' + e, 'error'); }
+}
+function pollRun(runId){
+  if (pollTimer) clearInterval(pollTimer);
+  pollTimer = setInterval(async () => {
+    try {
+      const res = await fetch('/api/run/' + runId);
+      const s = await res.json();
+      document.getElementById('log').textContent = s.log || '';
+      const logEl = document.getElementById('log');
+      logEl.scrollTop = logEl.scrollHeight;
+      if (s.rows && s.rows.length) renderTable('result-table', s.rows);
+      setStatus(s.message || s.status, s.status === 'error' ? 'error' : (s.status === 'done' ? 'done' : ''));
+      if (s.video_ready){
+        const v = document.getElementById('video');
+        if (v.dataset.src !== '/video/' + runId){
+          v.dataset.src = '/video/' + runId;
+          v.src = '/video/' + runId + '?t=' + Date.now();
+        }
+      }
+      if (s.status === 'done' || s.status === 'error'){
+        clearInterval(pollTimer); pollTimer = null;
+      }
+    } catch(e){ /* keep polling */ }
+  }, 1000);
+}
+function renderTable(id, rows){
+  const tbody = document.querySelector('#' + id + ' tbody');
+  tbody.innerHTML = '';
+  for (const r of (rows || [])){
+    const tr = document.createElement('tr');
+    for (const c of r){
+      const td = document.createElement('td');
+      td.textContent = c === null || c === undefined ? '' : String(c);
+      tr.appendChild(td);
+    }
+    tbody.appendChild(tr);
+  }
+}
+</script>
+</body>
+</html>

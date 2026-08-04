@@ -76,6 +76,48 @@ def _slerp_xyzw(q0: np.ndarray, q1: np.ndarray, t: np.ndarray) -> np.ndarray:
     return (s0[:, None] * q0[None, :] + s1[:, None] * q1[None, :]).astype(np.float32)
 
 
+def _quat_from_rotation_vector(vector: np.ndarray) -> np.ndarray:
+    vector = np.asarray(vector, dtype=np.float32)
+    angle = float(np.linalg.norm(vector))
+    if angle < 1e-8:
+        return np.array([0.0, 0.0, 0.0, 1.0], dtype=np.float32)
+    half = 0.5 * angle
+    return np.concatenate((vector * (np.sin(half) / angle), [np.cos(half)])).astype(np.float32)
+
+
+def _quaternion_hermite_xyzw(
+    q0: np.ndarray,
+    q1: np.ndarray,
+    start_ang_vel: np.ndarray,
+    target_ang_vel: np.ndarray,
+    alpha: np.ndarray,
+    duration: float,
+) -> np.ndarray:
+    q0 = _normalize_quat_xyzw(q0)
+    q1 = _normalize_quat_xyzw(q1)
+    if float(np.dot(q0, q1)) < 0.0:
+        q1 = -q1
+    c0 = _quat_mul_xyzw(
+        _quat_from_rotation_vector(np.asarray(start_ang_vel) * duration / 3.0), q0
+    )
+    c1 = _quat_mul_xyzw(
+        _quat_from_rotation_vector(-np.asarray(target_ang_vel) * duration / 3.0), q1
+    )
+    frames = []
+    for value in alpha:
+        u = np.array([value], dtype=np.float32)
+        a = _slerp_xyzw(q0, c0, u)[0]
+        b = _slerp_xyzw(c0, c1, u)[0]
+        c = _slerp_xyzw(c1, q1, u)[0]
+        d = _slerp_xyzw(a, b, u)[0]
+        e = _slerp_xyzw(b, c, u)[0]
+        frame = _slerp_xyzw(d, e, u)[0]
+        if frames and float(np.dot(frames[-1], frame)) < 0.0:
+            frame = -frame
+        frames.append(frame)
+    return np.asarray(frames, dtype=np.float32)
+
+
 def _as_kinematic_view(frame) -> KinematicFrame:
     if isinstance(frame, KinematicFrame):
         return frame
@@ -212,7 +254,9 @@ def hermite_interpolate_reference_frames(
 
     s = _as_kinematic_view(start)
     t = _as_kinematic_view(target_frame)
-    T = num_frames / fps
+    if num_frames < 2:
+        raise ValueError("Hermite interpolation requires at least two frames")
+    T = (num_frames - 1) / fps
 
     alpha = np.linspace(0.0, 1.0, num_frames, dtype=np.float32)
     a2 = alpha ** 2
@@ -245,33 +289,21 @@ def hermite_interpolate_reference_frames(
         + h11[:, None] * m1_dof[None, :]
     ).astype(np.float32)
 
-    # Velocity-aware cubic reparameterization of SLERP
+    # Spherical cubic interpolation uses the stored world angular velocities as
+    # endpoint tangents and keeps adjacent quaternion signs continuous.
     q0 = _normalize_quat_xyzw(np.asarray(s.root_quat, dtype=np.float32))
     q1 = _normalize_quat_xyzw(np.asarray(t.root_quat, dtype=np.float32))
-    dot = float(np.clip(np.dot(q0, q1), -1.0, 1.0))
-    if dot < 0.0:
-        q1 = -q1
-        dot = -dot
-    theta_total = float(np.arccos(np.clip(dot, -1.0, 1.0)))
-
-    if theta_total > 1e-6 and start_ang_vel is not None and target_ang_vel is not None:
-        omega_0 = float(np.linalg.norm(start_ang_vel))
-        omega_1 = float(np.linalg.norm(target_ang_vel))
-        d0_rot = omega_0 * T / theta_total
-        d1_rot = omega_1 * T / theta_total
-        m0_alpha = np.float32(d0_rot * tension)
-        m1_alpha = np.float32(d1_rot * tension)
-        rot_alpha = (
-            h00 * 0.0
-            + h10 * m0_alpha
-            + h01 * alpha
-            + h11 * m1_alpha
+    if start_ang_vel is not None and target_ang_vel is not None:
+        root_rot = _quaternion_hermite_xyzw(
+            q0,
+            q1,
+            np.asarray(start_ang_vel, dtype=np.float32) * tension,
+            np.asarray(target_ang_vel, dtype=np.float32) * tension,
+            alpha,
+            T,
         )
-        rot_alpha = np.clip(rot_alpha, 0.0, 1.0).astype(np.float32)
     else:
-        rot_alpha = alpha
-
-    root_rot = _slerp_xyzw(q0, q1, rot_alpha)
+        root_rot = _slerp_xyzw(q0, q1, alpha)
 
     local_body_pos = None
     if s.local_body_pos is not None and t.local_body_pos is not None:

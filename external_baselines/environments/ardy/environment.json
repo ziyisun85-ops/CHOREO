@@ -1,0 +1,36 @@
+{
+  "method": "ardy",
+  "name": "table1_ardy",
+  "python": "3.11",
+  "created": true,
+  "status": "ready",
+  "required_dependencies": [
+    "PyTorch >=2.4 with matching CUDA",
+    "pyproject.toml[all]",
+    "CMake >=3.15",
+    "C++17",
+    "gated Meta-Llama-3-8B-Instruct"
+  ],
+  "details": {
+    "local_host_os": "Windows",
+    "upstream_os": "Ubuntu 22.04",
+    "pytorch": ">=2.4; example cu126",
+    "cuda": "matching PyTorch CUDA",
+    "simulator": "MuJoCo CSV playback",
+    "system_packages": [
+      "CMake >=3.15",
+      "C++17 compiler"
+    ],
+    "lock_source": [
+      "pyproject.toml"
+    ],
+    "gpu_requirement": "RTX 4090 tested; default text encoder about 14 GiB VRAM"
+  },
+  "dependency_file_hashes": {
+    "pyproject.toml": "72a4166b128d8a73bf4147a014383069b01ebeefec1aa5f0ce8fd1d2c9537ae2"
+  },
+  "blocking_reasons": [
+    "Text encoder requires gated Meta-Llama-3-8B-Instruct and an HF token; no HF_TOKEN is configured.",
+    "Upstream tested Ubuntu 22.04/RTX 4090 and reports about 14 GiB VRAM for default CUDA text encoding; host has 8 GiB."
+  ]
+}

@@ -1,9 +1,10 @@
-"""Validate bridge segments execute directly and monitor-triggered recovery resumes the sequence."""
+"""Validate an unreachable formal transition rejects without legacy bridge recovery."""
 from __future__ import annotations
 
 import json
 import shutil
 import sys
+import tempfile
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -14,8 +15,7 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
-from execution_runtime.monitor import ExecutionEvent
-from execution_runtime.orchestrator import HarnessOrchestrator
+from execution_runtime.orchestrator import HarnessOrchestrator, _short_path_id
 from execution_runtime.robot_state import RobotState
 from execution_runtime.transition.registry import TransitionRegistry
 from scripts.validation.validate_transition_semantic_chain import _spec
@@ -28,7 +28,7 @@ from task_plan.skill_plan import parse_task_sequence
 from task_plan.skill_registry import SkillRegistry
 
 
-OUT_DIR = REPO_ROOT / "outputs" / "validation" / "transition_recovery_closed_loop"
+OUT_DIR = Path(tempfile.gettempdir()) / "humaskill_transition_recovery_closed_loop"
 
 
 def _robot_state_from_frames(reference_frames) -> RobotState:
@@ -133,97 +133,33 @@ def main() -> int:
         motion_adapter=None,
         config=config,
     )
-    match_calls = []
-
-    original_analyze = orchestrator.execution_monitor.analyze
-    original_select = orchestrator.matcher.select
-
-    def _patched_select(robot_state, skill_spec, motion, duration=None):
-        match_calls.append(
-            {
-                "skill": getattr(skill_spec, "action_id", None),
-                "asset_id": getattr(skill_spec, "asset_id", None),
-                "default_start_frame": int(getattr(skill_spec, "default_start_frame", 0) or 0),
-            }
-        )
-        return original_select(robot_state, skill_spec, motion, duration=duration)
-
-    def _patched_analyze(segment, track_result, final_state, transition_metrics=None, entry_diagnostics=None):
-        events = original_analyze(
-            segment,
-            track_result,
-            final_state,
-            transition_metrics=transition_metrics,
-            entry_diagnostics=entry_diagnostics,
-        )
-        if segment.segment_type == "bridge" and segment.skill_name == "crouch_to_stand_ready":
-            events = list(events)
-            events.append(
-                ExecutionEvent(
-                    event_type="foot_contact_mismatch",
-                    severity="warning",
-                    segment_id=segment.segment_id,
-                    metric="foot_contact_mismatch",
-                    value=1.0,
-                    threshold=0.25,
-                    message="synthetic transition mismatch",
-                )
-            )
-        return events
-
-    orchestrator.matcher.select = _patched_select
-    orchestrator.execution_monitor.analyze = _patched_analyze
     results = orchestrator.execute(skill_plan)
     ids = [result.segment_id for result in results]
     print("segments:", ids)
 
-    bridge_segments = [result for result in results if result.segment_type == "bridge"]
-    assert bridge_segments, ids
-    assert any(result.skill_name == "walk_to_double_support_stop" for result in bridge_segments), ids
-    assert any(result.skill_name == "kick_recover_to_stand" for result in bridge_segments), ids
-    assert not any("walk_forward_to_walk_to_double_support_stop" in segment_id for segment_id in ids), ids
-    assert not any("walk_to_double_support_stop_to_crouch_down" in segment_id for segment_id in ids), ids
-    print("1. library bridges execute as explicit runtime segments without extra transitions around them")
+    rejection = results[-1]
+    assert rejection.failed_reason == "transition_rejected", rejection
+    assert rejection.transition_plan["decision"] == "reject", rejection.transition_plan
+    assert not any(result.segment_type == "bridge" for result in results), ids
+    assert not any(segment_id.startswith("recovery_") for segment_id in ids), ids
+    assert "stable_stand_bridge" not in rejection.transition_plan["diagnostics"].get(
+        "selected_action_ids", []
+    )
+    print("1. unreachable boundary rejects without fixed bridge or stand recovery")
 
-    recovery_ids = [segment_id for segment_id in ids if segment_id.startswith("recovery_")]
-    assert recovery_ids, ids
-    assert "kick_leg" in ids[-1] or "dance" in ids[-1]
-    assert any(result.segment_id.startswith("skill_") and result.skill_name == "kick_leg" for result in results)
-    kick_rematches = [call for call in match_calls if call["skill"] == "kick_leg"]
-    assert kick_rematches, match_calls
-    assert any(call["default_start_frame"] == 16 for call in kick_rematches), kick_rematches
-    print("2. transition mismatch triggers recovery, rematches kick entry, and the next skill still executes")
-
-    runtime_root = Path(config["runtime"]["output_root"]) / skill_plan.task_id
-    runtime_events = runtime_root / "runtime_events.jsonl"
-    recovery_report = runtime_root / "recovery_report.json"
+    runtime_root = Path(config["runtime"]["output_root"]) / _short_path_id(
+        "trial", skill_plan.task_id
+    )
     execution_log = runtime_root / "execution_log.json"
     transition_diag = runtime_root / "transition_diagnostics.json"
-    runtime_replans = runtime_root / "runtime_transition_replans.json"
-    assert runtime_events.exists(), runtime_events
-    assert recovery_report.exists(), recovery_report
     assert execution_log.exists(), execution_log
     assert transition_diag.exists(), transition_diag
-    assert runtime_replans.exists(), runtime_replans
     transition_doc = json.loads(transition_diag.read_text(encoding="utf-8"))
-    assert any(item["segment_type"] in {"bridge", "recovery"} for item in transition_doc), transition_doc
-    replan_doc = json.loads(runtime_replans.read_text(encoding="utf-8"))
-    assert replan_doc and replan_doc[0]["post_recovery_entry_frame"] == 16, replan_doc
-    recovery_doc = json.loads(recovery_report.read_text(encoding="utf-8"))
-    insertions = [
-        item["recovery_insertion"]
-        for item in recovery_doc["recovery_events"]
-        if "recovery_insertion" in item
-    ]
-    assert insertions and all(item.get("action_id") and item.get("asset_id") for item in insertions)
-    asset_segments = [
-        item
-        for item in json.loads(execution_log.read_text(encoding="utf-8"))
-        if item.get("source_motion_path", "").startswith("skill:sm_")
-    ]
-    assert asset_segments and all(item.get("action_id") and item.get("asset_id") for item in asset_segments)
-    print("3. runtime reports preserve action_id + asset_id across tracking and recovery")
+    assert transition_doc[-1]["mode"] == "reject", transition_doc
+    assert transition_doc[-1]["failed_thresholds"], transition_doc
+    print("2. rejection diagnostics record selected candidates and failed thresholds")
 
+    shutil.rmtree(OUT_DIR)
     print("Transition recovery closed-loop validation passed.")
     return 0
 

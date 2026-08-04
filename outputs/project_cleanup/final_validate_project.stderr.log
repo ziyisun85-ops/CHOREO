@@ -1,0 +1,20 @@
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "G:\Code\Python\HumaSkill\assets\validation\validate.py", line 93, in <module>
+    main()
+    ~~~~^^
+  File "G:\Code\Python\HumaSkill\assets\validation\validate.py", line 50, in main
+    assert referenced.get(asset_id) == action_id, (asset_id, action_id, referenced.get(asset_id))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ('sm_a7f5bdc4093b', '0006_normal_walk2_stageii', None)
+Traceback (most recent call last):
+  File "G:\Code\Python\HumaSkill\scripts\validate_project.py", line 54, in <module>
+    main()
+    ~~~~^^
+  File "G:\Code\Python\HumaSkill\scripts\validate_project.py", line 49, in main
+    subprocess.check_call([sys.executable, *command], cwd=ROOT)
+    ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "G:\App\Miniconda\Lib\subprocess.py", line 419, in check_call
+    raise CalledProcessError(retcode, cmd)
+subprocess.CalledProcessError: Command '['G:\\App\\Miniconda\\python.exe', '-m', 'assets.validation.validate']' returned non-zero exit status 1.

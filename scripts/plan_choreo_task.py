@@ -317,12 +317,15 @@ def _run_structured_planner(args) -> None:
         do_generate = args.execute and not args.dry_run
         selector = RuleBasedSourceSelector()
         auditor = None
+        registrar = None
         if do_generate:
             from source_adapter.generation.tracker_audit import gmt_tracker_audit
+            from source_adapter.validation_gate import ApprovedSkillRegistrar
 
             def auditor(library_root, entry):
                 return gmt_tracker_audit(library_root, entry, repo_root=REPO_ROOT)
-        dynamic = DynamicSkillGenerator(tracker_auditor=auditor)
+            registrar = ApprovedSkillRegistrar()
+        dynamic = DynamicSkillGenerator(tracker_auditor=auditor, registrar=registrar)
         for index, (step, record) in enumerate(zip(steps, records)):
             if record.status == "available":
                 continue

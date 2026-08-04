@@ -1,0 +1,43 @@
+harness_config: configs/harness.yaml
+skills_config: configs/skills.yaml
+transitions_config: configs/transitions.yaml
+instructions_file: demo/instructions.json
+
+repository_root: .
+dataset_root: null
+bridge_library_path: assets/actions/skills
+checkpoint_root: assets/trackers
+
+runtime:
+  output_root: outputs/demo
+  save_reference_frames: false
+skill:
+  library_root: assets/actions/skills
+gmt:
+  model_path: assets/robots/g1/g1.xml
+  policy_path: assets/trackers/gmt_g1/pretrained.pt
+runner_timing:
+  control_dt: 0.02
+
+demo:
+  default_instruction_id: paper_five_action
+  random_seed: 20260730
+  rendering_mode: viewer
+  aliases:
+    walk_forward: rl_walk_forward
+    horse_squat: rl_horse_squat
+    turn_right: rl_turn_right_45
+    kick: kick_leg
+    wave: diffusion_wave_right_hand
+  asset_overrides:
+    rl_walk_forward:
+      asset_id: sm_f70c911901b7
+      skills_root: assets/actions/skills
+      alias_of: walk_forward_short
+      validation_report: assets/actions/skills/sm_f70c911901b7/validation_report.json
+      tracker_report: assets/actions/skills/sm_f70c911901b7/tracker_audit.json
+    rl_horse_squat:
+      asset_id: sm_ce6a8d60ac06
+      skills_root: demo/assets/skills
+      validation_report: demo/assets/skills/sm_ce6a8d60ac06/validation_report.json
+      tracker_report: demo/assets/skills/sm_ce6a8d60ac06/tracker_audit.json

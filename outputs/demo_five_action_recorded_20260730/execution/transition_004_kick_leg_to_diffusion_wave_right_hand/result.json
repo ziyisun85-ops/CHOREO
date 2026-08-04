@@ -1,0 +1,638 @@
+{
+  "segment_id": "transition_004_kick_leg_to_diffusion_wave_right_hand",
+  "segment_type": "transition",
+  "skill_name": null,
+  "action_id": null,
+  "asset_id": null,
+  "success": true,
+  "num_frames": 39,
+  "source_motion_path": null,
+  "start_frame": null,
+  "end_frame": null,
+  "target_duration": null,
+  "timing": null,
+  "transition_type": "interpolation",
+  "from_skill": "kick_leg",
+  "to_skill": "diffusion_wave_right_hand",
+  "failed_reason": null,
+  "final_root_pos": [
+    1.1413586139678955,
+    0.33084529638290405,
+    0.7757617235183716
+  ],
+  "metrics": {
+    "maje": 0.07359481602907181,
+    "root_height_error": 0.01208767481148243,
+    "root_pos_error": 0.028466911986470222,
+    "root_rot_error": 0.0447990819811821,
+    "velocity_error": 0.12277824431657791,
+    "accel_error": 1.1380234956741333,
+    "success_margin": 0.5515848875045777,
+    "phase_lag_frame": 11,
+    "num_steps": 39,
+    "max_abs_roll": 0.033373843878507614,
+    "max_abs_pitch": 0.15411630272865295,
+    "mean_qvel_norm": 4.7815260887146,
+    "max_qvel_norm": 9.73621654510498,
+    "mean_root_velocity_norm": 0.12698327004909515,
+    "max_root_velocity_norm": 0.19590376317501068,
+    "foot_contact_switch_count": 0,
+    "foot_contact_consistency": 1.0,
+    "foot_sliding": 0.09373030305141583,
+    "foot_sliding_mean_mps": 0.06166467306014199,
+    "joint_limit_violation_frames": 0,
+    "joint_limit_violation_frame_ratio": 0.0
+  },
+  "diagnostics": {
+    "first_second_stability": {
+      "num_steps": 39,
+      "min_base_height": 0.7515848875045776,
+      "mean_base_height": 0.7646863460540771,
+      "max_base_height": 0.7789303660392761,
+      "max_abs_roll": 0.033373843878507614,
+      "max_abs_pitch": 0.15411630272865295,
+      "max_qvel_norm": 9.73621654510498,
+      "mean_qvel_norm": 4.7815260887146,
+      "max_root_velocity_norm": 0.19590376317501068,
+      "mean_root_velocity_norm": 0.12698327004909515,
+      "left_foot_contact_ratio": 1.0,
+      "right_foot_contact_ratio": 1.0,
+      "both_feet_contact_ratio": 1.0,
+      "no_foot_contact_ratio": 0.0
+    },
+    "step_trace": [],
+    "joint_limit_diagnostics": {
+      "tolerance_rad": 1e-05,
+      "violation_frames": 0,
+      "violation_frame_ratio": 0.0,
+      "joints": {}
+    },
+    "pd_target_joint_margin_rad": 0.05,
+    "hard_limit_projection_substeps": 0
+  },
+  "tracking_report": null,
+  "transition_metrics": {
+    "seam_vel_delta": 0.01547649409621954,
+    "seam_accel_delta": 0.8451704978942871,
+    "peak_jerk": 3.762515068054199,
+    "mean_jerk": 3.759726083278656,
+    "auj": 2.506484055519104,
+    "interpolation_mode": "hermite",
+    "num_frames": 24,
+    "root_position_jump": 0.0,
+    "root_yaw_jump_deg": 0.0,
+    "root_height_jump": 0.0,
+    "base_velocity_jump": 0.01547649409621954,
+    "dof_position_jump_mean": 0.0,
+    "dof_position_jump_max": 0.0,
+    "dof_velocity_jump_mean": 0.08107736706733704,
+    "dof_velocity_jump_max": 0.34655100107192993,
+    "phase_compatibility_score": 0.9961383518901592
+  },
+  "transition_plan": {
+    "decision": "interpolation",
+    "reason": "five_search_hermite_fallback",
+    "diagnostics": {
+      "direct_match": {
+        "source_frame": 200,
+        "target_frame": 55,
+        "component_costs": {
+          "joint_pose": 0.4072076678276062,
+          "joint_velocity": 0.024528954178094864,
+          "root_position": 0.0004076085169799626,
+          "root_height": 0.03589266538619995,
+          "root_orientation": 0.15712852915917902,
+          "root_linear_velocity": 0.00043021058081649244,
+          "root_angular_velocity": 0.015293561853468418,
+          "foot_contact": 0.0
+        },
+        "total_cost": 0.5271470649743868,
+        "failed_thresholds": [
+          "joint_pose"
+        ],
+        "thresholds": {
+          "joint_pose": 0.18,
+          "joint_velocity": 0.25,
+          "root_position": 0.5,
+          "root_height": 0.18,
+          "root_orientation": 0.25,
+          "root_linear_velocity": 0.4,
+          "root_angular_velocity": 0.5,
+          "foot_contact": 0.0
+        },
+        "compatible": false
+      },
+      "selected_transitions": [],
+      "searches": [
+        {
+          "search": 1,
+          "current_skill": "kick_leg",
+          "candidates": [
+            {
+              "action_id": "rl_stabilize_stand",
+              "asset_id": "sm_9490b4c9a287",
+              "entry": {
+                "source_frame": 200,
+                "target_frame": 119,
+                "component_costs": {
+                  "joint_pose": 0.45458728075027466,
+                  "joint_velocity": 0.015298052690923214,
+                  "root_position": 0.00929831713438034,
+                  "root_height": 0.04732149839401245,
+                  "root_orientation": 0.1376414535365137,
+                  "root_linear_velocity": 0.0005129207856953144,
+                  "root_angular_velocity": 0.015293561853468418,
+                  "foot_contact": 0.0
+                },
+                "total_cost": 0.5729470166975201,
+                "failed_thresholds": [
+                  "joint_pose"
+                ],
+                "thresholds": {
+                  "joint_pose": 0.18,
+                  "joint_velocity": 0.25,
+                  "root_position": 0.5,
+                  "root_height": 0.18,
+                  "root_orientation": 0.25,
+                  "root_linear_velocity": 0.4,
+                  "root_angular_velocity": 0.5,
+                  "foot_contact": 0.0
+                },
+                "compatible": false
+              },
+              "exit": {
+                "source_frame": 58,
+                "target_frame": 0,
+                "component_costs": {
+                  "joint_pose": 0.04885454848408699,
+                  "joint_velocity": 0.028039289638400078,
+                  "root_position": 0.007163300644606352,
+                  "root_height": 0.011906087398529053,
+                  "root_orientation": 0.02299814190694252,
+                  "root_linear_velocity": 0.0016863048076629639,
+                  "root_angular_velocity": 0.0,
+                  "foot_contact": 0.0
+                },
+                "total_cost": 0.08207327257365514,
+                "failed_thresholds": [],
+                "thresholds": {
+                  "joint_pose": 0.18,
+                  "joint_velocity": 0.25,
+                  "root_position": 0.5,
+                  "root_height": 0.18,
+                  "root_orientation": 0.25,
+                  "root_linear_velocity": 0.4,
+                  "root_angular_velocity": 0.5,
+                  "foot_contact": 0.0
+                },
+                "compatible": true
+              },
+              "entry_cost": 0.5729470166975201,
+              "exit_cost": 0.08207327257365514,
+              "duration_penalty": 0.2,
+              "score": 0.8550202892711753,
+              "valid": false
+            },
+            {
+              "action_id": "step_back_right_face_right_diagonal",
+              "asset_id": "sm_f0afdb300f39",
+              "entry": {
+                "source_frame": 200,
+                "target_frame": 0,
+                "component_costs": {
+                  "joint_pose": 0.3027278780937195,
+                  "joint_velocity": 0.018780475482344627,
+                  "root_position": 0.0004076085169799626,
+                  "root_height": 0.043965935707092285,
+                  "root_orientation": 0.1434830346562749,
+                  "root_linear_velocity": 0.0034562568180263042,
+                  "root_angular_velocity": 0.015710731968283653,
+                  "foot_contact": 0.0
+                },
+                "total_cost": 0.4214545854139765,
+                "failed_thresholds": [
+                  "joint_pose"
+                ],
+                "thresholds": {
+                  "joint_pose": 0.18,
+                  "joint_velocity": 0.25,
+                  "root_position": 0.5,
+                  "root_height": 0.18,
+                  "root_orientation": 0.25,
+                  "root_linear_velocity": 0.4,
+                  "root_angular_velocity": 0.5,
+                  "foot_contact": 0.0
+                },
+                "compatible": false
+              },
+              "exit": {
+                "source_frame": 115,
+                "target_frame": 0,
+                "component_costs": {
+                  "joint_pose": 0.22437985241413116,
+                  "joint_velocity": 0.08936622738838196,
+                  "root_position": 0.00389728881418705,
+                  "root_height": 0.0038293004035949707,
+                  "root_orientation": 0.06291311749932767,
+                  "root_linear_velocity": 0.07296572625637054,
+                  "root_angular_velocity": 0.10788815468549728,
+                  "foot_contact": 0.0
+                },
+                "total_cost": 0.3436623961372554,
+                "failed_thresholds": [
+                  "joint_pose"
+                ],
+                "thresholds": {
+                  "joint_pose": 0.18,
+                  "joint_velocity": 0.25,
+                  "root_position": 0.5,
+                  "root_height": 0.18,
+                  "root_orientation": 0.25,
+                  "root_linear_velocity": 0.4,
+                  "root_angular_velocity": 0.5,
+                  "foot_contact": 0.0
+                },
+                "compatible": false
+              },
+              "entry_cost": 0.4214545854139765,
+              "exit_cost": 0.3436623961372554,
+              "duration_penalty": 0.22333333333333333,
+              "score": 0.9884503148845654,
+              "valid": false
+            },
+            {
+              "action_id": "stable_stand_bridge",
+              "asset_id": "sm_5108426ae30e",
+              "entry": {
+                "source_frame": 199,
+                "target_frame": 0,
+                "component_costs": {
+                  "joint_pose": 0.43934154510498047,
+                  "joint_velocity": 0.10520634800195694,
+                  "root_position": 0.0002999705320689827,
+                  "root_height": 0.035867154598236084,
+                  "root_orientation": 0.15703893985521908,
+                  "root_linear_velocity": 0.05973517522215843,
+                  "root_angular_velocity": 0.16439363360404968,
+                  "foot_contact": 0.0
+                },
+                "total_cost": 0.645457672873649,
+                "failed_thresholds": [
+                  "joint_pose"
+                ],
+                "thresholds": {
+                  "joint_pose": 0.18,
+                  "joint_velocity": 0.25,
+                  "root_position": 0.5,
+                  "root_height": 0.18,
+                  "root_orientation": 0.25,
+                  "root_linear_velocity": 0.4,
+                  "root_angular_velocity": 0.5,
+                  "foot_contact": 0.0
+                },
+                "compatible": false
+              },
+              "exit": {
+                "source_frame": 222,
+                "target_frame": 0,
+                "component_costs": {
+                  "joint_pose": 0.0558553971350193,
+                  "joint_velocity": 0.03916618227958679,
+                  "root_position": 0.006910762749612331,
+                  "root_height": 0.009431123733520508,
+                  "root_orientation": 0.041298543773573906,
+                  "root_linear_velocity": 0.004729922860860825,
+                  "root_angular_velocity": 0.04358106851577759,
+                  "foot_contact": 0.0
+                },
+                "total_cost": 0.1120361626241268,
+                "failed_thresholds": [],
+                "thresholds": {
+                  "joint_pose": 0.18,
+                  "joint_velocity": 0.25,
+                  "root_position": 0.5,
+                  "root_height": 0.18,
+                  "root_orientation": 0.25,
+                  "root_linear_velocity": 0.4,
+                  "root_angular_velocity": 0.5,
+                  "foot_contact": 0.0
+                },
+                "compatible": true
+              },
+              "entry_cost": 0.645457672873649,
+              "exit_cost": 0.1120361626241268,
+              "duration_penalty": 0.3716666666666667,
+              "score": 1.1291605021644426,
+              "valid": false
+            },
+            {
+              "action_id": "at_ease_then_step_back",
+              "asset_id": "sm_b02e01ff9815",
+              "entry": {
+                "source_frame": 200,
+                "target_frame": 22,
+                "component_costs": {
+                  "joint_pose": 0.5023555159568787,
+                  "joint_velocity": 0.03842797875404358,
+                  "root_position": 0.013553530909121037,
+                  "root_height": 0.04418492317199707,
+                  "root_orientation": 0.2423882762120937,
+                  "root_linear_velocity": 0.016680601984262466,
+                  "root_angular_velocity": 0.003773748641833663,
+                  "foot_contact": 0.0
+                },
+                "total_cost": 0.6825174157466689,
+                "failed_thresholds": [
+                  "joint_pose"
+                ],
+                "thresholds": {
+                  "joint_pose": 0.18,
+                  "joint_velocity": 0.25,
+                  "root_position": 0.5,
+                  "root_height": 0.18,
+                  "root_orientation": 0.25,
+                  "root_linear_velocity": 0.4,
+                  "root_angular_velocity": 0.5,
+                  "foot_contact": 0.0
+                },
+                "compatible": false
+              },
+              "exit": {
+                "source_frame": 100,
+                "target_frame": 82,
+                "component_costs": {
+                  "joint_pose": 0.13642087578773499,
+                  "joint_velocity": 0.09589145332574844,
+                  "root_position": 0.00846091564744711,
+                  "root_height": 0.013093292713165283,
+                  "root_orientation": 0.13136149994044785,
+                  "root_linear_velocity": 0.023942839354276657,
+                  "root_angular_velocity": 0.098213329911232,
+                  "foot_contact": 0.0
+                },
+                "total_cost": 0.2811868237561697,
+                "failed_thresholds": [],
+                "thresholds": {
+                  "joint_pose": 0.18,
+                  "joint_velocity": 0.25,
+                  "root_position": 0.5,
+                  "root_height": 0.18,
+                  "root_orientation": 0.25,
+                  "root_linear_velocity": 0.4,
+                  "root_angular_velocity": 0.5,
+                  "foot_contact": 0.0
+                },
+                "compatible": true
+              },
+              "entry_cost": 0.6825174157466689,
+              "exit_cost": 0.2811868237561697,
+              "duration_penalty": 0.16833333333333336,
+              "score": 1.132037572836172,
+              "valid": false
+            },
+            {
+              "action_id": "jolt_then_stand_tall",
+              "asset_id": "sm_cf6f40f5526e",
+              "entry": {
+                "source_frame": 200,
+                "target_frame": 0,
+                "component_costs": {
+                  "joint_pose": 0.608310341835022,
+                  "joint_velocity": 0.02571055106818676,
+                  "root_position": 0.0004076085169799626,
+                  "root_height": 0.018007934093475342,
+                  "root_orientation": 0.5016809453204131,
+                  "root_linear_velocity": 0.004999250639230013,
+                  "root_angular_velocity": 0.042313385754823685,
+                  "foot_contact": 0.0
+                },
+                "total_cost": 0.8949858409355556,
+                "failed_thresholds": [
+                  "joint_pose",
+                  "root_orientation"
+                ],
+                "thresholds": {
+                  "joint_pose": 0.18,
+                  "joint_velocity": 0.25,
+                  "root_position": 0.5,
+                  "root_height": 0.18,
+                  "root_orientation": 0.25,
+                  "root_linear_velocity": 0.4,
+                  "root_angular_velocity": 0.5,
+                  "foot_contact": 0.0
+                },
+                "compatible": false
+              },
+              "exit": {
+                "source_frame": 71,
+                "target_frame": 32,
+                "component_costs": {
+                  "joint_pose": 0.13357307016849518,
+                  "joint_velocity": 0.023896966129541397,
+                  "root_position": 0.017706306651234627,
+                  "root_height": 0.02089327573776245,
+                  "root_orientation": 0.057062956125283636,
+                  "root_linear_velocity": 0.010351190343499184,
+                  "root_angular_velocity": 0.04019210487604141,
+                  "foot_contact": 0.0
+                },
+                "total_cost": 0.20528062646873016,
+                "failed_thresholds": [],
+                "thresholds": {
+                  "joint_pose": 0.18,
+                  "joint_velocity": 0.25,
+                  "root_position": 0.5,
+                  "root_height": 0.18,
+                  "root_orientation": 0.25,
+                  "root_linear_velocity": 0.4,
+                  "root_angular_velocity": 0.5,
+                  "foot_contact": 0.0
+                },
+                "compatible": true
+              },
+              "entry_cost": 0.8949858409355556,
+              "exit_cost": 0.20528062646873016,
+              "duration_penalty": 0.12000000000000001,
+              "score": 1.2202664674042858,
+              "valid": false
+            },
+            {
+              "action_id": "crouchwalk_bridge",
+              "asset_id": "sm_585a2391b87d",
+              "entry": {
+                "source_frame": 194,
+                "target_frame": 0,
+                "component_costs": {
+                  "joint_pose": 0.23733577132225037,
+                  "joint_velocity": 0.16690893471240997,
+                  "root_position": 0.00010755794210126624,
+                  "root_height": 0.036892712116241455,
+                  "root_orientation": 0.02562324050830911,
+                  "root_linear_velocity": 0.023474356159567833,
+                  "root_angular_velocity": 0.059935495257377625,
+                  "foot_contact": 0.0
+                },
+                "total_cost": 0.36130647637446006,
+                "failed_thresholds": [
+                  "joint_pose"
+                ],
+                "thresholds": {
+                  "joint_pose": 0.18,
+                  "joint_velocity": 0.25,
+                  "root_position": 0.5,
+                  "root_height": 0.18,
+                  "root_orientation": 0.25,
+                  "root_linear_velocity": 0.4,
+                  "root_angular_velocity": 0.5,
+                  "foot_contact": 0.0
+                },
+                "compatible": false
+              },
+              "exit": {
+                "source_frame": 217,
+                "target_frame": 8,
+                "component_costs": {
+                  "joint_pose": 0.17430844902992249,
+                  "joint_velocity": 0.4395044445991516,
+                  "root_position": 0.0,
+                  "root_height": 0.0005204677581787109,
+                  "root_orientation": 0.17973779813530938,
+                  "root_linear_velocity": 0.10565335303544998,
+                  "root_angular_velocity": 0.11240553855895996,
+                  "foot_contact": 0.0
+                },
+                "total_cost": 0.48350033611597065,
+                "failed_thresholds": [
+                  "joint_velocity"
+                ],
+                "thresholds": {
+                  "joint_pose": 0.18,
+                  "joint_velocity": 0.25,
+                  "root_position": 0.5,
+                  "root_height": 0.18,
+                  "root_orientation": 0.25,
+                  "root_linear_velocity": 0.4,
+                  "root_angular_velocity": 0.5,
+                  "foot_contact": 0.0
+                },
+                "compatible": false
+              },
+              "entry_cost": 0.36130647637446006,
+              "exit_cost": 0.48350033611597065,
+              "duration_penalty": 0.37833333333333335,
+              "score": 1.223140145823764,
+              "valid": false
+            },
+            {
+              "action_id": "fighting_ready_stance",
+              "asset_id": "sm_7ef16658acda",
+              "entry": {
+                "source_frame": 200,
+                "target_frame": 0,
+                "component_costs": {
+                  "joint_pose": 0.18266305327415466,
+                  "joint_velocity": 0.0156242148950696,
+                  "root_position": 0.0004076085169799626,
+                  "root_height": 0.06010794639587402,
+                  "root_orientation": 0.14895055342522937,
+                  "root_linear_velocity": 0.000605359033215791,
+                  "root_angular_velocity": 0.015293561853468418,
+                  "foot_contact": 0.0
+                },
+                "total_cost": 0.31483033057098053,
+                "failed_thresholds": [
+                  "joint_pose"
+                ],
+                "thresholds": {
+                  "joint_pose": 0.18,
+                  "joint_velocity": 0.25,
+                  "root_position": 0.5,
+                  "root_height": 0.18,
+                  "root_orientation": 0.25,
+                  "root_linear_velocity": 0.4,
+                  "root_angular_velocity": 0.5,
+                  "foot_contact": 0.0
+                },
+                "compatible": false
+              },
+              "exit": {
+                "source_frame": 123,
+                "target_frame": 0,
+                "component_costs": {
+                  "joint_pose": 0.5388025045394897,
+                  "joint_velocity": 0.04718071594834328,
+                  "root_position": 0.010821431875228882,
+                  "root_height": 0.18951773643493652,
+                  "root_orientation": 0.21323224104377733,
+                  "root_linear_velocity": 0.012935609556734562,
+                  "root_angular_velocity": 0.05637090653181076,
+                  "foot_contact": 0.0
+                },
+                "total_cost": 0.8348716127378648,
+                "failed_thresholds": [
+                  "joint_pose",
+                  "root_height"
+                ],
+                "thresholds": {
+                  "joint_pose": 0.18,
+                  "joint_velocity": 0.25,
+                  "root_position": 0.5,
+                  "root_height": 0.18,
+                  "root_orientation": 0.25,
+                  "root_linear_velocity": 0.4,
+                  "root_angular_velocity": 0.5,
+                  "foot_contact": 0.0
+                },
+                "compatible": false
+              },
+              "entry_cost": 0.31483033057098053,
+              "exit_cost": 0.8348716127378648,
+              "duration_penalty": 0.20666666666666667,
+              "score": 1.3563686099755121,
+              "valid": false
+            }
+          ]
+        }
+      ],
+      "failed_thresholds": [
+        "joint_pose"
+      ],
+      "selected_action_ids": [],
+      "fallback": "actual_state_to_matched_target_hermite"
+    }
+  },
+  "temporal_contract": null,
+  "entry_diagnostics": {
+    "target_skill": "diffusion_wave_right_hand",
+    "target_frame_idx": 60,
+    "target_entry_mismatch": 0.08080776035785675,
+    "pose_error": 0.08080776035785675,
+    "velocity_error": 0.25655269622802734,
+    "root_height_error": 0.01007699966430664,
+    "yaw_error": 1.8379085359122458,
+    "foot_contact_mismatch": 0.0,
+    "foot_slip_speed_mps": 0.09537018090486526,
+    "target_contact": {
+      "left": true,
+      "right": true
+    },
+    "live_contact": {
+      "left": true,
+      "right": true
+    }
+  },
+  "trajectory_generation": null,
+  "motion_source": {
+    "type": "skill",
+    "action_id": null,
+    "asset_id": null,
+    "source_type": "generated_reference",
+    "source_asset": null,
+    "role": null
+  },
+  "recovery": {
+    "enabled": true,
+    "events": [],
+    "recommendations": []
+  }
+}

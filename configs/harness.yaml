@@ -1,12 +1,15 @@
 gmt:
-  # External GMT checkout, expected as a sibling of this repo. Path is relative
-  # to the repo root (where commands run); override per-machine if your layout
-  # differs.
-  root: ../Paper-Reproduction/GMT/humanoid-general-motion-tracking
+  # Model and checkpoint paths below are bundled, so no external GMT checkout
+  # is required for the reviewer demo.
+  root: .
   robot: g1
   model_path: assets/robots/g1/g1.xml
   policy_path: assets/trackers/gmt_g1/pretrained.pt
   device: auto
+
+trackers:
+  profiles_dir: configs/trackers
+  compatibility_matrix: assets/trackers/compatibility_matrix.json
 
 runtime:
   output_root: outputs
@@ -104,20 +107,18 @@ initial_stabilization:
 
 transition_planner:
   enabled: true
-  stand_ready_skill: stable_stand_bridge
-  skip_bridge:
-    max_dof_pos_mean_diff: 0.15
-    max_root_height_diff: 0.08
-    max_roll_pitch: 0.15
-    max_root_lin_vel: 0.25
-    max_dof_vel_norm: 2.5
-    # measured stand_ready -> airkick frame 0 mean dof gap is 0.3126 rad; the
-    # proven bridge-post hermite already crosses that gap in 24 frames
-    max_target_entry_dof_diff: 0.40
-  short_interp:
-    num_frames: 24
-    interpolation_mode: hermite
-    hermite_tension: 1.0
+  interpolation_frames: 24
+  max_inserted_transitions: 5
+  duration_penalty: 0.05
+  compatibility:
+    max_joint_pose_error: 0.18
+    max_joint_velocity_error: 0.25
+    max_root_position_error: 0.50
+    max_root_height_error: 0.18
+    max_root_orientation_error: 0.25
+    max_root_linear_velocity_error: 0.40
+    max_root_angular_velocity_error: 0.50
+    max_foot_contact_error: 0.0
 
 matching:
   mode: pose_search         # "static" | "pose_search"

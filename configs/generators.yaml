@@ -1,0 +1,125 @@
+version: 1
+generators:
+  mdm_humanml3d:
+    kind: diffusion
+    enabled: true
+    produces_novel_motion: true
+    priority: 70
+    supported_motion_semantics: ['*']
+    semantic_categories: [locomotion, expressive_dance, dynamic_contact]
+    supported_contracts: [duration, cycle_count, complete_event]
+    input_conditions: [direction]
+    source_config: configs/sources/diffusion_mdm_request.yaml
+    source_embodiment: humanml3d_22
+    output_representation:
+      representation_id: humanml3d_joint_positions
+      asset_type: human_motion
+      embodiment: humanml3d_22
+      dof: 22
+      fps: 20.0
+      shape_signatures: [[-1, 22, 3]]
+      coordinate_conventions: {units: meters, axes: HumanML3D, root: pelvis_joint_0}
+    fps_and_coordinate_conventions: {native_fps: 20.0, output_fps: 30.0}
+    rollout_or_sampling_procedure: {method: text_to_motion_diffusion, max_attempts: 3}
+    retarget_route_to_g1:
+      profile_id: full_body_humanml3d_gmr_v1
+      source_representation: humanml3d_joint_positions
+      source_embodiment: humanml3d_22
+      backend: gmr_mink
+      target_fps: 30.0
+    compatible_trackers: [gmt_g1]
+    runtime_dependencies:
+      required_paths:
+        - external/motion_sources/diffusion_models/mdm/repo
+        - external/motion_sources/diffusion_models/mdm/checkpoints/humanml_enc_512_50steps/model000750000.pt
+        - external/motion_sources/diffusion_models/mdm/venv/Scripts/python.exe
+    validation_results:
+      smoke_rollout:
+        status: passed
+        evidence_path: external/motion_sources/diffusion_models/mdm/generated/results.npy
+      success_rate: 0.0
+    upstream_revision: ef8edce6a53c6ab19e53b4d4dcf15bc0bc60a778
+    license: MIT
+
+  kimodo_g1_seed:
+    kind: diffusion
+    enabled: true
+    produces_novel_motion: true
+    priority: 80
+    supported_motion_semantics: ['*']
+    semantic_categories: [locomotion, expressive_dance, dynamic_contact]
+    supported_contracts: [duration, cycle_count, target_angle, complete_event]
+    input_conditions: [direction]
+    source_config: configs/sources/diffusion_kimodo_g1.yaml
+    source_embodiment: unitree_g1_full
+    output_representation:
+      representation_id: kimodo_g1_qpos
+      asset_type: robot_qpos
+      embodiment: unitree_g1_full
+      dof: 29
+      fps: 30.0
+      shape_signatures: [[-1, 36]]
+      coordinate_conventions: {units: meters_and_radians, quaternion: xyzw}
+    fps_and_coordinate_conventions: {native_fps: 30.0, output_fps: 30.0}
+    rollout_or_sampling_procedure: {method: text_to_robot_motion_diffusion, max_attempts: 3}
+    retarget_route_to_g1:
+      profile_id: kimodo_g1_29_to_gmt_23
+      source_representation: kimodo_g1_qpos
+      source_embodiment: unitree_g1_full
+      backend: direct_g1_qpos
+      target_fps: 30.0
+    compatible_trackers: [gmt_g1]
+    runtime_dependencies:
+      required_paths:
+        - third_party/kimodo
+        - external/motion_sources/diffusion_models/kimodo/venv/Scripts/python.exe
+        - external/motion_sources/diffusion_models/kimodo/checkpoint_ready
+    validation_results:
+      smoke_rollout:
+        status: blocked
+        reason: Meta-Llama-3-8B-Instruct text encoder requires authenticated gated access
+      success_rate: 0.0
+    upstream_revision: 1aece8c124d73d255ceff5086d983b844c9f4e94
+    license: NVIDIA Open Model License; code Apache-2.0
+
+  unitree_g1_velocity:
+    kind: rl_command
+    enabled: true
+    produces_novel_motion: true
+    priority: 100
+    supported_motion_semantics: [walk_forward, walk_backward, walk_lateral, turn]
+    semantic_categories: [locomotion]
+    supported_contracts: [duration, cycle_count, target_angle]
+    input_conditions: [linear_velocity_x, linear_velocity_y, yaw_rate]
+    source_config: configs/sources/rl_unitree_g1_velocity.yaml
+    source_embodiment: unitree_g1_12dof
+    output_representation:
+      representation_id: unitree_g1_12_qpos_qvel
+      asset_type: robot_qpos
+      embodiment: unitree_g1_12dof
+      dof: 12
+      fps: 50.0
+      shape_signatures: [[-1, 19], [-1, 18]]
+      coordinate_conventions: {root_quaternion: xyzw, joint_units: radians}
+    fps_and_coordinate_conventions: {native_fps: 50.0, output_fps: 50.0}
+    rollout_or_sampling_procedure:
+      method: unitree_velocity_command
+      command: [linear_velocity_x, linear_velocity_y, yaw_rate]
+    retarget_route_to_g1:
+      profile_id: unitree_g1_12_to_gmt_23
+      source_representation: unitree_g1_12_qpos_qvel
+      source_embodiment: unitree_g1_12dof
+      backend: joint_map
+      target_fps: 50.0
+    compatible_trackers: [gmt_g1]
+    runtime_dependencies:
+      required_paths:
+        - third_party/unitree_rl_gym/deploy/pre_train/g1/motion.pt
+        - third_party/unitree_rl_gym/resources/robots/g1_description/scene.xml
+    validation_results:
+      smoke_rollout:
+        status: passed
+        evidence_path: outputs/source_adapter_benchmark/smoke_unitree/sm_f3d5ce5a2a2d/metadata.yaml
+      success_rate: 0.0
+    upstream_revision: 276801e46c5d433564f24658bac64f254b7d2d4b
+    license: BSD-3-Clause

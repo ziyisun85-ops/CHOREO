@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 from typing import Dict, Optional
 import json
 from pathlib import Path
@@ -6,6 +8,7 @@ import numpy as np
 import yaml
 
 from execution_runtime.tracker.gmt_runner import _ReferenceSampler
+from execution_runtime.tracker.external import G1_23_JOINT_NAMES, G1_29_JOINT_NAMES
 from source_adapter.feature_extraction import populate_skill_features
 from execution_runtime.gmt_motion_adapter import GMTMotion, GmtMotionAdapter
 from execution_runtime.robot_state import ReferenceFrames
@@ -61,6 +64,32 @@ def qvel_from_gmt_motion(motion: GMTMotion) -> np.ndarray:
     ).astype(np.float32)
 
 
+def canonical_g1_dof(dof_pos: np.ndarray) -> tuple[np.ndarray, Dict[str, object]]:
+    """Map official G1 29-DoF trajectories to the runtime's 23 joints."""
+    values = np.asarray(dof_pos, dtype=np.float32)
+    if values.ndim != 2:
+        raise ValueError(f"G1 dof_pos must have shape (N, J), got {values.shape}")
+    if values.shape[1] == 23:
+        return values, {
+            "source_dof": 23,
+            "source_joint_order": list(G1_23_JOINT_NAMES),
+            "runtime_joint_order": list(G1_23_JOINT_NAMES),
+            "dropped_joints": [],
+        }
+    if values.shape[1] == 29:
+        indices = [G1_29_JOINT_NAMES.index(name) for name in G1_23_JOINT_NAMES]
+        dropped = [name for name in G1_29_JOINT_NAMES if name not in G1_23_JOINT_NAMES]
+        return values[:, indices], {
+            "source_dof": 29,
+            "source_joint_order": list(G1_29_JOINT_NAMES),
+            "runtime_joint_order": list(G1_23_JOINT_NAMES),
+            "dropped_joints": dropped,
+        }
+    raise ValueError(
+        f"unsupported G1 qpos DoF {values.shape[1]}; expected official 23 or 29"
+    )
+
+
 class QposClipAdapter(SourceAdapter):
     def __init__(self, motions_root: str = ".") -> None:
         self.motion_adapter = GmtMotionAdapter(motions_root)
@@ -75,8 +104,19 @@ class QposClipAdapter(SourceAdapter):
                 f"QposClipAdapter requires motion_file for offline source import: {skill_spec.name}"
             )
         motion = self.motion_adapter.load(skill_spec.motion_file)
-        qpos = qpos_from_gmt_motion(motion)
-        qvel = qvel_from_gmt_motion(motion)
+        dof_pos, joint_mapping = canonical_g1_dof(motion.dof_pos)
+        canonical_motion = GMTMotion(
+            name=motion.name,
+            path=motion.path,
+            fps=motion.fps,
+            root_pos=motion.root_pos,
+            root_rot=motion.root_rot,
+            dof_pos=dof_pos,
+            local_body_pos=motion.local_body_pos,
+            num_frames=motion.num_frames,
+        )
+        qpos = qpos_from_gmt_motion(canonical_motion)
+        qvel = qvel_from_gmt_motion(canonical_motion)
         if role is None:
             role = role_for_skill(skill_spec.name)
 
@@ -93,14 +133,22 @@ class QposClipAdapter(SourceAdapter):
         skill = Skill(
             name=skill_spec.library_entry or skill_spec.name,
             fps=float(motion.fps),
-            dof=int(motion.dof_pos.shape[1]),
+            dof=23,
             qpos=qpos,
             qvel=qvel,
             source=SkillSource(
                 type="qpos_clip",
                 original_asset=skill_spec.motion_file,
                 adapter="QposClipAdapter",
-                metadata={"gmt_motion_path": motion.path},
+                metadata={
+                    "gmt_motion_path": motion.path,
+                    "conversion_path": (
+                        "g1_29_to_runtime_23"
+                        if joint_mapping["source_dof"] == 29
+                        else "native_g1_23"
+                    ),
+                    **joint_mapping,
+                },
             ),
             role=role,
             boundaries=SkillBoundaries(

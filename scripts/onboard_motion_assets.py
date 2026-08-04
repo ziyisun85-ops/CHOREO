@@ -123,6 +123,7 @@ def main() -> None:
 
     agent = OnboardingAgent(
         intake_dir=args.intake_dir,
+        pending_root=args.pending_root,
         repo_root=REPO_ROOT,
         planner=_build_planner(args),
         run_gmt_checks=not args.no_gmt,

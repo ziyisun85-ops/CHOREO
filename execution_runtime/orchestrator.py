@@ -1,5 +1,8 @@
+from __future__ import annotations
+
 import dataclasses
 from dataclasses import dataclass
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -10,9 +13,14 @@ import numpy as np
 
 from execution_runtime.metrics import SegmentMetrics
 from execution_runtime.monitor import ExecutionMonitor
-from execution_runtime.matcher import MotionMatcher
+from execution_runtime.matcher import MotionMatcher, contact_aligned_frame
 from execution_runtime.gmt_motion_adapter import get_kinematic_frame
-from execution_runtime.tracker.adapter import GMTTrackerAdapter, load_tracker_spec
+from execution_runtime.tracker.registry import (
+    CompatibilityMatrix,
+    TrackerFactory,
+    TrackerRegistry,
+    TrackerRouter,
+)
 from execution_runtime.canonical import CanonicalReference
 from execution_runtime.reference_ops import (
     concat_reference_frames,
@@ -39,6 +47,10 @@ from execution_runtime.transition.validation import (
     reference_frame_count,
     validate_reference_frames,
 )
+
+
+def _short_path_id(prefix: str, value: str) -> str:
+    return f"{prefix}_{hashlib.sha256(value.encode('utf-8')).hexdigest()[:16]}"
 
 
 @dataclass
@@ -71,7 +83,15 @@ class ExecutionResult:
 
 
 class HarnessOrchestrator:
-    def __init__(self, runner, skill_registry, transition_registry, motion_adapter, config):
+    def __init__(
+        self,
+        runner,
+        skill_registry,
+        transition_registry,
+        motion_adapter,
+        config,
+        tracker_adapter=None,
+    ):
         self.runner = runner
         self.skill_registry = skill_registry
         self.transition_registry = transition_registry
@@ -81,12 +101,29 @@ class HarnessOrchestrator:
             self.skill_config.get("library_root", "assets/actions/skills"),
             skill_registry,
         )
-        self.tracker_adapter = GMTTrackerAdapter(
-            runner,
-            load_tracker_spec(
-                self.skill_config.get("tracker_spec", "configs/trackers/gmt_g1.yaml")
-            ),
-        )
+        self._owns_tracker_adapter = tracker_adapter is None
+        if tracker_adapter is not None:
+            self.tracker_adapter = tracker_adapter
+        else:
+            tracker_config = self.config.get("trackers", {}) or {}
+            tracker_registry = TrackerRegistry.from_directory(
+                tracker_config.get("profiles_dir", "configs/trackers")
+            )
+            tracker_factory = TrackerFactory(
+                tracker_registry,
+                repo_root=Path(__file__).resolve().parents[1],
+                gmt_runner=runner,
+            )
+            self.tracker_adapter = TrackerRouter(
+                tracker_registry,
+                tracker_factory,
+                CompatibilityMatrix(
+                    tracker_config.get(
+                        "compatibility_matrix",
+                        "assets/trackers/compatibility_matrix.json",
+                    )
+                ),
+            )
         m = self.config.get("matching", {})
         match_config = MatchConfig(
             mode=m.get("mode", "static"),
@@ -158,8 +195,18 @@ class HarnessOrchestrator:
         self._applied_perturbation_boundaries = set()
         self._pending_runtime_replan = None
         self._pending_temporal_execution = None
-        task_output_dir = self.output_root / skill_plan.task_id
+        task_output_dir = self.output_root / _short_path_id("trial", skill_plan.task_id)
         task_output_dir.mkdir(parents=True, exist_ok=True)
+        (task_output_dir / "trial_manifest.json").write_text(
+            json.dumps(
+                {
+                    "task_id": skill_plan.task_id,
+                    "action_ids": [item.skill for item in skill_plan.sequence],
+                },
+                indent=2,
+            ),
+            encoding="utf-8",
+        )
 
         results = []
         state = self._get_robot_state()
@@ -174,10 +221,10 @@ class HarnessOrchestrator:
         )
         if stabilization_segment is not None:
             if bool(self.config.get("initial_stabilization", {}).get("reset_to_stand_ready", False)):
-                reset_fn = getattr(self.runner, "reset_to_reference_frame", None)
+                reset_fn = getattr(self.tracker_adapter, "reset_to_reference_frame", None)
                 if reset_fn is not None:
                     reset_fn(stabilization_segment.reference_frames)
-                    state = self.runner.get_robot_state()
+                    state = self._get_robot_state()
             stabilization_result = self._execute_segment(stabilization_segment, task_output_dir)
             results.append(stabilization_result)
             state = stabilization_result.final_state
@@ -268,111 +315,119 @@ class HarnessOrchestrator:
                     transition_count, state, task_output_dir
                 )
                 fallback_spec = self.transition_registry.get(previous_skill, item.skill)
-                # ── transition decision: retrieval vs fixed bridge vs fallback ──
-                retrieval_config = self.config.get("transition_planner", {}).get("bridge_retrieval", {})
-                use_retrieval = bool(retrieval_config.get("enabled", True))
-                if use_retrieval:
-                    transition_plan = self.transition_planner.plan_with_retrieval(
-                        fallback_spec=fallback_spec,
-                        robot_state=state,
-                        next_skill_spec=skill_spec,
-                        next_motion=motion,
-                        match=match,
-                    )
-                else:
-                    transition_plan = self.transition_planner.plan(
-                        fallback_spec=fallback_spec,
-                        robot_state=state,
-                        next_skill_spec=skill_spec,
-                        next_motion=motion,
-                        match=match,
-                    )
-                compiled_route_kind = str((getattr(fallback_spec, "route", None) or {}).get("kind", "")).strip()
-                if compiled_route_kind:
-                    assert transition_plan.decision == "compiled_transition_route", (
-                        f"compiled route {compiled_route_kind} must not fall back to legacy static interpolation"
-                    )
+                transition_plan = self.transition_planner.plan(
+                    fallback_spec=fallback_spec,
+                    robot_state=state,
+                    next_skill_spec=skill_spec,
+                    next_motion=motion,
+                    match=match,
+                )
                 transition_spec = transition_plan.spec
+                selected_entry = getattr(transition_spec, "selected_entry_motion_frame", None)
+                if selected_entry is not None:
+                    target_frame_idx = int(selected_entry)
+                    match = dataclasses.replace(match, start_frame=target_frame_idx)
                 tag = f"transition_{transition_count:03d}_{previous_skill}_to_{item.skill}"
 
-                if transition_spec.mode == "direct":
-                    skill = self.skill_adapter.load_skill(item.skill)
-                    idx = max(0, min(target_frame_idx, skill.qpos.shape[0] - 1))
-                    dof_position_jump = np.abs(
-                        np.asarray(state.dof_pos) - np.asarray(skill.qpos[idx, 7:])
+                if transition_plan.decision == "reject":
+                    rejection = ExecutionResult(
+                        segment_id=tag,
+                        segment_type="transition",
+                        skill_name=None,
+                        success=False,
+                        final_state=state,
+                        num_frames=0,
+                        failed_reason="transition_rejected",
+                        diagnostics=transition_plan.diagnostics,
+                        transition_plan=dataclasses.asdict(transition_plan),
                     )
-                    dof_velocity_jump = np.abs(
-                        np.asarray(state.dof_vel) - np.asarray(skill.qvel[idx, 6:])
-                    )
+                    results.append(rejection)
                     self.transition_diagnostics.append({
                         "transition_id": tag,
-                        "mode": "direct",
+                        "mode": "reject",
                         "from_skill": previous_skill,
                         "to_skill": item.skill,
-                        "dof_position_jump_mean": float(np.mean(dof_position_jump)),
-                        "dof_position_jump_max": float(np.max(dof_position_jump)),
-                        "dof_velocity_jump_mean": float(np.mean(dof_velocity_jump)),
-                        "dof_velocity_jump_max": float(np.max(dof_velocity_jump)),
-                        "base_velocity_jump": float(np.linalg.norm(
-                            np.asarray(state.root_lin_vel) - np.asarray(skill.qvel[idx, :3])
-                        )),
-                        "extra_sim_time_s": 0.0,
+                        **transition_plan.diagnostics,
                     })
                     self._write_transition_diagnostics(task_output_dir)
+                    self._write_summary(skill_plan.task_id, results, task_output_dir)
+                    return results
                 elif transition_spec.mode == "bridge":
-                    # ── use retrieved bridge if retrieval succeeded ──
-                    retrieval_diag = transition_plan.diagnostics
-                    if transition_plan.decision == "single_bridge_retrieval" and retrieval_diag:
-                        retrieved_asset = retrieval_diag.get("selected_asset_id")
-                        retrieved_root = retrieval_diag.get("selected_library_root")
-                        retrieved_action = retrieval_diag.get("selected_action_id")
-                        retrieved_range = retrieval_diag.get("selected_frame_range")
-                        if retrieved_asset and retrieved_range:
-                            body_seg = self._build_retrieved_bridge_body(
-                                retrieved_asset, retrieved_range, state,
-                                library_root=retrieved_root,
-                                action_id=retrieved_action,
-                                from_skill=previous_skill, to_skill=item.skill,
-                            )
-                        else:
-                            body_seg = self.transition_builder.build_bridge_body(transition_spec, state)
-                    else:
-                        body_seg = self.transition_builder.build_bridge_body(transition_spec, state)
-                    body_seg.segment_id = f"{tag}_body"
-                    self._attach_transition_plan(body_seg, transition_plan)
-                    body_result = self._execute_segment(body_seg, task_output_dir)
-                    results.append(body_result)
-                    state = body_result.final_state
-                    if not body_result.success and self.stop_on_failure:
-                        self._write_summary(skill_plan.task_id, results, task_output_dir)
-                        return results
-
-                    post_seg = self.transition_builder.build_bridge_post(
-                        transition_spec, state, skill_spec, target_frame_idx=target_frame_idx
+                    selected_transitions = list(
+                        transition_plan.diagnostics.get("selected_transitions") or []
                     )
-                    if post_seg is not None:
-                        post_seg.segment_id = f"{tag}_post"
-                        self._attach_transition_plan(post_seg, transition_plan)
-                        future_frames = self._prepare_skill_frames(
-                            motion,
-                            match,
-                            self._reference_tail_state(post_seg.reference_frames),
-                            item,
+                    for bridge_index, selected_bridge in enumerate(selected_transitions, 1):
+                        if int(selected_bridge["entry_frame"]) >= int(selected_bridge["exit_frame"]):
+                            raise ValueError(
+                                "invalid transition bridge frame range "
+                                f"[{selected_bridge['entry_frame']}, {selected_bridge['exit_frame'] + 1})"
+                            )
+                        bridge_action = str(selected_bridge["action_id"])
+                        bridge_spec = self.skill_registry.get(bridge_action)
+                        seam_spec = dataclasses.replace(
+                            transition_spec,
+                            from_skill=previous_skill if bridge_index == 1 else str(selected_transitions[bridge_index - 2]["action_id"]),
+                            to_skill=bridge_action,
+                            mode="interpolation",
+                            bridge_skill=None,
+                            num_frames=int(transition_spec.pre_bridge_interp_frames or 24),
+                            selected_entry_motion_frame=int(selected_bridge["entry_frame"]),
                         )
-                        self._attach_transition_metrics(
-                            post_seg,
-                            future_frames,
-                            (post_seg.metadata or {}).get("post_interpolation_mode", "hermite"),
+                        seam = self.transition_builder.build_transition(seam_spec, state, bridge_spec)
+                        seam.segment_id = f"{tag}_seam_{bridge_index:02d}"
+                        self._attach_transition_plan(seam, transition_plan)
+                        seam_result = self._execute_segment(seam, task_output_dir)
+                        results.append(seam_result)
+                        state = seam_result.final_state
+                        if not seam_result.success:
+                            self._write_summary(skill_plan.task_id, results, task_output_dir)
+                            return results
+
+                        body = self._build_retrieved_bridge_body(
+                            str(selected_bridge["asset_id"]),
+                            [int(selected_bridge["entry_frame"]), int(selected_bridge["exit_frame"]) + 1],
+                            state,
+                            action_id=bridge_action,
+                            from_skill=seam_spec.from_skill,
+                            to_skill=item.skill,
                         )
-                        post_result = self._execute_segment(
-                            post_seg,
-                            task_output_dir,
-                            future_reference_frames=future_frames,
-                            next_entry_context=(item.skill, target_frame_idx),
-                        )
-                        results.append(post_result)
-                        state = post_result.final_state
-                    if not post_result.success and self.stop_on_failure:
+                        body.segment_id = f"{tag}_bridge_{bridge_index:02d}_{bridge_action}"
+                        self._attach_transition_plan(body, transition_plan)
+                        body_result = self._execute_segment(body, task_output_dir)
+                        results.append(body_result)
+                        state = body_result.final_state
+                        if not body_result.success:
+                            self._write_summary(skill_plan.task_id, results, task_output_dir)
+                            return results
+
+                    post_spec = dataclasses.replace(
+                        transition_spec,
+                        from_skill=str(selected_transitions[-1]["action_id"]),
+                        mode="interpolation",
+                        bridge_skill=None,
+                        num_frames=int(transition_spec.post_bridge_interp_frames or 24),
+                    )
+                    post_seg = self.transition_builder.build_transition(
+                        post_spec, state, skill_spec, target_frame_idx=target_frame_idx
+                    )
+                    post_seg.segment_id = f"{tag}_post"
+                    self._attach_transition_plan(post_seg, transition_plan)
+                    future_frames = self._prepare_skill_frames(
+                        motion,
+                        match,
+                        self._reference_tail_state(post_seg.reference_frames),
+                        item,
+                    )
+                    self._attach_transition_metrics(post_seg, future_frames, "hermite")
+                    post_result = self._execute_segment(
+                        post_seg,
+                        task_output_dir,
+                        future_reference_frames=future_frames,
+                        next_entry_context=(item.skill, target_frame_idx),
+                    )
+                    results.append(post_result)
+                    state = post_result.final_state
+                    if not post_result.success:
                         self._write_summary(skill_plan.task_id, results, task_output_dir)
                         return results
                 else:
@@ -427,8 +482,45 @@ class HarnessOrchestrator:
                         self._write_summary(skill_plan.task_id, results, task_output_dir)
                         return results
 
+            if (
+                kind != "bridge"
+                and previous_skill is not None
+                and transition_plan.reason == "compatibility_reject_hermite_fallback"
+                and bool(self.config.get("matching", {}).get("rematch_after_transition", False))
+            ):
+                self._force_runtime_rematch = True
             if self._force_runtime_rematch:
                 match = self._select_match_for_item(state, skill_spec, motion, item)
+                matching = self.config.get("matching", {})
+                if bool(matching.get("contact_align_after_transition", False)):
+                    live = self._get_runtime_diagnostics(state).get("foot_contacts") or {}
+                    skill = self.skill_adapter.load_skill(item.skill)
+                    features = skill.features or {}
+                    left = np.asarray(features.get("left_foot_contact", []))
+                    right = np.asarray(features.get("right_foot_contact", []))
+                    confidence = np.asarray(features.get("foot_contact_confidence", []))
+                    if (
+                        {"left", "right"} <= live.keys()
+                        and left.size
+                        and right.size
+                        and np.any(confidence > 0.0)
+                    ):
+                        match = dataclasses.replace(
+                            match,
+                            start_frame=contact_aligned_frame(
+                                match.start_frame,
+                                skill_spec.default_start_frame,
+                                min(
+                                    int(skill_spec.default_start_frame)
+                                    + int(matching.get("search_window", 60)),
+                                    int(match.end_frame or motion.num_frames) - 1,
+                                ),
+                                left,
+                                right,
+                                live,
+                            ),
+                            reason=f"{match.reason}+contact_phase",
+                        )
                 target_frame_idx = int(getattr(item, "entry_frame_hint", None) or match.start_frame)
                 self._record_runtime_replan(
                     task_output_dir,
@@ -614,7 +706,7 @@ class HarnessOrchestrator:
         )
         if spec is None:
             return state
-        apply = getattr(self.runner, "apply_perturbation", None)
+        apply = getattr(self.tracker_adapter, "apply_perturbation", None)
         if not callable(apply):
             raise RuntimeError("configured experiment perturbation requires runner.apply_perturbation")
         realized = apply(dict(spec))
@@ -627,7 +719,7 @@ class HarnessOrchestrator:
                 "perturbation": realized,
             },
         )
-        return self.runner.get_robot_state()
+        return self._get_robot_state()
 
     def _attempt_recovery(self, failed_segment, state, task_output_dir):
         """N8 recovery insertion: execute one gated recovery Skill.
@@ -1205,8 +1297,15 @@ class HarnessOrchestrator:
         future_reference_frames: Optional[ReferenceFrames],
         kwargs: dict,
     ):
+        kwargs = dict(kwargs)
+        kwargs.pop("future_reference_frames", None)
         return self.tracker_adapter.track(
             CanonicalReference.from_reference_frames(reference_frames),
+            future_reference=(
+                CanonicalReference.from_reference_frames(future_reference_frames)
+                if future_reference_frames is not None
+                else None
+            ),
             **kwargs,
         )
 
@@ -1223,6 +1322,55 @@ class HarnessOrchestrator:
             "source_type": "generated_reference",
             "source_asset": None,
             "role": None,
+        }
+
+    def _tracker_context(self, segment: ReferenceSegment) -> dict:
+        source = (segment.metadata or {}).get("motion_source")
+        if not source and segment.skill_name:
+            source = self._motion_source_block(segment.skill_name)
+        source = dict(source or {})
+        action_id = str(source.get("action_id") or segment.skill_name or "")
+        role = dict(source.get("role") or {})
+        category = str((segment.metadata or {}).get("semantic_category") or "").lower()
+        if not category:
+            lowered = action_id.lower()
+            if any(
+                word in lowered
+                for word in (
+                    "dance", "wave", "clap", "sway", "gesture", "arm",
+                    "sit", "ready", "pose", "posture",
+                )
+            ):
+                category = "expressive"
+            elif any(
+                word in lowered
+                for word in (
+                    "kick", "jump", "fall", "fight", "punch", "crouch", "squat",
+                    "throw", "catch", "cartwheel",
+                )
+            ):
+                category = "dynamic"
+            elif any(
+                word in lowered
+                for word in ("walk", "run", "jog", "turn", "side_step", "treadmill")
+            ):
+                category = "locomotion"
+            elif role.get("skill_type") == "recovery":
+                category = "recovery"
+            elif role.get("skill_type") == "upper_body_gesture":
+                category = "expressive"
+            elif role.get("skill_type") in {"locomotion", "stabilization"}:
+                category = "locomotion"
+            else:
+                category = "unknown"
+        return {
+            "skill_name": segment.skill_name,
+            "action_id": action_id,
+            "asset_id": str(source.get("asset_id") or ""),
+            "category": category,
+            "preferred_tracker": str(
+                (segment.metadata or {}).get("preferred_tracker") or ""
+            ),
         }
 
     def _prepare_skill_spec(
@@ -1523,10 +1671,10 @@ class HarnessOrchestrator:
         )
 
     def _get_runtime_diagnostics(self, state) -> dict:
-        getter = getattr(self.runner, "get_runtime_diagnostics", None)
+        getter = getattr(self.tracker_adapter, "get_runtime_diagnostics", None)
         if callable(getter):
             return getter()
-        capture = getattr(self.runner, "_capture_runtime_diagnostics", None)
+        capture = getattr(self.tracker_adapter, "_capture_runtime_diagnostics", None)
         if callable(capture):
             return capture(state)
         return {}
@@ -1643,12 +1791,26 @@ class HarnessOrchestrator:
         future_reference_frames: Optional[ReferenceFrames] = None,
         next_entry_context: Optional[tuple[str, int]] = None,
     ) -> ExecutionResult:
-        segment_dir = task_output_dir / segment.segment_id
+        segment_dir = task_output_dir / _short_path_id("segment", segment.segment_id)
         segment_dir.mkdir(parents=True, exist_ok=True)
+        (segment_dir / "segment_manifest.json").write_text(
+            json.dumps(
+                {
+                    "segment_id": segment.segment_id,
+                    "segment_type": segment.segment_type,
+                    "action_id": segment.skill_name,
+                    "asset_id": (segment.metadata or {}).get("asset_id"),
+                },
+                indent=2,
+            ),
+            encoding="utf-8",
+        )
         guard_diagnostic = self._guard_segment_before_track(segment, task_output_dir)
         if guard_diagnostic is None:
             track_kwargs = self._runner_track_kwargs(segment, future_reference_frames)
+            track_kwargs["tracker_context"] = self._tracker_context(segment)
             track_kwargs["video_output_dir"] = str(segment_dir)
+            track_kwargs["trajectory_output_path"] = str(segment_dir / "trajectory.npz")
             track_result = self._track_segment(
                 segment.reference_frames,
                 future_reference_frames,
@@ -1758,6 +1920,7 @@ class HarnessOrchestrator:
             "final_root_pos": final_state.root_pos.tolist(),
             "metrics": dataclasses.asdict(seg_metrics) if seg_metrics is not None else None,
             "diagnostics": diagnostics,
+            "tracking_report": diagnostics.get("tracker_report"),
             "transition_metrics": dataclasses.asdict(trans_metrics_raw)
             if isinstance(trans_metrics_raw, TransitionMetrics)
             else trans_metrics_raw,
@@ -1824,10 +1987,10 @@ class HarnessOrchestrator:
         bridge_anchor_state = RobotState(
             root_pos=np.asarray(anchored_entry.root_pos, dtype=np.float32),
             root_quat=np.array([
-                anchored_entry.root_quat[1],
-                anchored_entry.root_quat[2],
                 anchored_entry.root_quat[3],
                 anchored_entry.root_quat[0],
+                anchored_entry.root_quat[1],
+                anchored_entry.root_quat[2],
             ], dtype=np.float32),
             dof_pos=np.asarray(anchored_entry.dof_pos, dtype=np.float32),
             root_lin_vel=np.zeros(3, dtype=np.float32),
@@ -1923,6 +2086,7 @@ class HarnessOrchestrator:
             "max_abs_roll", "max_abs_pitch", "mean_qvel_norm", "max_qvel_norm",
             "mean_root_velocity_norm", "max_root_velocity_norm",
             "foot_contact_switch_count", "foot_contact_consistency", "foot_sliding",
+            "foot_sliding_mean_mps",
         ]
         tracking_vals: dict = {k: [] for k in tracking_fields}
         phase_lags = []
@@ -1995,6 +2159,7 @@ class HarnessOrchestrator:
                for k in [
                    "maje", "root_height_error", "max_abs_roll", "max_abs_pitch",
                    "max_qvel_norm", "max_root_velocity_norm", "foot_sliding",
+                   "foot_sliding_mean_mps",
                ]},
             "min_success_margin": _safe_stat(tracking_vals["success_margin"], np.min),
             "min_foot_contact_consistency": _safe_stat(
@@ -2166,6 +2331,13 @@ class HarnessOrchestrator:
         (task_output_dir / "recovery_report.json").write_text(
             json.dumps(report, indent=2), encoding="utf-8"
         )
+
+    def close(self) -> None:
+        if not self._owns_tracker_adapter:
+            return
+        close = getattr(self.tracker_adapter, "close", None)
+        if callable(close):
+            close()
 
     @staticmethod
     def _yaw_from_wxyz(q: np.ndarray) -> float:

@@ -385,6 +385,9 @@ def _validate_candidate_resolution(
         task_context=TaskContext(previous_skill="stable_stand_bridge", next_skill="stable_stand_bridge"),
         constraints=GenerationConstraints(must_return_to_stand=True),
         action_category="locomotion",
+        motion_semantics=review.action_id,
+        semantic_category="locomotion",
+        complete_event=True,
     )
     selector = RuleBasedSourceSelector(
         source_config_dir=_repo_root() / "configs" / "sources",

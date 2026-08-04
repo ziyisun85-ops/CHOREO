@@ -53,6 +53,39 @@ def main() -> None:
         assert registry_doc["skills"]["generated_stand_test"]["sources"][0]["asset_id"] == candidate.name
         assert "assets/actions/skills" not in str(root / "approved")
 
+        repeated = ApprovalRecord(
+            skill_id="generated_stand_test",
+            candidate_path=str(candidate),
+            checks={"schema": "pass"},
+            approved=True,
+            details={"asset_id": candidate.name},
+        )
+        repeated_token = registrar.register(repeated, planner_visible=True)
+        assert repeated_token.approved_existed is True
+        repeated_doc = yaml.safe_load((root / "skills.yaml").read_text(encoding="utf-8"))
+        assert len(repeated_doc["skills"]["generated_stand_test"]["sources"]) == 1
+        registrar.rollback(repeated_token)
+        assert approved.exists()
+
+        conflicting = load_skill(str(root / "pending"), candidate.name)
+        conflicting.qpos = conflicting.qpos.copy()
+        conflicting.qpos[0, 7] += 0.01
+        conflict_path = save_skill(conflicting, str(root / "conflict"))
+        try:
+            registrar.register(
+                ApprovalRecord(
+                    skill_id="generated_stand_test",
+                    candidate_path=str(conflict_path),
+                    checks={"schema": "pass"},
+                    approved=True,
+                    details={"asset_id": candidate.name},
+                )
+            )
+        except ValueError as exc:
+            assert "qpos differs" in str(exc)
+        else:
+            raise AssertionError("conflicting repeated registration was accepted")
+
         registrar.rollback(token)
         assert not approved.exists()
         assert not (root / "skills.yaml").exists()

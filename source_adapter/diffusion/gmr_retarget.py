@@ -1,14 +1,19 @@
 """Minimal HumaSkill wrapper around upstream GMR for the 23 DoF G1 XML."""
 from __future__ import annotations
 
+import atexit
 import json
+import os
 from pathlib import Path
+import queue
 import subprocess
 import tempfile
+import threading
 from typing import Any, Dict
 
 import mujoco
 import numpy as np
+from scipy.spatial.transform import Rotation
 
 from source_adapter.feature_extraction import populate_skill_features
 from source_adapter.skill import (
@@ -35,6 +40,78 @@ MDM_ENTRY_BLEND_SKILL = "stable_stand_bridge"
 MDM_ENTRY_BLEND_FRAMES = 30
 
 
+class _GMRWorkerPool:
+    def __init__(self, command: list[str], size: int) -> None:
+        self.command = command
+        self.size = size
+        self.available = queue.Queue()
+        self.processes: list[subprocess.Popen] = []
+        self.start_lock = threading.Lock()
+        atexit.register(self.close)
+
+    def _new_process(self) -> subprocess.Popen:
+        process = subprocess.Popen(
+            self.command,
+            stdin=subprocess.PIPE,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.DEVNULL,
+            text=True,
+            bufsize=1,
+        )
+        self.processes.append(process)
+        return process
+
+    def _ensure_started(self) -> None:
+        if self.processes:
+            return
+        with self.start_lock:
+            if self.processes:
+                return
+            for _ in range(self.size):
+                self.available.put(self._new_process())
+
+    def run(self, request: dict) -> dict:
+        self._ensure_started()
+        for attempt in range(2):
+            process = self.available.get()
+            keep = False
+            try:
+                if process.poll() is not None:
+                    process = self._new_process()
+                assert process.stdin is not None and process.stdout is not None
+                process.stdin.write(json.dumps(request) + "\n")
+                process.stdin.flush()
+                line = process.stdout.readline()
+                if not line:
+                    raise RuntimeError("persistent GMR worker exited without a response")
+                response = json.loads(line)
+                keep = process.poll() is None
+                return response
+            except (BrokenPipeError, OSError, RuntimeError, json.JSONDecodeError):
+                if process.poll() is None:
+                    process.terminate()
+                if attempt:
+                    raise
+            finally:
+                if keep:
+                    self.available.put(process)
+                elif attempt == 0:
+                    self.available.put(self._new_process())
+        raise RuntimeError("persistent GMR worker failed")
+
+    def close(self) -> None:
+        for process in self.processes:
+            if process.poll() is not None:
+                continue
+            try:
+                assert process.stdin is not None
+                process.stdin.write('{"command":"close"}\n')
+                process.stdin.flush()
+                process.wait(timeout=5)
+            except (BrokenPipeError, OSError, subprocess.TimeoutExpired):
+                process.terminate()
+
+
 class GMRRetargetAdapter:
     def __init__(
         self,
@@ -43,6 +120,9 @@ class GMRRetargetAdapter:
         gmr_root: str | Path = "third_party/GMR",
         gmr_python: str | Path | None = None,
         robot_xml_path: str | Path = "assets/robots/g1/g1.xml",
+        smplx_body_model_path: str | Path | None = None,
+        worker_count: int | None = None,
+        smplx_device: str | None = None,
     ) -> None:
         self.repo_root = Path(repo_root).resolve()
         self.gmr_root = self._resolve(gmr_root)
@@ -52,13 +132,33 @@ class GMRRetargetAdapter:
             else self._default_gmr_python()
         )
         self.robot_xml_path = self._resolve(robot_xml_path)
+        self.smplx_body_model_path = self._resolve(
+            smplx_body_model_path or os.environ.get("HUMASKILL_SMPLX_BODY_MODELS")
+        )
+        self.worker_count = int(
+            worker_count
+            if worker_count is not None
+            else os.environ.get("HUMASKILL_GMR_WORKERS", "0")
+        )
+        if not 0 <= self.worker_count <= 4:
+            raise ValueError("worker_count must be between 0 and 4")
+        self.smplx_device = str(
+            smplx_device or os.environ.get("HUMASKILL_SMPLX_DEVICE", "cpu")
+        ).lower()
+        if self.smplx_device not in {"auto", "cpu", "cuda"}:
+            raise ValueError("smplx_device must be auto, cpu, or cuda")
+        self._worker_pool = None
+        self._worker_pool_lock = threading.Lock()
         self.helper_script = self._resolve("scripts/gmr/run_headless_retarget.py")
         self.ik_config_by_source_format = {
             "xsens_bvh": self._resolve(
                 "third_party/GMR/general_motion_retargeting/ik_configs/bvh_xsens_to_g1_23dof.json"
             ),
             "mdm_results_npy": self._resolve(
-                "third_party/GMR/general_motion_retargeting/ik_configs/humanml3d_to_g1_23dof.json"
+                "configs/retargeting/humanml3d_to_g1_23dof.json"
+            ),
+            "amass_smplx": self._resolve(
+                "third_party/GMR/general_motion_retargeting/ik_configs/smplx_to_g1.json"
             ),
         }
         self.joint_limits = load_joint_limits(
@@ -145,6 +245,24 @@ class GMRRetargetAdapter:
                     "route_evidence": route_evidence,
                 },
             )
+        if source_format == "amass_smplx" and (
+            self.smplx_body_model_path is None
+            or not self.smplx_body_model_path.is_dir()
+        ):
+            return self._empty_result(
+                status="failed",
+                reason="smplx_body_model_path_missing",
+                source_format=source_format,
+                target_robot=target_robot,
+                diagnostics={
+                    "smplx_body_model_path": (
+                        str(self.smplx_body_model_path)
+                        if self.smplx_body_model_path
+                        else None
+                    ),
+                    "route_evidence": route_evidence,
+                },
+            )
 
         ik_config_path = self.ik_config_by_source_format.get(source_format)
         if ik_config_path is None or not ik_config_path.exists():
@@ -212,13 +330,41 @@ class GMRRetargetAdapter:
                 cmd.extend(["--start-frame", str(int(start_frame))])
             if end_frame is not None:
                 cmd.extend(["--end-frame", str(int(end_frame))])
-            proc = subprocess.run(
-                cmd,
-                cwd=str(self.repo_root),
-                capture_output=True,
-                text=True,
-            )
-            if proc.returncode != 0:
+            if source_format == "amass_smplx":
+                cmd.extend(
+                    [
+                        "--smplx-body-model-path",
+                        str(self.smplx_body_model_path),
+                        "--smplx-device",
+                        self.smplx_device,
+                    ]
+                )
+            worker_response = None
+            if source_format == "amass_smplx" and self.worker_count:
+                worker_response = self._persistent_pool(ik_config_path).run(
+                    {
+                        "source_motion": str(source_path),
+                        "source_format": source_format,
+                        "output_path": str(out_npz),
+                        "summary_path": str(out_json),
+                        "start_frame": start_frame,
+                        "end_frame": end_frame,
+                    }
+                )
+                returncode = 0 if worker_response.get("status") == "ok" else 1
+                stdout = ""
+                stderr = json.dumps(worker_response)
+            else:
+                proc = subprocess.run(
+                    cmd,
+                    cwd=str(self.repo_root),
+                    capture_output=True,
+                    text=True,
+                )
+                returncode = proc.returncode
+                stdout = proc.stdout or ""
+                stderr = proc.stderr or ""
+            if returncode != 0:
                 return self._empty_result(
                     status="failed",
                     reason="gmr_subprocess_failed",
@@ -226,9 +372,10 @@ class GMRRetargetAdapter:
                     target_robot=target_robot,
                     diagnostics={
                         "command": cmd,
-                        "returncode": proc.returncode,
-                        "stdout_tail": (proc.stdout or "")[-4000:],
-                        "stderr_tail": (proc.stderr or "")[-4000:],
+                        "returncode": returncode,
+                        "stdout_tail": stdout[-4000:],
+                        "stderr_tail": stderr[-4000:],
+                        "persistent_worker": worker_response,
                     },
                 )
 
@@ -267,6 +414,13 @@ class GMRRetargetAdapter:
             qpos, entry_blend = self._apply_entry_blend(
                 qpos, source_format=source_format
             )
+            conditioning = {"enabled": False, "reason": "not_amass_smplx"}
+            if source_format == "amass_smplx":
+                qpos, conditioning = self._condition_amass_trajectory(
+                    qpos,
+                    fps=target_fps,
+                    semantic_text=skill_name,
+                )
             qvel = _qvel_from_qpos(qpos, target_fps, None)
             dof_pos = qpos[:, 7:]
             dof_vel = qvel[:, 6:]
@@ -291,7 +445,12 @@ class GMRRetargetAdapter:
                 "finite_check": finite_check,
                 "replay_check": self._replay_check(qpos),
                 "joint_limit_violations": self._joint_limit_violations(dof_pos),
-                "abnormal_root_height": self._root_height_diagnostics(qpos[:, 2]),
+                "abnormal_root_height": self._root_height_diagnostics(
+                    qpos[:, 2],
+                    expected_min=-0.05
+                    if conditioning.get("semantic_low_pose")
+                    else 0.2,
+                ),
                 "pose_jumps": self._pose_jump_diagnostics(qpos),
                 "velocity_jumps": self._velocity_jump_diagnostics(qvel),
                 "foot_sliding": self._foot_sliding_diagnostics(qpos, target_fps),
@@ -304,6 +463,7 @@ class GMRRetargetAdapter:
                     "summary": helper_meta,
                 },
                 "entry_blend": entry_blend,
+                "trajectory_conditioning": conditioning,
             }
             for key in [
                 "bridge_mode",
@@ -376,6 +536,33 @@ class GMRRetargetAdapter:
             )
             return result
 
+    def _persistent_pool(self, ik_config_path: Path) -> _GMRWorkerPool:
+        if self._worker_pool is not None:
+            return self._worker_pool
+        with self._worker_pool_lock:
+            if self._worker_pool is None:
+                command = [
+                    str(self.gmr_python),
+                    str(self.helper_script),
+                    "--worker",
+                    "--repo-root",
+                    str(self.repo_root),
+                    "--gmr-root",
+                    str(self.gmr_root),
+                    "--target-robot",
+                    "unitree_g1_23dof",
+                    "--robot-xml-path",
+                    str(self.robot_xml_path),
+                    "--ik-config-path",
+                    str(ik_config_path),
+                    "--smplx-body-model-path",
+                    str(self.smplx_body_model_path),
+                    "--smplx-device",
+                    self.smplx_device,
+                ]
+                self._worker_pool = _GMRWorkerPool(command, self.worker_count)
+        return self._worker_pool
+
     def _to_skill(
         self,
         *,
@@ -402,6 +589,11 @@ class GMRRetargetAdapter:
                     "target_robot": "g1_23dof",
                     "gmr_root": str(self.gmr_root),
                     "gmr_python": str(self.gmr_python),
+                    "smplx_body_model_path": (
+                        str(self.smplx_body_model_path)
+                        if source_format == "amass_smplx"
+                        else None
+                    ),
                     **self.route_evidence(
                         retarget_profile="full_body_humanml3d_gmr_v1"
                     ),
@@ -415,9 +607,15 @@ class GMRRetargetAdapter:
             local_body_pos=None,
             features={},
             semantic_metadata={
-                "description": "Headless GMR retarget output on HumaSkill G1 23 DoF XML.",
+                "description": (
+                    "AMASS SMPL-X motion retargeted by upstream GMR to HumaSkill G1 23 DoF."
+                    if source_format == "amass_smplx"
+                    else "Headless GMR retarget output on HumaSkill G1 23 DoF XML."
+                ),
                 "limitations": (
-                    "current MDM support is a pose-only HumanML3D bridge with a fixed "
+                    "AMASS hand and face pose are not consumed by the 23-DoF G1 target."
+                    if source_format == "amass_smplx"
+                    else "current MDM support is a pose-only HumanML3D bridge with a fixed "
                     "stand-ready warm-start; broader full-body prompt coverage still needs a "
                     "richer representation and tracking validation."
                 ),
@@ -442,23 +640,149 @@ class GMRRetargetAdapter:
             vmin = float(np.min(values))
             vmax = float(np.max(values))
             if vmin < lo - 1e-5 or vmax > hi + 1e-5:
+                frames = np.flatnonzero((values < lo - 1e-5) | (values > hi + 1e-5))
                 offenders[joint_name] = {
                     "min": vmin,
                     "max": vmax,
                     "lo": float(lo),
                     "hi": float(hi),
+                    "frame_count": int(frames.size),
+                    "frames": [int(frame) for frame in frames[:50]],
+                    "max_excess_rad": float(
+                        max(lo - vmin, vmax - hi, 0.0)
+                    ),
                 }
         return offenders
 
-    def _root_height_diagnostics(self, root_height: np.ndarray) -> Dict[str, Any]:
+    def _condition_amass_trajectory(
+        self,
+        qpos: np.ndarray,
+        *,
+        fps: float,
+        semantic_text: str,
+    ) -> tuple[np.ndarray, Dict[str, Any]]:
+        """Canonicalize and safely condition only the AMASS route."""
+        out = np.asarray(qpos, dtype=np.float32).copy()
+        start_xy = out[0, :2].copy()
+        rotations = Rotation.from_quat(out[:, 3:7])
+        initial_yaw = float(rotations[0].as_euler("xyz")[2])
+        heading = Rotation.from_euler("z", -initial_yaw)
+        centered = out[:, :3].copy()
+        centered[:, :2] -= start_xy
+        out[:, :3] = heading.apply(centered).astype(np.float32)
+        out[:, 3:7] = (heading * rotations).as_quat().astype(np.float32)
+
+        corrected_frames: set[int] = set()
+        corrected_joints: Dict[str, Dict[str, Any]] = {}
+        margin = 0.01
+        for name, index in G1_DOF_INDICES.items():
+            lo, hi = self.joint_limits[name]
+            safe_lo, safe_hi = lo + margin, hi - margin
+            before = out[:, 7 + index].copy()
+            after = np.clip(before, safe_lo, safe_hi)
+            changed = np.flatnonzero(np.abs(after - before) > 1e-7)
+            if changed.size:
+                corrected_frames.update(int(frame) for frame in changed)
+                corrected_joints[name] = {
+                    "frames": [int(frame) for frame in changed[:50]],
+                    "frame_count": int(changed.size),
+                    "max_adjustment_rad": float(np.max(np.abs(after - before))),
+                    "safe_range": [float(safe_lo), float(safe_hi)],
+                }
+                out[:, 7 + index] = after
+
+        if out.shape[0] >= 5:
+            padded = np.pad(out[:, 7:], ((2, 2), (0, 0)), mode="edge")
+            total = np.cumsum(padded, axis=0, dtype=np.float64)
+            total = np.vstack([np.zeros((1, out.shape[1] - 7)), total])
+            out[:, 7:] = ((total[5:] - total[:-5]) / 5.0).astype(np.float32)
+
+        ground = self._contact_ground_normalize(out, fps)
+        low_pose = any(
+            token in semantic_text.lower()
+            for token in ("crouch", "crawl", "lie", "fall", "get_up", "getup")
+        )
+        return out, {
+            "enabled": True,
+            "coordinate_normalization": {
+                "initial_xy_m": [float(value) for value in start_xy],
+                "initial_yaw_rad": initial_yaw,
+                "canonical_initial_xy_m": [float(value) for value in out[0, :2]],
+                "canonical_initial_yaw_rad": float(
+                    Rotation.from_quat(out[0, 3:7]).as_euler("xyz")[2]
+                ),
+            },
+            "joint_constraint": {
+                "margin_rad": margin,
+                "corrected_frames": sorted(corrected_frames),
+                "corrected_joints": corrected_joints,
+            },
+            "temporal_smoothing": {
+                "window_frames": 5 if out.shape[0] >= 5 else 1,
+                "method": "centered_moving_average",
+            },
+            "ground_normalization": ground,
+            "semantic_low_pose": low_pose,
+        }
+
+    def _contact_ground_normalize(
+        self,
+        qpos: np.ndarray,
+        fps: float,
+    ) -> Dict[str, Any]:
+        model = mujoco.MjModel.from_xml_path(str(self.robot_xml_path))
+        data = mujoco.MjData(model)
+        body_ids = [
+            mujoco.mj_name2id(
+                model, mujoco.mjtObj.mjOBJ_BODY, f"{side}_ankle_roll_link"
+            )
+            for side in ("left", "right")
+        ]
+        positions = np.empty((qpos.shape[0], 2, 3), dtype=np.float32)
+        for frame_index, frame in enumerate(qpos):
+            data.qpos[:] = self._mujoco_qpos(frame)
+            mujoco.mj_forward(model, data)
+            positions[frame_index] = data.xpos[body_ids]
+        speed = np.zeros((qpos.shape[0], 2), dtype=np.float32)
+        if qpos.shape[0] > 1:
+            speed[1:] = (
+                np.linalg.norm(np.diff(positions[:, :, :2], axis=0), axis=2)
+                * float(fps)
+            )
+        low = positions[:, :, 2] <= np.percentile(positions[:, :, 2], 25.0)
+        contact = low & (speed <= 0.20)
+        if not np.any(contact):
+            return {
+                "applied": False,
+                "reason": "no_contact_candidates",
+                "contact_frames": 0,
+            }
+        measured = float(np.median(positions[:, :, 2][contact]))
+        target_ankle_height = 0.06
+        requested_shift = target_ankle_height - measured
+        shift = float(np.clip(requested_shift, -0.15, 0.15))
+        qpos[:, 2] += shift
+        return {
+            "applied": True,
+            "contact_frames": int(np.count_nonzero(contact)),
+            "measured_ankle_height_m": measured,
+            "target_ankle_height_m": target_ankle_height,
+            "requested_root_shift_m": requested_shift,
+            "applied_root_shift_m": shift,
+            "shift_clamped": bool(abs(shift - requested_shift) > 1e-8),
+        }
+
+    def _root_height_diagnostics(
+        self, root_height: np.ndarray, expected_min: float = 0.2
+    ) -> Dict[str, Any]:
         min_h = float(np.min(root_height))
         max_h = float(np.max(root_height))
         return {
             "min": min_h,
             "max": max_h,
-            "expected_min": 0.2,
+            "expected_min": float(expected_min),
             "expected_max": 1.6,
-            "below_min": bool(min_h < 0.2),
+            "below_min": bool(min_h < expected_min),
             "above_max": bool(max_h > 1.6),
         }
 
@@ -502,7 +826,7 @@ class GMRRetargetAdapter:
             "right": np.zeros((qpos.shape[0], 3), dtype=np.float32),
         }
         for i, frame in enumerate(qpos):
-            data.qpos[:] = frame
+            data.qpos[:] = self._mujoco_qpos(frame)
             mujoco.mj_forward(model, data)
             feet["left"][i] = data.xpos[left_id].copy()
             feet["right"][i] = data.xpos[right_id].copy()
@@ -535,7 +859,7 @@ class GMRRetargetAdapter:
         data = mujoco.MjData(model)
         try:
             for i, frame in enumerate(qpos):
-                data.qpos[:] = frame
+                data.qpos[:] = self._mujoco_qpos(frame)
                 mujoco.mj_forward(model, data)
                 if not np.all(np.isfinite(data.qpos)) or not np.all(np.isfinite(data.xpos)):
                     return {
@@ -578,6 +902,12 @@ class GMRRetargetAdapter:
         norm = np.linalg.norm(quat, axis=1, keepdims=True)
         norm = np.clip(norm, 1e-9, None)
         return (quat / norm).astype(np.float32)
+
+    @staticmethod
+    def _mujoco_qpos(frame_xyzw: np.ndarray) -> np.ndarray:
+        frame = np.asarray(frame_xyzw, dtype=np.float32).copy()
+        frame[3:7] = frame_xyzw[[6, 3, 4, 5]]
+        return frame
 
     def _apply_entry_blend(
         self,

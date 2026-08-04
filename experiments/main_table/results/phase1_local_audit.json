@@ -1,0 +1,89 @@
+{
+  "captured_at": "2026-07-26T16:46:52.5409821+09:00",
+  "project_root": "G:\\Code\\Python\\HumaSkill",
+  "pipeline": {
+    "planner": "task_plan.agent.TaskPlanAgent.plan",
+    "registry": "task_plan.skill_registry.SkillRegistry.from_yaml",
+    "resolver": "execution_runtime.skill_resolver.SkillResolver.ensure_available",
+    "motion": "source_adapter.skill.SkillLibraryAdapter.load_for_skill",
+    "transition": "execution_runtime.transition.planner.TransitionPlanner",
+    "runtime": "execution_runtime.orchestrator.HarnessOrchestrator.execute",
+    "tracker": "execution_runtime.tracker.gmt_runner.GMTTrackingRunner",
+    "formal_cli": "scripts/run_harness_sequence.py"
+  },
+  "registry_snapshot": {
+    "skill_directories": 1484,
+    "registry_actions": 1390,
+    "planner_eligible_actions": 1369,
+    "runtime_callable_actions": 1376
+  },
+  "output_contract": [
+    "execution_log.json",
+    "run_summary.json",
+    "summary_metrics.json",
+    "runtime_events.jsonl",
+    "transition_diagnostics.json",
+    "runtime_transition_replans.json",
+    "recovery_events.json",
+    "recovery_report.json"
+  ],
+  "metric_sources": {
+    "tracking": "execution_runtime.metrics.SegmentMetrics",
+    "transition": "transition_metrics embedded in segment result JSON",
+    "monitor": "execution_runtime.monitor.ExecutionMonitor",
+    "fall": "execution_runtime.tracker.gmt_runner.FallConfig"
+  },
+  "active_motion_library_jobs": [
+    {
+      "pid": 28892,
+      "parent_pid": 26976,
+      "started_at": "2026-07-26T05:14:26+09:00",
+      "command": "\"G:\\App\\Miniconda\\envs\\gmt\\python.exe\" scripts\\reprocess_source_adapter_resources.py auto:external_assets\\datasets\\amass",
+      "stdout": "outputs/amass_full_reprocess.stdout.log",
+      "stderr": "outputs/amass_full_reprocess.stderr.log",
+      "private_memory_bytes": 2275254272,
+      "status": "running"
+    },
+    {
+      "pid": 26792,
+      "parent_pid": 28892,
+      "started_at": "2026-07-26T05:14:41+09:00",
+      "command": "G:\\App\\Miniconda\\python.exe -m execution_runtime.tracker.worker --repo-root G:\\Code\\Python\\HumaSkill --profile G:\\Code\\Python\\HumaSkill\\configs\\trackers\\twist2_g1.yaml",
+      "private_memory_bytes": 4502167552,
+      "status": "running"
+    },
+    {
+      "pid": 1324,
+      "parent_pid": 28892,
+      "started_at": "2026-07-26T05:14:48+09:00",
+      "command": "G:\\App\\Miniconda\\envs\\humaskill-opentrack\\python.exe -m execution_runtime.tracker.worker --repo-root G:\\Code\\Python\\HumaSkill --profile G:\\Code\\Python\\HumaSkill\\configs\\trackers\\opentrack_g1.yaml",
+      "private_memory_bytes": 3326603264,
+      "status": "running"
+    }
+  ],
+  "resource_snapshot": {
+    "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU",
+    "gpu_total_mib": 8188,
+    "gpu_used_mib": 610,
+    "gpu_free_mib": 7348,
+    "gpu_utilization_percent": 1,
+    "motion_job_private_memory_bytes": 10104025088,
+    "gpu_process_memory_note": "Windows WDDM did not expose per-process CUDA memory; preserve the live job and remeasure during Phase 7 smoke tests."
+  },
+  "preserved_file_hashes": {
+    "configs/skills.yaml": "8560A45A14CFD8CEEE958A6CC5E47294022B1378593A671F1AC363F283273768",
+    "configs/harness.yaml": "5789568114F6243389C41933DBF1C39723A19E15DA63224B4B227BA48CCF31BE",
+    "configs/transitions.yaml": "C0CE49BB3BC4274BCDC28DCA40F3627E16D028AEA9A866529861B1A7FFCCC270",
+    "configs/trackers/gmt_g1.yaml": "03AFBF789B53E382841872B7450BD43835B43CC7096F84677883C3838E030DF2"
+  },
+  "findings": [
+    "The live AMASS adapter job is actively adding admitted skills and updating configs/skills.yaml.",
+    "The formal prompt-to-execution path exists; Table 1 can wrap it without modifying CHOREO modules.",
+    "Existing logs expose action/asset identity, segment outcomes, runtime events, transitions, recoveries, and tracking metrics.",
+    "Table 1 semantic, sequence, persistent-fall, and prompt-consistency metrics remain experiment-layer work."
+  ],
+  "blockers": [
+    "Per-process GPU memory is unavailable through nvidia-smi under the current Windows WDDM session.",
+    "Baseline repositories and checkpoints are absent and must be acquired from verified official sources."
+  ]
+}

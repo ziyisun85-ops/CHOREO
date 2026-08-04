@@ -1,7 +1,7 @@
 """Lower validated LLM skill plans into CHOREO runtime YAML bundles."""
 from __future__ import annotations
 
-from dataclasses import dataclass, field, replace
+from dataclasses import replace
 import json
 import math
 from pathlib import Path
@@ -20,118 +20,13 @@ from execution_runtime.transition.validation import (
     validate_compiled_bundle,
 )
 from task_plan.skill_registry import SkillRegistry
-
-
-@dataclass(frozen=True)
-class PlannedSkillSpec:
-    skill: str
-    library_entry: str
-    source_type: str
-    role: str
-    fps: float
-    description: str
-    source_config: Optional[str] = None
-    matching_mode: Optional[str] = None
-    default_start_frame: int = 0
-    default_end_frame: Optional[int] = None
-    library_root: Optional[str] = None
-    generated: bool = False
-    alias_of: Optional[str] = None
-    entry_contract: Dict[str, object] = field(default_factory=dict)
-    exit_contract: Dict[str, object] = field(default_factory=dict)
-
-    def to_registry_yaml(self) -> Dict[str, object]:
-        data: Dict[str, object] = {
-            "library_entry": self.library_entry,
-            "default_start_frame": self.default_start_frame,
-            "default_end_frame": self.default_end_frame,
-            "fps": self.fps,
-            "description": self.description,
-        }
-        if self.source_type != "skill" or self.source_config:
-            data["source_type"] = self.source_type
-        if self.source_config:
-            data["source_config"] = self.source_config
-        if self.matching_mode:
-            data["matching_mode"] = self.matching_mode
-        if self.library_root:
-            data["library_root"] = self.library_root
-        if self.generated:
-            data["generated"] = True
-        if self.entry_contract:
-            data["entry_contract"] = self.entry_contract
-        if self.exit_contract:
-            data["exit_contract"] = self.exit_contract
-        return data
-
-
-@dataclass(frozen=True)
-class PlannedSkillStep:
-    skill: str
-    intent: str
-    duration: Optional[float] = None
-    speed: Optional[float] = None
-    start_offset: Optional[float] = None
-    action_category: str = ""
-    constraints: Dict[str, str] = field(default_factory=dict)
-    fallback: Dict[str, str] = field(default_factory=dict)
-    kind: str = "skill"
-    status: str = "ready"
-    failure_reason: Optional[str] = None
-    temporal_contract: Optional[Dict[str, object]] = None
-
-
-@dataclass(frozen=True)
-class StructuredTaskPlan:
-    task_id: str
-    original_task: str
-    normalized_task: str
-    sequence: List[PlannedSkillStep]
-    skill_specs: Dict[str, PlannedSkillSpec]
-    sources_required: List[str]
-    limitations: List[str] = field(default_factory=list)
-
-
-@dataclass(frozen=True)
-class TaskPlanBundle:
-    structured_plan_yaml: Path
-    sequence_yaml: Path
-    skills_yaml: Path
-    transitions_yaml: Path
-    harness_yaml: Path
-    pruned_segments_json: Path
-    command: List[str]
-
-    @property
-    def command_text(self) -> str:
-        return subprocess.list2cmdline([str(part) for part in self.command])
-
-
-@dataclass(frozen=True)
-class CompiledSequenceItem:
-    skill: str
-    kind: str
-    status: str
-    duration_seconds: Optional[float]
-    playback_mode: str
-    start_frame: int
-    end_frame_exclusive: int
-    source_start_frame: int
-    source_end_frame_exclusive: int
-    source_fps: float
-    reference_fps: float
-    speed: Optional[float] = None
-    start_offset: Optional[float] = None
-    fallback: Dict[str, str] = field(default_factory=dict)
-    failure_reason: Optional[str] = None
-    bridge_for: Optional[Dict[str, str]] = None
-    entry_frame_hint: Optional[int] = None
-    temporal_contract: Optional[Dict[str, object]] = None
-    prune_reason: Optional[str] = None
-    original_skill: Optional[str] = None
-    original_frame_range: Optional[Dict[str, int]] = None
-    remaining_frame_count: Optional[int] = None
-    task_semantic_impact: Optional[str] = None
+from execution_runtime.plan_types import (
+    CompiledSequenceItem,
+    PlannedSkillSpec,
+    PlannedSkillStep,
+    StructuredTaskPlan,
+    TaskPlanBundle,
+)
 
 
 TOP_K_TRANSITION_CANDIDATES = 12
@@ -1322,117 +1217,21 @@ def _compile_sequence_and_transitions(
         route: Dict[str, object]
         preflight: Dict[str, object]
         bridge_item_override: Optional[CompiledSequenceItem] = None
-        if pair == ("walk_forward", "crouch_down"):
-            route, preflight, selected_source_match, selected_target_match, bridge_item_override = _bridge_route(
-                "walk_to_double_support_stop",
-                "walk_tail_decelerate_then_enter_crouch",
-            )
-        elif pair == ("kick_leg", "dance"):
-            route, preflight, selected_source_match, selected_target_match, bridge_item_override = _bridge_route(
-                "kick_recover_to_stand",
-                "kick_recover_and_settle_before_dance",
-            )
-        elif pair == ("crouch_down", "kick_leg"):
-            route = {
-                "kind": "short_interpolation",
-                "reason": "half_crouch_entry_to_kick_is_viable",
-                "mode": "interpolation",
-                "num_frames": 18,
-                "interpolation_mode": "hermite",
-                "hermite_tension": 0.6,
-            }
-            preflight = _preflight_from_match(
-                selected_target_match,
-                route,
-                reanchor_yaw_only=reanchor_yaw_only,
-            )
-            accepted_short = False
-            for candidate in ranked[:TOP_K_TRANSITION_CANDIDATES]:
-                if float(candidate["root_height_error"]) > 0.12 or float(candidate["pose_error"]) > 0.55:
-                    continue
-                candidate_preflight = _preflight_from_match(
-                    candidate,
-                    route,
-                    reanchor_yaw_only=reanchor_yaw_only,
-                )
-                selected_source_match = dict(candidate)
-                selected_target_match = dict(candidate)
-                preflight = candidate_preflight
-                if candidate_preflight["accepted"]:
-                    accepted_short = True
-                    break
-            if not accepted_short:
-                route, preflight, selected_source_match, selected_target_match, bridge_item_override = _bridge_route(
-                    "crouch_to_stand_ready",
-                    "kick_requires_more_upright_ready_pose",
-                    allow_single_support_target=True,
-                )
-        else:
-            route = {
-                "kind": "direct",
-                "reason": "direct_pose_match",
-                "mode": "interpolation",
-                "num_frames": 8,
-                "interpolation_mode": "hermite",
-                "hermite_tension": 0.8,
-            }
-            preflight = _preflight_from_match(
-                selected_target_match,
-                route,
-                reanchor_yaw_only=reanchor_yaw_only,
-            )
-            accepted = False
-            for candidate in ranked[:TOP_K_TRANSITION_CANDIDATES]:
-                if (
-                    float(candidate["pose_error"]) <= MAX_DIRECT_POSE_ERROR
-                    and float(candidate["velocity_error"]) <= MAX_DIRECT_VELOCITY_ERROR
-                ):
-                    candidate_preflight = _preflight_from_match(
-                        candidate,
-                        route,
-                        reanchor_yaw_only=reanchor_yaw_only,
-                    )
-                    selected_source_match = dict(candidate)
-                    selected_target_match = dict(candidate)
-                    preflight = candidate_preflight
-                    if candidate_preflight["accepted"]:
-                        accepted = True
-                        break
-            if not accepted:
-                route = {
-                    "kind": "short_interpolation",
-                    "reason": "short_interpolation_after_frame_match",
-                    "mode": "interpolation",
-                    "num_frames": 16,
-                    "interpolation_mode": "hermite",
-                    "hermite_tension": 0.7,
-                }
-                for candidate in ranked[:TOP_K_TRANSITION_CANDIDATES]:
-                    candidate_preflight = _preflight_from_match(
-                        candidate,
-                        route,
-                        reanchor_yaw_only=reanchor_yaw_only,
-                    )
-                    selected_source_match = dict(candidate)
-                    selected_target_match = dict(candidate)
-                    preflight = candidate_preflight
-                    if candidate_preflight["accepted"]:
-                        accepted = True
-                        break
-            if not accepted:
-                route = {
-                    "kind": "reject",
-                    "reason": "state_mismatch_exceeds_hard_constraints",
-                    "mode": "interpolation",
-                    "num_frames": 24,
-                    "interpolation_mode": "hermite",
-                    "hermite_tension": 1.0,
-                }
-                preflight = _preflight_from_match(
-                    selected_target_match,
-                    route,
-                    reanchor_yaw_only=reanchor_yaw_only,
-                )
+        # ponytail: compile no pair-specific route; runtime boundary search owns
+        # interpolation/bridge/reject and is the only formal transition decision.
+        route = {
+            "kind": "runtime_boundary_search",
+            "reason": "runtime_boundary_search",
+            "mode": "interpolation",
+            "num_frames": 24,
+            "interpolation_mode": "hermite",
+            "hermite_tension": 1.0,
+        }
+        preflight = _preflight_from_match(
+            selected_target_match,
+            route,
+            reanchor_yaw_only=reanchor_yaw_only,
+        )
         if route["kind"] == "transition_rejected" or not selected_target_match:
             rejection_reason = str(preflight.get("rejection_reason") or route["reason"])
             logical_transitions.append(

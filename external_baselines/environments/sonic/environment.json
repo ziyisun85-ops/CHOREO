@@ -1,0 +1,40 @@
+{
+  "method": "sonic",
+  "name": "external_baselines/sonic/.venv_sim",
+  "python": "managed by official uv installer",
+  "created": true,
+  "status": "ready",
+  "required_dependencies": [
+    "install_scripts/install_mujoco_sim.sh",
+    "MuJoCo",
+    "Pinocchio",
+    "Unitree SDK2",
+    "C++ ONNX deployment"
+  ],
+  "details": {
+    "local_host_os": "Windows",
+    "upstream_os": "Linux/bash",
+    "pytorch": "IsaacLab only for Python training/eval",
+    "cuda": "TensorRT/CUDA C++ deploy",
+    "simulator": "MuJoCo .venv_sim",
+    "system_packages": [
+      "uv",
+      "C++ deploy toolchain",
+      "Unitree SDK2",
+      "Pinocchio"
+    ],
+    "lock_source": [
+      "install_scripts/install_mujoco_sim.sh",
+      "gear_sonic/pyproject.toml"
+    ],
+    "gpu_requirement": "CUDA/TensorRT deployment; exact minimum not published"
+  },
+  "dependency_file_hashes": {
+    "install_scripts/install_mujoco_sim.sh": "426f3f3a2d847351ce20c4d38c13512699e2f4f3d5aa1652fcf2f1af73cb7f32",
+    "gear_sonic/pyproject.toml": "ad1402e1499b524c2676b0654da3d624be5f7f595852bda02cd3cb91aac821fe"
+  },
+  "blocking_reasons": [
+    "The official MuJoCo simulator and G1 assets pass in isolated Ubuntu-22.04, but the Table 1 ARDY + SONIC pair cannot receive official ARDY references while its gated Llama text encoder is unavailable.",
+    "The full C++ TensorRT controller was not executed independently because it cannot produce the language-conditioned pair without ARDY."
+  ]
+}

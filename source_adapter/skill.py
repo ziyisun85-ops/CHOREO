@@ -436,13 +436,44 @@ def save_skill(motion: Skill, library_root: str) -> Path:
     motion.schema_version = SCHEMA_VERSION_V2
     entry_dir = Path(library_root) / motion.asset_id
     _validate_motion_object(motion, entry_dir / "metadata.yaml")
-    entry_dir.mkdir(parents=True, exist_ok=True)
-
-    np.save(entry_dir / "qpos.npy", np.asarray(motion.qpos, dtype=np.float32))
-    np.save(entry_dir / "qvel.npy", np.asarray(motion.qvel, dtype=np.float32))
-    np.savez(entry_dir / "features.npz", **motion.features)
-    if motion.local_body_pos is not None:
-        np.save(entry_dir / "local_body_pos.npy", np.asarray(motion.local_body_pos, dtype=np.float32))
+    if entry_dir.exists():
+        try:
+            existing = load_skill(library_root, motion.asset_id)
+        except ValueError as exc:
+            raise ValueError(
+                f"asset_id conflict for {motion.asset_id}: existing asset cannot be verified: {exc}"
+            ) from exc
+        conflicts = []
+        for field_name in ("qpos", "qvel", "local_body_pos"):
+            old = getattr(existing, field_name)
+            new = getattr(motion, field_name)
+            if (old is None) != (new is None) or (
+                old is not None
+                and not np.array_equal(
+                    np.asarray(old, dtype=np.float32), np.asarray(new, dtype=np.float32)
+                )
+            ):
+                conflicts.append(f"trajectory.{field_name} differs")
+        for field_name in ("robot", "root_quat_order", "dof_order", "units"):
+            if getattr(existing, field_name) != getattr(motion, field_name):
+                conflicts.append(f"trajectory.{field_name} differs")
+        for field_name in ("type", "original_asset", "adapter"):
+            if getattr(existing.source, field_name) != getattr(motion.source, field_name):
+                conflicts.append(f"source.{field_name} differs")
+        if conflicts:
+            raise ValueError(
+                f"asset_id conflict for {motion.asset_id}: " + "; ".join(conflicts)
+            )
+    else:
+        entry_dir.mkdir(parents=True)
+        np.save(entry_dir / "qpos.npy", np.asarray(motion.qpos, dtype=np.float32))
+        np.save(entry_dir / "qvel.npy", np.asarray(motion.qvel, dtype=np.float32))
+        np.savez(entry_dir / "features.npz", **motion.features)
+        if motion.local_body_pos is not None:
+            np.save(
+                entry_dir / "local_body_pos.npy",
+                np.asarray(motion.local_body_pos, dtype=np.float32),
+            )
     tracker_audit = dict(motion.tracker_audit)
     tracker_audit["identity"] = {
         "asset_id": motion.asset_id,

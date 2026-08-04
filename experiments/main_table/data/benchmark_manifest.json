@@ -1,0 +1,63 @@
+{
+  "benchmark_name": "choreo_language_main_table_v1",
+  "benchmark_version": 1,
+  "status": "formal_frozen",
+  "ontology_actions": 100,
+  "canonical_tasks": 500,
+  "prompt_count": 500,
+  "episodes_per_integrated_method": 500,
+  "attempted_switch_boundaries_per_integrated_method": 1400,
+  "prompt_variants_per_task": 1,
+  "repetitions": 1,
+  "sequence_lengths": [
+    1,
+    2,
+    3,
+    5,
+    8
+  ],
+  "mapping_decision": "All baselines are integration_blocked and publish no verified finite per-action mapping; their ontology mappings remain null and their Table 1 cells are N/A.",
+  "composite_review_decision": "Retained one-asset transition/composite-labelled clips as indivisible behavior primitives; the evaluator assigns one canonical label and no internal switch boundary.",
+  "registry_snapshot": {
+    "path": "experiments/main_table/config/skills_formal_snapshot.yaml",
+    "total_actions": 1939,
+    "planner_eligible_actions": 1918,
+    "skills_yaml_sha256": "977c278abaf2f59c31c9d17b00f0d035806bb30dfe23d631e315250f1d5e4f3a"
+  },
+  "validation": {
+    "ontology_actions": 100,
+    "canonical_tasks": 500,
+    "unique_prompts": 500,
+    "canonical_sequences": 400,
+    "max_pair_frequency": 4,
+    "ontology_categories": {
+      "posture": 10,
+      "locomotion": 40,
+      "gesture": 19,
+      "dance": 2,
+      "object": 10,
+      "combat": 15,
+      "dynamic": 4
+    }
+  },
+  "sha256": {
+    "action_ontology.yaml": "eba30613e2d6a62cb49ee6b385349e2381897576b95e2b9c9bb16563ff5505be",
+    "atomic_prompts.jsonl": "ccd9be859608d6b99708da6ce27e12555021d8461acb8d1a6f754bf9f9ab26d7",
+    "sequence_2_prompts.jsonl": "fcddf4554514aff96b0186ad70e66b52c6a25afa300c807717ed4b02539aa181",
+    "sequence_3_prompts.jsonl": "6aba7c660aa81ba77c0a17fdbabea360ac8e10eb0dad59969cbc4ef4dcd095fa",
+    "sequence_5_prompts.jsonl": "7f6188e617dc74f8c3864101a58350f443d8a04722082ff136f4d87c2478750d",
+    "sequence_8_prompts.jsonl": "ee1ba9e8e3dfee1788aad42739c5f33a58c54a5235205fd8db37b2c405a840cd",
+    "combined_prompt_bank": "81d6a62a11d09dcfc75584c52a27602603acc4833f52fb6330a58264e6cb98cb",
+    "method_mappings.json": "2fd25764b28daf407ab42103733e03ff1f4d0ef27ac51734435a2ab9c596a354",
+    "main_table.yaml": "cef2e02a498c0a24b340bf68f527bbc664210b637bb3885616b6fa52079b93a8",
+    "baseline_readiness.json": "4ea9124d5bcbe1f8d8f51016eb3132db3d9b7b00154c2e7bcda688375b2cb526"
+  },
+  "baseline_manifest_sha256": {
+    "ardy.json": "0a6fa4d5a74ccdf3da5be0a0a9073e2a885e7b089a6b164f2b39c3a795bb4943",
+    "from_w1.json": "f1df53b84510b9bfae3cf4f00bc0c26734bbc8599eb5b315977530bd90b9acac",
+    "omg.json": "0137ca382be485b418e1b7062f41cf0d48b555e0d22e22f0e59d9106f44e295e",
+    "sonic.json": "136e7d177d3f16748e74968a9c95029833c387bda809ebba6d8f88abdf3d0446",
+    "textop.json": "88dbeee00d2786484dd81fcc7bc69270a8dfeb8e7c7faf09134246a8a5299545",
+    "uniact.json": "ab577fd0a92401cac300fa6c153085abd934487f27b34f1cc685a6fbb1e6a422"
+  }
+}

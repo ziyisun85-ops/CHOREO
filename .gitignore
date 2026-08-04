@@ -16,15 +16,29 @@ env/
 .DS_Store
 Thumbs.db
 .deepseek/
+.obsidian/
+.vscode/
+NVIDIA Corporation/
 
 # Local simulator caches and heavy state dumps.
 outputs/**/robot_state_final.npz
 outputs/screenshots/
 outputs/**/*.mp4
+*.mp4
+*.stdout.log
+*.stderr.log
+*.tmp
 
 # Local planning/scratch files.
 memory/
 claude_code_choreo_docs_prompt.md
+
+# Retired scattered locations. Local media/reference material belongs under
+# archive/ or external_assets/; source code must not recreate these roots.
+github_videos/
+reference/
+demo/demo_asset/
+demo/*.zip
 
 # Local LLM credentials. Copy configs/local_llm_credentials.py.example to this
 # path and fill values locally; never commit real API keys.
@@ -57,6 +71,13 @@ outputs/task_plans/_validation*/
 # Generated motion candidates are quarantine/runtime artifacts. Approved entries
 # are represented through generated_*_skills.yaml configs, not committed qpos.
 generated_motions/
+assets/actions/candidates/generated/pending/
+assets/actions/candidates/generated/rejected/
+
+# The full admitted motion library is a local research artifact; the tracked
+# representative assets and configs remain visible to Git.
+assets/actions/skills/*
+!assets/actions/skills/README.md
 
 # Asset onboarding intake folder: dropped raw motion files + processed/rejected
 # moves are local transient inputs, not committed source.
@@ -100,3 +121,48 @@ outputs/choreo_report/*
 # OpenHE benchmark is regenerated locally.
 outputs/openhe_g1_onboardbench/
 outputs/openhe_g1_import/
+
+# Generated runs stay local; retain only compact formal/reviewer evidence.
+outputs/*
+!outputs/aaai27/
+!outputs/aaai27/**
+!outputs/demo_five_action_recorded_20260730/
+!outputs/demo_five_action_recorded_20260730/**
+!outputs/project_cleanup/
+!outputs/project_cleanup/**
+
+# The compact manifests/results above remain visible, but binary presentation
+# media and the rebuildable submission ZIP stay local.
+outputs/**/*.mp4
+outputs/aaai27/*.zip
+
+experiments/main_table/outputs/*
+!experiments/main_table/outputs/choreo/
+!experiments/main_table/outputs/choreo/**
+!experiments/main_table/outputs/omg/
+!experiments/main_table/outputs/omg/**
+experiments/transition/outputs*/
+!experiments/transition/outputs_table3_v7/
+!experiments/transition/outputs_table3_v7/**
+experiments/ablation/outputs*/
+!experiments/ablation/outputs_table4_fast_challenge_n15_v1/
+!experiments/ablation/outputs_table4_fast_challenge_n15_v1/**
+experiments/**/runtime/
+experiments/**/workers/
+experiments/**/traces/
+experiments/**/launcher_logs/
+experiments/**/.run.lock
+
+# Recreate external sources and environments from pinned manifests.
+external_baselines/*
+!external_baselines/README.md
+!external_baselines/environments/
+!external_baselines/environments/**
+third_party/**/.conda*/
+third_party/*.zip
+third_party/*
+
+# Optional external Tracker runtimes; YAML profiles and compact manifests stay tracked.
+assets/trackers/OpenTrack/
+assets/trackers/TWIST2/
+assets/trackers/HoloMotion*/

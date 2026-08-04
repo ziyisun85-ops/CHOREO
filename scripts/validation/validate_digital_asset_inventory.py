@@ -12,6 +12,11 @@ from task_plan.skill_registry import SkillRegistry
 
 
 registry = SkillRegistry.from_yaml(str(REPO_ROOT / "configs" / "skills.yaml"))
+registry_entries = len(registry.skills)
+planner_actions = sum(spec.planner_visible for spec in registry.skills.values())
+runtime_actions = len(registry.runtime_actions())
+aliases = sum(spec.alias_of is not None for spec in registry.skills.values())
+source_less = sum(not spec.sources and not spec.alias_of for spec in registry.skills.values())
 for name, spec in registry.skills.items():
     for source in spec.source_candidates():
         source_type = source["source_type"]
@@ -37,10 +42,18 @@ library = REPO_ROOT / "assets/actions/skills"
 entries = 0
 for metadata in library.glob("*/metadata.yaml"):
     entries += 1
+    assert metadata.read_text(encoding="utf-8").startswith("schema_version: skill_asset_v2\n")
     missing = required_files - {path.name for path in metadata.parent.iterdir() if path.is_file()}
     assert not missing, f"{metadata.parent}: missing {sorted(missing)}"
 
 assert entries > 0, "formal Skill library is empty"
 assert (REPO_ROOT / "assets" / "robots" / "g1" / "g1.xml").is_file()
 assert (REPO_ROOT / "assets" / "trackers" / "gmt_g1" / "pretrained.pt").is_file()
-print(f"Digital asset inventory passed: {len(registry.skills)} skills, {entries} formal motions.")
+print(
+    "Digital asset inventory passed: "
+    f"registry entries={registry_entries}, "
+    f"planner-visible actions={planner_actions}, "
+    f"runtime-callable actions={runtime_actions}, "
+    f"aliases={aliases}, source-less entries={source_less}, "
+    f"SkillMotion assets={entries}."
+)

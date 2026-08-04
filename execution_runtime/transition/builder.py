@@ -97,17 +97,18 @@ class TransitionBuilder:
         self, spec, current_state, next_skill_spec, target_frame_idx=None
     ) -> ReferenceSegment:
         next_motion = self.motion_adapter.load_for_skill(next_skill_spec.name)
-        if target_frame_idx is None:
-            target_frame_idx = int(
-                getattr(spec, "selected_entry_motion_frame", None)
-                or next_skill_spec.default_start_frame
-            )
-        else:
-            target_frame_idx = int(target_frame_idx)
+        selected = getattr(spec, "selected_entry_motion_frame", None)
+        target_frame_idx = int(
+            selected
+            if selected is not None
+            else next_skill_spec.default_start_frame if target_frame_idx is None else target_frame_idx
+        )
         target_frame = get_kinematic_frame(next_motion, target_frame_idx)
+        target_velocities = self._stored_velocity(next_skill_spec.name, target_frame_idx)
         num_frames = spec.num_frames or 20
         frames = self._build_interp_frames(
             spec, current_state, target_frame, next_motion, target_frame_idx, num_frames, self.reference_fps,
+            target_velocities=target_velocities,
         )
         next_skill_frames = self._preview_skill_frames(next_motion, target_frame_idx)
         trans_metrics = compute_transition_metrics(frames, next_skill_frames, spec.interpolation_mode)
@@ -147,6 +148,7 @@ class TransitionBuilder:
                 self._build_interp_frames(
                     spec, current_state, bridge_entry, bridge_motion, bridge_start,
                     pre_frames, self.reference_fps,
+                    target_velocities=self._stored_velocity(bridge_skill_spec.name, bridge_start),
                 )
             )
         parts.append(bridge_frames)
@@ -179,13 +181,12 @@ class TransitionBuilder:
         bridge_skill_spec = self._get_skill_spec(spec.bridge_skill)
         bridge_motion = self.motion_adapter.load_for_skill(bridge_skill_spec.name)
         next_motion = self.motion_adapter.load_for_skill(next_skill_spec.name)
-        if target_frame_idx is None:
-            next_entry_idx = int(
-                getattr(spec, "selected_entry_motion_frame", None)
-                or next_skill_spec.default_start_frame
-            )
-        else:
-            next_entry_idx = int(target_frame_idx)
+        selected = getattr(spec, "selected_entry_motion_frame", None)
+        next_entry_idx = int(
+            selected
+            if selected is not None
+            else next_skill_spec.default_start_frame if target_frame_idx is None else target_frame_idx
+        )
         target_entry = get_kinematic_frame(next_motion, next_entry_idx)
 
         post_spec = spec
@@ -200,6 +201,7 @@ class TransitionBuilder:
         frames = self._build_interp_frames(
             post_spec, bridge_exit_state, target_entry, next_motion, next_entry_idx,
             post_frames, self.reference_fps,
+            target_velocities=self._stored_velocity(next_skill_spec.name, next_entry_idx),
         )
         next_skill_frames = self._preview_skill_frames(next_motion, next_entry_idx)
         trans_metrics = compute_transition_metrics(frames, next_skill_frames, post_spec.interpolation_mode)
@@ -222,17 +224,32 @@ class TransitionBuilder:
             },
         )
 
-    def _build_interp_frames(self, spec, current_state, target_kinematic_frame, target_motion, target_frame_idx, num_frames, fps):
+    def _build_interp_frames(
+        self,
+        spec,
+        current_state,
+        target_kinematic_frame,
+        target_motion,
+        target_frame_idx,
+        num_frames,
+        fps,
+        *,
+        target_velocities=None,
+    ):
         raw_target_frame = target_kinematic_frame
         target_kinematic_frame = reanchor_kinematic_frame(target_kinematic_frame, current_state)
         if spec.interpolation_mode == "hermite":
             start_lin_vel = getattr(current_state, "root_lin_vel", np.zeros(3, dtype=np.float32))
             start_dof_vel = getattr(current_state, "dof_vel", np.zeros(target_motion.dof_pos.shape[1], dtype=np.float32))
             start_ang_vel = getattr(current_state, "root_ang_vel", None)
-            target_lin_vel, target_dof_vel = _derive_frame_velocity(target_motion, target_frame_idx)
+            if target_velocities is None:
+                target_lin_vel, target_dof_vel = _derive_frame_velocity(target_motion, target_frame_idx)
+                target_ang_vel, _ = _derive_angular_velocity_at_frame(target_motion, target_frame_idx)
+            else:
+                target_lin_vel, target_ang_vel, target_dof_vel = target_velocities
             yaw_delta = _yaw_from_xyzw(target_kinematic_frame.root_quat) - _yaw_from_xyzw(raw_target_frame.root_quat)
             target_lin_vel = _rotate_root_velocity_xy(target_lin_vel, yaw_delta)
-            target_ang_vel, _ = _derive_angular_velocity_at_frame(target_motion, target_frame_idx)
+            target_ang_vel = _rotate_root_velocity_xy(target_ang_vel, yaw_delta)
             return hermite_interpolate_reference_frames(
                 start=current_state,
                 start_lin_vel=start_lin_vel,
@@ -249,6 +266,22 @@ class TransitionBuilder:
         return interpolate_reference_frames(
             current_state, target_kinematic_frame, num_frames=num_frames, fps=fps
         )
+
+    def _stored_velocity(self, skill_name: str, frame_idx: int):
+        if not hasattr(self.motion_adapter, "load_skill"):
+            return None
+        skill = self.motion_adapter.load_skill(skill_name)
+        qvel = np.asarray(skill.qvel[frame_idx], dtype=np.float32)
+        features = skill.features or {}
+        root_lin = np.asarray(
+            features.get("root_linear_velocity_world", skill.qvel[:, :3])[frame_idx],
+            dtype=np.float32,
+        )
+        root_ang = np.asarray(
+            features.get("root_angular_velocity", skill.qvel[:, 3:6])[frame_idx],
+            dtype=np.float32,
+        )
+        return root_lin, root_ang, qvel[6:]
 
     def _preview_skill_frames(self, motion, start_idx: int):
         end_idx = min(start_idx + 5, motion.num_frames)

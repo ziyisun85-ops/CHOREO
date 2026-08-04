@@ -56,7 +56,7 @@ Task Plan 不生成 transition、不执行 recovery，也不输出 `asset_id`。
 | `diffusion/diffusion_retarget_registry.py` | 选择支持的 retarget 实现。 |
 | `diffusion/gmr_retarget.py` | GMR 全身 retarget 到 G1。 |
 | `diffusion/humanml3d_retarget.py` | HumanML3D 已支持 profile 的 G1 retarget。 |
-| `onboarding/` | inspect -> adapt -> pending -> validate -> promote 的内部步骤。 |
+| `onboarding/` | inspect -> adapt -> pending -> validate -> promote 的内部步骤；报告写入位于 `reporting.py`。 |
 | `validation_gate/` | 正式入库门；写 `validation_report.json` 并更新 `skills.yaml`。 |
 | `generation/` | 缺失动作候选生成与 Tracker audit 的内部工具。 |
 | `segmentation/` | 长轨迹分段研究工具。 |
@@ -71,6 +71,7 @@ Task Plan 不生成 transition、不执行 recovery，也不输出 `asset_id`。
 | `__init__.py` | 对外延迟导出 `HarnessOrchestrator` 与 `SkillResolver`。 |
 | `orchestrator.py` | 按计划执行 stabilization、skill、bridge 与 recovery。 |
 | `plan_compiler.py` | 将结构化计划编译为 Runtime bundle；执行语义从 Task Plan 移到此处。 |
+| `plan_types.py` | 编译器纯数据类型；`plan_compiler.py` 保留兼容导出。 |
 | `skill_resolver.py` | `action_id -> validated source -> asset_id`，支持多资产排序。 |
 | `trajectory_generation.py` | 所有 segment 的统一轨迹准备；静态恒等、RL 在线生成。 |
 | `matcher.py` | 根据当前 `RobotState` 选择资产和切入帧。 |
@@ -133,7 +134,25 @@ assets/
 | `scripts/validate_project.py` | 只调度四个领域 validator；`--real` 启用真实模型检查。 |
 | `scripts/validation/` | 小而独立的回归验证；聚合 validator 不复制其中逻辑。 |
 | `scripts/tools/` | 下载、导入、benchmark、人工复查等非验收工具。 |
+| `scripts/demo/` | 内部 Demo 渲染、矩阵生成和素材筛选工具；不属于公共 CLI。 |
 | `archive/legacy_code_2026_07_18/` | 未被正式入口引用的历史实验代码，只用于复查。 |
+
+## 本地资料与归档
+
+| 路径 | 职责 |
+| --- | --- |
+| `docs/paper/` | Git 跟踪的论文成品。 |
+| `docs/manifests/` | 本地媒体和参考资料的原路径、SHA256、用途与许可证状态。 |
+| `outputs/` | 新运行输出；仅精确白名单中的正式小型证据进入 Git。 |
+| `external/` | Motion source 接入说明、manifest 和占位目录。 |
+| `external_assets/` | 本地数据集、参考论文和 Demo 大型素材；整体忽略。 |
+| `external_baselines/` | baseline 来源、环境记录、manifest 和自有补丁。 |
+| `third_party/` | 配置引用的可重新获取外部 Runtime；整体忽略。 |
+| `archive/` | 本地历史代码、媒体和日志；整体忽略。 |
+
+旧的 `github_videos/`、`reference/` 和 `demo/demo_asset/` 不再作为有效
+目录。历史视频位于 `archive/media/`，学术参考资料与 AAAI Demo 输入位于
+`external_assets/`；受控清单位于 `docs/manifests/`。
 
 常用验收：
 

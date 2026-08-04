@@ -6,6 +6,7 @@ from dataclasses import asdict, dataclass
 from datetime import datetime, timezone
 import json
 from pathlib import Path
+import pickle
 import re
 import shutil
 import subprocess
@@ -69,10 +70,8 @@ def _utcnow() -> str:
 def _load_optional_joblib():
     try:
         import joblib  # type: ignore
-    except ImportError as exc:  # pragma: no cover - exercised by user env, not fixture env
-        raise RuntimeError(
-            "OpenHE .pkl loading requires joblib. Install it with `python -m pip install joblib`."
-        ) from exc
+    except ImportError:
+        return None
     return joblib
 
 
@@ -87,7 +86,13 @@ def _load_openhe_pickle(path: str | Path) -> Dict[str, Any]:
     # ever needs concurrency, move the load into a subprocess instead of global patching.
     pathlib.PosixPath = pathlib.PurePosixPath
     try:
-        payload = joblib.load(src)
+        # ponytail: stdlib covers OpenHE's uncompressed pickles; joblib remains
+        # the path for compressed joblib artifacts when that optional package exists.
+        if joblib is not None:
+            payload = joblib.load(src)
+        else:
+            with src.open("rb") as stream:
+                payload = pickle.load(stream)
     finally:
         pathlib.PosixPath = original_posix
     if not isinstance(payload, dict) or not payload:
@@ -401,6 +406,9 @@ def _request_for_action(action_id: str, description: str) -> MissingSkillRequest
         task_context=TaskContext(previous_skill="stable_stand_bridge", next_skill="stable_stand_bridge"),
         constraints=GenerationConstraints(must_return_to_stand=True),
         action_category="locomotion",
+        motion_semantics=action_id,
+        semantic_category="locomotion",
+        complete_event=True,
     )
 
 

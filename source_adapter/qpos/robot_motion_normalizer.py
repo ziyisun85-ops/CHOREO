@@ -97,8 +97,17 @@ class RobotMotionNormalizer:
         skill_type: str = "full_body",
         recovery_tag: str = "normal",
     ) -> Skill:
-        self._validate_canonical(canonical)
         qpos = np.asarray(canonical.qpos, dtype=np.float32).copy()
+        semantic_text = f"{name} {skill_type} {recovery_tag}".lower()
+        low_pose = any(
+            token in semantic_text
+            for token in ("crouch", "squat", "crawl", "lie", "fall", "get_up", "getup")
+        )
+        ground_shift = 0.0
+        if low_pose and float(np.min(qpos[:, 2])) < 0.0:
+            ground_shift = -float(np.min(qpos[:, 2]))
+            qpos[:, 2] += ground_shift
+        self._validate_canonical(canonical, qpos=qpos, allow_low_pose=low_pose)
         qpos[:, 3:7] = self._normalized_quat(qpos[:, 3:7])
         qvel = (
             np.asarray(canonical.qvel, dtype=np.float32).copy()
@@ -117,6 +126,8 @@ class RobotMotionNormalizer:
                 "robot": canonical.robot,
                 "joint_order": canonical.joint_order,
                 "source_model": canonical.source_model,
+                "root_height_policy": "semantic_low_pose" if low_pose else "upright",
+                "ground_normalization_shift_m": ground_shift,
             }
         )
         motion = Skill(
@@ -142,6 +153,7 @@ class RobotMotionNormalizer:
                 ),
                 "text_prompt": canonical.prompt,
                 "limitations": "robot_qpos_only; tracker_validation_required",
+                "root_height_policy": "semantic_low_pose" if low_pose else "upright",
             },
             tracking=SkillTrackingMeta(
                 primary_tracker="gmt_g1",
@@ -160,7 +172,13 @@ class RobotMotionNormalizer:
         )
         return populate_skill_features(motion)
 
-    def _validate_canonical(self, canonical: CanonicalRobotMotion) -> None:
+    def _validate_canonical(
+        self,
+        canonical: CanonicalRobotMotion,
+        *,
+        qpos: np.ndarray | None = None,
+        allow_low_pose: bool = False,
+    ) -> None:
         robot = str(canonical.robot).lower()
         if robot not in SUPPORTED_ROBOTS:
             raise ValueError(f"unsupported robot diffusion output {canonical.robot!r}")
@@ -174,7 +192,7 @@ class RobotMotionNormalizer:
                 f"root_quat_order must be {self.config.root_quat_order}, "
                 f"got {canonical.root_quat_order}"
             )
-        qpos = np.asarray(canonical.qpos)
+        qpos = np.asarray(canonical.qpos if qpos is None else qpos)
         if qpos.ndim != 2 or qpos.shape[1] != 7 + self.config.dof:
             raise ValueError(
                 f"robot qpos must have shape (N, {7 + self.config.dof}), got {qpos.shape}"
@@ -184,9 +202,10 @@ class RobotMotionNormalizer:
         if not np.all(np.isfinite(qpos)):
             raise ValueError("robot qpos contains NaN or inf")
         height = qpos[:, 2]
-        if float(np.min(height)) < self.config.min_root_height:
+        min_height = -0.05 if allow_low_pose else self.config.min_root_height
+        if float(np.min(height)) < min_height:
             raise ValueError(
-                f"robot qpos root height below {self.config.min_root_height}: "
+                f"robot qpos root height below {min_height}: "
                 f"{float(np.min(height)):.3f}"
             )
         if float(np.max(height)) > self.config.max_root_height:

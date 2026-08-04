@@ -7,6 +7,7 @@ import subprocess
 import sys
 
 from execution_runtime.skill_resolver import SkillResolver
+from execution_runtime.orchestrator import _short_path_id
 from execution_runtime.trajectory_generation import prepare_skill_source
 from task_plan.skill_registry import SkillRegistry
 
@@ -15,6 +16,9 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--real", action="store_true", help="also run real GMT and online RL checks")
     args = parser.parse_args()
+    short_id = _short_path_id("trial", "task/" + "very-long-name-" * 30)
+    assert short_id == _short_path_id("trial", "task/" + "very-long-name-" * 30)
+    assert len(short_id) == 22 and "/" not in short_id
     registry = SkillRegistry.from_yaml("configs/skills.yaml")
     resolver = SkillResolver()
     static = resolver.resolve_skill(registry, "walk_forward")

@@ -46,6 +46,8 @@ def main() -> None:
             must_return_to_stand=bool(args.must_return_to_stand)
         ),
         library_matches=[],
+        motion_semantics=args.canonical_skill or args.intent.replace(" ", "_"),
+        complete_event=True,
     )
     selector = RuleBasedSourceSelector()
     decision = selector.select(request)

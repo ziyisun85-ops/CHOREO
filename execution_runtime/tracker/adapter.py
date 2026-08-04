@@ -1,5 +1,5 @@
 from abc import ABC, abstractmethod
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
@@ -33,6 +33,28 @@ class TrackerSpec:
     exit_conditions: Dict[str, Any]
     fallback_tracker: Optional[str] = None
     fallback_skill: Optional[str] = None
+    enabled: bool = True
+    status: str = "supported"
+    adapter_type: str = "gmt"
+    checkpoint: str = ""
+    checkpoint_sha256: str = ""
+    secondary_checkpoint: str = ""
+    secondary_checkpoint_sha256: str = ""
+    robot_model: str = ""
+    upstream_root: str = ""
+    upstream_revision: str = ""
+    license: str = "unknown"
+    supported_action_categories: List[str] = field(default_factory=list)
+    priority: int = 0
+    reference_frequency_hz: Optional[float] = None
+    simulation_frequency_hz: Optional[float] = None
+    runtime_python: str = ""
+    input_name: str = ""
+    output_name: str = ""
+    native_joint_names: List[str] = field(default_factory=list)
+    root_quaternion_order: str = "wxyz"
+    root_position_convention: str = "world"
+    profile_path: str = ""
 
 
 def _require(mapping: Dict[str, Any], key: str, yaml_path: Path) -> Any:
@@ -90,6 +112,38 @@ def load_tracker_spec(yaml_path: str) -> TrackerSpec:
         exit_conditions=dict(_require(data, "exit_conditions", path)),
         fallback_tracker=fallback.get("tracker"),
         fallback_skill=fallback.get("skill"),
+        enabled=bool(data.get("enabled", True)),
+        status=str(data.get("status", "supported")),
+        adapter_type=str(data.get("adapter_type") or data.get("tracker_type") or "gmt"),
+        checkpoint=str(data.get("checkpoint") or ""),
+        checkpoint_sha256=str(data.get("checkpoint_sha256") or "").lower(),
+        secondary_checkpoint=str(data.get("secondary_checkpoint") or ""),
+        secondary_checkpoint_sha256=str(data.get("secondary_checkpoint_sha256") or "").lower(),
+        robot_model=str(data.get("robot_model") or ""),
+        upstream_root=str(data.get("upstream_root") or ""),
+        upstream_revision=str(data.get("upstream_revision") or ""),
+        license=str(data.get("license") or "unknown"),
+        supported_action_categories=[
+            str(value) for value in data.get("supported_action_categories") or []
+        ],
+        priority=int(data.get("priority", 0)),
+        reference_frequency_hz=(
+            float(data["reference_frequency_hz"])
+            if data.get("reference_frequency_hz") is not None
+            else float(data["control_frequency_hz"])
+        ),
+        simulation_frequency_hz=(
+            float(data["simulation_frequency_hz"])
+            if data.get("simulation_frequency_hz") is not None
+            else None
+        ),
+        runtime_python=str(data.get("runtime_python") or ""),
+        input_name=str(data.get("input_name") or ""),
+        output_name=str(data.get("output_name") or ""),
+        native_joint_names=[str(value) for value in data.get("native_joint_names") or []],
+        root_quaternion_order=str(data.get("root_quaternion_order") or "wxyz"),
+        root_position_convention=str(data.get("root_position_convention") or "world"),
+        profile_path=str(path),
     )
     validate_tracker_spec(spec, path)
     return spec
@@ -114,6 +168,22 @@ def validate_tracker_spec(spec: TrackerSpec, yaml_path: Path) -> None:
         raise ValueError(f"{yaml_path}: observation_dimension must be positive or auto")
     if spec.actuator_dimension is not None and spec.actuator_dimension <= 0:
         raise ValueError(f"{yaml_path}: actuator_dimension must be positive or auto")
+    if spec.status not in {"candidate", "supported", "blocked"}:
+        raise ValueError(f"{yaml_path}: status must be candidate, supported, or blocked")
+    for name, value in (
+        ("checkpoint_sha256", spec.checkpoint_sha256),
+        ("secondary_checkpoint_sha256", spec.secondary_checkpoint_sha256),
+    ):
+        if value and len(value) != 64:
+            raise ValueError(f"{yaml_path}: {name} must contain 64 hex characters")
+    if spec.native_joint_names and len(spec.native_joint_names) != spec.controlled_joint_dimension:
+        raise ValueError(
+            f"{yaml_path}: native_joint_names length must equal controlled_joint_dimension"
+        )
+    if spec.root_quaternion_order != "wxyz":
+        raise ValueError(f"{yaml_path}: tracker root_quaternion_order must be wxyz")
+    if spec.root_position_convention != "world":
+        raise ValueError(f"{yaml_path}: tracker root_position_convention must be world")
     if len(spec.stiffness) != spec.controlled_joint_dimension:
         raise ValueError(f"{yaml_path}: pd_gains.stiffness length must equal controlled_joint_dimension")
     if len(spec.damping) != spec.controlled_joint_dimension:
@@ -129,7 +199,10 @@ def validate_tracker_spec(spec: TrackerSpec, yaml_path: Path) -> None:
 
 class TrackerAdapter(ABC):
     @abstractmethod
-    def initialize(self) -> None:
+    def initialize(self):
+        raise NotImplementedError
+
+    def reset(self, state: CanonicalRobotState) -> None:
         raise NotImplementedError
 
     @abstractmethod
@@ -146,7 +219,7 @@ class GMTTrackerAdapter(TrackerAdapter):
         self.runner = runner
         self.spec = spec
 
-    def initialize(self) -> None:
+    def initialize(self):
         self.runner.initialize()
         actual = {
             "reference_joint_dimension": getattr(self.runner, "num_dofs", None),
@@ -154,6 +227,13 @@ class GMTTrackerAdapter(TrackerAdapter):
             "controlled_joint_dimension": getattr(self.runner, "num_dofs", None),
             "actuator_dimension": getattr(getattr(self.runner, "model", None), "nu", None),
         }
+        model = getattr(self.runner, "model", None)
+        import mujoco
+        if isinstance(model, mujoco.MjModel):
+            actual["joint_names"] = [
+                mujoco.mj_id2name(model, mujoco.mjtObj.mjOBJ_JOINT, index)
+                for index in range(1, model.njnt)
+            ]
         expected = {
             "reference_joint_dimension": self.spec.reference_joint_dimension,
             "policy_output_dimension": self.spec.policy_output_dimension,
@@ -172,6 +252,49 @@ class GMTTrackerAdapter(TrackerAdapter):
         ]
         if mismatches:
             raise ValueError("Tracker dimension mismatch: " + "; ".join(mismatches))
+        if (
+            self.spec.native_joint_names
+            and "joint_names" in actual
+            and actual["joint_names"] != self.spec.native_joint_names
+        ):
+            raise ValueError("Tracker joint-order mismatch between profile and MuJoCo model")
+        contract_verified = all(
+            actual.get(name) is not None
+            for name in (
+                "observation_dimension",
+                "reference_joint_dimension",
+                "policy_output_dimension",
+                "controlled_joint_dimension",
+                "actuator_dimension",
+            )
+        )
+        return {
+            "initialized": True,
+            "contract_verified": contract_verified,
+            "tracker_id": self.spec.name,
+            "checkpoint": self.spec.checkpoint,
+            "actual_dimensions": actual,
+            "expected_dimensions": expected,
+        }
+
+    def reset(self, state: CanonicalRobotState) -> None:
+        reset_state = getattr(self.runner, "reset_to_robot_state", None)
+        if callable(reset_state):
+            reset_state(state.to_robot_state())
+            return
+        # Compatibility for existing lightweight runners that predate full-state reset.
+        from execution_runtime.robot_state import ReferenceFrames
+        import numpy as np
+
+        root = np.asarray(state.root_quat, dtype=np.float32)
+        self.runner.reset_to_reference_frame(
+            ReferenceFrames(
+                fps=float(self.spec.reference_frequency_hz or self.spec.control_frequency_hz),
+                root_pos=np.asarray(state.root_pos, dtype=np.float32)[None, :],
+                root_rot=root[[1, 2, 3, 0]][None, :],
+                dof_pos=np.asarray(state.dof_pos, dtype=np.float32)[None, :],
+            )
+        )
 
     def get_state(self) -> CanonicalRobotState:
         return CanonicalRobotState.from_robot_state(self.runner.get_robot_state())
@@ -179,6 +302,7 @@ class GMTTrackerAdapter(TrackerAdapter):
     def track(self, reference: CanonicalReference, **kwargs: Any):
         future = kwargs.pop("future_reference", None)
         future_reference_frames = kwargs.pop("future_reference_frames", None)
+        kwargs.pop("trajectory_output_path", None)
         if future is not None:
             if future_reference_frames is not None:
                 raise ValueError("Pass only one of future_reference or future_reference_frames")
@@ -188,3 +312,12 @@ class GMTTrackerAdapter(TrackerAdapter):
             future_reference_frames=future_reference_frames,
             **kwargs,
         )
+
+    def reset_to_reference_frame(self, reference_frames) -> None:
+        self.runner.reset_to_reference_frame(reference_frames)
+
+    def apply_perturbation(self, spec: Dict[str, Any]) -> Dict[str, Any]:
+        return self.runner.apply_perturbation(spec)
+
+    def get_runtime_diagnostics(self) -> Dict[str, Any]:
+        return self.runner.get_runtime_diagnostics()

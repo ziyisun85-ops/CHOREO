@@ -1,0 +1,120 @@
+gmt:
+  root: .
+  robot: g1
+  model_path: assets/robots/g1/g1.xml
+  policy_path: assets/trackers/gmt_g1/pretrained.pt
+  device: auto
+trackers:
+  profiles_dir: configs/trackers
+  compatibility_matrix: assets/trackers/compatibility_matrix.json
+runtime:
+  output_root: G:\Code\Python\HumaSkill\outputs\demo_five_action_recorded_20260730
+  stop_on_failure: true
+  keep_single_episode: true
+  require_m0_contract: true
+  save_reference_frames: false
+skill:
+  enabled: true
+  library_root: assets/actions/skills
+  tracker_spec: configs/trackers/gmt_g1.yaml
+verified_motion_registry:
+  enabled: false
+  registry_path: outputs/benchmarks/g1_motion_capability_v1/verified_motion_candidate_registry_v1.json
+  action_rules: []
+sequence:
+  default_task: configs/sequences/demo_walk_kick_crouch_stand.yaml
+  transition: static_transition_config
+  validator: reference_frames_shape_check
+reference_contract:
+  status: completed_m0
+  root_reference_mode: absolute_root
+  reanchor_skill_clip: true
+  reanchor_yaw_only: true
+  reference_velocity_policy: derive_like_motion_lib
+  local_body_pos_policy: preserve_not_used_by_runner_obs
+runner_timing:
+  control_dt: 0.02
+  physics_dt: 0.001
+  decimation: 20
+  reference_fps: 30.0
+  reference_time_indexing: motionlib_loop_phase_blend
+  obs_history: 20
+  obs_normalization: explicit_scales_only
+fall_detection:
+  enabled: true
+  min_root_height: 0.2
+  max_body_tilt: 120.0
+execution_monitor:
+  enabled: true
+  low_success_margin: 0.3
+  max_seam_velocity: 0.1
+  max_abs_tilt: 1.0
+  max_tracking_maje: 0.2
+  max_target_entry_mismatch: 0.3
+  max_root_height_mismatch: 0.08
+  max_foot_contact_mismatch: 0.25
+  max_foot_slip_speed_mps: 0.2
+  recovery:
+    default_reentry_skill: stable_stand_bridge
+    executable: true
+    trigger_events:
+    - fall_detected
+    - seam_velocity_exceeded
+    - target_entry_mismatch
+    - foot_contact_mismatch
+    - foot_slip_exceeded
+    - root_height_mismatch
+    - tracking_error_exceeded
+    candidate_roles:
+      skill_types:
+      - stabilization
+      - recovery
+      recovery_tag: safe_reentry
+    preferred_skills:
+    - rl_stabilize_stand
+    - kick_recover_to_stand
+    - stable_stand_bridge
+    state_gate:
+      max_roll_pitch: 0.6
+      min_root_height: 0.35
+      max_root_lin_vel: 1.5
+    limits:
+      max_attempts_per_segment: 1
+      max_attempts_per_sequence: 2
+    resume:
+      rematch_next_skill: true
+initial_stabilization:
+  enabled: true
+  stand_ready_skill: stable_stand_bridge
+  blend_frames: 30
+  hold_frames: 15
+  preserve_initial_root_height: false
+  reset_to_stand_ready: true
+  action_ramp_frames: 30
+transition_planner:
+  enabled: true
+  interpolation_frames: 24
+  max_inserted_transitions: 5
+  duration_penalty: 0.05
+  compatibility:
+    max_joint_pose_error: 0.18
+    max_joint_velocity_error: 0.25
+    max_root_position_error: 0.5
+    max_root_height_error: 0.18
+    max_root_orientation_error: 0.25
+    max_root_linear_velocity_error: 0.4
+    max_root_angular_velocity_error: 0.5
+    max_foot_contact_error: 0.0
+matching:
+  mode: pose_search
+  search_window: 60
+  score_weights:
+    dof_pos: 1.0
+    root_quat: 0.3
+    velocity: 0.2
+    root_height: 0.8
+platform:
+  verified:
+  - linux
+  - m1_macos
+  windows_status: unverified
