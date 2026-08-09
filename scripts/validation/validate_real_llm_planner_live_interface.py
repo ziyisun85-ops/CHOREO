@@ -101,7 +101,7 @@ def main() -> None:
                 repo_root=Path(tmp),
             ).plan_structured("walk forward")
         except PlannerError as exc:
-            assert env_name in str(exc), str(exc)
+            assert "missing code-configured API key" in str(exc), str(exc)
         else:
             raise AssertionError("missing API key did not block live real_llm planner")
 
@@ -244,8 +244,8 @@ def main() -> None:
         client=_FakeClient(),
         repo_root=REPO_ROOT,
     )
-    assert env_configured.api_url == "https://provider.example/v1/messages"
-    assert env_configured.api_version == "2024-01-01"
+    assert env_configured.api_url == "https://api.deepseek.com/anthropic"
+    assert env_configured.api_version == "2023-06-01"
 
     custom_url = "https://custom-provider.example/anthropic/v1/messages"
     custom_client = RealLLMPlanner(
@@ -299,6 +299,7 @@ def main() -> None:
     fake_client = _FakeClient()
     planner = RealLLMPlanner(
         model="test-model",
+        api_key="test-key",
         api_key_env=env_name,
         dry_run=False,
         client=fake_client,

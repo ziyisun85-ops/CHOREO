@@ -8,7 +8,8 @@ can reach retrieval or runtime.
 from __future__ import annotations
 
 import json
-import os
+import copy
+from collections import OrderedDict
 from pathlib import Path
 import re
 from typing import Any, Dict, List, Optional
@@ -25,8 +26,9 @@ from task_plan.planner_interface import (
 )
 
 
-DEFAULT_MODEL = "claude-opus-4-8"
-DEFAULT_API_URL = "https://api.anthropic.com/v1/messages"
+DEFAULT_MODEL = "deepseek-v4-flash"
+DEFAULT_API_KEY = ""  # Local key is loaded from ignored configs/local_llm_credentials.py.
+DEFAULT_API_URL = "https://api.deepseek.com/anthropic"
 DEFAULT_API_VERSION = "2023-06-01"
 API_URL_ENV = "CHOREO_LLM_API_URL"
 API_VERSION_ENV = "CHOREO_LLM_API_VERSION"
@@ -176,25 +178,32 @@ class RealLLMPlanner:
         dry_run: bool = False,
         repo_root: Optional[Path] = None,
         client: Optional[Any] = None,
-        max_tokens: int = 4096,
+        # TaskPlan JSON is intentionally short; keep the normal response
+        # budget small and let the retry path grow it only when necessary.
+        max_tokens: int = 1024,
         timeout: float = 60.0,
         api_url: Optional[str] = None,
         api_version: Optional[str] = None,
         max_attempts: int = 3,
-        max_tokens_cap: int = 16000,
+        max_tokens_cap: int = 8192,
+        plan_cache_size: int = 128,
     ) -> None:
         self.repo_root = Path(repo_root or Path(__file__).resolve().parents[1])
         local_config = self._load_local_config(self.repo_root)
         self.model = (
             model
-            or os.environ.get("CHOREO_LLM_MODEL")
             or local_config.get("CHOREO_LLM_MODEL")
             or DEFAULT_MODEL
         )
-        self.api_key = api_key
+        self.api_key = api_key or DEFAULT_API_KEY or self._local_config_value(
+            local_config, "ANTHROPIC_API_KEY"
+        )
         self.api_key_env = api_key_env
         self.dry_run = bool(dry_run)
         self.client = client
+        self.plan_cache_size = max(0, int(plan_cache_size))
+        self._plan_cache: OrderedDict[str, LLMTaskPlan] = OrderedDict()
+        self._client_cache: Dict[str, Any] = {}
         self.max_tokens = int(max_tokens)
         self.max_attempts = max(1, int(max_attempts))
         self.max_tokens_cap = max(int(max_tokens), int(max_tokens_cap))
@@ -218,6 +227,8 @@ class RealLLMPlanner:
             / "prompts"
             / "skill_sequence_v1.txt"
         )
+        self._prompt_template_cache: Optional[str] = None
+        self._skill_catalog_cache: Optional[str] = None
 
     def plan_structured(self, task_text: str) -> LLMTaskPlan:
         if self.dry_run:
@@ -225,20 +236,37 @@ class RealLLMPlanner:
                 "real_llm_dry_run_removed: fixed/mock task planning has been removed; "
                 "use --planner real_llm --llm-live with an API key and API URL"
             )
-        return self._plan_live(task_text)
+        text = str(task_text or "").strip()
+        cached = self._plan_cache.get(text) if self.plan_cache_size > 0 else None
+        if cached is not None:
+            self._plan_cache.move_to_end(text)
+            return copy.deepcopy(cached)
+        planned = self._plan_live(text)
+        if self.plan_cache_size > 0:
+            self._plan_cache[text] = copy.deepcopy(planned)
+            self._plan_cache.move_to_end(text)
+            while len(self._plan_cache) > self.plan_cache_size:
+                self._plan_cache.popitem(last=False)
+        return copy.deepcopy(planned)
+
+    def clear_cache(self) -> None:
+        """Clear plans and config-derived prompt data after a config change."""
+        self._plan_cache.clear()
+        self._prompt_template_cache = None
+        self._skill_catalog_cache = None
 
     def _plan_live(self, task_text: str) -> LLMTaskPlan:
         if not task_text or not str(task_text).strip():
             raise PlannerError("task_text must be non-empty")
         task_text_clean = str(task_text).strip()
-        api_key = self.api_key or os.environ.get(self.api_key_env) or self.local_api_key
+        api_key = self.api_key
         if not api_key:
             raise PlannerError(
-                f"real_llm_unavailable: missing direct API key, env {self.api_key_env}, "
-                f"or {LOCAL_CREDENTIALS_PATH.as_posix()}"
+                "real_llm_unavailable: missing code-configured API key; set "
+                "DEFAULT_API_KEY in task_plan/planner.py or pass api_key directly"
             )
         prompt = self._build_user_prompt(task_text_clean)
-        client = self.client or self._make_client(api_key)
+        client = self.client or self._get_client(api_key)
         plan_dict = self._request_plan_dict(client, prompt)
         plan_dict = self._normalize_plan_dict(plan_dict, task_text_clean)
         try:
@@ -316,13 +344,13 @@ class RealLLMPlanner:
         identical LLM API. Returns the parsed JSON object; raises PlannerError on
         missing key / provider failure / non-JSON response.
         """
-        api_key = self.api_key or os.environ.get(self.api_key_env) or self.local_api_key
+        api_key = self.api_key
         if not api_key:
             raise PlannerError(
-                f"real_llm_unavailable: missing direct API key, env {self.api_key_env}, "
-                f"or {LOCAL_CREDENTIALS_PATH.as_posix()}"
+                "real_llm_unavailable: missing code-configured API key; set "
+                "DEFAULT_API_KEY in task_plan/planner.py or pass api_key directly"
             )
-        client = self.client or self._make_client(api_key)
+        client = self.client or self._get_client(api_key)
         try:
             response = client.messages.create(
                 model=self.model,
@@ -363,6 +391,13 @@ class RealLLMPlanner:
             )
         return anthropic.Anthropic(api_key=api_key)
 
+    def _get_client(self, api_key: str) -> Any:
+        client = self._client_cache.get(api_key)
+        if client is None:
+            client = self._make_client(api_key)
+            self._client_cache[api_key] = client
+        return client
+
     @staticmethod
     def _config_value(
         value: Optional[str],
@@ -370,11 +405,9 @@ class RealLLMPlanner:
         default: str,
         local_value: Optional[str] = None,
     ) -> str:
-        configured = (
-            value
-            if value is not None
-            else os.environ.get(env_name) or local_value
-        )
+        # ``env_name`` remains in the signature for caller compatibility, but
+        # environment variables are intentionally not consulted.
+        configured = value if value is not None else local_value
         configured = str(configured or "").strip()
         return configured or default
 
@@ -479,15 +512,21 @@ class RealLLMPlanner:
         return {"value": value}
 
     def _read_prompt_template(self) -> str:
+        if self._prompt_template_cache is not None:
+            return self._prompt_template_cache
         try:
-            return self.prompt_template.read_text(encoding="utf-8").strip()
+            value = self.prompt_template.read_text(encoding="utf-8").strip()
         except OSError:
-            return (
+            value = (
                 "Convert a short robot task instruction into JSON with "
                 "schema_version=1, task_text, planner_type, skills, and warnings."
             )
+        self._prompt_template_cache = value
+        return value
 
     def _skill_catalog_text(self) -> str:
+        if self._skill_catalog_cache is not None:
+            return self._skill_catalog_cache
         try:
             from task_plan.skill_retriever import SkillRetriever
 
@@ -496,17 +535,19 @@ class RealLLMPlanner:
                 library_root=self.repo_root / "assets/actions/skills",
             ).entries
         except Exception:
-            return "- walk_forward\n"
+            self._skill_catalog_cache = "- walk_forward\n"
+            return self._skill_catalog_cache
 
         lines: List[str] = []
         for name, entry in entries.items():
+            # Names and aliases are sufficient for canonicalization and are
+            # substantially cheaper than sending every registry description.
             parts = [f"- {name}"]
-            if entry.description:
-                parts.append(f"description={entry.description}")
             if entry.aliases:
-                parts.append("aliases=" + ",".join(entry.aliases))
-            lines.append("; ".join(parts))
-        return "\n".join(lines[:120]) if lines else "- walk_forward\n"
+                parts.append("(" + ",".join(entry.aliases) + ")")
+            lines.append(" ".join(parts))
+        self._skill_catalog_cache = "\n".join(lines[:120]) if lines else "- walk_forward\n"
+        return self._skill_catalog_cache
 
     @staticmethod
     def _extract_response_text(response: Any) -> str:
