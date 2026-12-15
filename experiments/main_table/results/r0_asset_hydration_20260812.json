@@ -1,0 +1,104 @@
+{
+  "phase": "R0_asset_hydration",
+  "status": "completed",
+  "completed_at": "2026-08-12T01:12:29+08:00",
+  "active_motion_library_jobs_before": 0,
+  "active_motion_library_jobs_after": 0,
+  "source_evidence": {
+    "unitree_rl_gym": {
+      "official_repository": "https://github.com/unitreerobotics/unitree_rl_gym.git",
+      "commit_sha": "276801e46c5d433564f24658bac64f254b7d2d4b",
+      "checkpoint": "external/unitree_rl_gym/deploy/pre_train/g1/motion.pt",
+      "checkpoint_sha256": "cf668f75b90d1abf73d2b87612a6e76bccc61ff7e083b63582d3f6aaa3c1759d",
+      "provenance_record": "${CHOREO_HOME}/jingwen/HumaSkill_RL/HumaSkill/outputs/rl_source_adapter_integration/provenance.json"
+    },
+    "robojudo": {
+      "official_repository": "https://github.com/experientialtech/RoboJuDo.git",
+      "commit_sha": "1ce9489325183f4ca90e1c64f541301fc2c36129",
+      "checkpoint": "external/g1-moves-code/RoboJuDo/assets/models/g1/asap/mimic/kongfu/horse_squat.onnx",
+      "checkpoint_sha256": "09a68a247fc9fc59bb78e542c5d66e0b72f56fb277f919d3945a6fb5b8565e9b",
+      "provenance_record": "${CHOREO_HOME}/jingwen/HumaSkill_RL/HumaSkill/outputs/rl_source_adapter_integration/provenance.json"
+    }
+  },
+  "admitted_assets": {
+    "rl_walk_forward": {
+      "asset_id": "sm_fa2ad6ccab45",
+      "source_metadata_sha256": "84c796dc1178f4e8e92a16c0aa729f0d27fc62b7daae41ae725cfd62840228d0",
+      "qpos_sha256": "0a216fd2f9d879714684a61c31b68ebac7e4eb0f8029914d07f7dd0779bec1e6",
+      "validation_report_sha256": "175346e55610f3ecd23a7c629936a86f5452249460563c0d3213c606266f5c5c",
+      "schema": "passed",
+      "semantic_consistency": "passed",
+      "physical_reference": "passed",
+      "physical_execution": "passed",
+      "single_skill": "passed",
+      "stand_transition": "warning_transition_rejected",
+      "gmt_tracking_error_mean": 0.0670594573020935,
+      "foot_slip_mean_mps": 0.05642349838231404,
+      "fell": false,
+      "joint_limit_violation_frames": 0
+    },
+    "rl_horse_squat": {
+      "unrefined_asset_id": "sm_daf5b1b808f0",
+      "asset_id": "sm_8f1b06891fa9",
+      "source_qpos_sha256": "6927ddcb6a5adf8909a59dd2ca48af825f242ac95bbc15af9c8f53ea6590ef18",
+      "qpos_sha256": "3a78672682663f910e55d55a2536441d3f7f5c00a27b43f61024a20d1ec64d0f",
+      "validation_report_sha256": "9416455e960a6f7a11e39bddd971330a0f0770028bcf3b2adf4398fe1fe346cf",
+      "refinement_manifest_sha256": "134bd2ddb751ec5bfc57c95621908d541e63927ea00b3a846eac5a621053ecd1",
+      "refinement": {
+        "version": "gmr_physical_refinement_v1",
+        "source_frames": 120,
+        "output_frames": 160,
+        "time_scale": 1.3380309753119946,
+        "corrected_frame_count": 51,
+        "smoothing_passes": 1,
+        "max_joint_speed_before_rad_s": 12.701751440763474,
+        "max_joint_speed_after_rad_s": 8.011355549097061,
+        "max_joint_acceleration_before_rad_s2": 239.70039635896683,
+        "max_joint_acceleration_after_rad_s2": 71.51011973619461,
+        "spatial_endpoints_preserved": true,
+        "full_semantic_event_preserved": true
+      },
+      "schema": "passed",
+      "semantic_consistency": "passed",
+      "physical_reference": "passed",
+      "physical_execution": "passed",
+      "single_skill": "passed",
+      "stand_transition": "warning_transition_rejected",
+      "gmt_tracking_error_mean": 0.08483904600143433,
+      "foot_slip_mean_mps": 0.018589924434445765,
+      "fell": false,
+      "joint_limit_violation_frames": 0
+    }
+  },
+  "registry": {
+    "skills_yaml_sha256": "21cf784e8474395a337e685bb5c64d8967bad5fe49a78bfd4b8dc94fcbd1148a",
+    "formal_snapshot_sha256": "21cf784e8474395a337e685bb5c64d8967bad5fe49a78bfd4b8dc94fcbd1148a",
+    "formal_actions": 100,
+    "resolved_and_deserialized": 100,
+    "missing": 0,
+    "raw_windows_separator_sources": 69,
+    "cross_platform_normalization": "task_plan.skill_registry.SkillSpec.source_candidates converts registry backslashes to portable forward slashes"
+  },
+  "frozen_evaluation": {
+    "tracker": "gmt_g1",
+    "tracker_checkpoint_sha256": "bf965da77571a5bb0dbb291b349b387a258c1b34cb86173cc7502f9ec2015755",
+    "test_time_gradient_updates": 0,
+    "formal_manifest_check": "passed",
+    "main_table_framework": "passed",
+    "task_plan_validation": "passed",
+    "ruff": "passed"
+  },
+  "commands": [
+    "CUDA_VISIBLE_DEVICES=7 python scripts/tools/run_validation_gate.py --candidate <official Unitree rollout SkillMotion> --gmt-config configs/harness.yaml --register",
+    "CUDA_VISIBLE_DEVICES=7 python scripts/tools/run_validation_gate.py --candidate <official RoboJuDo rollout SkillMotion> --gmt-config configs/harness.yaml --register",
+    "python scripts/benchmarks/refine_rl_skill_candidate.py --candidate assets/actions/candidates/generated/rejected/sm_daf5b1b808f0 --output-root experiments/main_table/outputs/_admission_candidates/rl_horse_squat_refined",
+    "CUDA_VISIBLE_DEVICES=7 python scripts/tools/run_validation_gate.py --candidate experiments/main_table/outputs/_admission_candidates/rl_horse_squat_refined/sm_8f1b06891fa9 --gmt-config configs/harness.yaml --register",
+    "python scripts/benchmarks/finalize_benchmark.py --check",
+    "python scripts/benchmarks/validate_main_table_framework.py",
+    "python -m task_plan.validation.validate"
+  ],
+  "blockers_carried_forward": [
+    "The two admitted motions pass single-skill execution but retain explicit warning status for their rejected return-to-stand transition boundary. The formal runtime adaptive transition planner must be evaluated rather than treating that boundary warning as a pass."
+  ],
+  "next_phase": "R1_live_llm_and_exporter_preflight"
+}

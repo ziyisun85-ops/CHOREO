@@ -1,0 +1,154 @@
+schema_version: skill_asset_v2
+identity:
+  name: unitree_rl_lab_forward_g1
+  robot: g1
+  fps: 30.0
+  num_frames: 150
+  dof: 23
+  asset_id: sm_07012ecfd335
+  action_id: unitree_rl_lab_forward_g1
+source:
+  type: rl_rollout
+  original_asset: ${CHOREO_OUTPUTS}/unitree_rl_lab_g1_mainline_20261025_v2/official_rollouts/forward.npz
+  adapter: Unitree RL Lab official G1-29 ONNX + RobotMotionNormalizer
+  metadata:
+    official_repository: https://github.com/unitreerobotics/unitree_rl_lab
+    official_commit: 4960b84732b0c2ec593dccbfe963fda1bcd7b1e3
+    policy_sha256: 610c27e463a8f666aa50a06346678c00b4df3859f10b54bcc1f817c28251406f
+    policy_mode: forward
+    source_joint_order: g1_29
+    source_fps: 50.0
+    joint_limit_clamp_max_rad: 0.0
+    test_time_gradient_updates: 0
+    detected_type: robot_qpos
+    conversion_path: robot_qpos_normalize
+    robot: g1
+    joint_order: gmt_g1_23
+    source_model: Unitree RL Lab G1-29 Velocity
+    root_height_policy: upright
+    ground_normalization_shift_m: 0.0
+    temporal_smoothing:
+      window_frames: 1
+      method: centered_moving_average
+      applied_to: dof_pos
+    formal_runtime_passed: true
+    maje_rad: 0.09861999750137329
+    root_pos_error_m: 0.7819910645484924
+role:
+  skill_type: locomotion
+  recovery_tag: normal
+  target_safe_state: null
+boundaries:
+  default_start_frame: 0
+  default_end_frame: 150
+  entry_window_start: 0
+  entry_window_end: 7
+  exit_window_start: 140
+  exit_window_end: 150
+  entry_window_low_confidence: false
+  exit_window_low_confidence: true
+semantics:
+  description: Forward walk from frozen Unitree RL Lab G1-29 velocity policy
+  text_prompt: G1 Unitree RL Lab velocity policy forward command
+  limitations: Flat ground, one fixed command and seed; GMT23 conversion of native
+    G1-29 policy rollout.
+  root_height_policy: upright
+  feature_extraction:
+    config:
+      foot_body_indices:
+      - 6
+      - 14
+      foot_height_margin: 0.05
+      foot_vertical_velocity_threshold: 0.3
+      stable_root_velocity_threshold: 0.25
+      stable_dof_velocity_threshold: 0.9
+      min_stable_window_frames: 5
+      fallback_window_frames: 10
+    contact_columns:
+    - left
+    - right
+    contact_body_indices:
+    - 6
+    - 14
+    entry_window_low_confidence: false
+    exit_window_low_confidence: true
+tracking:
+  primary_tracker: gmt_g1
+  recommended_tracker: gmt_g1
+  tracker_spec: configs/trackers/gmt_g1.yaml
+  playability:
+    status: not_run
+recovery:
+  enabled: false
+  recommended_reentry_skill: null
+  notes: ''
+trajectory:
+  root_quat_order: xyzw
+  dof_order: gmt_g1_23
+  units: meters_radians
+  qpos_shape:
+  - 150
+  - 30
+  qvel_shape:
+  - 150
+  - 29
+  local_body_pos_shape: null
+arrays:
+  qpos: qpos.npy
+  qvel: qvel.npy
+  features: features.npz
+  tracker_audit: tracker_audit.json
+motion_profile:
+  schema_version: motion_profile_v1
+  extractor_version: motion_profile_extractor_v1
+  threshold_config_version: g1_motion_profile_thresholds_v1
+  frame_count: 150
+  fps: 30.0
+  duration_s: 4.966666666666667
+  root_displacement_xy_m:
+  - -3.153977870941162
+  - -0.9450424313545227
+  mean_planar_speed_mps: 0.6549798846244812
+  mean_forward_speed_mps: 0.6460261344909668
+  entry_root_velocity_world_mps:
+  - -0.1638985127210617
+  - -0.044644296169281006
+  - -0.025660384446382523
+  exit_root_velocity_world_mps:
+  - -0.30233800411224365
+  - -0.1003708615899086
+  - -0.023078668862581253
+  entry_root_velocity_heading_frame_mps:
+  - 0.16988345980644226
+  - -0.0039831846952438354
+  - -0.025660384446382523
+  exit_root_velocity_heading_frame_mps:
+  - 0.3122462034225464
+  - 0.06264016032218933
+  - -0.023078668862581253
+  yaw_delta_rad: -0.11159396171569824
+  yaw_delta_deg: -6.393863025453997
+  root_height_min_m: 0.7249939441680908
+  root_height_max_m: 0.7974843978881836
+  root_height_mean_m: 0.7708317041397095
+  entry_root_height_m: 0.7854222059249878
+  exit_root_height_m: 0.7864824533462524
+  entry_contact_mode: unknown
+  exit_contact_mode: unknown
+  entry_support_foot: unknown
+  exit_support_foot: unknown
+  first_swing_foot: null
+  contact_inference_source: features.left_right_foot_contact
+  contact_inference_confidence: 0.0
+  contact_inference_reason: entry=contact_confidence_below_threshold; exit=contact_confidence_below_threshold
+  start_mode: upright
+  end_mode: upright
+  start_mode_reason: root_height_and_tilt_within_upright_thresholds
+  end_mode_reason: root_height_and_tilt_within_upright_thresholds
+quality:
+  runtime_valid: false
+  tracking_error_mean: null
+  tracking_error_max: null
+  foot_slip_score: null
+  safety_status: unknown
+  completion_status: unknown

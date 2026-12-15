@@ -1,0 +1,109 @@
+{
+  "asset_id": "sm_450cfb140048",
+  "source_path": "outputs/humanoid_motion_tracking_g1_mainline_20261027_v1/gmt_walk4_subject1_active.npz",
+  "source_hash": "5d94bb63c6b9be672196f0d7b97d18583ebca1eb9ce6cc315dcf52bd59004112",
+  "input_format": "npz",
+  "qpos_layout": "root_translation(3) + root_quaternion_xyzw(4) + dof_positions_gmt_g1_23(23)",
+  "qpos_dim": 30,
+  "qvel_dim": 29,
+  "fps": 30.0,
+  "duration_s": 9.979999542236328,
+  "conversion_warnings": [],
+  "validation_metrics": {
+    "clip_completion_status": "completed",
+    "rollout_duration_s": 9.98,
+    "tracking_error_mean": 0.06145874410867691,
+    "tracking_error_max": 0.08757825195789337,
+    "root_height_deviation": 0.005958727095276117,
+    "max_roll": 0.10226786881685257,
+    "max_pitch": 0.40155714750289917,
+    "root_linear_velocity": {
+      "mean": 0.2811030447483063,
+      "max": 0.794609010219574
+    },
+    "foot_slip": {
+      "total": 0.6011989571043159,
+      "max_step": 0.013499234948540106,
+      "mean_step": 0.0012048075292671661
+    },
+    "joint_limit_violations": 0,
+    "fell": false,
+    "termination_reason": null,
+    "safety_trigger_status": "clear",
+    "safety_triggers": [],
+    "safety_trigger_errors": [],
+    "safety_trigger_warnings": [],
+    "safety_event_details": [],
+    "first_second_stability": {
+      "num_steps": 50,
+      "min_base_height": 0.7517398595809937,
+      "mean_base_height": 0.7566773891448975,
+      "max_base_height": 0.761520266532898,
+      "max_abs_roll": 0.04591475799679756,
+      "max_abs_pitch": 0.2869889438152313,
+      "max_qvel_norm": 5.338877201080322,
+      "mean_qvel_norm": 1.0628442764282227,
+      "max_root_velocity_norm": 0.24208548665046692,
+      "mean_root_velocity_norm": 0.08437243103981018,
+      "left_foot_contact_ratio": 1.0,
+      "right_foot_contact_ratio": 0.98,
+      "both_feet_contact_ratio": 0.98,
+      "no_foot_contact_ratio": 0.0
+    }
+  },
+  "video_path": null,
+  "current_status": "registry_admitted",
+  "status_history": [
+    {
+      "status": "converted",
+      "changed_at": "2026-10-27T03:54:59+00:00",
+      "reason": null
+    },
+    {
+      "status": "representation_valid",
+      "changed_at": "2026-10-27T03:54:59+00:00",
+      "reason": null
+    },
+    {
+      "status": "runtime_valid",
+      "changed_at": "2026-10-27T03:55:03+00:00",
+      "reason": null
+    },
+    {
+      "status": "semantic_verified",
+      "changed_at": "2026-10-27T03:57:41+00:00",
+      "reason": null
+    },
+    {
+      "status": "registry_admitted",
+      "changed_at": "2026-10-27T03:57:41+00:00",
+      "reason": null
+    }
+  ],
+  "failure_reason": null,
+  "quarantine_reason": null,
+  "conversion_metadata": {
+    "source_hash": "5d94bb63c6b9be672196f0d7b97d18583ebca1eb9ce6cc315dcf52bd59004112",
+    "input_format": "npz",
+    "detected_layout": "root_translation(3) + root_quaternion_xyzw(4) + dof_positions_gmt_g1_23(23)",
+    "joint_order": "gmt_g1_23",
+    "qvel_source": "derived",
+    "fps": 50.0,
+    "timestamp_start": 0.0,
+    "timestamp_end": 9.979999542236328,
+    "conversion_warnings": [],
+    "coordinate_assumptions": "root position meters, root quaternion xyzw, dof radians, gmt_g1_23 order",
+    "source_metadata": {
+      "fps": 50.0,
+      "robot": "g1",
+      "joint_order": "gmt_g1_23",
+      "prompt": "G1 walks using the frozen student policy on walk4_subject1 seconds 20-30",
+      "source_model": "humanoid-motion-tracking distilled G1 RL student"
+    },
+    "detected_type": "robot_qpos"
+  },
+  "motion_profile": {},
+  "auto_planner_gate": {},
+  "report_path": "outputs/humanoid_motion_tracking_g1_mainline_20261027_v1/admission_walk4_active/sm_450cfb140048/admission_report.json",
+  "pending_skill_path": "outputs/humanoid_motion_tracking_g1_mainline_20261027_v1/candidate_pending/sm_450cfb140048"
+}

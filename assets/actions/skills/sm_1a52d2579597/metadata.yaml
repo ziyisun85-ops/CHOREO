@@ -1,0 +1,167 @@
+schema_version: skill_asset_v2
+identity:
+  name: asap_dec_loco_walk_03_g1
+  robot: g1
+  fps: 30.0
+  num_frames: 180
+  dof: 23
+  asset_id: sm_1a52d2579597
+  action_id: asap_dec_loco_walk_03_g1
+source:
+  type: rl_rollout
+  original_asset: outputs/asap_g1_preflight_20261020_v1/upstream/sim2real/models/dec_loco/20250109_231507-noDR_rand_history_loco_stand_height_noise-decoupled_locomotion-g1_29dof/model_6600.onnx
+  adapter: RLPolicyRolloutAdapter
+  metadata:
+    config_path: /data/xiuze_xia/ziyisun/CHOREO/outputs/asap_g1_preflight_20261020_v1/rl_asap_dec_loco_candidate.yaml
+    simulator: mujoco
+    initial_state: official_neutral_stand
+    contacts_source: none
+    placeholder: false
+    source_dof: 23
+    source_joint_order: gmt_g1_23
+    target_dof: 23
+    target_joint_order: gmt_g1_23
+    model: ASAP decoupled locomotion RL policy
+    official_repository: https://github.com/LeCAR-Lab/ASAP
+    official_commit: df5320cc47dd8cad97961bdfabfe402dd62ad999
+    official_checkpoint_sha256: 188aea28fac59adc561b6c5effabc8add608aab3955368755e322831de9af652
+    trace_sha256: 8f26acb3e25940e4ade0cb17d77528359eef3808e94caaad7e966d0db3c77e3d
+    native_dof: 29
+    policy_controlled_dof: 12
+    command_forward_mps: 0.3
+    command_interval_s:
+    - 1.0
+    - 5.0
+    native_rollout_report: /data/xiuze_xia/ziyisun/CHOREO/outputs/asap_g1_preflight_20261020_v1/native_loco_report.json
+    temporal_normalization:
+      source_fps: 50.0
+      target_fps: 30.0
+    existing_family_record: CHOREO already has RoboJuDo/ASAP horse_squat; this official
+      LeCAR decoupled locomotion checkpoint and 0.3 m/s walk are distinct.
+role:
+  skill_type: locomotion
+  recovery_tag: dynamic
+  target_safe_state: null
+boundaries:
+  default_start_frame: 0
+  default_end_frame: null
+  entry_window_start: 0
+  entry_window_end: 10
+  exit_window_start: 11
+  exit_window_end: 180
+  entry_window_low_confidence: true
+  exit_window_low_confidence: false
+semantics:
+  description: G1 stands, walks forward with a 0.3 m/s command, then returns to standing.
+  rl_rollout_config: /data/xiuze_xia/ziyisun/CHOREO/outputs/asap_g1_preflight_20261020_v1/rl_asap_dec_loco_candidate.yaml
+  placeholder: false
+  feature_extraction:
+    config:
+      foot_body_indices:
+      - 6
+      - 14
+      foot_height_margin: 0.05
+      foot_vertical_velocity_threshold: 0.3
+      stable_root_velocity_threshold: 0.25
+      stable_dof_velocity_threshold: 0.9
+      min_stable_window_frames: 5
+      fallback_window_frames: 10
+    contact_columns:
+    - left
+    - right
+    contact_body_indices:
+    - 6
+    - 14
+    entry_window_low_confidence: true
+    exit_window_low_confidence: false
+  limitations: A fixed frozen-policy rollout. Not arbitrary text-conditioned motion;
+    policy controls 12 leg joints, fixed upper-body targets, and six wrists omitted
+    from GMT SkillMotion.
+tracking:
+  primary_tracker: gmt_g1
+  recommended_tracker: gmt_g1
+  tracker_spec: configs/trackers/gmt_g1.yaml
+  playability:
+    entry_control:
+      entry_transition_frames: 18
+      action_ramp_steps: 20
+      pd_target_slew_rate_rad_s: 4.0
+    reference_sampling:
+      terminal_mode: hold
+    status: passed
+    evidence: outputs/asap_g1_preflight_20261020_v1/gmt_audit_loco_confirm_report.json
+    scope: one 0.3 m/s frozen-policy rollout; not arbitrary ASAP action coverage
+recovery:
+  enabled: false
+  recommended_reentry_skill: null
+  notes: ''
+trajectory:
+  root_quat_order: xyzw
+  dof_order: gmt_g1_23
+  units: meters_radians
+  qpos_shape:
+  - 180
+  - 30
+  qvel_shape:
+  - 180
+  - 29
+  local_body_pos_shape: null
+arrays:
+  qpos: qpos.npy
+  qvel: qvel.npy
+  features: features.npz
+  tracker_audit: tracker_audit.json
+motion_profile:
+  schema_version: motion_profile_v1
+  extractor_version: motion_profile_extractor_v1
+  threshold_config_version: g1_motion_profile_thresholds_v1
+  frame_count: 180
+  fps: 30.0
+  duration_s: 5.966666666666667
+  root_displacement_xy_m:
+  - 0.7467159032821655
+  - -0.15928198397159576
+  mean_planar_speed_mps: 0.1559271365404129
+  mean_forward_speed_mps: 0.1257324069738388
+  entry_root_velocity_world_mps:
+  - -0.015319754369556904
+  - 0.06415313482284546
+  - -0.06759212166070938
+  exit_root_velocity_world_mps:
+  - -0.030024796724319458
+  - 0.023680800572037697
+  - -0.0006996707525104284
+  entry_root_velocity_heading_frame_mps:
+  - -0.01370733417570591
+  - 0.06449995189905167
+  - -0.06759212166070938
+  exit_root_velocity_heading_frame_mps:
+  - -0.030561503022909164
+  - 0.022983159869909286
+  - -0.0006996707525104284
+  yaw_delta_rad: -0.03368096053600311
+  yaw_delta_deg: -1.9297768886596613
+  root_height_min_m: 0.7256940007209778
+  root_height_max_m: 0.779782772064209
+  root_height_mean_m: 0.7361155152320862
+  entry_root_height_m: 0.7710768580436707
+  exit_root_height_m: 0.7280169725418091
+  entry_contact_mode: unknown
+  exit_contact_mode: unknown
+  entry_support_foot: unknown
+  exit_support_foot: unknown
+  first_swing_foot: null
+  contact_inference_source: features.left_right_foot_contact
+  contact_inference_confidence: 0.0
+  contact_inference_reason: entry=contact_confidence_below_threshold; exit=contact_confidence_below_threshold
+  start_mode: upright
+  end_mode: upright
+  start_mode_reason: root_height_and_tilt_within_upright_thresholds
+  end_mode_reason: root_height_and_tilt_within_upright_thresholds
+quality:
+  runtime_valid: false
+  tracking_error_mean: null
+  tracking_error_max: null
+  foot_slip_score: null
+  safety_status: unknown
+  completion_status: unknown

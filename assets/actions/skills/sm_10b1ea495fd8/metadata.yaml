@@ -1,0 +1,195 @@
+schema_version: skill_asset_v2
+identity:
+  name: duet_g1_crouch
+  robot: g1
+  fps: 30.0
+  num_frames: 180
+  dof: 29
+  asset_id: sm_10b1ea495fd8
+  action_id: duet_g1_crouch
+source:
+  type: rl_rollout
+  original_asset: assets/actions/skills/sm_10b1ea495fd8/native_policy_recording.npz
+  adapter: DUETPolicyRollout+RobotMotionNormalizer
+  metadata:
+    official_repository: https://github.com/bae-air-lab/DUET
+    official_commit: 439c21bd2817feedd519475e8301195b95cb6fcb
+    checkpoint_sha256: 84f716f43c5fb19d45a8aa69e99fe1a39a49894528546c18b5b86d62c4301c64
+    source_recording_sha256: a84de69a02ccc13f9be1f8dc019662cc1480f3b85e3374ee198883c382a61c2f
+    native_joint_order:
+    - left_hip_pitch_joint
+    - left_hip_roll_joint
+    - left_hip_yaw_joint
+    - left_knee_joint
+    - left_ankle_pitch_joint
+    - left_ankle_roll_joint
+    - right_hip_pitch_joint
+    - right_hip_roll_joint
+    - right_hip_yaw_joint
+    - right_knee_joint
+    - right_ankle_pitch_joint
+    - right_ankle_roll_joint
+    - waist_yaw_joint
+    - left_shoulder_pitch_joint
+    - left_shoulder_roll_joint
+    - left_shoulder_yaw_joint
+    - left_elbow_joint
+    - left_wrist_roll_joint
+    - right_shoulder_pitch_joint
+    - right_shoulder_roll_joint
+    - right_shoulder_yaw_joint
+    - right_elbow_joint
+    - right_wrist_roll_joint
+    neutral_filled_joints:
+    - left_wrist_pitch_joint
+    - left_wrist_yaw_joint
+    - right_wrist_pitch_joint
+    - right_wrist_yaw_joint
+    - waist_pitch_joint
+    - waist_roll_joint
+    joint_limit_corrections_rad: {}
+    initial_heading_shift_rad: -2.0372743047298276
+    native_command:
+    - 0.0
+    - 0.0
+    - 0.0
+    target_height_m: 0.45
+    external_arm_pose: home
+    arm_motion_source: scripted external targets; DUET policy outputs only 13 leg/waist
+      actions
+    test_time_gradient_updates: 0
+    detected_type: robot_qpos
+    conversion_path: robot_qpos_normalize
+    robot: g1
+    joint_order: g1_29
+    source_model: DUET
+    root_height_policy: semantic_low_pose
+    ground_normalization_shift_m: 0.0
+    temporal_smoothing:
+      window_frames: 5
+      method: centered_moving_average
+      applied_to: dof_pos
+    temporal_normalization:
+      source_fps: 50.0
+      target_fps: 30.0
+role:
+  skill_type: full_body
+  recovery_tag: normal
+  target_safe_state: null
+boundaries:
+  default_start_frame: 0
+  default_end_frame: 180
+  entry_window_start: 0
+  entry_window_end: 10
+  exit_window_start: 47
+  exit_window_end: 180
+  entry_window_low_confidence: true
+  exit_window_low_confidence: false
+semantics:
+  description: DUET frozen PPO crouch; arms held at external home target
+  text_prompt: Crouch and hold
+  limitations: DUET controls only 13 leg/waist axes; arm motion comes from external
+    scripted targets; six absent G1-29 joints fixed neutral
+  root_height_policy: semantic_low_pose
+  feature_extraction:
+    config:
+      foot_body_indices:
+      - 6
+      - 14
+      foot_height_margin: 0.05
+      foot_vertical_velocity_threshold: 0.3
+      stable_root_velocity_threshold: 0.25
+      stable_dof_velocity_threshold: 0.9
+      min_stable_window_frames: 5
+      fallback_window_frames: 10
+    contact_columns:
+    - left
+    - right
+    contact_body_indices:
+    - 6
+    - 14
+    entry_window_low_confidence: true
+    exit_window_low_confidence: false
+tracking:
+  primary_tracker: gmt_g1
+  recommended_tracker: gmt_g1
+  tracker_spec: configs/trackers/gmt_g1.yaml
+  playability:
+    status: not_run
+recovery:
+  enabled: false
+  recommended_reentry_skill: null
+  notes: ''
+trajectory:
+  root_quat_order: xyzw
+  dof_order: g1_29
+  units: meters_radians
+  qpos_shape:
+  - 180
+  - 36
+  qvel_shape:
+  - 180
+  - 35
+  local_body_pos_shape: null
+arrays:
+  qpos: qpos.npy
+  qvel: qvel.npy
+  features: features.npz
+  tracker_audit: tracker_audit.json
+motion_profile:
+  schema_version: motion_profile_v1
+  extractor_version: motion_profile_extractor_v1
+  threshold_config_version: g1_motion_profile_thresholds_v1
+  frame_count: 180
+  fps: 30.0
+  duration_s: 5.966666666666667
+  root_displacement_xy_m:
+  - -0.08049016445875168
+  - -0.004731353372335434
+  mean_planar_speed_mps: 0.017068248242139816
+  mean_forward_speed_mps: -0.011640269309282303
+  entry_root_velocity_world_mps:
+  - -0.07593704760074615
+  - -0.006200319156050682
+  - -0.16199815273284912
+  exit_root_velocity_world_mps:
+  - -2.0763591237482615e-05
+  - -8.754913142183796e-05
+  - 5.84721565246582e-05
+  entry_root_velocity_heading_frame_mps:
+  - -0.07595396041870117
+  - -0.005998292006552219
+  - -0.16199815273284912
+  exit_root_velocity_heading_frame_mps:
+  - -2.1508796635316685e-05
+  - -8.736790186958387e-05
+  - 5.84721565246582e-05
+  yaw_delta_rad: 0.008566956967115402
+  yaw_delta_deg: 0.49085047748590854
+  root_height_min_m: 0.4114108681678772
+  root_height_max_m: 0.7975357174873352
+  root_height_mean_m: 0.4748953878879547
+  entry_root_height_m: 0.7706404328346252
+  exit_root_height_m: 0.4177457392215729
+  entry_contact_mode: unknown
+  exit_contact_mode: unknown
+  entry_support_foot: unknown
+  exit_support_foot: unknown
+  first_swing_foot: null
+  contact_inference_source: features.left_right_foot_contact
+  contact_inference_confidence: 0.0
+  contact_inference_reason: entry=contact_confidence_below_threshold; exit=contact_confidence_below_threshold
+  start_mode: upright
+  end_mode: low_upright
+  start_mode_reason: root_height_and_tilt_within_upright_thresholds
+  end_mode_reason: root_height_and_tilt_within_low_upright_thresholds
+quality:
+  runtime_valid: true
+  tracking_error_mean: null
+  tracking_error_max: null
+  foot_slip_score: null
+  safety_status: passed_candidate_gmt_and_twist2
+  completion_status: passed_candidate_gmt_and_twist2
+  evidence:
+    gmt: outputs/duet_g1_mainline_20261025_v1/crouch_gmt_runtime/runtime/trial_8563b00c8bf20446/run_summary.json
+    twist2: outputs/duet_g1_mainline_20261025_v1/crouch_twist2_runtime/runtime/trial_8563b00c8bf20446/run_summary.json

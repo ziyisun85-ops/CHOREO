@@ -1,0 +1,51 @@
+schema_version: 1
+source_name: motiongpt_humanml3d
+source_type: text_motion_generated
+license: MIT
+model:
+  name: MotionGPT
+  repository: https://github.com/OpenMotionLab/MotionGPT
+  source_revision: 001aaca8d0ee218fc17f8265d11ac124044fe42f
+  checkpoint_sha256: 0d8a9e1a0c3bd15ed2d2160a22abe3edef299920eb9565a7e9decf1da4c8e79c
+  repo_dir: external/motion_sources/generation_models/motiongpt/MotionGPT-001aaca8d0ee218fc17f8265d11ac124044fe42f
+  checkpoint_path: external/motion_sources/generation_models/motiongpt/checkpoints/motiongpt_s3_h3d.tar
+generation:
+  default_duration_s: 3.0
+  entrypoint:
+  - external/motion_sources/generation_models/motiongpt/venv/bin/python
+  - scripts/generation/generate_motiongpt_humanml3d.py
+  - --repo
+  - external/motion_sources/generation_models/motiongpt/MotionGPT-001aaca8d0ee218fc17f8265d11ac124044fe42f
+  - --checkpoint
+  - external/motion_sources/generation_models/motiongpt/checkpoints/motiongpt_s3_h3d.tar
+  - --t5-dir
+  - external/motion_sources/diffusion_models/texedo/assets/flan-t5-base
+  - --prompt
+  - '{prompt}'
+  - --seed
+  - '{seed}'
+  - --device
+  - cpu
+  - --output
+  - '{output_dir}/results.npy'
+  prompt: request supplied at runtime
+output:
+  representation: human_joints
+  skeleton: humanml3d_22
+  fps: 20.0
+  raw_output_dir: external/motion_sources/generation_models/motiongpt/generated
+  raw_output_format: mdm_results_npy
+  skill_name: motiongpt_hold_both_arms_up_g1
+  skill_export_path: assets/actions/skills/motiongpt_hold_both_arms_up_g1
+role:
+  skill_type: upper_body_gesture
+  recovery_tag: normal
+target_robot: unitree_g1
+retargeting:
+  retarget_profile: full_body_humanml3d_gmr_v1
+  base_pose_skill: stable_stand_bridge
+  base_library_root: assets/actions/skills
+  align_heading_to_stand: true
+  active_side: full_body
+  controlled_joints: []
+  output_fps: 30.0

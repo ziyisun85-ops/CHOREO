@@ -1,0 +1,63 @@
+{"status": "running", "method": "choreo", "completed": 1, "expected": 23, "last_trial_key": "choreo|sequence_2_096_v0|20260726", "updated_at": "2026-08-26T13:24:03.103044+08:00"}
+{"status": "running", "method": "choreo", "completed": 2, "expected": 23, "last_trial_key": "choreo|sequence_3_009_v0|20260726", "updated_at": "2026-08-26T13:24:14.604562+08:00"}
+{"status": "running", "method": "choreo", "completed": 3, "expected": 23, "last_trial_key": "choreo|sequence_3_085_v0|20260726", "updated_at": "2026-08-26T13:24:23.612041+08:00"}
+{"status": "running", "method": "choreo", "completed": 4, "expected": 23, "last_trial_key": "choreo|sequence_5_003_v0|20260726", "updated_at": "2026-08-26T13:24:35.936082+08:00"}
+{"status": "running", "method": "choreo", "completed": 5, "expected": 23, "last_trial_key": "choreo|sequence_5_016_v0|20260726", "updated_at": "2026-08-26T13:24:54.214583+08:00"}
+{"status": "running", "method": "choreo", "completed": 6, "expected": 23, "last_trial_key": "choreo|sequence_5_041_v0|20260726", "updated_at": "2026-08-26T13:25:19.121700+08:00"}
+{"status": "running", "method": "choreo", "completed": 7, "expected": 23, "last_trial_key": "choreo|sequence_5_071_v0|20260726", "updated_at": "2026-08-26T13:25:36.619186+08:00"}
+{"status": "running", "method": "choreo", "completed": 8, "expected": 23, "last_trial_key": "choreo|sequence_8_000_v0|20260726", "updated_at": "2026-08-26T13:26:07.823495+08:00"}
+{"status": "running", "method": "choreo", "completed": 9, "expected": 23, "last_trial_key": "choreo|sequence_8_004_v0|20260726", "updated_at": "2026-08-26T13:26:47.135942+08:00"}
+Traceback (most recent call last):
+  File "${CHOREO_HOME}/ziyisun/CHOREO/experiments/transition/run.py", line 2581, in <module>
+    raise SystemExit(main())
+                     ~~~~^^
+  File "${CHOREO_HOME}/ziyisun/CHOREO/experiments/transition/run.py", line 2447, in main
+    record = runner.execute(runtime_task, action_ids)
+  File "${CHOREO_HOME}/ziyisun/CHOREO/experiments/transition/run.py", line 1345, in execute
+    results = self.orchestrator.execute(plan)
+  File "${CHOREO_HOME}/ziyisun/CHOREO/execution_runtime/orchestrator.py", line 1145, in execute
+    result = self._execute_segment(
+        skill_segment,
+        task_output_dir,
+        next_entry_context=next_entry_context,
+    )
+  File "${CHOREO_HOME}/ziyisun/CHOREO/execution_runtime/orchestrator.py", line 3035, in _execute_segment
+    track_result = self._track_segment(
+        segment.reference_frames,
+        future_reference_frames,
+        track_kwargs,
+    )
+  File "${CHOREO_HOME}/ziyisun/CHOREO/execution_runtime/orchestrator.py", line 2006, in _track_segment
+    return self.tracker_adapter.track(
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~^
+        CanonicalReference.from_reference_frames(reference_frames),
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<5 lines>...
+        **kwargs,
+        ^^^^^^^^^
+    )
+    ^
+  File "${CHOREO_HOME}/ziyisun/CHOREO/execution_runtime/tracker/registry.py", line 1280, in track
+    result = adapter.track(reference, **track_kwargs)
+  File "${CHOREO_HOME}/ziyisun/CHOREO/execution_runtime/tracker/adapter.py", line 329, in track
+    return self.runner.track(
+           ~~~~~~~~~~~~~~~~~^
+        reference.to_reference_frames(),
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        future_reference_frames=future_reference_frames,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        **kwargs,
+        ^^^^^^^^^
+    )
+    ^
+  File "${CHOREO_HOME}/ziyisun/CHOREO/experiments/transition/run.py", line 581, in track
+    result = original(reference_frames, **kwargs)
+  File "${CHOREO_HOME}/ziyisun/CHOREO/execution_runtime/tracker/gmt_runner.py", line 853, in track
+    raw_action = self.policy_jit(obs_tensor).detach().cpu().numpy().squeeze()
+                 ~~~~~~~~~~~~~~~^^^^^^^^^^^^
+  File "${CHOREO_HOME}/jingwen/anaconda3/envs/choreo/lib/python3.13/site-packages/torch/nn/modules/module.py", line 1739, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "${CHOREO_HOME}/jingwen/anaconda3/envs/choreo/lib/python3.13/site-packages/torch/nn/modules/module.py", line 1750, in _call_impl
+    return forward_call(*args, **kwargs)
+KeyboardInterrupt

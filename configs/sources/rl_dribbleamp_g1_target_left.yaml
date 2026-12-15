@@ -1,0 +1,43 @@
+schema_version: 1
+mode: real
+upstream_revision: f25a4bcf0362c60730faf07b0604b5213aa40dd1
+output:
+  library_root: assets/actions/skills
+  skill_name: dribbleamp_g1_pursuit_target_left
+policy:
+  path: external/motion_sources/rl_policies/dribbleamp/source_git/models/g1_stage2.pt
+  format: torch_state_dict
+  sha256: 74e329a5bb6541cac88b813596922e9e828b8f709e2fb421ac93de7fa89bb00e
+rollout:
+  method: dribbleamp_g1_fixed_soccer_command
+  simulator: newton
+  model_path: external/motion_sources/rl_policies/dribbleamp/source_git/MimicKit/data/assets/g1/g1.xml
+  model_sha256: c44d4dfcc07f179404a60d66f3c8ccc55210a8c64d8fffbc6c380515c6135c5b
+  robot: g1
+  dof: 29
+  joint_order: g1_29
+  fps: 30.0
+  control_dt: 0.03333333333333333
+  duration_seconds: 3.0
+  initial_state: official_seeded_random_reference
+  termination:
+    min_root_height: 0.45
+  validated_request:
+    target_x: 0
+    target_y: 1
+    target_speed_mps: 1.0
+    seed: 13
+    source_window_frames:
+    - 90
+    - 135
+    retime_factor: 2
+  env_config_sha256: f27b2e6d0ba6045710302e35d366bd3a423b666d230bfcf91d4397f84e5c460f
+  engine_config_sha256: 85c4897eb8ebb62fa0828813b97e139653c0129ae0ae6d0d5bca47db90f0a315
+recording:
+  qpos: true
+  qvel: true
+  root_quat_order: xyzw
+  contacts: none
+role:
+  skill_type: locomotion
+  recovery_tag: normal

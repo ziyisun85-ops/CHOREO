@@ -1,0 +1,36 @@
+schema_version: 1
+mode: real
+upstream_revision: 20ba3a800777ad9f33ab4c60e0dd976ff3bf6f4c
+output:
+  skill_name: unitree_rl_mjlab_peru_caporal_opening_46k
+  library_root: assets/actions/skills
+policy:
+  path: external/motion_sources/rl_policies/unitree_rl_mjlab_peru/source/unitree_rl_mjlab_peru-20ba3a800777ad9f33ab4c60e0dd976ff3bf6f4c/best_checkpoints/g1_caporal/model_46000.pt
+  format: pytorch
+  sha256: 9b798d1c5a7504b09e09c3ab012e8db27141e453a39094d17642eaae9d3230ca
+rollout:
+  method: unitree_rl_mjlab_peru_caporal_tracking
+  simulator: mujoco
+  model_path: external/motion_sources/rl_policies/unitree_rl_mjlab_peru/source/unitree_rl_mjlab_peru-20ba3a800777ad9f33ab4c60e0dd976ff3bf6f4c/src/assets/robots/unitree_g1/xmls/scene_g1.xml
+  robot: g1
+  dof: 29
+  joint_order: g1_29
+  fps: 50.0
+  control_dt: 0.02
+  duration_seconds: 2.0
+  initial_state: official_reference_frame_0
+  reference_motion_path: external/motion_sources/rl_policies/unitree_rl_mjlab_peru/source/unitree_rl_mjlab_peru-20ba3a800777ad9f33ab4c60e0dd976ff3bf6f4c/src/assets/motions/g1/caporal.npz
+  reference_motion_sha256: 31c24e49dd985ef0a31e7facfa9627b06e3a97dfbd5977efe9734632daa60752
+  termination:
+    min_root_height: 0.45
+  reference_case: caporal_opening
+  python: external/motion_sources/rl_policies/unitree_rl_mjlab_peru/venv/bin/python
+  reference_segment_sha256: 540e807d9d4643f834114f9b1a6ada6e365856f02a856516a848e40fb370bf4f
+recording:
+  qpos: true
+  qvel: true
+  root_quat_order: xyzw
+  contacts: none
+role:
+  skill_type: full_body
+  recovery_tag: normal

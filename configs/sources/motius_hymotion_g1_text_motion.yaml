@@ -1,0 +1,43 @@
+schema_version: 1
+source_name: motius_hymotion_g1_text_motion
+source_type: text_motion_generated
+license: See Motius and HYMotion-G1 official release terms
+model:
+  name: Motius HYMotion-G1
+  repository: https://github.com/ZeyuLing/Motius
+  source_revision: 8ace07573153067079358e6da34e4377bc951001
+  checkpoint_sha256: af87f89cba03157dd938678a5095d1c8b76e4b74b865809487296c8d067c8c5c
+  repo_dir: external/motion_sources/generation_models/motius_hymotion/repo
+  checkpoint_path: external/motion_sources/generation_models/motius_hymotion/assets/motion_transformer.safetensors
+generation:
+  architecture: flow_matching_mmdit
+  clear_pythonpath: true
+  entrypoint:
+    - external/motion_sources/generation_models/motius_hymotion/venv/bin/python
+    - scripts/generation/generate_hymotion_g1_motion.py
+    - --prompt
+    - "{prompt}"
+    - --seed
+    - "{seed}"
+    - --frames
+    - "180"
+    - --cpu-text-encoder
+    - --out
+    - "{output_dir}/motion.npz"
+  prompt: request supplied at runtime
+output:
+  representation: robot_qpos
+  fps: 30.0
+  raw_output_dir: external/motion_sources/generation_models/motius_hymotion/generated
+  raw_output_format: robot_qpos_npz
+  robot: g1
+  joint_order: gmt_g1_23
+  skill_name: motius_hymotion_generated_motion
+  skill_export_path: assets/actions/skills/motius_hymotion_generated_motion
+role:
+  skill_type: upper_body_gesture
+  recovery_tag: normal
+target_robot: unitree_g1
+retargeting:
+  retarget_profile: motius_hymotion_g1_29_to_gmt_23_joint_map
+  output_fps: 30.0

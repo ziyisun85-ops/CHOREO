@@ -1,0 +1,162 @@
+schema_version: skill_asset_v2
+identity:
+  name: motionflow_wave_right_hand
+  robot: g1
+  fps: 30.0
+  num_frames: 137
+  dof: 23
+  asset_id: sm_870ecafe4863
+  action_id: motionflow_wave_right_hand
+source:
+  type: text_motion_generated
+  original_asset: /data/xiuze_xia/ziyisun/CHOREO/outputs/g1_motionflow_mainline_20261019_retry_v2/candidates/motionflow_wave_right_hand/raw/motion.npz
+  adapter: DiffusionMotionAdapter+RobotMotionNormalizer
+  metadata:
+    model: G1-MotionFlow
+    source_name: g1_motionflow_text_motion
+    license: MIT code; official checkpoint terms
+    config_path: /data/xiuze_xia/ziyisun/CHOREO/outputs/g1_motionflow_mainline_20261019_retry_v2/motionflow_source_draft.yaml
+    repository: https://github.com/zhaohaozhe949/G1-MotionFlow
+    checkpoint_path: /data/xiuze_xia/ziyisun/CHOREO/external/motion_sources/generation_models/g1_motionflow/repo/experiments/mgpt/Pretrain_UnitreeG1_363/checkpoints/epoch=119.ckpt
+    fps: 60.0
+    robot: g1
+    joint_order: gmt_g1_23
+    prompt: A robot stands and waves its right hand once
+    seed: 42
+    architecture: t5_vqvae
+    token_count: 23
+    upstream_revision: fd3bcb60cb191432663858db1075824e4cd8fdf1
+    lm_checkpoint_sha256: 11b56d93c1ea214cbbcf3b91ebc1f463db24136049a823ac51b913324bc47a56
+    vae_checkpoint_sha256: 2bc723185e2493a99569ea2a20a0fdad2bb7e13ccf85476f59bc639d9dacb968
+    t5_base_sha256: 1dfb70afdcedceb9f9fae2f9b68e004ad934361fb35b9b2bd50b45ea90790fc8
+    detected_type: robot_qpos
+    detection_confidence: 0.93
+    conversion_path: robot_qpos_normalize
+    source_model: g1-motionflow
+    root_height_policy: upright
+    ground_normalization_shift_m: 0.0
+    temporal_smoothing:
+      window_frames: 5
+      method: centered_moving_average
+      applied_to: dof_pos
+    temporal_normalization:
+      source_fps: 60.0
+      target_fps: 30.0
+role:
+  skill_type: upper_body_gesture
+  recovery_tag: normal
+  target_safe_state: null
+boundaries:
+  default_start_frame: 0
+  default_end_frame: 137
+  entry_window_start: 0
+  entry_window_end: 35
+  exit_window_start: 120
+  exit_window_end: 137
+  entry_window_low_confidence: false
+  exit_window_low_confidence: false
+semantics:
+  description: Robot qpos generator output normalized into CHOREO Skill; requires
+    tracker validation before planner exposure.
+  text_prompt: A robot stands and waves its right hand once
+  limitations: robot_qpos_only; tracker_validation_required
+  root_height_policy: upright
+  feature_extraction:
+    config:
+      foot_body_indices:
+      - 6
+      - 14
+      foot_height_margin: 0.05
+      foot_vertical_velocity_threshold: 0.3
+      stable_root_velocity_threshold: 0.25
+      stable_dof_velocity_threshold: 0.9
+      min_stable_window_frames: 5
+      fallback_window_frames: 10
+    contact_columns:
+    - left
+    - right
+    contact_body_indices:
+    - 6
+    - 14
+    entry_window_low_confidence: false
+    exit_window_low_confidence: false
+tracking:
+  primary_tracker: gmt_g1
+  recommended_tracker: gmt_g1
+  tracker_spec: configs/trackers/gmt_g1.yaml
+  playability:
+    status: not_run
+recovery:
+  enabled: false
+  recommended_reentry_skill: null
+  notes: ''
+trajectory:
+  root_quat_order: xyzw
+  dof_order: gmt_g1_23
+  units: meters_radians
+  qpos_shape:
+  - 137
+  - 30
+  qvel_shape:
+  - 137
+  - 29
+  local_body_pos_shape: null
+arrays:
+  qpos: qpos.npy
+  qvel: qvel.npy
+  features: features.npz
+  tracker_audit: tracker_audit.json
+motion_profile:
+  schema_version: motion_profile_v1
+  extractor_version: motion_profile_extractor_v1
+  threshold_config_version: g1_motion_profile_thresholds_v1
+  frame_count: 137
+  fps: 30.0
+  duration_s: 4.533333333333333
+  root_displacement_xy_m:
+  - -0.024853134527802467
+  - 0.0011023178230971098
+  mean_planar_speed_mps: 0.0125766322016716
+  mean_forward_speed_mps: -0.005081874784082174
+  entry_root_velocity_world_mps:
+  - -0.005519505124539137
+  - 0.0015329021262004972
+  - -0.014256628230214119
+  exit_root_velocity_world_mps:
+  - -0.009814719669520855
+  - -0.006352819502353668
+  - 0.0027367188595235348
+  entry_root_velocity_heading_frame_mps:
+  - -0.005519218742847443
+  - 0.001529077417217195
+  - -0.014256628230214119
+  exit_root_velocity_heading_frame_mps:
+  - -0.009297537617385387
+  - -0.007087745703756809
+  - 0.0027367188595235348
+  yaw_delta_rad: -0.07436022907495499
+  yaw_delta_deg: -4.2605272896209145
+  root_height_min_m: 0.7571703195571899
+  root_height_max_m: 0.7787025570869446
+  root_height_mean_m: 0.7671029567718506
+  entry_root_height_m: 0.773850679397583
+  exit_root_height_m: 0.7721275687217712
+  entry_contact_mode: unknown
+  exit_contact_mode: unknown
+  entry_support_foot: unknown
+  exit_support_foot: unknown
+  first_swing_foot: null
+  contact_inference_source: features.left_right_foot_contact
+  contact_inference_confidence: 0.0
+  contact_inference_reason: entry=contact_confidence_below_threshold; exit=contact_confidence_below_threshold
+  start_mode: upright
+  end_mode: upright
+  start_mode_reason: root_height_and_tilt_within_upright_thresholds
+  end_mode_reason: root_height_and_tilt_within_upright_thresholds
+quality:
+  runtime_valid: false
+  tracking_error_mean: null
+  tracking_error_max: null
+  foot_slip_score: null
+  safety_status: unknown
+  completion_status: unknown

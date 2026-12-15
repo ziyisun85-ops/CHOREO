@@ -1,0 +1,14 @@
+# N6 demo: one RL-generated Skill (rl_stabilize_stand) executed between
+# two qpos-derived skills through the tracker-aware Skill runtime path.
+# Run with: --skills configs/skills.yaml
+#           --transitions configs/transitions.yaml
+#           --motion-source skill
+task_id: demo_walk_rl_stand_kick
+
+sequence:
+  - skill: walk_forward
+    duration: 4.0
+
+  - skill: rl_stabilize_stand
+
+  - skill: kick_leg

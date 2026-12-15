@@ -1,0 +1,3390 @@
+version: 1
+generators:
+  motiondiffuse_humanml3d_left_wave:
+    kind: diffusion
+    enabled: true
+    produces_novel_motion: true
+    priority: 60
+    supported_motion_semantics: [motiondiffuse_left_arm_wave_g1]
+    semantic_categories: [upper_body_gesture]
+    supported_contracts: [complete_event, duration]
+    input_conditions: []
+    source_config: configs/sources/diffusion_motiondiffuse_humanml3d.yaml
+    source_embodiment: humanml3d_22
+    output_representation:
+      representation_id: humanml3d_joint_positions
+      asset_type: human_motion
+      embodiment: humanml3d_22
+      dof: 22
+      fps: 20.0
+      shape_signatures: [[-1, 22, 3]]
+      coordinate_conventions: {units: meters, axes: HumanML3D, root: pelvis_joint_0}
+    fps_and_coordinate_conventions: {native_fps: 20.0, output_fps: 30.0}
+    rollout_or_sampling_procedure: {method: clip_text_conditioned_motion_diffusion, max_attempts: 1}
+    retarget_route_to_g1:
+      profile_id: full_body_humanml3d_gmr_v1
+      source_representation: humanml3d_joint_positions
+      source_embodiment: humanml3d_22
+      backend: gmr_mink_heading_aligned
+      target_fps: 30.0
+    compatible_trackers: [gmt_g1]
+    runtime_dependencies:
+      required_paths:
+        - external/motion_sources/diffusion_models/motiondiffuse/repo
+        - external/motion_sources/diffusion_models/motiondiffuse/venv_run/bin/python
+        - external/motion_sources/diffusion_models/motiondiffuse/hf_download/checkpoints/t2m/t2m_motiondiffuse/model/latest.tar
+        - external/motion_sources/diffusion_models/mdm/clip_cache/ViT-B-32.pt
+    validation_results:
+      smoke_rollout:
+        status: passed
+        evidence_path: outputs/motiondiffuse_g1_mainline_20261020_retry_v2/formal_runtime/trial_e737cbcf16dec557/run_summary.json
+      success_rate: 1.0
+      trials: 1
+      admitted_trials: 1
+      scope: one fixed left arm prompt and seed; other prompts unvalidated
+    upstream_revision: aba848edd22133919ca96b67f4908399c67685b1
+    checkpoint_sha256: 60a8b95aa5d190a95a6b3c20515301f72d70646b7a0d7f927c7167b968fa1222
+    license: S-Lab License 1.0; non-commercial use only
+
+  motionlcm_humanml3d_left_arm:
+    kind: diffusion
+    enabled: true
+    produces_novel_motion: true
+    priority: 65
+    supported_motion_semantics: [motionlcm_left_arm_raise_lower_g1]
+    semantic_categories: [upper_body_gesture]
+    supported_contracts: [complete_event, duration]
+    input_conditions: []
+    source_config: configs/sources/diffusion_motionlcm_humanml3d.yaml
+    source_embodiment: humanml3d_22
+    output_representation:
+      representation_id: humanml3d_joint_positions
+      asset_type: human_motion
+      embodiment: humanml3d_22
+      dof: 22
+      fps: 20.0
+      shape_signatures: [[-1, 22, 3]]
+      coordinate_conventions: {units: meters, axes: HumanML3D, root: pelvis_joint_0}
+    fps_and_coordinate_conventions: {native_fps: 20.0, output_fps: 30.0}
+    rollout_or_sampling_procedure: {method: sentence_t5_latent_consistency_one_step, max_attempts: 1}
+    retarget_route_to_g1:
+      profile_id: full_body_humanml3d_gmr_v1
+      source_representation: humanml3d_joint_positions
+      source_embodiment: humanml3d_22
+      backend: gmr_mink_heading_aligned
+      target_fps: 30.0
+    compatible_trackers: [gmt_g1]
+    runtime_dependencies:
+      required_paths:
+        - external/motion_sources/generation_models/motionlcm/MotionLCM-81c06368c17b056713deef2e9f6483f3172eea42
+        - external/motion_sources/generation_models/motionlcm/port_venv/bin/python
+        - external/motion_sources/generation_models/motionlcm/MotionLCM-81c06368c17b056713deef2e9f6483f3172eea42/experiments_t2m/motionlcm_humanml/motionlcm_humanml_v1.ckpt
+        - external/motion_sources/generation_models/motionlcm/sentence-t5-large/model.safetensors
+    validation_results:
+      smoke_rollout:
+        status: passed
+        evidence_path: outputs/motionlcm_g1_preflight_20261021_v1/formal_runtime/trial_b0b278851dff005e/run_summary.json
+      success_rate: 1.0
+      trials: 1
+      admitted_trials: 1
+      scope: one fixed left-arm raise/lower prompt and seed; repeated waving and other prompts unvalidated
+    upstream_revision: 81c06368c17b056713deef2e9f6483f3172eea42
+    checkpoint_sha256: 40b5a2db36f05d9be0388301bacf6884266b97d777fd44a3e17a3a95d9155128
+    license: MotionLCM License; non-commercial scientific research only
+
+  momask_humanml3d_right_hand_wave:
+    kind: text_motion
+    enabled: true
+    produces_novel_motion: true
+    priority: 65
+    supported_motion_semantics: [momask_wave_right_hand_g1]
+    semantic_categories: [upper_body_gesture]
+    supported_contracts: [complete_event, duration]
+    input_conditions: []
+    source_config: configs/sources/momask_humanml3d.yaml
+    source_embodiment: humanml3d_22
+    output_representation:
+      representation_id: humanml3d_joint_positions
+      asset_type: human_motion
+      embodiment: humanml3d_22
+      dof: 22
+      fps: 20.0
+      shape_signatures: [[-1, 22, 3]]
+      coordinate_conventions: {units: meters, axes: HumanML3D, root: pelvis_joint_0}
+    fps_and_coordinate_conventions: {native_fps: 20.0, output_fps: 30.0}
+    rollout_or_sampling_procedure: {method: masked_token_transformer_plus_residual_vq, max_attempts: 1}
+    retarget_route_to_g1:
+      profile_id: full_body_humanml3d_gmr_v1
+      source_representation: humanml3d_joint_positions
+      source_embodiment: humanml3d_22
+      backend: gmr_mink_heading_aligned
+      target_fps: 30.0
+    compatible_trackers: [gmt_g1]
+    runtime_dependencies:
+      required_paths:
+        - external/motion_sources/generation_models/momask/momask-codes-94a6636c9c463b7a9414c3401a6f1b67e6c51824
+        - external/motion_sources/generation_models/momask/venv/bin/python
+        - external/motion_sources/generation_models/momask/checkpoints/t2m/t2m_nlayer8_nhead6_ld384_ff1024_cdp0.1_rvq6ns/model/latest.tar
+        - external/motion_sources/generation_models/momask/checkpoints/t2m/tres_nlayer8_ld384_ff1024_rvq6ns_cdp0.2_sw/model/net_best_fid.tar
+        - external/motion_sources/generation_models/momask/checkpoints/t2m/rvq_nq6_dc512_nc512_noshare_qdp0.2/model/net_best_fid.tar
+        - external/motion_sources/diffusion_models/mdm/clip_cache/ViT-B-32.pt
+    validation_results:
+      smoke_rollout:
+        status: passed
+        evidence_path: outputs/momask_g1_mainline_20261023_v1/formal_runtime/trial_507a46972b58b59a/run_summary.json
+      success_rate: 0.5
+      trials: 2
+      admitted_trials: 1
+      scope: one right-hand-above-head prompt passed; initial slower wave had partial semantic match; other prompts unvalidated
+    upstream_revision: 94a6636c9c463b7a9414c3401a6f1b67e6c51824
+    checkpoint_sha256: 80776600ae3398ca9cebe250b42fe3cd5c25d0b950fc8f57118673bec1ec860e
+    license: MIT
+
+  motioncraft_t2m_squat_g1:
+    kind: text_motion
+    enabled: true
+    produces_novel_motion: true
+    priority: 65
+    supported_motion_semantics: [motioncraft_squat_and_rise_g1]
+    semantic_categories: [full_body]
+    supported_contracts: [complete_event]
+    input_conditions: []
+    source_config: configs/sources/motioncraft_t2m_squat_g1.yaml
+    source_embodiment: humanml3d_22_proxy_from_smplx
+    output_representation:
+      representation_id: humanml3d_joint_positions_proxy
+      asset_type: human_motion
+      embodiment: humanml3d_22_proxy_from_smplx
+      dof: 22
+      fps: 30.0
+      shape_signatures: [[-1, 22, 3]]
+      coordinate_conventions: {units: meters, axes: HumanML3D, root: pelvis_joint_0}
+    fps_and_coordinate_conventions: {native_fps: 30.0, output_fps: 30.0}
+    rollout_or_sampling_procedure: {method: text_conditioned_diffusion_smplx_then_approximate_fk, max_attempts: 1}
+    retarget_route_to_g1:
+      profile_id: full_body_humanml3d_gmr_v1
+      source_representation: humanml3d_joint_positions_proxy
+      source_embodiment: humanml3d_22_proxy_from_smplx
+      backend: gmr_mink_heading_aligned
+      target_fps: 30.0
+      source_frame_window: [0, 66]
+    compatible_trackers: [gmt_g1]
+    runtime_dependencies:
+      required_paths:
+        - external/motion_sources/generation_models/motioncraft/upstream
+        - external/motion_sources/generation_models/motioncraft/fast_venv/bin/python
+        - external/motion_sources/generation_models/motioncraft/checkpoints/t2m_epoch_12_fast_small.pth
+        - outputs/momask_g1_mainline_20261023_v1/generated/results.npy
+    validation_results:
+      smoke_rollout:
+        status: passed
+        evidence_path: outputs/motioncraft_g1_mainline_20261024_v2/formal_runtime/trial_7c0f4527d2657285/run_summary.json
+      success_rate: 0.3333333333333333
+      trials: 3
+      admitted_trials: 1
+      scope: one fixed squat prompt and seed 42; right-hand raise failed semantics and full 90-frame squat ended with a backbend; proxy is not exact SMPL-X geometry
+    upstream_revision: a72b1327b5ffefa4f1a9e3ffa2427b9b83f840f9
+    checkpoint_sha256: e0ab2a1e20bc437ca9f458b8fc4d2f6b3e85e3bac7a6b9fcccb1c621c5924afb
+    license: Apache-2.0
+
+  remodiffuse_right_arm_raise_g1:
+    kind: text_motion
+    enabled: true
+    produces_novel_motion: true
+    priority: 64
+    supported_motion_semantics: [remodiffuse_right_arm_raise_lower_g1]
+    semantic_categories: [upper_body]
+    supported_contracts: [complete_event]
+    input_conditions: []
+    source_config: configs/sources/remodiffuse_right_arm_raise_g1.yaml
+    source_embodiment: humanml3d_22
+    output_representation:
+      representation_id: humanml3d_joint_positions
+      asset_type: human_motion
+      embodiment: humanml3d_22
+      dof: 22
+      fps: 20.0
+      shape_signatures: [[-1, 22, 3]]
+      coordinate_conventions: {units: meters, axes: HumanML3D, root: pelvis_joint_0}
+    fps_and_coordinate_conventions: {native_fps: 20.0, output_fps: 30.0}
+    rollout_or_sampling_procedure: {method: text_conditioned_retrieval_augmented_diffusion, max_attempts: 1}
+    retarget_route_to_g1:
+      profile_id: full_body_humanml3d_gmr_v1
+      source_representation: humanml3d_joint_positions
+      source_embodiment: humanml3d_22
+      backend: gmr_mink_heading_aligned
+      target_fps: 30.0
+      source_frame_window: [0, 60]
+    compatible_trackers: [gmt_g1]
+    runtime_dependencies:
+      required_paths:
+        - external/motion_sources/generation_models/remodiffuse/upstream
+        - external/motion_sources/generation_models/remodiffuse/fast_venv/bin/python
+        - external/motion_sources/generation_models/remodiffuse/fast_assets/latest.pth
+        - external/motion_sources/generation_models/remodiffuse/xet_assets/data/database/t2m_text_train.npz
+        - external/motion_sources/diffusion_models/mdm/clip_cache/ViT-B-32.pt
+    validation_results:
+      smoke_rollout:
+        status: passed
+        evidence_path: outputs/remodiffuse_g1_mainline_20261024_v2/formal_runtime/trial_733f5bb97b50e43f/run_summary.json
+      success_rate: 0.5
+      trials: 2
+      admitted_trials: 1
+      scope: one fixed right-arm raise/lower prompt and seed 42; right-hand wave prompt produced only one raise/lower gesture
+    upstream_revision: d81c83ddbf72a989dc334cd48cb7d46fb6feba63
+    checkpoint_sha256: aaa34b3328942769478e96283678424c95c4b817ca6f7162c4cf1fc512d4951b
+    license: S-Lab License 1.0; non-commercial use only
+
+  remodiffuse_left_arm_raise_g1:
+    kind: text_motion
+    enabled: true
+    produces_novel_motion: true
+    priority: 64
+    supported_motion_semantics: [remodiffuse_left_arm_raise_lower_g1]
+    semantic_categories: [upper_body]
+    supported_contracts: [complete_event]
+    input_conditions: []
+    source_config: configs/sources/remodiffuse_left_arm_raise_g1.yaml
+    source_embodiment: humanml3d_22
+    output_representation:
+      representation_id: humanml3d_joint_positions
+      asset_type: human_motion
+      embodiment: humanml3d_22
+      dof: 22
+      fps: 20.0
+      shape_signatures: [[-1, 22, 3]]
+      coordinate_conventions: {units: meters, axes: HumanML3D, root: pelvis_joint_0}
+    fps_and_coordinate_conventions: {native_fps: 20.0, output_fps: 30.0}
+    rollout_or_sampling_procedure: {method: text_conditioned_retrieval_augmented_diffusion, max_attempts: 1}
+    retarget_route_to_g1:
+      profile_id: full_body_humanml3d_gmr_v1
+      source_representation: humanml3d_joint_positions
+      source_embodiment: humanml3d_22
+      backend: gmr_mink_heading_aligned
+      target_fps: 30.0
+      source_frame_window: [0, 60]
+    compatible_trackers: [gmt_g1]
+    runtime_dependencies:
+      required_paths:
+        - external/motion_sources/generation_models/remodiffuse/upstream
+        - external/motion_sources/generation_models/remodiffuse/fast_venv/bin/python
+        - external/motion_sources/generation_models/remodiffuse/fast_assets/latest.pth
+        - external/motion_sources/generation_models/remodiffuse/xet_assets/data/database/t2m_text_train.npz
+        - external/motion_sources/diffusion_models/mdm/clip_cache/ViT-B-32.pt
+    validation_results:
+      smoke_rollout:
+        status: passed
+        evidence_path: outputs/remodiffuse_more_actions_20261024_v1/formal_left_arm_runtime/trial_b20bc4dbf728370c/run_summary.json
+      success_rate: 0.5
+      trials: 2
+      admitted_trials: 1
+      scope: left-arm prompt with seed 42 passed; seed 101 fell in G1 MuJoCo; other prompts unverified
+    upstream_revision: d81c83ddbf72a989dc334cd48cb7d46fb6feba63
+    checkpoint_sha256: aaa34b3328942769478e96283678424c95c4b817ca6f7162c4cf1fc512d4951b
+    license: S-Lab License 1.0; non-commercial use only
+
+  motiongpt_humanml3d_both_arms_up:
+    kind: text_motion
+    enabled: true
+    produces_novel_motion: true
+    priority: 64
+    supported_motion_semantics: [motiongpt_hold_both_arms_up_g1]
+    semantic_categories: [upper_body_gesture]
+    supported_contracts: [complete_event]
+    input_conditions: []
+    source_config: configs/sources/motiongpt_humanml3d.yaml
+    source_embodiment: humanml3d_22
+    output_representation:
+      representation_id: humanml3d_joint_positions
+      asset_type: human_motion
+      embodiment: humanml3d_22
+      dof: 22
+      fps: 20.0
+      shape_signatures: [[-1, 22, 3]]
+      coordinate_conventions: {units: meters, axes: HumanML3D, root: pelvis_joint_0}
+    fps_and_coordinate_conventions: {native_fps: 20.0, output_fps: 30.0}
+    rollout_or_sampling_procedure: {method: flan_t5_instruction_motion_tokens_plus_vqvae, max_attempts: 1}
+    retarget_route_to_g1:
+      profile_id: full_body_humanml3d_gmr_v1
+      source_representation: humanml3d_joint_positions
+      source_embodiment: humanml3d_22
+      backend: gmr_mink_heading_aligned
+      target_fps: 30.0
+    compatible_trackers: [gmt_g1]
+    runtime_dependencies:
+      required_paths:
+        - external/motion_sources/generation_models/motiongpt/MotionGPT-001aaca8d0ee218fc17f8265d11ac124044fe42f
+        - external/motion_sources/generation_models/motiongpt/venv/bin/python
+        - external/motion_sources/generation_models/motiongpt/checkpoints/motiongpt_s3_h3d.tar
+        - external/motion_sources/diffusion_models/texedo/assets/flan-t5-base/model.safetensors
+    validation_results:
+      smoke_rollout:
+        status: passed
+        evidence_path: outputs/motiongpt_g1_mainline_20261023_v1/formal_runtime/trial_1110f39f59ad8a85/run_summary.json
+      success_rate: 1.0
+      trials: 1
+      admitted_trials: 1
+      scope: one fixed both-arms overhead prompt and seed; lowering was not observed
+    upstream_revision: 001aaca8d0ee218fc17f8265d11ac124044fe42f
+    checkpoint_sha256: 0d8a9e1a0c3bd15ed2d2160a22abe3edef299920eb9565a7e9decf1da4c8e79c
+    license: MIT
+
+  t2mgpt_humanml3d_right_hand_wave:
+    kind: text_motion
+    enabled: true
+    produces_novel_motion: true
+    priority: 64
+    supported_motion_semantics: [t2mgpt_wave_right_hand_g1]
+    semantic_categories: [upper_body_gesture]
+    supported_contracts: [complete_event]
+    input_conditions: []
+    source_config: configs/sources/t2mgpt_humanml3d.yaml
+    source_embodiment: humanml3d_22
+    output_representation:
+      representation_id: humanml3d_joint_positions
+      asset_type: human_motion
+      embodiment: humanml3d_22
+      dof: 22
+      fps: 20.0
+      shape_signatures: [[-1, 22, 3]]
+      coordinate_conventions: {units: meters, axes: HumanML3D, root: pelvis_joint_0}
+    fps_and_coordinate_conventions: {native_fps: 20.0, output_fps: 30.0}
+    rollout_or_sampling_procedure: {method: clip_conditioned_autoregressive_gpt_plus_vqvae, max_attempts: 1}
+    retarget_route_to_g1:
+      profile_id: full_body_humanml3d_gmr_v1
+      source_representation: humanml3d_joint_positions
+      source_embodiment: humanml3d_22
+      backend: gmr_mink_heading_aligned
+      target_fps: 30.0
+    compatible_trackers: [gmt_g1]
+    runtime_dependencies:
+      required_paths:
+        - external/motion_sources/generation_models/t2mgpt/T2M-GPT-b1446f1239f0fce579f922b5b10dd1b1103669cc
+        - external/motion_sources/generation_models/t2mgpt/venv/bin/python
+        - external/motion_sources/generation_models/t2mgpt/checkpoints/VQVAE/net_best_fid.pth
+        - external/motion_sources/generation_models/t2mgpt/checkpoints/VQTransformer_corruption05/net_best_fid.pth
+        - external/motion_sources/diffusion_models/mdm/clip_cache/ViT-B-32.pt
+    validation_results:
+      smoke_rollout:
+        status: passed
+        evidence_path: outputs/t2mgpt_g1_mainline_20261023_v1/formal_runtime/trial_c8423dc3d607d65c/run_summary.json
+      success_rate: 1.0
+      trials: 1
+      admitted_trials: 1
+      scope: one fixed right-arm overhead prompt and seed; other prompts unvalidated
+    upstream_revision: b1446f1239f0fce579f922b5b10dd1b1103669cc
+    checkpoint_sha256: 297716615cedec3bbbcd7697938fdcede99b1ca72fdf689d415d1e77af4cf9b7
+    license: Apache-2.0
+
+  mdm_humanml3d:
+    kind: diffusion
+    enabled: true
+    produces_novel_motion: true
+    priority: 70
+    supported_motion_semantics: ['*']
+    semantic_categories: [locomotion, expressive_dance, dynamic_contact]
+    supported_contracts: [duration, cycle_count, complete_event]
+    input_conditions: [direction]
+    source_config: configs/sources/diffusion_mdm_request.yaml
+    source_embodiment: humanml3d_22
+    output_representation:
+      representation_id: humanml3d_joint_positions
+      asset_type: human_motion
+      embodiment: humanml3d_22
+      dof: 22
+      fps: 20.0
+      shape_signatures: [[-1, 22, 3]]
+      coordinate_conventions: {units: meters, axes: HumanML3D, root: pelvis_joint_0}
+    fps_and_coordinate_conventions: {native_fps: 20.0, output_fps: 30.0}
+    rollout_or_sampling_procedure: {method: text_to_motion_diffusion, max_attempts: 3}
+    retarget_route_to_g1:
+      profile_id: full_body_humanml3d_gmr_v1
+      source_representation: humanml3d_joint_positions
+      source_embodiment: humanml3d_22
+      backend: gmr_mink
+      target_fps: 30.0
+    compatible_trackers: [gmt_g1]
+    runtime_dependencies:
+      required_paths:
+        - ${HUMASKILL_MDM_ROOT}/repo
+        - ${HUMASKILL_MDM_ROOT}/checkpoints/humanml_enc_512_50steps/model000750000.pt
+        - ${HUMASKILL_MDM_PYTHON}
+    validation_results:
+      smoke_rollout:
+        status: passed
+        evidence_path: assets/actions/skills/sm_674fd23014a7/metadata.yaml
+      success_rate: 0.0
+    upstream_revision: ef8edce6a53c6ab19e53b4d4dcf15bc0bc60a778
+    license: MIT
+
+  kimodo_g1_seed:
+    kind: diffusion
+    enabled: true
+    produces_novel_motion: true
+    priority: 80
+    supported_motion_semantics: ['*']
+    semantic_categories: [locomotion, expressive_dance, dynamic_contact]
+    supported_contracts: [duration, cycle_count, target_angle, complete_event]
+    input_conditions: [direction]
+    source_config: configs/sources/diffusion_kimodo_g1.yaml
+    source_embodiment: unitree_g1_23dof
+    output_representation:
+      representation_id: kimodo_g1_qpos_23
+      asset_type: robot_qpos
+      embodiment: unitree_g1_23dof
+      dof: 23
+      fps: 30.0
+      shape_signatures: [[-1, 30]]
+      coordinate_conventions: {units: meters_and_radians, quaternion: xyzw}
+    fps_and_coordinate_conventions: {native_fps: 30.0, output_fps: 30.0}
+    rollout_or_sampling_procedure: {method: text_to_robot_motion_diffusion, max_attempts: 3}
+    retarget_route_to_g1:
+      profile_id: kimodo_g1_29_to_gmt_23
+      source_representation: kimodo_g1_qpos_23
+      source_embodiment: unitree_g1_23dof
+      backend: direct_g1_qpos
+      target_fps: 30.0
+    compatible_trackers: [gmt_g1]
+    runtime_dependencies:
+      required_paths:
+        - external/motion_sources/diffusion_models/kimodo/repo
+        - external/motion_sources/diffusion_models/kimodo/venv/bin/python
+        - external/motion_sources/diffusion_models/kimodo/checkpoints/Kimodo-G1-SEED-v1/config.yaml
+        - external/motion_sources/diffusion_models/kimodo/checkpoints/Kimodo-G1-SEED-v1/model.safetensors
+        - external/motion_sources/diffusion_models/kimodo/checkpoints/Kimodo-G1-SEED-v1/stats/motion/body/mean.npy
+        - external/motion_sources/diffusion_models/kimodo/checkpoints/Kimodo-G1-SEED-v1/stats/motion/body/std.npy
+        - external/motion_sources/diffusion_models/kimodo/checkpoints/Kimodo-G1-SEED-v1/stats/motion/global_root/mean.npy
+        - external/motion_sources/diffusion_models/kimodo/checkpoints/Kimodo-G1-SEED-v1/stats/motion/global_root/std.npy
+        - external/motion_sources/diffusion_models/kimodo/checkpoints/Kimodo-G1-SEED-v1/stats/motion/local_root/mean.npy
+        - external/motion_sources/diffusion_models/kimodo/checkpoints/Kimodo-G1-SEED-v1/stats/motion/local_root/std.npy
+    validation_results:
+      smoke_rollout:
+        status: blocked
+        reason: official G1 checkpoint, isolated environment, and public LLM2Vec adapters verified; gated Meta-Llama-3-8B-Instruct absent (HF 403); no real generation or Tracker smoke
+      success_rate: 0.0
+    upstream_revision: e1c219c99b4b94ba48be1fb6a1cbc64ecee4c954
+    license: NVIDIA Open Model License; code Apache-2.0
+
+  texedo_g1_wave_right:
+    kind: text_motion
+    enabled: true
+    produces_novel_motion: true
+    priority: 80
+    supported_motion_semantics: [wave_right_hand]
+    semantic_categories: [upper_body_gesture]
+    supported_contracts: [complete_event]
+    input_conditions: []
+    source_config: configs/sources/texedo_g1_text_motion.yaml
+    source_embodiment: unitree_g1_23dof
+    output_representation:
+      representation_id: texedo_g1_qpos_23
+      asset_type: robot_qpos
+      embodiment: unitree_g1_23dof
+      dof: 23
+      fps: 50.0
+      shape_signatures: [[-1, 30]]
+      coordinate_conventions: {units: meters_and_radians, root_quaternion: xyzw}
+    fps_and_coordinate_conventions: {native_fps: 50.0, normalized_fps: 30.0}
+    rollout_or_sampling_procedure:
+      method: flan_t5_autoregressive_motion_tokens_fsq_decode
+      temperature: 0.9
+      top_k: 50
+      top_p: 0.95
+      native_g1_dof: 29
+      max_attempts: 1
+    retarget_route_to_g1:
+      profile_id: texedo_g1_29_to_gmt_23_joint_map
+      source_representation: texedo_g1_qpos_23
+      source_embodiment: unitree_g1_23dof
+      backend: direct_g1_qpos
+      target_fps: 30.0
+    compatible_trackers: [gmt_g1]
+    runtime_dependencies:
+      required_paths:
+        - external/motion_sources/diffusion_models/texedo/repo
+        - external/motion_sources/diffusion_models/texedo/venv_fast/bin/python
+        - external/motion_sources/diffusion_models/texedo/assets/generator/epoch=489.ckpt
+        - external/motion_sources/diffusion_models/texedo/assets/flan-t5-base/config.json
+        - external/motion_sources/diffusion_models/texedo/assets/flan-t5-base/tokenizer.json
+    validation_results:
+      smoke_rollout:
+        status: passed
+        evidence_path: outputs/texedo_mainline_20261019_v1/audit_00.json
+      success_rate: 1.0
+      trials: 2
+      admitted_trials: 2
+    upstream_revision: 8c5beb5e18fcf9ce24ff1df61899e731fdae225a
+    license: MIT code; pretrained models retain their own terms
+
+  motius_hymotion_g1_wave_right:
+    kind: text_motion
+    enabled: true
+    produces_novel_motion: true
+    priority: 80
+    supported_motion_semantics: [hymotion_wave_right_hand]
+    semantic_categories: [upper_body_gesture]
+    supported_contracts: [complete_event]
+    input_conditions: []
+    source_config: configs/sources/motius_hymotion_g1_text_motion.yaml
+    source_embodiment: unitree_g1_29dof
+    output_representation:
+      representation_id: motius_hymotion_g1_qpos_23
+      asset_type: robot_qpos
+      embodiment: unitree_g1_23dof
+      dof: 23
+      fps: 30.0
+      shape_signatures: [[-1, 30]]
+      coordinate_conventions: {units: meters_and_radians, root_quaternion: xyzw}
+    fps_and_coordinate_conventions: {native_fps: 30.0, output_fps: 30.0}
+    rollout_or_sampling_procedure:
+      method: qwen3_clip_flow_matching_mmdit
+      frames: 180
+      seed: 42
+      native_g1_dof: 29
+      max_attempts: 1
+    retarget_route_to_g1:
+      profile_id: motius_hymotion_g1_29_to_gmt_23_joint_map
+      source_representation: motius_hymotion_g1_qpos_23
+      source_embodiment: unitree_g1_29dof
+      backend: direct_g1_qpos
+      target_fps: 30.0
+    compatible_trackers: [gmt_g1]
+    runtime_dependencies:
+      required_paths:
+        - external/motion_sources/generation_models/motius_hymotion/repo
+        - external/motion_sources/generation_models/motius_hymotion/venv/bin/python
+        - external/motion_sources/generation_models/motius_hymotion/assets/motion_transformer.safetensors
+        - external/motion_sources/generation_models/motius_hymotion/assets/text_encoder/llm/model.safetensors.index.json
+        - external/motion_sources/generation_models/motius_hymotion/assets/text_encoder/sentence/model.safetensors
+    validation_results:
+      smoke_rollout:
+        status: passed
+        evidence_path: outputs/hymotion_g1_mainline_20261019_retry_v4/audit_result.json
+      success_rate: 1.0
+      trials: 1
+      admitted_trials: 1
+    upstream_revision: 8ace07573153067079358e6da34e4377bc951001
+    license: See Motius and HYMotion-G1 official release terms
+
+  g1_motionflow_wave_right:
+    kind: text_motion
+    enabled: true
+    produces_novel_motion: true
+    priority: 80
+    supported_motion_semantics: [motionflow_wave_right_hand]
+    semantic_categories: [upper_body_gesture]
+    supported_contracts: [complete_event]
+    input_conditions: []
+    source_config: configs/sources/g1_motionflow_text_motion.yaml
+    source_embodiment: unitree_g1_29dof
+    output_representation:
+      representation_id: g1_motionflow_qpos_23
+      asset_type: robot_qpos
+      embodiment: unitree_g1_23dof
+      dof: 23
+      fps: 30.0
+      shape_signatures: [[-1, 30]]
+      coordinate_conventions: {units: meters_and_radians, root_quaternion: xyzw}
+    fps_and_coordinate_conventions: {native_fps: 60.0, output_fps: 30.0}
+    rollout_or_sampling_procedure:
+      method: flan_t5_motion_tokens_vqvae_decode
+      native_g1_dof: 29
+      max_attempts: 1
+    retarget_route_to_g1:
+      profile_id: g1_motionflow_g1_29_to_gmt_23_joint_map
+      source_representation: g1_motionflow_qpos_23
+      source_embodiment: unitree_g1_29dof
+      backend: direct_g1_qpos
+      target_fps: 30.0
+    compatible_trackers: [gmt_g1]
+    runtime_dependencies:
+      required_paths:
+        - external/motion_sources/generation_models/g1_motionflow/repo
+        - external/motion_sources/generation_models/g1_motionflow/venv/bin/python
+        - external/motion_sources/generation_models/g1_motionflow/repo/experiments/mgpt/Pretrain_UnitreeG1_363/checkpoints/epoch=119.ckpt
+        - external/motion_sources/generation_models/g1_motionflow/repo/experiments/mgpt/VQVAE_UnitreeG1_v4/checkpoints/epoch=999-v1.ckpt
+        - external/motion_sources/generation_models/g1_motionflow/repo/deps/flan-t5-base/model.safetensors
+    validation_results:
+      smoke_rollout:
+        status: passed
+        evidence_path: outputs/g1_motionflow_mainline_20261019_retry_v2/audit_result.json
+      success_rate: 1.0
+      trials: 1
+      admitted_trials: 1
+    upstream_revision: fd3bcb60cb191432663858db1075824e4cd8fdf1
+    license: MIT code; official checkpoint terms
+
+  g1_dance_pipeline_key3_dance_102:
+    kind: rl_command
+    enabled: true
+    produces_novel_motion: true
+    priority: 85
+    supported_motion_semantics: [g1_dance_pipeline_key3_dance_102]
+    semantic_categories: [full_body_expressive]
+    supported_contracts: [duration]
+    input_conditions: []
+    source_config: configs/sources/rl_g1_dance_key3.yaml
+    source_embodiment: unitree_g1_29dof
+    output_representation:
+      representation_id: g1_29_joint_qpos_qvel
+      asset_type: robot_qpos
+      embodiment: unitree_g1_29dof
+      dof: 29
+      fps: 50.0
+      shape_signatures: [[-1, 36], [-1, 35]]
+      coordinate_conventions: {root_quaternion: xyzw, joint_units: radians}
+    fps_and_coordinate_conventions: {native_fps: 50.0, output_fps: 30.0}
+    rollout_or_sampling_procedure:
+      method: g1_dance_key3_tracking
+      policy: key_3_dance_102
+      fixed_reference: official 50 Hz deployment motion.csv
+      steps: 400
+    retarget_route_to_g1:
+      profile_id: g1_29_to_gmt_23_joint_projection
+      source_representation: g1_29_joint_qpos_qvel
+      source_embodiment: unitree_g1_29dof
+      backend: named_joint_projection
+      target_fps: 30.0
+    compatible_trackers: [gmt_g1]
+    runtime_dependencies:
+      required_paths:
+        - external/policy_sources/g1_dance_pipeline/g1-dance-pipeline-f7d36808f8c7e02d51dfda29de87c3f5ee01c4f0/examples/dances/key_3_dance_102/deploy_bundle/exported/policy.onnx
+        - external/policy_sources/g1_dance_pipeline/g1-dance-pipeline-f7d36808f8c7e02d51dfda29de87c3f5ee01c4f0/examples/dances/key_3_dance_102/deploy_bundle/params/motion.csv
+        - external/motion_sources/generation_models/momask/venv/bin/python
+        - external/motion_sources/rl_models/holosoma/repo/src/holosoma/holosoma/data/robots/g1/scenes/scene_g1_29dof_wbt_plane.xml
+    validation_results:
+      smoke_rollout:
+        status: passed
+        evidence_path: outputs/g1_dance_pipeline_mainline_20261023_v1/formal_runtime/trial_a19c2b3ee961e418/run_summary.json
+      success_rate: 1.0
+      trials: 1
+      admitted_trials: 1
+      scope: first 8 s of key-3 dance policy in existing Holosoma G1-29 MuJoCo scene; offline then GMT-23 replay
+    upstream_revision: f7d36808f8c7e02d51dfda29de87c3f5ee01c4f0
+    checkpoint_sha256: 335d1230121a66ea0943053061998acad704aa4ad0643d75369f022112faec3f
+    license: Apache-2.0; see official third-party notices
+
+  pmt_g1_walkdance_reference_track:
+    kind: rl_command
+    enabled: true
+    produces_novel_motion: true
+    priority: 85
+    supported_motion_semantics: [pmt_walkdance_reference_track]
+    semantic_categories: [locomotion]
+    supported_contracts: [duration]
+    input_conditions: []
+    source_config: configs/sources/rl_pmt_g1_reference.yaml
+    source_embodiment: unitree_g1_29dof
+    output_representation:
+      representation_id: g1_29_joint_qpos_qvel
+      asset_type: robot_qpos
+      embodiment: unitree_g1_29dof
+      dof: 29
+      fps: 50.0
+      shape_signatures: [[-1, 36], [-1, 35]]
+      coordinate_conventions: {root_quaternion: xyzw, joint_units: radians}
+    fps_and_coordinate_conventions: {native_fps: 50.0, output_fps: 30.0}
+    rollout_or_sampling_procedure:
+      method: pmt_g1_reference_tracking
+      official_task: PMT-G1-MultiMotionV2-Flat-v0
+      fixed_reference: walk_with_dance1_subject2_arms_f30_round_0000
+      seed: 42
+      steps: 150
+    retarget_route_to_g1:
+      profile_id: g1_29_to_gmt_23_joint_projection
+      source_representation: g1_29_joint_qpos_qvel
+      source_embodiment: unitree_g1_29dof
+      backend: named_joint_projection
+      target_fps: 30.0
+    compatible_trackers: [gmt_g1]
+    runtime_dependencies:
+      required_paths:
+        - external/policy_sources/pmt/PMT-1a92390077d329d22cbcdbf89c4a5c982003fbc8
+        - external/motion_sources/rl_models/isaaclab_g1_v2p3p2/venv/bin/python
+        - outputs/pmt_g1_mainline_20261023_v1/multimotionv2_flat.pt
+        - outputs/pmt_g1_mainline_20261023_v1/demo_raw_0000.npz
+    validation_results:
+      smoke_rollout:
+        status: passed
+        evidence_path: outputs/pmt_g1_mainline_20261023_v1/formal_runtime/trial_d59c277b9b28f210/run_summary.json
+      success_rate: 1.0
+      trials: 1
+      admitted_trials: 1
+      scope: fixed 3 s official reference and seed 42; offline PMT policy then frozen GMT 23-joint playback
+    upstream_revision: 1a92390077d329d22cbcdbf89c4a5c982003fbc8
+    checkpoint_sha256: dce21ee052099c49b847e04a4bfe5aa4baea94bc8992b72e5f30d2b67f13dd26
+    license: BSD-3-Clause; see official PMT third-party notices
+
+  sunny_g1_visuomotor_forward_walk:
+    kind: rl_command
+    enabled: true
+    produces_novel_motion: true
+    priority: 90
+    supported_motion_semantics: [walk_forward]
+    semantic_categories: [locomotion]
+    supported_contracts: [duration]
+    input_conditions: [linear_velocity_x]
+    source_config: configs/sources/rl_sunny_g1_velocity.yaml
+    source_embodiment: unitree_g1_29dof
+    output_representation:
+      representation_id: g1_29_joint_qpos_qvel
+      asset_type: robot_qpos
+      embodiment: unitree_g1_29dof
+      dof: 29
+      fps: 50.0
+      shape_signatures: [[-1, 36], [-1, 35]]
+      coordinate_conventions: {root_quaternion: xyzw, joint_units: radians}
+    fps_and_coordinate_conventions: {native_fps: 50.0, output_fps: 30.0}
+    rollout_or_sampling_procedure:
+      method: sunny_g1_velocity_command
+      command: [linear_velocity_x, 0.0, 0.0]
+      stand_before_command_s: 2.0
+    retarget_route_to_g1:
+      profile_id: g1_29_to_gmt_23_joint_projection
+      source_representation: g1_29_joint_qpos_qvel
+      source_embodiment: unitree_g1_29dof
+      backend: named_joint_projection
+      target_fps: 30.0
+    compatible_trackers: [gmt_g1]
+    runtime_dependencies:
+      required_paths:
+        - external/policy_sources/sunny_visuomotor/visuomotor-rl-humanoid-locomotion-342e36f47ab074b8317d75c97b38ab56f98bd26c/weights/g1_deploy_walk_policy.onnx
+        - external/policy_sources/sunny_visuomotor/visuomotor-rl-humanoid-locomotion-342e36f47ab074b8317d75c97b38ab56f98bd26c/weights/g1_deploy_scan_mean.npy
+        - external/motion_sources/rl_models/holosoma/repo/src/holosoma/holosoma/data/robots/g1/scenes/scene_g1_29dof_wbt_plane.xml
+    validation_results:
+      smoke_rollout:
+        status: passed
+        evidence_path: outputs/sunny_visuomotor_g1_mainline_20261023_v1/formal_runtime_short/trial_4cb17ae4ca317914/run_summary.json
+      success_rate: 1.0
+      trials: 1
+      admitted_trials: 1
+      scope: 0.2 m/s forward for 2 s after 2 s stand; existing Holosoma G1-29 scene
+    upstream_revision: 342e36f47ab074b8317d75c97b38ab56f98bd26c
+    checkpoint_sha256: 6cc6c71dc1d900bc240ade207cc7987b786d90503b9c899edc12ab44fcc56d62
+    license: MIT
+
+  unitree_g1_velocity:
+    kind: rl_command
+    enabled: true
+    produces_novel_motion: true
+    priority: 100
+    supported_motion_semantics: [walk_forward, walk_backward, walk_lateral, turn]
+    semantic_categories: [locomotion]
+    supported_contracts: [duration, cycle_count, target_angle]
+    input_conditions: [linear_velocity_x, linear_velocity_y, yaw_rate]
+    source_config: configs/sources/rl_unitree_g1_velocity.yaml
+    source_embodiment: unitree_g1_12dof
+    output_representation:
+      representation_id: unitree_g1_12_qpos_qvel
+      asset_type: robot_qpos
+      embodiment: unitree_g1_12dof
+      dof: 12
+      fps: 50.0
+      shape_signatures: [[-1, 19], [-1, 18]]
+      coordinate_conventions: {root_quaternion: xyzw, joint_units: radians}
+    fps_and_coordinate_conventions: {native_fps: 50.0, output_fps: 50.0}
+    rollout_or_sampling_procedure:
+      method: unitree_velocity_command
+      command: [linear_velocity_x, linear_velocity_y, yaw_rate]
+    retarget_route_to_g1:
+      profile_id: unitree_g1_12_to_gmt_23
+      source_representation: unitree_g1_12_qpos_qvel
+      source_embodiment: unitree_g1_12dof
+      backend: joint_map
+      target_fps: 50.0
+    compatible_trackers: [gmt_g1]
+    runtime_dependencies:
+      required_paths:
+        - ${HUMASKILL_UNITREE_RL_ROOT}/deploy/pre_train/g1/motion.pt
+        - ${HUMASKILL_UNITREE_RL_ROOT}/resources/robots/g1_description/scene.xml
+    validation_results:
+      smoke_rollout:
+        status: passed
+        evidence_path: assets/actions/skills/sm_fa2ad6ccab45/metadata.yaml
+      success_rate: 0.0
+    upstream_revision: 276801e46c5d433564f24658bac64f254b7d2d4b
+    license: BSD-3-Clause
+
+  tfg_risknav_g1_forward_walk:
+    kind: rl_command
+    enabled: true
+    produces_novel_motion: true
+    priority: 80
+    supported_motion_semantics: [tfg_risknav_walk_forward]
+    semantic_categories: [locomotion]
+    supported_contracts: [duration]
+    input_conditions: [linear_velocity_x]
+    source_config: configs/sources/rl_tfg_risknav_g1_velocity.yaml
+    source_embodiment: unitree_g1_29dof
+    output_representation:
+      representation_id: g1_29_joint_qpos_qvel
+      asset_type: robot_qpos
+      embodiment: unitree_g1_29dof
+      dof: 29
+      fps: 50.0
+      shape_signatures: [[-1, 36], [-1, 35]]
+      coordinate_conventions: {root_quaternion: xyzw, joint_units: radians}
+    fps_and_coordinate_conventions: {native_fps: 50.0, output_fps: 30.0}
+    rollout_or_sampling_procedure:
+      method: tfg_risknav_g1_velocity_command
+      command: [0.2, 0.0, 0.0]
+      stand_before_command_s: 0.5
+    retarget_route_to_g1:
+      profile_id: g1_29_to_gmt_23_joint_projection
+      source_representation: g1_29_joint_qpos_qvel
+      source_embodiment: unitree_g1_29dof
+      backend: named_joint_projection
+      target_fps: 30.0
+    compatible_trackers: [gmt_g1]
+    runtime_dependencies:
+      required_paths:
+        - external/policy_sources/tfg_risknav/model_49700.pt
+        - external/policy_sources/tfg_risknav/source.tar.gz
+        - external/motion_sources/rl_models/holosoma/repo/src/holosoma/holosoma/data/robots/g1/scenes/scene_g1_29dof_wbt_plane.xml
+    validation_results:
+      smoke_rollout:
+        status: passed
+        evidence_path: outputs/tfg_risknav_g1_mainline_20261024_v1/candidate_tracker_audit.json
+      success_rate: 1.0
+      trials: 1
+      admitted_trials: 1
+      scope: 0.2 m/s command for 3.5 s after 0.5 s stand, existing Holosoma G1-29 scene
+    upstream_revision: 2aa9628778a3e389843ddbb51fda76c01598804a
+    checkpoint_sha256: 85ad37a62f9bc01110f16c15d54b4d4b8ff9aba30fd60a5765144e46621ebc15
+    license: not specified in upstream repository
+
+  echo_g_speech_100_utt0_g1:
+    kind: text_motion
+    enabled: true
+    produces_novel_motion: true
+    priority: 45
+    supported_motion_semantics:
+    - echo_g_speech_100_utt0_g1
+    semantic_categories:
+    - upper_body_gesture
+    supported_contracts:
+    - duration
+    input_conditions: []
+    source_config: configs/sources/echo_g_speech_100_utt0_g1.yaml
+    source_embodiment: unitree_g1_29dof
+    output_representation:
+      representation_id: g1_qpos_gmt23_from_echo_g_physical39
+      asset_type: robot_motion
+      embodiment: unitree_g1_23dof
+      dof: 23
+      fps: 30.0
+      shape_signatures:
+      - - -1
+        - 30
+      coordinate_conventions:
+        units: radians_and_meters
+        root_quaternion: xyzw
+        joint_order: gmt_g1_23
+    fps_and_coordinate_conventions:
+      native_fps: 30.0
+      output_fps: 30.0
+    rollout_or_sampling_procedure:
+      method: released_text_condition_sgdit_flow_matching_then_official_39d_decode
+      validated_seeds:
+      - 0
+      max_attempts: 1
+    retarget_route_to_g1:
+      profile_id: echo_g_physical39_to_gmt23
+      source_representation: echo_g_physical39_g1_29
+      source_embodiment: unitree_g1_29dof
+      target_embodiment: unitree_g1_23dof
+      backend: joint_map
+      target_fps: 30.0
+    compatible_trackers:
+    - gmt_g1
+    runtime_dependencies:
+      required_paths:
+      - external/motion_sources/generation_models/echo_g
+      - external/motion_sources/generation_models/echo_g_runtime/venv/bin/python
+      - external/motion_sources/generation_models/echo_g_runtime/hf_weight/text_only/best.pt
+      - external/motion_sources/generation_models/echo_g_runtime/dataset_metadata/audit/condition/frozen_conditions.json
+      - external/motion_sources/generation_models/echo_g_runtime/dataset_metadata/audit/condition/per_clip_condition_motion_audit.csv
+      - external/motion_sources/generation_models/echo_g_runtime/data/condition_30fps/chinese_12_zhao_2_100_100_utt_0000.pt
+    validation_results:
+      smoke_rollout:
+        status: passed
+        evidence_path: outputs/echo_g_g1_mainline_20261024_v1/registered_runtime/trial_c5979cf3ca4ff508/run_summary.json
+      success_rate: 1.0
+      trials: 2
+      admitted_trials: 2
+      scope: fixed released condition, seeds 0 and 1 candidate GMT/G1 PASS; seed 0 also
+        passed formally; other conditions and arbitrary new text untested
+    upstream_revision: 60b85fb932b124b1a2ddd0868f4917a73c383901
+    checkpoint_sha256: 723a2056e4e43b2d1b55681a3604bbd13b076934f6ce159c35ade2df5329d5b7
+    license: PolyForm Noncommercial 1.0.0 source; CC BY-NC 4.0 weights/data
+  echo_g_speech_102_utt2_g1:
+    kind: text_motion
+    enabled: true
+    produces_novel_motion: true
+    priority: 45
+    supported_motion_semantics:
+    - echo_g_speech_102_utt2_g1
+    semantic_categories:
+    - upper_body_gesture
+    supported_contracts:
+    - duration
+    input_conditions: []
+    source_config: configs/sources/echo_g_speech_102_utt2_g1.yaml
+    source_embodiment: unitree_g1_29dof
+    output_representation:
+      representation_id: g1_qpos_gmt23_from_echo_g_physical39
+      asset_type: robot_motion
+      embodiment: unitree_g1_23dof
+      dof: 23
+      fps: 30.0
+      shape_signatures:
+      - - -1
+        - 30
+      coordinate_conventions:
+        units: radians_and_meters
+        root_quaternion: xyzw
+        joint_order: gmt_g1_23
+    fps_and_coordinate_conventions:
+      native_fps: 30.0
+      output_fps: 30.0
+    rollout_or_sampling_procedure:
+      method: released_text_condition_sgdit_flow_matching_then_official_39d_decode
+      validated_seeds:
+      - 0
+      max_attempts: 1
+    retarget_route_to_g1:
+      profile_id: echo_g_physical39_to_gmt23
+      source_representation: echo_g_physical39_g1_29
+      source_embodiment: unitree_g1_29dof
+      target_embodiment: unitree_g1_23dof
+      backend: joint_map
+      target_fps: 30.0
+    compatible_trackers:
+    - gmt_g1
+    runtime_dependencies:
+      required_paths:
+      - external/motion_sources/generation_models/echo_g
+      - external/motion_sources/generation_models/echo_g_runtime/venv/bin/python
+      - external/motion_sources/generation_models/echo_g_runtime/hf_weight/text_only/best.pt
+      - external/motion_sources/generation_models/echo_g_runtime/dataset_metadata/audit/condition/frozen_conditions.json
+      - external/motion_sources/generation_models/echo_g_runtime/dataset_metadata/audit/condition/per_clip_condition_motion_audit.csv
+      - external/motion_sources/generation_models/echo_g_runtime/data/condition_30fps/chinese_12_zhao_2_102_102_utt_0002.pt
+    validation_results:
+      smoke_rollout:
+        status: passed
+        evidence_path: outputs/echo_g_g1_mainline_20261024_v1/registered_runtime/trial_f9691dc3cd0bf0a0/run_summary.json
+      success_rate: 1.0
+      trials: 2
+      admitted_trials: 2
+      scope: fixed released condition, seeds 0 and 1 candidate GMT/G1 PASS; seed 0 also
+        passed formally; other conditions and arbitrary new text untested
+    upstream_revision: 60b85fb932b124b1a2ddd0868f4917a73c383901
+    checkpoint_sha256: 723a2056e4e43b2d1b55681a3604bbd13b076934f6ce159c35ade2df5329d5b7
+    license: PolyForm Noncommercial 1.0.0 source; CC BY-NC 4.0 weights/data
+  echo_g_speech_103_utt0_g1:
+    kind: text_motion
+    enabled: true
+    produces_novel_motion: true
+    priority: 45
+    supported_motion_semantics:
+    - echo_g_speech_103_utt0_g1
+    semantic_categories:
+    - upper_body_gesture
+    supported_contracts:
+    - duration
+    input_conditions: []
+    source_config: configs/sources/echo_g_speech_103_utt0_g1.yaml
+    source_embodiment: unitree_g1_29dof
+    output_representation:
+      representation_id: g1_qpos_gmt23_from_echo_g_physical39
+      asset_type: robot_motion
+      embodiment: unitree_g1_23dof
+      dof: 23
+      fps: 30.0
+      shape_signatures:
+      - - -1
+        - 30
+      coordinate_conventions:
+        units: radians_and_meters
+        root_quaternion: xyzw
+        joint_order: gmt_g1_23
+    fps_and_coordinate_conventions:
+      native_fps: 30.0
+      output_fps: 30.0
+    rollout_or_sampling_procedure:
+      method: released_text_condition_sgdit_flow_matching_then_official_39d_decode
+      validated_seeds:
+      - 0
+      max_attempts: 1
+    retarget_route_to_g1:
+      profile_id: echo_g_physical39_to_gmt23
+      source_representation: echo_g_physical39_g1_29
+      source_embodiment: unitree_g1_29dof
+      target_embodiment: unitree_g1_23dof
+      backend: joint_map
+      target_fps: 30.0
+    compatible_trackers:
+    - gmt_g1
+    runtime_dependencies:
+      required_paths:
+      - external/motion_sources/generation_models/echo_g
+      - external/motion_sources/generation_models/echo_g_runtime/venv/bin/python
+      - external/motion_sources/generation_models/echo_g_runtime/hf_weight/text_only/best.pt
+      - external/motion_sources/generation_models/echo_g_runtime/dataset_metadata/audit/condition/frozen_conditions.json
+      - external/motion_sources/generation_models/echo_g_runtime/dataset_metadata/audit/condition/per_clip_condition_motion_audit.csv
+      - external/motion_sources/generation_models/echo_g_runtime/data/condition_30fps/chinese_12_zhao_2_103_103_utt_0000.pt
+    validation_results:
+      smoke_rollout:
+        status: passed
+        evidence_path: outputs/echo_g_g1_mainline_20261024_v1/registered_runtime/trial_402db1515fe159bd/run_summary.json
+      success_rate: 1.0
+      trials: 2
+      admitted_trials: 2
+      scope: fixed released condition, seeds 0 and 1 candidate GMT/G1 PASS; seed 0 also
+        passed formally; other conditions and arbitrary new text untested
+    upstream_revision: 60b85fb932b124b1a2ddd0868f4917a73c383901
+    checkpoint_sha256: 723a2056e4e43b2d1b55681a3604bbd13b076934f6ce159c35ade2df5329d5b7
+    license: PolyForm Noncommercial 1.0.0 source; CC BY-NC 4.0 weights/data
+  echo_g_speech_104_utt3_g1:
+    kind: text_motion
+    enabled: true
+    produces_novel_motion: true
+    priority: 45
+    supported_motion_semantics:
+    - echo_g_speech_104_utt3_g1
+    semantic_categories:
+    - upper_body_gesture
+    supported_contracts:
+    - duration
+    input_conditions: []
+    source_config: configs/sources/echo_g_speech_104_utt3_g1.yaml
+    source_embodiment: unitree_g1_29dof
+    output_representation:
+      representation_id: g1_qpos_gmt23_from_echo_g_physical39
+      asset_type: robot_motion
+      embodiment: unitree_g1_23dof
+      dof: 23
+      fps: 30.0
+      shape_signatures:
+      - - -1
+        - 30
+      coordinate_conventions:
+        units: radians_and_meters
+        root_quaternion: xyzw
+        joint_order: gmt_g1_23
+    fps_and_coordinate_conventions:
+      native_fps: 30.0
+      output_fps: 30.0
+    rollout_or_sampling_procedure:
+      method: released_text_condition_sgdit_flow_matching_then_official_39d_decode
+      validated_seeds:
+      - 0
+      max_attempts: 1
+    retarget_route_to_g1:
+      profile_id: echo_g_physical39_to_gmt23
+      source_representation: echo_g_physical39_g1_29
+      source_embodiment: unitree_g1_29dof
+      target_embodiment: unitree_g1_23dof
+      backend: joint_map
+      target_fps: 30.0
+    compatible_trackers:
+    - gmt_g1
+    runtime_dependencies:
+      required_paths:
+      - external/motion_sources/generation_models/echo_g
+      - external/motion_sources/generation_models/echo_g_runtime/venv/bin/python
+      - external/motion_sources/generation_models/echo_g_runtime/hf_weight/text_only/best.pt
+      - external/motion_sources/generation_models/echo_g_runtime/dataset_metadata/audit/condition/frozen_conditions.json
+      - external/motion_sources/generation_models/echo_g_runtime/dataset_metadata/audit/condition/per_clip_condition_motion_audit.csv
+      - external/motion_sources/generation_models/echo_g_runtime/data/condition_30fps/chinese_12_zhao_2_104_104_utt_0003.pt
+    validation_results:
+      smoke_rollout:
+        status: passed
+        evidence_path: outputs/echo_g_g1_mainline_20261024_v1/registered_runtime/trial_5fc50776691c20de/run_summary.json
+      success_rate: 1.0
+      trials: 2
+      admitted_trials: 2
+      scope: fixed released condition, seeds 0 and 1 candidate GMT/G1 PASS; seed 0 also
+        passed formally; other conditions and arbitrary new text untested
+    upstream_revision: 60b85fb932b124b1a2ddd0868f4917a73c383901
+    checkpoint_sha256: 723a2056e4e43b2d1b55681a3604bbd13b076934f6ce159c35ade2df5329d5b7
+    license: PolyForm Noncommercial 1.0.0 source; CC BY-NC 4.0 weights/data
+  echo_g_speech_105_utt0_g1:
+    kind: text_motion
+    enabled: true
+    produces_novel_motion: true
+    priority: 45
+    supported_motion_semantics:
+    - echo_g_speech_105_utt0_g1
+    semantic_categories:
+    - upper_body_gesture
+    supported_contracts:
+    - duration
+    input_conditions: []
+    source_config: configs/sources/echo_g_speech_105_utt0_g1.yaml
+    source_embodiment: unitree_g1_29dof
+    output_representation:
+      representation_id: g1_qpos_gmt23_from_echo_g_physical39
+      asset_type: robot_motion
+      embodiment: unitree_g1_23dof
+      dof: 23
+      fps: 30.0
+      shape_signatures:
+      - - -1
+        - 30
+      coordinate_conventions:
+        units: radians_and_meters
+        root_quaternion: xyzw
+        joint_order: gmt_g1_23
+    fps_and_coordinate_conventions:
+      native_fps: 30.0
+      output_fps: 30.0
+    rollout_or_sampling_procedure:
+      method: released_text_condition_sgdit_flow_matching_then_official_39d_decode
+      validated_seeds:
+      - 0
+      max_attempts: 1
+    retarget_route_to_g1:
+      profile_id: echo_g_physical39_to_gmt23
+      source_representation: echo_g_physical39_g1_29
+      source_embodiment: unitree_g1_29dof
+      target_embodiment: unitree_g1_23dof
+      backend: joint_map
+      target_fps: 30.0
+    compatible_trackers:
+    - gmt_g1
+    runtime_dependencies:
+      required_paths:
+      - external/motion_sources/generation_models/echo_g
+      - external/motion_sources/generation_models/echo_g_runtime/venv/bin/python
+      - external/motion_sources/generation_models/echo_g_runtime/hf_weight/text_only/best.pt
+      - external/motion_sources/generation_models/echo_g_runtime/dataset_metadata/audit/condition/frozen_conditions.json
+      - external/motion_sources/generation_models/echo_g_runtime/dataset_metadata/audit/condition/per_clip_condition_motion_audit.csv
+      - external/motion_sources/generation_models/echo_g_runtime/data/condition_30fps/chinese_12_zhao_2_105_105_utt_0000.pt
+    validation_results:
+      smoke_rollout:
+        status: passed
+        evidence_path: outputs/echo_g_g1_mainline_20261024_v1/registered_runtime/trial_6c33e1f7f606dfb7/run_summary.json
+      success_rate: 1.0
+      trials: 2
+      admitted_trials: 2
+      scope: fixed released condition, seeds 0 and 1 candidate GMT/G1 PASS; seed 0 also
+        passed formally; other conditions and arbitrary new text untested
+    upstream_revision: 60b85fb932b124b1a2ddd0868f4917a73c383901
+    checkpoint_sha256: 723a2056e4e43b2d1b55681a3604bbd13b076934f6ce159c35ade2df5329d5b7
+    license: PolyForm Noncommercial 1.0.0 source; CC BY-NC 4.0 weights/data
+  echo_g_speech_105_utt2_g1:
+    kind: text_motion
+    enabled: true
+    produces_novel_motion: true
+    priority: 45
+    supported_motion_semantics:
+    - echo_g_speech_105_utt2_g1
+    semantic_categories:
+    - upper_body_gesture
+    supported_contracts:
+    - duration
+    input_conditions: []
+    source_config: configs/sources/echo_g_speech_105_utt2_g1.yaml
+    source_embodiment: unitree_g1_29dof
+    output_representation:
+      representation_id: g1_qpos_gmt23_from_echo_g_physical39
+      asset_type: robot_motion
+      embodiment: unitree_g1_23dof
+      dof: 23
+      fps: 30.0
+      shape_signatures:
+      - - -1
+        - 30
+      coordinate_conventions:
+        units: radians_and_meters
+        root_quaternion: xyzw
+        joint_order: gmt_g1_23
+    fps_and_coordinate_conventions:
+      native_fps: 30.0
+      output_fps: 30.0
+    rollout_or_sampling_procedure:
+      method: released_text_condition_sgdit_flow_matching_then_official_39d_decode
+      validated_seeds:
+      - 0
+      max_attempts: 1
+    retarget_route_to_g1:
+      profile_id: echo_g_physical39_to_gmt23
+      source_representation: echo_g_physical39_g1_29
+      source_embodiment: unitree_g1_29dof
+      target_embodiment: unitree_g1_23dof
+      backend: joint_map
+      target_fps: 30.0
+    compatible_trackers:
+    - gmt_g1
+    runtime_dependencies:
+      required_paths:
+      - external/motion_sources/generation_models/echo_g
+      - external/motion_sources/generation_models/echo_g_runtime/venv/bin/python
+      - external/motion_sources/generation_models/echo_g_runtime/hf_weight/text_only/best.pt
+      - external/motion_sources/generation_models/echo_g_runtime/dataset_metadata/audit/condition/frozen_conditions.json
+      - external/motion_sources/generation_models/echo_g_runtime/dataset_metadata/audit/condition/per_clip_condition_motion_audit.csv
+      - external/motion_sources/generation_models/echo_g_runtime/data/condition_30fps/chinese_12_zhao_2_105_105_utt_0002.pt
+    validation_results:
+      smoke_rollout:
+        status: passed
+        evidence_path: outputs/echo_g_g1_mainline_20261024_v1/registered_runtime/trial_c85f7fdcf0390749/run_summary.json
+      success_rate: 1.0
+      trials: 2
+      admitted_trials: 2
+      scope: fixed released condition, seeds 0 and 1 candidate GMT/G1 PASS; seed 0 also
+        passed formally; other conditions and arbitrary new text untested
+    upstream_revision: 60b85fb932b124b1a2ddd0868f4917a73c383901
+    checkpoint_sha256: 723a2056e4e43b2d1b55681a3604bbd13b076934f6ce159c35ade2df5329d5b7
+    license: PolyForm Noncommercial 1.0.0 source; CC BY-NC 4.0 weights/data
+
+  motionbricks_walk_g1:
+    kind: style_motion
+    enabled: true
+    produces_novel_motion: true
+    priority: 46
+    supported_motion_semantics:
+    - motionbricks_walk_g1_23
+    - motionbricks_walk_g1_29
+    semantic_categories:
+    - locomotion
+    supported_contracts:
+    - duration
+    input_conditions: []
+    source_config: configs/sources/motionbricks_walk_g1.yaml
+    source_embodiment: unitree_g1_29dof
+    output_representation:
+      representation_id: g1_qpos_gmt23_from_motionbricks_29
+      asset_type: robot_motion
+      embodiment: unitree_g1_23dof
+      dof: 23
+      fps: 30.0
+      shape_signatures:
+      - - -1
+        - 30
+      coordinate_conventions:
+        units: radians_and_meters
+        root_quaternion: xyzw
+        joint_order: gmt_g1_23
+    fps_and_coordinate_conventions:
+      native_fps: 30.0
+      output_fps: 30.0
+    rollout_or_sampling_procedure:
+      method: fixed_style_root_and_pose_generation_vqvae_decode
+      validated_styles:
+      - walk
+      validated_seeds:
+      - 20261024
+      max_attempts: 1
+    retarget_route_to_g1:
+      profile_id: motionbricks_g1_29_to_gmt_23_named_projection
+      source_representation: mujoco_g1_29_qpos
+      source_embodiment: unitree_g1_29dof
+      target_embodiment: unitree_g1_23dof
+      backend: joint_map
+      target_fps: 30.0
+    compatible_trackers:
+    - gmt_g1
+    runtime_dependencies:
+      required_paths:
+      - ${CHOREO_POLICY_ASSETS}/groot_wbc_motionbricks_20261024_v1/upstream
+      - ${CHOREO_POLICY_ASSETS}/groot_wbc_motionbricks_20261024_v1/venv_fast/bin/python
+      - ${CHOREO_POLICY_ASSETS}/groot_wbc_motionbricks_20261024_v1/upstream/motionbricks/out/G1-clip.ckpt
+      - ${CHOREO_POLICY_ASSETS}/groot_wbc_motionbricks_20261024_v1/upstream/motionbricks/out/motionbricks_vqvae/version_1/checkpoints/model-step=2000000.ckpt
+      - ${CHOREO_POLICY_ASSETS}/groot_wbc_motionbricks_20261024_v1/upstream/motionbricks/out/motionbricks_pose/version_1/checkpoints/model-step=2000000.ckpt
+      - ${CHOREO_POLICY_ASSETS}/groot_wbc_motionbricks_20261024_v1/upstream/motionbricks/out/motionbricks_root/version_1/checkpoints/model-step=2000000.ckpt
+    validation_results:
+      smoke_rollout:
+        status: passed
+        evidence_path: ${CHOREO_OUTPUTS}/motionbricks_g1_mainline_20261024_v1/candidate_runtime/trial_7f7b263dc1c0110f/run_summary.json
+      success_rate: 1.0
+      trials: 1
+      admitted_trials: 1
+      scope: fixed style, 180 frames, seed 20261024; native 29-joint asset passed GMT23 projected tracking; dynamic profile emits GMT23; other seeds untested
+    upstream_revision: 45c03facbf848e0c743091b7d9c17952096ff908
+    checkpoint_sha256: 0223c352b308ba638a499cc5c92104da36cb1d04cea2f8ce61d54a2489f853f1
+    license: Apache-2.0 source; NVIDIA Open Model License weights
+  motionbricks_walk_boxing_g1:
+    kind: style_motion
+    enabled: true
+    produces_novel_motion: true
+    priority: 46
+    supported_motion_semantics:
+    - motionbricks_walk_boxing_g1_23
+    - motionbricks_walk_boxing_g1_29
+    semantic_categories:
+    - locomotion
+    supported_contracts:
+    - duration
+    input_conditions: []
+    source_config: configs/sources/motionbricks_walk_boxing_g1.yaml
+    source_embodiment: unitree_g1_29dof
+    output_representation:
+      representation_id: g1_qpos_gmt23_from_motionbricks_29
+      asset_type: robot_motion
+      embodiment: unitree_g1_23dof
+      dof: 23
+      fps: 30.0
+      shape_signatures:
+      - - -1
+        - 30
+      coordinate_conventions:
+        units: radians_and_meters
+        root_quaternion: xyzw
+        joint_order: gmt_g1_23
+    fps_and_coordinate_conventions:
+      native_fps: 30.0
+      output_fps: 30.0
+    rollout_or_sampling_procedure:
+      method: fixed_style_root_and_pose_generation_vqvae_decode
+      validated_styles:
+      - walk_boxing
+      validated_seeds:
+      - 20261024
+      max_attempts: 1
+    retarget_route_to_g1:
+      profile_id: motionbricks_g1_29_to_gmt_23_named_projection
+      source_representation: mujoco_g1_29_qpos
+      source_embodiment: unitree_g1_29dof
+      target_embodiment: unitree_g1_23dof
+      backend: joint_map
+      target_fps: 30.0
+    compatible_trackers:
+    - gmt_g1
+    runtime_dependencies:
+      required_paths:
+      - ${CHOREO_POLICY_ASSETS}/groot_wbc_motionbricks_20261024_v1/upstream
+      - ${CHOREO_POLICY_ASSETS}/groot_wbc_motionbricks_20261024_v1/venv_fast/bin/python
+      - ${CHOREO_POLICY_ASSETS}/groot_wbc_motionbricks_20261024_v1/upstream/motionbricks/out/G1-clip.ckpt
+      - ${CHOREO_POLICY_ASSETS}/groot_wbc_motionbricks_20261024_v1/upstream/motionbricks/out/motionbricks_vqvae/version_1/checkpoints/model-step=2000000.ckpt
+      - ${CHOREO_POLICY_ASSETS}/groot_wbc_motionbricks_20261024_v1/upstream/motionbricks/out/motionbricks_pose/version_1/checkpoints/model-step=2000000.ckpt
+      - ${CHOREO_POLICY_ASSETS}/groot_wbc_motionbricks_20261024_v1/upstream/motionbricks/out/motionbricks_root/version_1/checkpoints/model-step=2000000.ckpt
+    validation_results:
+      smoke_rollout:
+        status: passed
+        evidence_path: ${CHOREO_OUTPUTS}/motionbricks_g1_mainline_20261024_v1/candidate_runtime/trial_ab94169c5e67abe0/run_summary.json
+      success_rate: 1.0
+      trials: 1
+      admitted_trials: 1
+      scope: fixed style, 180 frames, seed 20261024; native 29-joint asset passed GMT23 projected tracking; dynamic profile emits GMT23; other seeds untested
+    upstream_revision: 45c03facbf848e0c743091b7d9c17952096ff908
+    checkpoint_sha256: 0223c352b308ba638a499cc5c92104da36cb1d04cea2f8ce61d54a2489f853f1
+    license: Apache-2.0 source; NVIDIA Open Model License weights
+  motionbricks_walk_happy_dance_g1:
+    kind: style_motion
+    enabled: true
+    produces_novel_motion: true
+    priority: 46
+    supported_motion_semantics:
+    - motionbricks_walk_happy_dance_g1_23
+    - motionbricks_walk_happy_dance_g1_29
+    semantic_categories:
+    - locomotion
+    supported_contracts:
+    - duration
+    input_conditions: []
+    source_config: configs/sources/motionbricks_walk_happy_dance_g1.yaml
+    source_embodiment: unitree_g1_29dof
+    output_representation:
+      representation_id: g1_qpos_gmt23_from_motionbricks_29
+      asset_type: robot_motion
+      embodiment: unitree_g1_23dof
+      dof: 23
+      fps: 30.0
+      shape_signatures:
+      - - -1
+        - 30
+      coordinate_conventions:
+        units: radians_and_meters
+        root_quaternion: xyzw
+        joint_order: gmt_g1_23
+    fps_and_coordinate_conventions:
+      native_fps: 30.0
+      output_fps: 30.0
+    rollout_or_sampling_procedure:
+      method: fixed_style_root_and_pose_generation_vqvae_decode
+      validated_styles:
+      - walk_happy_dance
+      validated_seeds:
+      - 20261024
+      max_attempts: 1
+    retarget_route_to_g1:
+      profile_id: motionbricks_g1_29_to_gmt_23_named_projection
+      source_representation: mujoco_g1_29_qpos
+      source_embodiment: unitree_g1_29dof
+      target_embodiment: unitree_g1_23dof
+      backend: joint_map
+      target_fps: 30.0
+    compatible_trackers:
+    - gmt_g1
+    runtime_dependencies:
+      required_paths:
+      - ${CHOREO_POLICY_ASSETS}/groot_wbc_motionbricks_20261024_v1/upstream
+      - ${CHOREO_POLICY_ASSETS}/groot_wbc_motionbricks_20261024_v1/venv_fast/bin/python
+      - ${CHOREO_POLICY_ASSETS}/groot_wbc_motionbricks_20261024_v1/upstream/motionbricks/out/G1-clip.ckpt
+      - ${CHOREO_POLICY_ASSETS}/groot_wbc_motionbricks_20261024_v1/upstream/motionbricks/out/motionbricks_vqvae/version_1/checkpoints/model-step=2000000.ckpt
+      - ${CHOREO_POLICY_ASSETS}/groot_wbc_motionbricks_20261024_v1/upstream/motionbricks/out/motionbricks_pose/version_1/checkpoints/model-step=2000000.ckpt
+      - ${CHOREO_POLICY_ASSETS}/groot_wbc_motionbricks_20261024_v1/upstream/motionbricks/out/motionbricks_root/version_1/checkpoints/model-step=2000000.ckpt
+    validation_results:
+      smoke_rollout:
+        status: passed
+        evidence_path: ${CHOREO_OUTPUTS}/motionbricks_g1_mainline_20261024_v1/candidate_runtime/trial_6d86acbcd6918116/run_summary.json
+      success_rate: 1.0
+      trials: 1
+      admitted_trials: 1
+      scope: fixed style, 180 frames, seed 20261024; native 29-joint asset passed GMT23 projected tracking; dynamic profile emits GMT23; other seeds untested
+    upstream_revision: 45c03facbf848e0c743091b7d9c17952096ff908
+    checkpoint_sha256: 0223c352b308ba638a499cc5c92104da36cb1d04cea2f8ce61d54a2489f853f1
+    license: Apache-2.0 source; NVIDIA Open Model License weights
+  motionbricks_walk_zombie_g1:
+    kind: style_motion
+    enabled: true
+    produces_novel_motion: true
+    priority: 46
+    supported_motion_semantics:
+    - motionbricks_walk_zombie_g1_23
+    - motionbricks_walk_zombie_g1_29
+    semantic_categories:
+    - locomotion
+    supported_contracts:
+    - duration
+    input_conditions: []
+    source_config: configs/sources/motionbricks_walk_zombie_g1.yaml
+    source_embodiment: unitree_g1_29dof
+    output_representation:
+      representation_id: g1_qpos_gmt23_from_motionbricks_29
+      asset_type: robot_motion
+      embodiment: unitree_g1_23dof
+      dof: 23
+      fps: 30.0
+      shape_signatures:
+      - - -1
+        - 30
+      coordinate_conventions:
+        units: radians_and_meters
+        root_quaternion: xyzw
+        joint_order: gmt_g1_23
+    fps_and_coordinate_conventions:
+      native_fps: 30.0
+      output_fps: 30.0
+    rollout_or_sampling_procedure:
+      method: fixed_style_root_and_pose_generation_vqvae_decode
+      validated_styles:
+      - walk_zombie
+      validated_seeds:
+      - 20261024
+      max_attempts: 1
+    retarget_route_to_g1:
+      profile_id: motionbricks_g1_29_to_gmt_23_named_projection
+      source_representation: mujoco_g1_29_qpos
+      source_embodiment: unitree_g1_29dof
+      target_embodiment: unitree_g1_23dof
+      backend: joint_map
+      target_fps: 30.0
+    compatible_trackers:
+    - gmt_g1
+    runtime_dependencies:
+      required_paths:
+      - ${CHOREO_POLICY_ASSETS}/groot_wbc_motionbricks_20261024_v1/upstream
+      - ${CHOREO_POLICY_ASSETS}/groot_wbc_motionbricks_20261024_v1/venv_fast/bin/python
+      - ${CHOREO_POLICY_ASSETS}/groot_wbc_motionbricks_20261024_v1/upstream/motionbricks/out/G1-clip.ckpt
+      - ${CHOREO_POLICY_ASSETS}/groot_wbc_motionbricks_20261024_v1/upstream/motionbricks/out/motionbricks_vqvae/version_1/checkpoints/model-step=2000000.ckpt
+      - ${CHOREO_POLICY_ASSETS}/groot_wbc_motionbricks_20261024_v1/upstream/motionbricks/out/motionbricks_pose/version_1/checkpoints/model-step=2000000.ckpt
+      - ${CHOREO_POLICY_ASSETS}/groot_wbc_motionbricks_20261024_v1/upstream/motionbricks/out/motionbricks_root/version_1/checkpoints/model-step=2000000.ckpt
+    validation_results:
+      smoke_rollout:
+        status: passed
+        evidence_path: ${CHOREO_OUTPUTS}/motionbricks_g1_mainline_20261024_v1/candidate_runtime/trial_49b372ed95668ce9/run_summary.json
+      success_rate: 1.0
+      trials: 1
+      admitted_trials: 1
+      scope: fixed style, 180 frames, seed 20261024; native 29-joint asset passed GMT23 projected tracking; dynamic profile emits GMT23; other seeds untested
+    upstream_revision: 45c03facbf848e0c743091b7d9c17952096ff908
+    checkpoint_sha256: 0223c352b308ba638a499cc5c92104da36cb1d04cea2f8ce61d54a2489f853f1
+    license: Apache-2.0 source; NVIDIA Open Model License weights
+
+  motionhiflow_slow_walk_g1:
+    kind: text_motion
+    enabled: true
+    produces_novel_motion: true
+    priority: 62
+    supported_motion_semantics:
+    - motionhiflow_slow_walk_g1
+    semantic_categories:
+    - locomotion
+    supported_contracts:
+    - duration
+    input_conditions: []
+    source_config: configs/sources/motionhiflow_slow_walk_g1.yaml
+    source_embodiment: humanml3d_22
+    output_representation:
+      representation_id: humanml3d_joint_positions
+      asset_type: human_motion
+      embodiment: humanml3d_22
+      dof: 22
+      fps: 20.0
+      shape_signatures:
+      - - -1
+        - 22
+        - 3
+      coordinate_conventions:
+        units: meters
+        axes: HumanML3D
+        root: pelvis_joint_0
+    fps_and_coordinate_conventions:
+      native_fps: 20.0
+      output_fps: 30.0
+    rollout_or_sampling_procedure:
+      method: hierarchical_flow_matching_12_step_cfg_4.5_plus_vae_decode
+      validated_seeds:
+      - 20261030
+      max_attempts: 1
+    retarget_route_to_g1:
+      profile_id: full_body_humanml3d_gmr_v1
+      source_representation: humanml3d_joint_positions
+      source_embodiment: humanml3d_22
+      backend: gmr_mink_heading_aligned
+      target_fps: 30.0
+      source_frame_window:
+      - 0
+      - 80
+    compatible_trackers:
+    - gmt_g1
+    runtime_dependencies:
+      required_paths:
+      - ${CHOREO_POLICY_ASSETS}/motionhiflow_20261024_v1/upstream
+      - ${CHOREO_POLICY_ASSETS}/motionhiflow_20261024_v1/venv_fast/bin/python
+      - ${CHOREO_POLICY_ASSETS}/motionhiflow_20261024_v1/upstream/logs/t2m_tmdit_16d/checkpoints/net_best_fid.tar
+      - ${CHOREO_POLICY_ASSETS}/motionhiflow_20261024_v1/upstream/logs/t2m_vae_agcn_16d/checkpoints/net_best_fid.tar
+      - ${CHOREO_POLICY_ASSETS}/motionhiflow_20261024_v1/upstream/deps/clip-vit-base-patch32/model.safetensors
+    validation_results:
+      smoke_rollout:
+        status: passed
+        evidence_path: outputs/motionhiflow_g1_mainline_20261024_v1/registered_runtime/trial_675964a205cc076f/run_summary.json
+      success_rate: 1.0
+      trials: 1
+      admitted_trials: 1
+      scope: fixed prompt, seed and 4-second sample; frozen GMT/G1 MuJoCo registered
+        mainline PASS; other inputs untested
+    upstream_revision: e0a1605e91438da39da61b7e2bb64c4612824aa6
+    checkpoint_sha256: 05af680153a26c0da511915956b554a41f6d3f1b9a8c865570045677d18a5da9
+    license: MIT source and released weights; dependencies separately licensed
+
+  motionhiflow_walk_backward_g1:
+    kind: text_motion
+    enabled: true
+    produces_novel_motion: true
+    priority: 62
+    supported_motion_semantics:
+    - motionhiflow_walk_backward_g1
+    semantic_categories:
+    - locomotion
+    supported_contracts:
+    - duration
+    input_conditions: []
+    source_config: configs/sources/motionhiflow_walk_backward_g1.yaml
+    source_embodiment: humanml3d_22
+    output_representation:
+      representation_id: humanml3d_joint_positions
+      asset_type: human_motion
+      embodiment: humanml3d_22
+      dof: 22
+      fps: 20.0
+      shape_signatures:
+      - - -1
+        - 22
+        - 3
+      coordinate_conventions:
+        units: meters
+        axes: HumanML3D
+        root: pelvis_joint_0
+    fps_and_coordinate_conventions:
+      native_fps: 20.0
+      output_fps: 30.0
+    rollout_or_sampling_procedure:
+      method: hierarchical_flow_matching_12_step_cfg_4.5_plus_vae_decode
+      validated_seeds:
+      - 20261032
+      max_attempts: 1
+    retarget_route_to_g1:
+      profile_id: full_body_humanml3d_gmr_v1
+      source_representation: humanml3d_joint_positions
+      source_embodiment: humanml3d_22
+      backend: gmr_mink_heading_aligned
+      target_fps: 30.0
+      source_frame_window:
+      - 0
+      - 80
+    compatible_trackers:
+    - gmt_g1
+    runtime_dependencies:
+      required_paths:
+      - ${CHOREO_POLICY_ASSETS}/motionhiflow_20261024_v1/upstream
+      - ${CHOREO_POLICY_ASSETS}/motionhiflow_20261024_v1/venv_fast/bin/python
+      - ${CHOREO_POLICY_ASSETS}/motionhiflow_20261024_v1/upstream/logs/t2m_tmdit_16d/checkpoints/net_best_fid.tar
+      - ${CHOREO_POLICY_ASSETS}/motionhiflow_20261024_v1/upstream/logs/t2m_vae_agcn_16d/checkpoints/net_best_fid.tar
+      - ${CHOREO_POLICY_ASSETS}/motionhiflow_20261024_v1/upstream/deps/clip-vit-base-patch32/model.safetensors
+    validation_results:
+      smoke_rollout:
+        status: passed
+        evidence_path: outputs/motionhiflow_g1_mainline_20261024_v1/registered_runtime/trial_2797e47453ba6ebf/run_summary.json
+      success_rate: 1.0
+      trials: 1
+      admitted_trials: 1
+      scope: fixed prompt, seed and 4-second sample; frozen GMT/G1 MuJoCo registered
+        mainline PASS; other inputs untested
+    upstream_revision: e0a1605e91438da39da61b7e2bb64c4612824aa6
+    checkpoint_sha256: 05af680153a26c0da511915956b554a41f6d3f1b9a8c865570045677d18a5da9
+    license: MIT source and released weights; dependencies separately licensed
+
+  motionhiflow_sidestep_left_g1:
+    kind: text_motion
+    enabled: true
+    produces_novel_motion: true
+    priority: 62
+    supported_motion_semantics:
+    - motionhiflow_sidestep_left_g1
+    semantic_categories:
+    - locomotion
+    supported_contracts:
+    - duration
+    input_conditions: []
+    source_config: configs/sources/motionhiflow_sidestep_left_g1.yaml
+    source_embodiment: humanml3d_22
+    output_representation:
+      representation_id: humanml3d_joint_positions
+      asset_type: human_motion
+      embodiment: humanml3d_22
+      dof: 22
+      fps: 20.0
+      shape_signatures:
+      - - -1
+        - 22
+        - 3
+      coordinate_conventions:
+        units: meters
+        axes: HumanML3D
+        root: pelvis_joint_0
+    fps_and_coordinate_conventions:
+      native_fps: 20.0
+      output_fps: 30.0
+    rollout_or_sampling_procedure:
+      method: hierarchical_flow_matching_12_step_cfg_4.5_plus_vae_decode
+      validated_seeds:
+      - 20261033
+      max_attempts: 1
+    retarget_route_to_g1:
+      profile_id: full_body_humanml3d_gmr_v1
+      source_representation: humanml3d_joint_positions
+      source_embodiment: humanml3d_22
+      backend: gmr_mink_heading_aligned
+      target_fps: 30.0
+      source_frame_window:
+      - 0
+      - 80
+    compatible_trackers:
+    - gmt_g1
+    runtime_dependencies:
+      required_paths:
+      - ${CHOREO_POLICY_ASSETS}/motionhiflow_20261024_v1/upstream
+      - ${CHOREO_POLICY_ASSETS}/motionhiflow_20261024_v1/venv_fast/bin/python
+      - ${CHOREO_POLICY_ASSETS}/motionhiflow_20261024_v1/upstream/logs/t2m_tmdit_16d/checkpoints/net_best_fid.tar
+      - ${CHOREO_POLICY_ASSETS}/motionhiflow_20261024_v1/upstream/logs/t2m_vae_agcn_16d/checkpoints/net_best_fid.tar
+      - ${CHOREO_POLICY_ASSETS}/motionhiflow_20261024_v1/upstream/deps/clip-vit-base-patch32/model.safetensors
+    validation_results:
+      smoke_rollout:
+        status: passed
+        evidence_path: outputs/motionhiflow_g1_mainline_20261024_v1/registered_runtime/trial_aefa5ea7693155fd/run_summary.json
+      success_rate: 1.0
+      trials: 1
+      admitted_trials: 1
+      scope: fixed prompt, seed and 4-second sample; frozen GMT/G1 MuJoCo registered
+        mainline PASS; other inputs untested
+    upstream_revision: e0a1605e91438da39da61b7e2bb64c4612824aa6
+    checkpoint_sha256: 05af680153a26c0da511915956b554a41f6d3f1b9a8c865570045677d18a5da9
+    license: MIT source and released weights; dependencies separately licensed
+
+  finextrol_walk_circle_left_leg:
+    kind: text_motion
+    enabled: true
+    produces_novel_motion: true
+    priority: 61
+    supported_motion_semantics:
+    - finextrol_walk_circle_left_leg
+    semantic_categories:
+    - locomotion
+    supported_contracts:
+    - duration
+    input_conditions: []
+    source_config: configs/sources/finextrol_walk_circle_left_leg.yaml
+    source_embodiment: humanml3d_22
+    output_representation:
+      representation_id: humanml3d_joint_positions
+      asset_type: human_motion
+      embodiment: humanml3d_22
+      dof: 22
+      fps: 20.0
+      shape_signatures:
+      - - -1
+        - 22
+        - 3
+      coordinate_conventions:
+        units: meters
+        axes: HumanML3D
+        root: pelvis_joint_0
+    fps_and_coordinate_conventions:
+      native_fps: 20.0
+      output_fps: 30.0
+    rollout_or_sampling_procedure:
+      method: CLIP_T5_dual_branch_controlnet_1000_step_diffusion_HumanML3D_decode
+      validated_seeds:
+      - 101
+      max_attempts: 1
+    retarget_route_to_g1:
+      profile_id: full_body_humanml3d_gmr_v1
+      source_representation: humanml3d_joint_positions
+      source_embodiment: humanml3d_22
+      backend: gmr_mink_heading_aligned
+      target_fps: 30.0
+      source_frame_window:
+      - 0
+      - 80
+    compatible_trackers:
+    - gmt_g1
+    runtime_dependencies:
+      required_paths:
+      - ${CHOREO_POLICY_ASSETS}/finextrol_20261024_v1/upstream
+      - ${CHOREO_POLICY_ASSETS}/finextrol_20261024_v1/venv/bin/python
+      - ${CHOREO_POLICY_ASSETS}/finextrol_20261024_v1/upstream/save/0613_random_FineXtrol_bs256/model001275090.pt
+      - ${CHOREO_POLICY_ASSETS}/finextrol_20261024_v1/upstream/detailed_text_encoder/T5_base_sequence_MLP_0402.pt
+      - ${CHOREO_POLICY_ASSETS}/finextrol_20261024_v1/upstream/t5-base-local/model.safetensors
+      - ${CHOREO_POLICY_ASSETS}/finextrol_20261024_v1/upstream/dataset/HumanML3D/Mean.npy
+      - ${CHOREO_POLICY_ASSETS}/finextrol_20261024_v1/upstream/dataset/HumanML3D/Std.npy
+      - ${CHOREO_POLICY_ASSETS}/finextrol_20261024_v1/upstream/dataset/humanml_spatial_norm/Mean_raw.npy
+    validation_results:
+      smoke_rollout:
+        status: passed
+        evidence_path: ${CHOREO_OUTPUTS}/finextrol_g1_mainline_20261024_v1/registered_runtime/trial_6eb095e510000a8d/run_summary.json
+      success_rate: 1.0
+      trials: 1
+      admitted_trials: 1
+      scope: Fixed coarse and detailed prompts, seed and 4-second sample; frozen GMT/G1 MuJoCo registered mainline PASS; other inputs untested
+    upstream_revision: 43ac4e80d2117b2b6b9683552ef86297ebd2ff42
+    checkpoint_sha256: 4dc6c4e73b50cd50e0a9fe70a7f7b1ad23f4f411de2cd854e26e5f12df327a8a
+    license: FineXtrol source Apache-2.0; released checkpoint and third-party dependencies retain their own terms
+
+  finemogen_humanml3d_g1:
+    kind: text_motion
+    enabled: true
+    produces_novel_motion: true
+    priority: 60
+    supported_motion_semantics: [finemogen_right_hand_wave_g1, finemogen_walk_forward_g1]
+    semantic_categories: [upper_body_gesture, locomotion]
+    supported_contracts: [complete_event, duration]
+    input_conditions: []
+    source_config: configs/sources/finemogen_humanml3d_g1.yaml
+    source_embodiment: humanml3d_22
+    output_representation:
+      representation_id: humanml3d_joint_positions
+      asset_type: human_motion
+      embodiment: humanml3d_22
+      dof: 22
+      fps: 20.0
+      shape_signatures: [[-1, 22, 3]]
+      coordinate_conventions: {units: meters, axes: HumanML3D, root: pelvis_joint_0}
+    fps_and_coordinate_conventions: {native_fps: 20.0, output_fps: 30.0}
+    rollout_or_sampling_procedure:
+      method: frozen_CLIP_ViT_B32_conditioned_FineMoGen_diffusion_DDIM_HumanML3D_decode
+      max_attempts: 1
+      validated_prompts: 2
+    retarget_route_to_g1:
+      profile_id: full_body_humanml3d_gmr_v1
+      source_representation: humanml3d_joint_positions
+      source_embodiment: humanml3d_22
+      backend: gmr_mink_heading_aligned
+      target_fps: 30.0
+    compatible_trackers: [gmt_g1]
+    runtime_dependencies:
+      required_paths:
+        - external/motion_sources/generation_models/finemogen/repo
+        - external/motion_sources/generation_models/finemogen/venv/bin/python
+        - external/motion_sources/generation_models/finemogen/official_checkpoint/latest.pth
+        - external/motion_sources/diffusion_models/mdm/clip_cache/ViT-B-32.pt
+    validation_results:
+      smoke_rollout:
+        status: passed
+        evidence_path: outputs/finemogen_g1_mainline_20261025_v1/registered_runtime/trial_f143a46abea16ab6/run_summary.json
+      trials: 7
+      admitted_trials: 2
+      scope: Seven fixed prompt/seed motions tested; right hand wave and forward walk passed normal GMT/G1 Runtime; other outputs require review
+    upstream_revision: d5697b5aa6ad2de0301e77a251c7d28fb177ee23
+    checkpoint_sha256: 8fd39808c1f0a9f57374e76ec99388359bd639a85273c5d8bd6f93f2097e0749
+    license: S-Lab License 1.0, non-commercial use only
+
+  animatecanvas_humanml3d_g1:
+    kind: text_motion
+    enabled: true
+    produces_novel_motion: true
+    priority: 66
+    supported_motion_semantics: [animatecanvas_wave_left_g1, animatecanvas_wave_right_g1]
+    semantic_categories: [upper_body_gesture]
+    supported_contracts: [complete_event, duration]
+    input_conditions: []
+    source_config: configs/sources/animatecanvas_humanml3d_g1.yaml
+    source_embodiment: humanml3d_22
+    output_representation:
+      representation_id: humanml3d_joint_positions
+      asset_type: human_motion
+      embodiment: humanml3d_22
+      dof: 22
+      fps: 30.0
+      shape_signatures: [[-1, 22, 3]]
+      coordinate_conventions: {units: meters, axes: HumanML3D, root: pelvis_joint_0}
+    fps_and_coordinate_conventions: {native_fps: 30.0, output_fps: 30.0}
+    rollout_or_sampling_procedure:
+      method: frozen_Qwen3_CLIP_conditioned_flow_matching_MMDiT_50_steps
+      max_attempts: 1
+      validated_prompts: 2
+    retarget_route_to_g1:
+      profile_id: full_body_humanml3d_gmr_v1
+      source_representation: humanml3d_joint_positions
+      source_embodiment: humanml3d_22
+      backend: gmr_mink_heading_aligned
+      target_fps: 30.0
+    compatible_trackers: [gmt_g1]
+    runtime_dependencies:
+      required_paths:
+        - external/motion_sources/generation_models/animatecanvas/repo
+        - external/motion_sources/generation_models/animatecanvas/venv/bin/python
+        - external/motion_sources/generation_models/animatecanvas/hf_checkpoint/motion_transformer.safetensors
+        - external/motion_sources/generation_models/animatecanvas/hf_checkpoint/text_encoder/llm/config.json
+        - ${CONDA_ROOT}/envs/tangshengyi_env/bin/python
+    validation_results:
+      smoke_rollout:
+        status: passed
+        evidence_path: outputs/animatecanvas_g1_mainline_20261025_v1/formal_runtime/trial_c7865a11f973a342/run_summary.json
+      trials: 8
+      admitted_trials: 2
+      scope: Eight fixed prompt/seed samples; left and right stationary arm waves passed registered GMT/G1 Runtime; other inputs require review
+    upstream_revision: e59d68184ab8cb7852f598d688183f62303ae45e
+    checkpoint_revision: 6ef7830c5872b747a938251958c588e5e291107e
+    checkpoint_sha256: 33c98ff00f59d38091400651f1b8ebc956b2a09b4650b85626e7d8fac5156c19
+    license: AnimateCanvas source MIT; public checkpoint model card does not specify a license
+
+  dart_humanml3d_g1:
+    kind: text_motion
+    enabled: true
+    produces_novel_motion: true
+    priority: 63
+    supported_motion_semantics: [dart_walk_forward_g1, dart_walk_and_wave_g1]
+    semantic_categories: [locomotion, full_body]
+    supported_contracts: [complete_event, duration]
+    input_conditions: []
+    source_config: configs/sources/dart_humanml3d_g1.yaml
+    source_embodiment: humanml3d_22
+    output_representation:
+      representation_id: humanml3d_joint_positions
+      asset_type: human_motion
+      embodiment: humanml3d_22
+      dof: 22
+      fps: 20.0
+      shape_signatures: [[-1, 22, 3]]
+      coordinate_conventions: {units: meters, axes: HumanML3D, root: pelvis_joint_0}
+    fps_and_coordinate_conventions: {native_fps: 20.0, output_fps: 30.0}
+    rollout_or_sampling_procedure:
+      method: frozen_CLIP_text_conditioned_autoregressive_diffusion_and_MVAE_decode
+      max_attempts: 1
+      validated_prompts: 2
+    retarget_route_to_g1:
+      profile_id: full_body_humanml3d_gmr_v1
+      source_representation: humanml3d_joint_positions
+      source_embodiment: humanml3d_22
+      backend: gmr_mink_heading_aligned
+      target_fps: 30.0
+    compatible_trackers: [gmt_g1]
+    runtime_dependencies:
+      required_paths:
+        - external/motion_sources/generation_models/dart/upstream_archive/DART-bb67ae1ed6ce051080468bf15bc6e54a6c3f8417
+        - external/motion_sources/generation_models/motius_hymotion/venv/bin/python
+        - external/motion_sources/generation_models/dart/hf_checkpoint/clip.safetensors
+        - external/motion_sources/generation_models/dart/hf_checkpoint/mld_denoiser/smplh_hml3d_2_8_4/checkpoint_300000.pt
+        - external/motion_sources/generation_models/dart/hf_checkpoint/mvae/mvae_smplh_hml3d_2_8_4/checkpoint_200000.pt
+        - assets/robots/SMPLX_NEUTRAL_2020.npz
+    validation_results:
+      smoke_rollout:
+        status: passed
+        evidence_path: outputs/dart_g1_mainline_20261025_v2/formal_runtime/trial_676351b1472c6708/run_summary.json
+      trials: 7
+      admitted_trials: 2
+      scope: Two fixed text prompts pass GMT/G1; neutral SMPL-X surrogate; others failed conversion, semantics or physical tracking
+    upstream_revision: bb67ae1ed6ce051080468bf15bc6e54a6c3f8417
+    inference_port_revision: 8ace07573153067079358e6da34e4377bc951001
+    checkpoint_revision: 58b3526c76fc8f9c05ae8309eeb563a3753671a2
+    checkpoint_sha256: 9a3acd0a0fdadff64ff9fad41a94cc2911316169a7bb80c69a97e6934ae73528
+    license: DART code and model Apache-2.0; SMPL-X body model has separate terms
+
+  unimumo_humanml3d_g1:
+    kind: text_motion
+    enabled: true
+    produces_novel_motion: true
+    priority: 65
+    supported_motion_semantics: [unimumo_arm_raise_g1, unimumo_wave_hand_g1]
+    semantic_categories: [upper_body_gesture]
+    supported_contracts: [complete_event]
+    input_conditions: []
+    source_config: configs/sources/unimumo_humanml3d_g1.yaml
+    source_embodiment: humanml3d_22
+    output_representation:
+      representation_id: humanml3d_joint_positions
+      asset_type: human_motion
+      embodiment: humanml3d_22
+      dof: 22
+      fps: 20.0
+      shape_signatures: [[-1, 22, 3]]
+      coordinate_conventions: {units: meters, axes: HumanML3D, root: pelvis_joint_0}
+    fps_and_coordinate_conventions: {native_fps: 60.0, converted_fps: 20.0, output_fps: 30.0}
+    rollout_or_sampling_procedure:
+      method: frozen_T5_text_conditioned_autoregressive_music_motion_codes_and_motion_codec_decode
+      max_attempts: 1
+      validated_prompts: 2
+    retarget_route_to_g1:
+      profile_id: full_body_humanml3d_gmr_v1
+      source_representation: humanml3d_joint_positions
+      source_embodiment: humanml3d_22
+      backend: gmr_mink_heading_aligned
+      target_fps: 30.0
+    compatible_trackers: [gmt_g1]
+    runtime_dependencies:
+      required_paths:
+        - external/motion_sources/generation_models/unimumo/repo
+        - external/motion_sources/generation_models/unimumo/venv_isolated/bin/python
+        - external/motion_sources/generation_models/unimumo/weights_range/core-00001-of-00002.safetensors
+        - external/motion_sources/generation_models/unimumo/weights_range/core-00002-of-00002.safetensors
+        - external/motion_sources/generation_models/unimumo/weights_range/text_encoder/model.safetensors
+        - external/motion_sources/generation_models/unimumo/weights_range/audio_codec/model.safetensors
+        - external/motion_sources/generation_models/unimumo/weights_range/captioner/model.safetensors
+    validation_results:
+      smoke_rollout:
+        status: passed
+        evidence_path: outputs/unimumo_g1_mainline_20261025_v1/assessment.json
+      trials: 14
+      admitted_trials: 2
+      scope: Two fixed standing gesture prompts/seeds on flat ground; every new output needs separate audit
+    upstream_revision: a75ddac791ff6806b5bd511d1ce887a1980e20d5
+    inference_port_revision: 8ace07573153067079358e6da34e4377bc951001
+    checkpoint_revision: 74a855ba146dad96dc81e66595a6e286901172f6
+    license: Official source/checkpoint release terms not declared at audited revision
+
+  mogeflow_humanml3d_g1:
+    kind: text_motion
+    enabled: true
+    produces_novel_motion: true
+    priority: 63
+    supported_motion_semantics: [mogeflow_bow_g1, mogeflow_walk_forward_g1, mogeflow_side_step_g1, mogeflow_wave_hand_g1, mogeflow_forward_kick_g1]
+    semantic_categories: [full_body, locomotion, upper_body_gesture]
+    supported_contracts: [complete_event]
+    input_conditions: []
+    source_config: configs/sources/mogeflow_humanml3d_g1.yaml
+    source_embodiment: humanml3d_22
+    output_representation:
+      representation_id: humanml3d_joint_positions
+      asset_type: human_motion
+      embodiment: humanml3d_22
+      dof: 22
+      fps: 20.0
+      shape_signatures: [[-1, 22, 3]]
+      coordinate_conventions: {units: meters, axes: HumanML3D, root: pelvis_joint_0}
+    fps_and_coordinate_conventions: {native_fps: 20.0, output_fps: 30.0}
+    rollout_or_sampling_procedure:
+      method: frozen_CLIP_conditioned_continuous_flow_PartVQ_projection_and_decode
+      max_attempts: 1
+      validated_prompts: 5
+    retarget_route_to_g1:
+      profile_id: full_body_humanml3d_gmr_v1
+      source_representation: humanml3d_joint_positions
+      source_embodiment: humanml3d_22
+      backend: gmr_mink_heading_aligned
+      target_fps: 30.0
+    compatible_trackers: [gmt_g1]
+    runtime_dependencies:
+      required_paths:
+        - external/motion_sources/generation_models/mogeflow/repo
+        - external/motion_sources/generation_models/mogeflow/venv_isolated/bin/python
+        - external/motion_sources/generation_models/mogeflow/weights/codeflow/codeflow_hml3d_best_top3_ema.pt
+        - external/motion_sources/generation_models/mogeflow/weights/rvq/part_vq_hml3d_overlap_best_top3.pth
+        - external/motion_sources/diffusion_models/mdm/clip_cache/ViT-B-32.pt
+    validation_results:
+      smoke_rollout:
+        status: passed
+        evidence_path: outputs/mogeflow_g1_mainline_20261025_v1/assessment.json
+      trials: 7
+      admitted_trials: 5
+      scope: Five fixed HumanML3D prompts and seeds on flat ground; new samples require separate audit
+    upstream_revision: e22b679c1a131949e955b7273bb3bf15e1ab7526
+    checkpoint_sha256: be2e8c2312a3fccbaceb8b8de8c108e3a1ac234f5c66f8b30b525d82bf12d206
+    license: MoGeFlow source MIT; checkpoint terms follow the official release
+
+  flowmdm_humanml3d_g1:
+    kind: text_motion
+    enabled: true
+    produces_novel_motion: true
+    priority: 64
+    supported_motion_semantics: [flowmdm_walk_forward_g1, flowmdm_squat_and_rise_g1, flowmdm_bow_forward_g1]
+    semantic_categories: [locomotion, full_body]
+    supported_contracts: [complete_event]
+    input_conditions: []
+    source_config: configs/sources/flowmdm_humanml3d_g1.yaml
+    source_embodiment: humanml3d_22
+    output_representation:
+      representation_id: humanml3d_joint_positions
+      asset_type: human_motion
+      embodiment: humanml3d_22
+      dof: 22
+      fps: 20.0
+      shape_signatures: [[-1, 22, 3]]
+      coordinate_conventions: {units: meters, axes: HumanML3D, root: pelvis_joint_0}
+    fps_and_coordinate_conventions: {native_fps: 20.0, output_fps: 30.0}
+    rollout_or_sampling_procedure:
+      method: frozen_CLIP_diffusion_blended_positional_encodings
+      max_attempts: 1
+      validated_prompts: 3
+    retarget_route_to_g1:
+      profile_id: full_body_humanml3d_gmr_v1
+      source_representation: humanml3d_joint_positions
+      source_embodiment: humanml3d_22
+      backend: gmr_mink_heading_aligned
+      target_fps: 30.0
+    compatible_trackers: [gmt_g1]
+    runtime_dependencies:
+      required_paths:
+        - external/motion_sources/generation_models/motius_hymotion/repo
+        - external/motion_sources/generation_models/motius_hymotion/venv/bin/python
+        - external/motion_sources/generation_models/flowmdm/weights/humanml/model000500000.pt
+        - external/motion_sources/generation_models/flowmdm/weights/humanml/clip.safetensors
+    validation_results:
+      smoke_rollout:
+        status: passed
+        evidence_path: outputs/flowmdm_g1_mainline_20261025_v1/assessment.json
+      trials: 8
+      admitted_trials: 3
+      scope: Three fixed HumanML3D prompts/seeds; new prompts and BABEL-to-G1 require separate validation
+    upstream_revision: e81c67fa02c5284b4b32a757c575c9b9fcaaa82a
+    checkpoint_sha256: d1c214df1ae98501b99bdfd6c60d564353bdf43ab2689a04225f20ffeaa4b944
+    license: Academic or non-profit organization noncommercial research use only
+  finextrol_walk_forward_right_arm:
+    kind: text_motion
+    enabled: true
+    produces_novel_motion: true
+    priority: 61
+    supported_motion_semantics:
+    - finextrol_walk_forward_right_arm
+    semantic_categories:
+    - locomotion
+    supported_contracts:
+    - duration
+    input_conditions: []
+    source_config: configs/sources/finextrol_walk_forward_right_arm.yaml
+    source_embodiment: humanml3d_22
+    output_representation:
+      representation_id: humanml3d_joint_positions
+      asset_type: human_motion
+      embodiment: humanml3d_22
+      dof: 22
+      fps: 20.0
+      shape_signatures:
+      - - -1
+        - 22
+        - 3
+      coordinate_conventions:
+        units: meters
+        axes: HumanML3D
+        root: pelvis_joint_0
+    fps_and_coordinate_conventions:
+      native_fps: 20.0
+      output_fps: 30.0
+    rollout_or_sampling_procedure:
+      method: CLIP_T5_dual_branch_controlnet_1000_step_diffusion_HumanML3D_decode
+      validated_seeds:
+      - 102
+      max_attempts: 1
+    retarget_route_to_g1:
+      profile_id: full_body_humanml3d_gmr_v1
+      source_representation: humanml3d_joint_positions
+      source_embodiment: humanml3d_22
+      backend: gmr_mink_heading_aligned
+      target_fps: 30.0
+      source_frame_window:
+      - 0
+      - 80
+    compatible_trackers:
+    - gmt_g1
+    runtime_dependencies:
+      required_paths:
+      - ${CHOREO_POLICY_ASSETS}/finextrol_20261024_v1/upstream
+      - ${CHOREO_POLICY_ASSETS}/finextrol_20261024_v1/venv/bin/python
+      - ${CHOREO_POLICY_ASSETS}/finextrol_20261024_v1/upstream/save/0613_random_FineXtrol_bs256/model001275090.pt
+      - ${CHOREO_POLICY_ASSETS}/finextrol_20261024_v1/upstream/detailed_text_encoder/T5_base_sequence_MLP_0402.pt
+      - ${CHOREO_POLICY_ASSETS}/finextrol_20261024_v1/upstream/t5-base-local/model.safetensors
+      - ${CHOREO_POLICY_ASSETS}/finextrol_20261024_v1/upstream/dataset/HumanML3D/Mean.npy
+      - ${CHOREO_POLICY_ASSETS}/finextrol_20261024_v1/upstream/dataset/HumanML3D/Std.npy
+      - ${CHOREO_POLICY_ASSETS}/finextrol_20261024_v1/upstream/dataset/humanml_spatial_norm/Mean_raw.npy
+    validation_results:
+      smoke_rollout:
+        status: passed
+        evidence_path: ${CHOREO_OUTPUTS}/finextrol_g1_mainline_20261024_v1/registered_runtime/trial_446e166bca1cebb2/run_summary.json
+      success_rate: 1.0
+      trials: 1
+      admitted_trials: 1
+      scope: Fixed coarse and detailed prompts, seed and 4-second sample; frozen GMT/G1 MuJoCo registered mainline PASS; other inputs untested
+    upstream_revision: 43ac4e80d2117b2b6b9683552ef86297ebd2ff42
+    checkpoint_sha256: 4dc6c4e73b50cd50e0a9fe70a7f7b1ad23f4f411de2cd854e26e5f12df327a8a
+    license: FineXtrol source Apache-2.0; released checkpoint and third-party dependencies retain their own terms
+  finextrol_walk_backward:
+    kind: text_motion
+    enabled: true
+    produces_novel_motion: true
+    priority: 61
+    supported_motion_semantics:
+    - finextrol_walk_backward
+    semantic_categories:
+    - locomotion
+    supported_contracts:
+    - duration
+    input_conditions: []
+    source_config: configs/sources/finextrol_walk_backward.yaml
+    source_embodiment: humanml3d_22
+    output_representation:
+      representation_id: humanml3d_joint_positions
+      asset_type: human_motion
+      embodiment: humanml3d_22
+      dof: 22
+      fps: 20.0
+      shape_signatures:
+      - - -1
+        - 22
+        - 3
+      coordinate_conventions:
+        units: meters
+        axes: HumanML3D
+        root: pelvis_joint_0
+    fps_and_coordinate_conventions:
+      native_fps: 20.0
+      output_fps: 30.0
+    rollout_or_sampling_procedure:
+      method: CLIP_T5_dual_branch_controlnet_1000_step_diffusion_HumanML3D_decode
+      validated_seeds:
+      - 103
+      max_attempts: 1
+    retarget_route_to_g1:
+      profile_id: full_body_humanml3d_gmr_v1
+      source_representation: humanml3d_joint_positions
+      source_embodiment: humanml3d_22
+      backend: gmr_mink_heading_aligned
+      target_fps: 30.0
+      source_frame_window:
+      - 0
+      - 80
+    compatible_trackers:
+    - gmt_g1
+    runtime_dependencies:
+      required_paths:
+      - ${CHOREO_POLICY_ASSETS}/finextrol_20261024_v1/upstream
+      - ${CHOREO_POLICY_ASSETS}/finextrol_20261024_v1/venv/bin/python
+      - ${CHOREO_POLICY_ASSETS}/finextrol_20261024_v1/upstream/save/0613_random_FineXtrol_bs256/model001275090.pt
+      - ${CHOREO_POLICY_ASSETS}/finextrol_20261024_v1/upstream/detailed_text_encoder/T5_base_sequence_MLP_0402.pt
+      - ${CHOREO_POLICY_ASSETS}/finextrol_20261024_v1/upstream/t5-base-local/model.safetensors
+      - ${CHOREO_POLICY_ASSETS}/finextrol_20261024_v1/upstream/dataset/HumanML3D/Mean.npy
+      - ${CHOREO_POLICY_ASSETS}/finextrol_20261024_v1/upstream/dataset/HumanML3D/Std.npy
+      - ${CHOREO_POLICY_ASSETS}/finextrol_20261024_v1/upstream/dataset/humanml_spatial_norm/Mean_raw.npy
+    validation_results:
+      smoke_rollout:
+        status: passed
+        evidence_path: ${CHOREO_OUTPUTS}/finextrol_g1_mainline_20261024_v1/registered_runtime/trial_69bd29c967bc9aaa/run_summary.json
+      success_rate: 1.0
+      trials: 1
+      admitted_trials: 1
+      scope: Fixed coarse and detailed prompts, seed and 4-second sample; frozen GMT/G1 MuJoCo registered mainline PASS; other inputs untested
+    upstream_revision: 43ac4e80d2117b2b6b9683552ef86297ebd2ff42
+    checkpoint_sha256: 4dc6c4e73b50cd50e0a9fe70a7f7b1ad23f4f411de2cd854e26e5f12df327a8a
+    license: FineXtrol source Apache-2.0; released checkpoint and third-party dependencies retain their own terms
+  finextrol_sidestep_left:
+    kind: text_motion
+    enabled: true
+    produces_novel_motion: true
+    priority: 61
+    supported_motion_semantics:
+    - finextrol_sidestep_left
+    semantic_categories:
+    - locomotion
+    supported_contracts:
+    - duration
+    input_conditions: []
+    source_config: configs/sources/finextrol_sidestep_left.yaml
+    source_embodiment: humanml3d_22
+    output_representation:
+      representation_id: humanml3d_joint_positions
+      asset_type: human_motion
+      embodiment: humanml3d_22
+      dof: 22
+      fps: 20.0
+      shape_signatures:
+      - - -1
+        - 22
+        - 3
+      coordinate_conventions:
+        units: meters
+        axes: HumanML3D
+        root: pelvis_joint_0
+    fps_and_coordinate_conventions:
+      native_fps: 20.0
+      output_fps: 30.0
+    rollout_or_sampling_procedure:
+      method: CLIP_T5_dual_branch_controlnet_1000_step_diffusion_HumanML3D_decode
+      validated_seeds:
+      - 104
+      max_attempts: 1
+    retarget_route_to_g1:
+      profile_id: full_body_humanml3d_gmr_v1
+      source_representation: humanml3d_joint_positions
+      source_embodiment: humanml3d_22
+      backend: gmr_mink_heading_aligned
+      target_fps: 30.0
+      source_frame_window:
+      - 0
+      - 80
+    compatible_trackers:
+    - gmt_g1
+    runtime_dependencies:
+      required_paths:
+      - ${CHOREO_POLICY_ASSETS}/finextrol_20261024_v1/upstream
+      - ${CHOREO_POLICY_ASSETS}/finextrol_20261024_v1/venv/bin/python
+      - ${CHOREO_POLICY_ASSETS}/finextrol_20261024_v1/upstream/save/0613_random_FineXtrol_bs256/model001275090.pt
+      - ${CHOREO_POLICY_ASSETS}/finextrol_20261024_v1/upstream/detailed_text_encoder/T5_base_sequence_MLP_0402.pt
+      - ${CHOREO_POLICY_ASSETS}/finextrol_20261024_v1/upstream/t5-base-local/model.safetensors
+      - ${CHOREO_POLICY_ASSETS}/finextrol_20261024_v1/upstream/dataset/HumanML3D/Mean.npy
+      - ${CHOREO_POLICY_ASSETS}/finextrol_20261024_v1/upstream/dataset/HumanML3D/Std.npy
+      - ${CHOREO_POLICY_ASSETS}/finextrol_20261024_v1/upstream/dataset/humanml_spatial_norm/Mean_raw.npy
+    validation_results:
+      smoke_rollout:
+        status: passed
+        evidence_path: ${CHOREO_OUTPUTS}/finextrol_g1_mainline_20261024_v1/registered_runtime/trial_9ff2445024200d0b/run_summary.json
+      success_rate: 1.0
+      trials: 1
+      admitted_trials: 1
+      scope: Fixed coarse and detailed prompts, seed and 4-second sample; frozen GMT/G1 MuJoCo registered mainline PASS; other inputs untested
+    upstream_revision: 43ac4e80d2117b2b6b9683552ef86297ebd2ff42
+    checkpoint_sha256: 4dc6c4e73b50cd50e0a9fe70a7f7b1ad23f4f411de2cd854e26e5f12df327a8a
+    license: FineXtrol source Apache-2.0; released checkpoint and third-party dependencies retain their own terms
+
+  pushable_g1_forward:
+    kind: rl_command
+    enabled: true
+    produces_novel_motion: true
+    priority: 90
+    supported_motion_semantics:
+    - pushable_g1_forward
+    semantic_categories:
+    - locomotion
+    supported_contracts:
+    - duration
+    input_conditions:
+    - linear_velocity_x
+    - linear_velocity_y
+    - yaw_rate
+    source_config: configs/sources/rl_pushable_g1_velocity.yaml
+    source_embodiment: unitree_g1_29dof
+    output_representation:
+      representation_id: g1_29_joint_qpos_qvel
+      asset_type: robot_qpos
+      embodiment: unitree_g1_29dof
+      dof: 29
+      fps: 50.0
+      shape_signatures:
+      - - -1
+        - 36
+      - - -1
+        - 35
+      coordinate_conventions:
+        root_quaternion: xyzw
+        joint_units: radians
+    fps_and_coordinate_conventions:
+      native_fps: 50.0
+      output_fps: 30.0
+    rollout_or_sampling_procedure:
+      method: pushable_g1_velocity_command
+      command:
+      - 0.4
+      - 0
+      - 0
+    retarget_route_to_g1:
+      profile_id: g1_29_to_gmt_23_joint_projection
+      source_representation: g1_29_joint_qpos_qvel
+      source_embodiment: unitree_g1_29dof
+      backend: named_joint_projection
+      target_fps: 30.0
+    compatible_trackers:
+    - gmt_g1
+    runtime_dependencies:
+      required_paths:
+      - external/motion_sources/rl_models/pushable/archive_151aa3b6/policies/g1-walk-s0.json
+      - external/motion_sources/rl_models/pushable/archive_151aa3b6/assets/g1/walk.xml
+      - external/motion_sources/rl_models/pushable/archive_151aa3b6/eval/sim.py
+    validation_results:
+      smoke_rollout:
+        status: passed
+        evidence_path: outputs/pushable_g1_mainline_20261025_v1/forward/formal/runtime/trial_0686b256b0015efa/run_summary.json
+      success_rate: 1.0
+      trials: 1
+      admitted_trials: 1
+      scope: 4 s command [0.4, 0, 0]; frozen seed 0; GMT/G1 MuJoCo engineering check
+    upstream_revision: 151aa3b6ee6adcd8a9e69bcec5ff3547f2d23be5
+    checkpoint_sha256: dda8313218d529924982f6e2b3f77cb5f1892a9137b08cfe6323fef1fa772038
+    license: MIT
+  pushable_g1_backward:
+    kind: rl_command
+    enabled: true
+    produces_novel_motion: true
+    priority: 90
+    supported_motion_semantics:
+    - pushable_g1_backward
+    semantic_categories:
+    - locomotion
+    supported_contracts:
+    - duration
+    input_conditions:
+    - linear_velocity_x
+    - linear_velocity_y
+    - yaw_rate
+    source_config: configs/sources/rl_pushable_g1_backward.yaml
+    source_embodiment: unitree_g1_29dof
+    output_representation:
+      representation_id: g1_29_joint_qpos_qvel
+      asset_type: robot_qpos
+      embodiment: unitree_g1_29dof
+      dof: 29
+      fps: 50.0
+      shape_signatures:
+      - - -1
+        - 36
+      - - -1
+        - 35
+      coordinate_conventions:
+        root_quaternion: xyzw
+        joint_units: radians
+    fps_and_coordinate_conventions:
+      native_fps: 50.0
+      output_fps: 30.0
+    rollout_or_sampling_procedure:
+      method: pushable_g1_velocity_command
+      command:
+      - -0.3
+      - 0
+      - 0
+    retarget_route_to_g1:
+      profile_id: g1_29_to_gmt_23_joint_projection
+      source_representation: g1_29_joint_qpos_qvel
+      source_embodiment: unitree_g1_29dof
+      backend: named_joint_projection
+      target_fps: 30.0
+    compatible_trackers:
+    - gmt_g1
+    runtime_dependencies:
+      required_paths:
+      - external/motion_sources/rl_models/pushable/archive_151aa3b6/policies/g1-walk-s0.json
+      - external/motion_sources/rl_models/pushable/archive_151aa3b6/assets/g1/walk.xml
+      - external/motion_sources/rl_models/pushable/archive_151aa3b6/eval/sim.py
+    validation_results:
+      smoke_rollout:
+        status: passed
+        evidence_path: outputs/pushable_g1_mainline_20261025_v1/backward/formal/runtime/trial_3b9f332578bcdc9d/run_summary.json
+      success_rate: 1.0
+      trials: 1
+      admitted_trials: 1
+      scope: 4 s command [-0.3, 0, 0]; frozen seed 0; GMT/G1 MuJoCo engineering check
+    upstream_revision: 151aa3b6ee6adcd8a9e69bcec5ff3547f2d23be5
+    checkpoint_sha256: dda8313218d529924982f6e2b3f77cb5f1892a9137b08cfe6323fef1fa772038
+    license: MIT
+  pushable_g1_right_s1:
+    kind: rl_command
+    enabled: true
+    produces_novel_motion: true
+    priority: 90
+    supported_motion_semantics:
+    - pushable_g1_right_s1
+    semantic_categories:
+    - locomotion
+    supported_contracts:
+    - duration
+    input_conditions:
+    - linear_velocity_x
+    - linear_velocity_y
+    - yaw_rate
+    source_config: configs/sources/rl_pushable_g1_right_s1.yaml
+    source_embodiment: unitree_g1_29dof
+    output_representation:
+      representation_id: g1_29_joint_qpos_qvel
+      asset_type: robot_qpos
+      embodiment: unitree_g1_29dof
+      dof: 29
+      fps: 50.0
+      shape_signatures:
+      - - -1
+        - 36
+      - - -1
+        - 35
+      coordinate_conventions:
+        root_quaternion: xyzw
+        joint_units: radians
+    fps_and_coordinate_conventions:
+      native_fps: 50.0
+      output_fps: 30.0
+    rollout_or_sampling_procedure:
+      method: pushable_g1_velocity_command
+      command:
+      - 0
+      - -0.25
+      - 0
+    retarget_route_to_g1:
+      profile_id: g1_29_to_gmt_23_joint_projection
+      source_representation: g1_29_joint_qpos_qvel
+      source_embodiment: unitree_g1_29dof
+      backend: named_joint_projection
+      target_fps: 30.0
+    compatible_trackers:
+    - gmt_g1
+    runtime_dependencies:
+      required_paths:
+      - external/motion_sources/rl_models/pushable/archive_151aa3b6/policies/g1-walk-s1.json
+      - external/motion_sources/rl_models/pushable/archive_151aa3b6/assets/g1/walk.xml
+      - external/motion_sources/rl_models/pushable/archive_151aa3b6/eval/sim.py
+    validation_results:
+      smoke_rollout:
+        status: passed
+        evidence_path: outputs/pushable_g1_mainline_20261025_v1/right_s1/registered_full_video/runtime/trial_d13590d3b137156e/run_summary.json
+      success_rate: 1.0
+      trials: 1
+      admitted_trials: 1
+      scope: 4 s command [0, -0.25, 0]; frozen seed 1; GMT/G1 MuJoCo engineering check
+    upstream_revision: 151aa3b6ee6adcd8a9e69bcec5ff3547f2d23be5
+    checkpoint_sha256: 138e2a05d8c1723ebd0c0e5b81a6cc234ae6b301100aac8c9e3195005194a6b8
+    license: MIT
+
+  drawmotion_humanml3d_g1:
+    kind: text_motion
+    enabled: true
+    produces_novel_motion: true
+    priority: 60
+    supported_motion_semantics: [drawmotion_bow_g1, drawmotion_raise_right_arm_g1, drawmotion_wave_left_g1]
+    semantic_categories: [full_body, upper_body_gesture]
+    supported_contracts: [complete_event, duration]
+    input_conditions: [text, root_trajectory]
+    source_config: configs/sources/drawmotion_humanml3d_g1.yaml
+    source_embodiment: humanml3d_22
+    output_representation:
+      representation_id: humanml3d_joint_positions
+      asset_type: human_motion
+      embodiment: humanml3d_22
+      dof: 22
+      fps: 20.0
+      shape_signatures: [[-1, 22, 3]]
+      coordinate_conventions: {units: meters, axes: HumanML3D, root: pelvis_joint_0}
+    fps_and_coordinate_conventions: {native_fps: 20.0, output_fps: 30.0}
+    rollout_or_sampling_procedure:
+      method: frozen_CLIP_ViT_B32_DrawMotion_diffusion_DDIM_no_test_time_gradient_guidance
+      max_attempts: 1
+      validated_prompts: 3
+    retarget_route_to_g1:
+      profile_id: full_body_humanml3d_gmr_v1
+      source_representation: humanml3d_joint_positions
+      source_embodiment: humanml3d_22
+      backend: gmr_mink_heading_aligned
+      target_fps: 30.0
+    compatible_trackers: [gmt_g1]
+    runtime_dependencies:
+      required_paths:
+      - external/motion_sources/generation_models/drawmotion/source_git
+      - external/motion_sources/generation_models/drawmotion/venv/bin/python
+      - external/motion_sources/generation_models/drawmotion/weights/last_range.ckpt
+      - external/motion_sources/generation_models/drawmotion/source_git/mid_feat/t2m/mid_feat.pt
+      - external/motion_sources/generation_models/drawmotion/source_git/stickman/weight/real_init/t2m/stickman_encoder.ckpt
+      - external/motion_sources/diffusion_models/mdm/clip_cache/ViT-B-32.pt
+    validation_results:
+      smoke_rollout:
+        status: passed
+        evidence_path: outputs/drawmotion_g1_mainline_20261025_v1/registered_bow_gmt/runtime/trial_9389a4539d6f429b/run_summary.json
+      trials: 10
+      admitted_trials: 3
+      scope: Three fixed prompt/seed motions passed semantic review and normal frozen GMT/G1 MuJoCo; other outputs require review
+    upstream_revision: e7f150290ecd9ac1deb1fc78417e76b6ac80ad92
+    checkpoint_sha256: 811c15377dc8b4c64e7c8e2088573328c1fe5d36e52c980b4014d67a5d2d79df
+    license: S-Lab License 1.0, non-commercial use only
+
+  sopo_humanml3d_g1:
+    kind: text_motion
+    enabled: true
+    produces_novel_motion: true
+    priority: 60
+    supported_motion_semantics: [sopo_wave_left_g1, sopo_wave_left_slow_g1, sopo_step_right_g1, sopo_walk_forward_g1]
+    semantic_categories: [upper_body_gesture, locomotion]
+    supported_contracts: [complete_event, duration]
+    input_conditions: [text]
+    source_config: configs/sources/sopo_humanml3d_g1.yaml
+    source_embodiment: humanml3d_22
+    output_representation:
+      representation_id: humanml3d_joint_positions
+      asset_type: human_motion
+      embodiment: humanml3d_22
+      dof: 22
+      fps: 20.0
+      shape_signatures: [[-1, 22, 3]]
+      coordinate_conventions: {units: meters, axes: HumanML3D, root: pelvis_joint_0}
+    fps_and_coordinate_conventions: {native_fps: 20.0, output_fps: 30.0}
+    rollout_or_sampling_procedure:
+      method: frozen_CLIP_ViT_B32_SoPo_MDM_50step_diffusion_CFG_2_5
+      max_attempts: 1
+      validated_prompts: 4
+    retarget_route_to_g1:
+      profile_id: full_body_humanml3d_gmr_v1
+      source_representation: humanml3d_joint_positions
+      source_embodiment: humanml3d_22
+      backend: gmr_mink_heading_aligned
+      target_fps: 30.0
+    compatible_trackers: [gmt_g1]
+    runtime_dependencies:
+      required_paths:
+      - external/motion_sources/generation_models/sopo/source_git
+      - external/motion_sources/generation_models/sopo/venv/bin/python
+      - external/motion_sources/generation_models/sopo/weights/model_range.pt
+      - external/motion_sources/generation_models/sopo/weights/args.json
+      - external/motion_sources/diffusion_models/mdm/clip_cache/ViT-B-32.pt
+      - external/motion_sources/generation_models/flowmdm/weights/humanml/Mean.npy
+      - external/motion_sources/generation_models/flowmdm/weights/humanml/Std.npy
+    validation_results:
+      smoke_rollout:
+        status: passed
+        evidence_path: outputs/sopo_g1_mainline_20261025_v1/dynamic_wave_left_b_gmt_candidate_v2/runtime/trial_8037978bd3b0976d/run_summary.json
+      trials: 16
+      admitted_trials: 4
+      scope: Four fixed prompt/seed motions passed semantic review and GMT/G1 MuJoCo; each new output requires review
+    upstream_revision: c496db23b41d7b168603ee4ca8109b7f4a1257aa
+    checkpoint_sha256: b86b22d5df3aa9ef2bb0c49f387450718835d7864667354e186ad35e1db73b2c
+    license: MIT
+
+  falcon_g1_backward:
+        kind: rl_command
+        enabled: true
+        produces_novel_motion: true
+        priority: 90
+        supported_motion_semantics:
+        - falcon_g1_backward
+        semantic_categories:
+        - locomotion
+        supported_contracts:
+        - duration
+        input_conditions:
+        - linear_velocity_x
+        - linear_velocity_y
+        - yaw_rate
+        source_config: configs/sources/rl_falcon_g1_backward.yaml
+        source_embodiment: unitree_g1_29dof
+        output_representation:
+            representation_id: g1_29_joint_qpos_qvel
+            asset_type: robot_qpos
+            embodiment: unitree_g1_29dof
+            dof: 29
+            fps: 50.0
+            shape_signatures:
+            -   - -1
+                - 36
+            -   - -1
+                - 35
+            coordinate_conventions:
+                root_quaternion: xyzw
+                joint_units: radians
+        fps_and_coordinate_conventions:
+            native_fps: 50.0
+            output_fps: 30.0
+        rollout_or_sampling_procedure:
+            method: falcon_g1_velocity_command
+            command:
+            - -0.2
+            - 0
+            - 0
+        retarget_route_to_g1:
+            profile_id: g1_29_to_gmt_23_joint_projection
+            source_representation: g1_29_joint_qpos_qvel
+            source_embodiment: unitree_g1_29dof
+            backend: named_joint_projection
+            target_fps: 30.0
+        compatible_trackers:
+        - gmt_g1
+        runtime_dependencies:
+            required_paths:
+            - external/motion_sources/rl_policies/falcon/source_git/sim2real/models/falcon/g1_29dof.onnx
+            - external/motion_sources/rl_policies/falcon/source_git/humanoidverse/data/robots/g1/scene_g1_29dof_freebase.xml
+            - external/motion_sources/rl_policies/falcon/source_git/sim2real/config/g1/g1_29dof_falcon.yaml
+            - external/motion_sources/rl_policies/falcon/venv/bin/python
+        validation_results:
+            smoke_rollout:
+                status: passed
+                evidence_path: outputs/falcon_g1_mainline_20261025_v1/backward/registered/runtime/trial_840ea40d2246f831/run_summary.json
+            success_rate: 1.0
+            trials: 1
+            admitted_trials: 1
+            scope: Fixed 4 s command [-0.2, 0, 0]; frozen FALCON ONNX and GMT/G1 MuJoCo
+                engineering check; force and upper-body IK untested
+        upstream_revision: a967a6d8494f57777cf8d266a644ac8e45833301
+        checkpoint_sha256: 8ac8f51875b878a79d9b5782e702b66572697e204ed262e2002b55631f3105d0
+        license: MIT
+
+  falcon_g1_right:
+        kind: rl_command
+        enabled: true
+        produces_novel_motion: true
+        priority: 90
+        supported_motion_semantics:
+        - falcon_g1_right
+        semantic_categories:
+        - locomotion
+        supported_contracts:
+        - duration
+        input_conditions:
+        - linear_velocity_x
+        - linear_velocity_y
+        - yaw_rate
+        source_config: configs/sources/rl_falcon_g1_right.yaml
+        source_embodiment: unitree_g1_29dof
+        output_representation:
+            representation_id: g1_29_joint_qpos_qvel
+            asset_type: robot_qpos
+            embodiment: unitree_g1_29dof
+            dof: 29
+            fps: 50.0
+            shape_signatures:
+            -   - -1
+                - 36
+            -   - -1
+                - 35
+            coordinate_conventions:
+                root_quaternion: xyzw
+                joint_units: radians
+        fps_and_coordinate_conventions:
+            native_fps: 50.0
+            output_fps: 30.0
+        rollout_or_sampling_procedure:
+            method: falcon_g1_velocity_command
+            command:
+            - 0
+            - -0.2
+            - 0
+        retarget_route_to_g1:
+            profile_id: g1_29_to_gmt_23_joint_projection
+            source_representation: g1_29_joint_qpos_qvel
+            source_embodiment: unitree_g1_29dof
+            backend: named_joint_projection
+            target_fps: 30.0
+        compatible_trackers:
+        - gmt_g1
+        runtime_dependencies:
+            required_paths:
+            - external/motion_sources/rl_policies/falcon/source_git/sim2real/models/falcon/g1_29dof.onnx
+            - external/motion_sources/rl_policies/falcon/source_git/humanoidverse/data/robots/g1/scene_g1_29dof_freebase.xml
+            - external/motion_sources/rl_policies/falcon/source_git/sim2real/config/g1/g1_29dof_falcon.yaml
+            - external/motion_sources/rl_policies/falcon/venv/bin/python
+        validation_results:
+            smoke_rollout:
+                status: passed
+                evidence_path: outputs/falcon_g1_mainline_20261025_v1/right/registered_v2/runtime/trial_b37d88111b0e01f9/run_summary.json
+            success_rate: 1.0
+            trials: 1
+            admitted_trials: 1
+            scope: Fixed 4 s command [0, -0.2, 0]; frozen FALCON ONNX and GMT/G1 MuJoCo
+                engineering check; force and upper-body IK untested
+        upstream_revision: a967a6d8494f57777cf8d266a644ac8e45833301
+        checkpoint_sha256: 8ac8f51875b878a79d9b5782e702b66572697e204ed262e2002b55631f3105d0
+        license: MIT
+
+  falcon_g1_turn_right:
+        kind: rl_command
+        enabled: true
+        produces_novel_motion: true
+        priority: 90
+        supported_motion_semantics:
+        - falcon_g1_turn_right
+        semantic_categories:
+        - locomotion
+        supported_contracts:
+        - duration
+        input_conditions:
+        - linear_velocity_x
+        - linear_velocity_y
+        - yaw_rate
+        source_config: configs/sources/rl_falcon_g1_turn_right.yaml
+        source_embodiment: unitree_g1_29dof
+        output_representation:
+            representation_id: g1_29_joint_qpos_qvel
+            asset_type: robot_qpos
+            embodiment: unitree_g1_29dof
+            dof: 29
+            fps: 50.0
+            shape_signatures:
+            -   - -1
+                - 36
+            -   - -1
+                - 35
+            coordinate_conventions:
+                root_quaternion: xyzw
+                joint_units: radians
+        fps_and_coordinate_conventions:
+            native_fps: 50.0
+            output_fps: 30.0
+        rollout_or_sampling_procedure:
+            method: falcon_g1_velocity_command
+            command:
+            - 0
+            - 0
+            - -0.3
+        retarget_route_to_g1:
+            profile_id: g1_29_to_gmt_23_joint_projection
+            source_representation: g1_29_joint_qpos_qvel
+            source_embodiment: unitree_g1_29dof
+            backend: named_joint_projection
+            target_fps: 30.0
+        compatible_trackers:
+        - gmt_g1
+        runtime_dependencies:
+            required_paths:
+            - external/motion_sources/rl_policies/falcon/source_git/sim2real/models/falcon/g1_29dof.onnx
+            - external/motion_sources/rl_policies/falcon/source_git/humanoidverse/data/robots/g1/scene_g1_29dof_freebase.xml
+            - external/motion_sources/rl_policies/falcon/source_git/sim2real/config/g1/g1_29dof_falcon.yaml
+            - external/motion_sources/rl_policies/falcon/venv/bin/python
+        validation_results:
+            smoke_rollout:
+                status: passed
+                evidence_path: outputs/falcon_g1_mainline_20261025_v1/turn_right/registered/runtime/trial_6f6ad0788b449393/run_summary.json
+            success_rate: 1.0
+            trials: 1
+            admitted_trials: 1
+            scope: Fixed 4 s command [0, 0, -0.3]; frozen FALCON ONNX and GMT/G1 MuJoCo
+                engineering check; force and upper-body IK untested
+        upstream_revision: a967a6d8494f57777cf8d266a644ac8e45833301
+        checkpoint_sha256: 8ac8f51875b878a79d9b5782e702b66572697e204ed262e2002b55631f3105d0
+        license: MIT
+
+  falcon_g1_turn_left:
+    kind: rl_command
+    enabled: true
+    produces_novel_motion: true
+    priority: 90
+    supported_motion_semantics:
+    - falcon_g1_turn_left
+    semantic_categories:
+    - locomotion
+    supported_contracts:
+    - duration
+    input_conditions:
+    - linear_velocity_x
+    - linear_velocity_y
+    - yaw_rate
+    source_config: configs/sources/rl_falcon_g1_turn_left.yaml
+    source_embodiment: unitree_g1_29dof
+    output_representation:
+      representation_id: g1_29_joint_qpos_qvel
+      asset_type: robot_qpos
+      embodiment: unitree_g1_29dof
+      dof: 29
+      fps: 50.0
+      shape_signatures:
+      - - -1
+        - 36
+      - - -1
+        - 35
+      coordinate_conventions:
+        root_quaternion: xyzw
+        joint_units: radians
+    fps_and_coordinate_conventions:
+      native_fps: 50.0
+      output_fps: 30.0
+    rollout_or_sampling_procedure:
+      method: falcon_g1_velocity_command
+      command:
+      - 0
+      - 0
+      - 0.3
+    retarget_route_to_g1:
+      profile_id: g1_29_to_gmt_23_joint_projection
+      source_representation: g1_29_joint_qpos_qvel
+      source_embodiment: unitree_g1_29dof
+      backend: named_joint_projection
+      target_fps: 30.0
+    compatible_trackers:
+    - gmt_g1
+    runtime_dependencies:
+      required_paths:
+      - external/motion_sources/rl_policies/falcon/source_git/sim2real/models/falcon/g1_29dof.onnx
+      - external/motion_sources/rl_policies/falcon/source_git/humanoidverse/data/robots/g1/scene_g1_29dof_freebase.xml
+      - external/motion_sources/rl_policies/falcon/source_git/sim2real/config/g1/g1_29dof_falcon.yaml
+      - external/motion_sources/rl_policies/falcon/venv/bin/python
+    validation_results:
+      smoke_rollout:
+        status: passed
+        evidence_path: outputs/falcon_g1_mainline_20261025_v1/turn_left/registered/runtime/trial_f35e43f2bb40ab3c/run_summary.json
+      success_rate: 1.0
+      trials: 1
+      admitted_trials: 1
+      scope: Fixed 4 s left yaw command [0,0,0.3]; frozen FALCON ONNX and GMT/G1 MuJoCo
+        engineering check; force and upper-body IK untested
+    upstream_revision: a967a6d8494f57777cf8d266a644ac8e45833301
+    checkpoint_sha256: 8ac8f51875b878a79d9b5782e702b66572697e204ed262e2002b55631f3105d0
+    license: MIT
+
+  dribbleamp_g1_pursuit_target_right:
+    kind: rl_command
+    enabled: true
+    produces_novel_motion: true
+    priority: 90
+    supported_motion_semantics:
+    - dribbleamp_g1_pursuit_target_right
+    semantic_categories:
+    - locomotion
+    supported_contracts:
+    - duration
+    input_conditions: [ball_target_velocity_x, ball_target_velocity_y]
+    source_config: configs/sources/rl_dribbleamp_g1_target_right.yaml
+    source_embodiment: unitree_g1_29dof
+    output_representation:
+      representation_id: g1_29_joint_qpos_qvel
+      asset_type: robot_qpos
+      embodiment: unitree_g1_29dof
+      dof: 29
+      fps: 30.0
+      shape_signatures:
+      - - -1
+        - 36
+      - - -1
+        - 35
+      coordinate_conventions:
+        root_quaternion: xyzw
+        joint_units: radians
+    fps_and_coordinate_conventions:
+      native_fps: 30.0
+      output_fps: 30.0
+    rollout_or_sampling_procedure:
+      method: dribbleamp_g1_fixed_soccer_command
+      stage: 2
+      target_ball_velocity_xy_mps:
+      - 0
+      - -1
+      seed: 12
+      source_episode_seconds: 8
+      source_window_frames:
+      - 90
+      - 135
+      retime_factor: 2
+    retarget_route_to_g1:
+      profile_id: g1_29_to_gmt_23_joint_projection
+      source_representation: g1_29_joint_qpos_qvel
+      source_embodiment: unitree_g1_29dof
+      backend: named_joint_projection
+      target_fps: 30.0
+    compatible_trackers:
+    - gmt_g1
+    runtime_dependencies:
+      required_paths:
+      - external/motion_sources/rl_policies/dribbleamp/source_git/models/g1_stage2.pt
+      - external/motion_sources/rl_policies/dribbleamp/source_git/MimicKit/data/assets/g1/g1.xml
+      - external/motion_sources/rl_policies/dribbleamp/source_git/MimicKit/data/envs/amp_soccer_g1_env_phase2.yaml
+      - external/motion_sources/rl_policies/dribbleamp/venv/bin/python
+    validation_results:
+      smoke_rollout:
+        status: passed
+        evidence_path: outputs/dribbleamp_g1_mainline_20261026_v1/registered_v2/target_right/runtime/trial_0a583e6ef65fa49c/run_summary.json
+      success_rate: 1.0
+      trials: 1
+      admitted_trials: 1
+      scope: fixed 8 s official soccer episode; frames 90:135 retimed 2x; robot-only
+        GMT/G1 MuJoCo engineering check; no ball in CHOREO replay
+    upstream_revision: f25a4bcf0362c60730faf07b0604b5213aa40dd1
+    checkpoint_sha256: 74e329a5bb6541cac88b813596922e9e828b8f709e2fb421ac93de7fa89bb00e
+    license: not declared in upstream repository
+
+  dribbleamp_g1_pursuit_target_left:
+    kind: rl_command
+    enabled: true
+    produces_novel_motion: true
+    priority: 90
+    supported_motion_semantics:
+    - dribbleamp_g1_pursuit_target_left
+    semantic_categories:
+    - locomotion
+    supported_contracts:
+    - duration
+    input_conditions: [ball_target_velocity_x, ball_target_velocity_y]
+    source_config: configs/sources/rl_dribbleamp_g1_target_left.yaml
+    source_embodiment: unitree_g1_29dof
+    output_representation:
+      representation_id: g1_29_joint_qpos_qvel
+      asset_type: robot_qpos
+      embodiment: unitree_g1_29dof
+      dof: 29
+      fps: 30.0
+      shape_signatures:
+      - - -1
+        - 36
+      - - -1
+        - 35
+      coordinate_conventions:
+        root_quaternion: xyzw
+        joint_units: radians
+    fps_and_coordinate_conventions:
+      native_fps: 30.0
+      output_fps: 30.0
+    rollout_or_sampling_procedure:
+      method: dribbleamp_g1_fixed_soccer_command
+      stage: 2
+      target_ball_velocity_xy_mps:
+      - 0
+      - 1
+      seed: 13
+      source_episode_seconds: 8
+      source_window_frames:
+      - 90
+      - 135
+      retime_factor: 2
+    retarget_route_to_g1:
+      profile_id: g1_29_to_gmt_23_joint_projection
+      source_representation: g1_29_joint_qpos_qvel
+      source_embodiment: unitree_g1_29dof
+      backend: named_joint_projection
+      target_fps: 30.0
+    compatible_trackers:
+    - gmt_g1
+    runtime_dependencies:
+      required_paths:
+      - external/motion_sources/rl_policies/dribbleamp/source_git/models/g1_stage2.pt
+      - external/motion_sources/rl_policies/dribbleamp/source_git/MimicKit/data/assets/g1/g1.xml
+      - external/motion_sources/rl_policies/dribbleamp/source_git/MimicKit/data/envs/amp_soccer_g1_env_phase2.yaml
+      - external/motion_sources/rl_policies/dribbleamp/venv/bin/python
+    validation_results:
+      smoke_rollout:
+        status: passed
+        evidence_path: outputs/dribbleamp_g1_mainline_20261026_v1/registered_v2/target_left/runtime/trial_2c59d1879ba1e7a6/run_summary.json
+      success_rate: 1.0
+      trials: 1
+      admitted_trials: 1
+      scope: fixed 8 s official soccer episode; frames 90:135 retimed 2x; robot-only
+        GMT/G1 MuJoCo engineering check; no ball in CHOREO replay
+    upstream_revision: f25a4bcf0362c60730faf07b0604b5213aa40dd1
+    checkpoint_sha256: 74e329a5bb6541cac88b813596922e9e828b8f709e2fb421ac93de7fa89bb00e
+    license: not declared in upstream repository
+
+  tencent_hymotion_1_0_lite_g1:
+    kind: text_motion
+    enabled: true
+    produces_novel_motion: true
+    priority: 60
+    supported_motion_semantics: [tencent_hymotion_wave_right_g1, tencent_hymotion_point_forward_g1, tencent_hymotion_walk_forward_g1]
+    semantic_categories: [upper_body_gesture, locomotion]
+    supported_contracts: [complete_event, duration]
+    input_conditions: []
+    source_config: configs/sources/tencent_hymotion_1_0_lite_g1.yaml
+    source_embodiment: humanml3d_22
+    output_representation:
+      representation_id: humanml3d_joint_positions
+      asset_type: human_motion
+      embodiment: humanml3d_22
+      dof: 22
+      fps: 30.0
+      shape_signatures: [[-1, 22, 3]]
+      coordinate_conventions: {units: meters, axes: HumanML3D, root: pelvis_joint_0}
+    fps_and_coordinate_conventions: {native_fps: 30.0, output_fps: 30.0}
+    rollout_or_sampling_procedure:
+      method: frozen_Qwen3_8B_plus_CLIP_L_conditioned_DiT_flow_matching_50_step_SMPLH_FK
+      max_attempts: 1
+      validated_prompts: 6
+    retarget_route_to_g1:
+      profile_id: full_body_humanml3d_gmr_v1
+      source_representation: humanml3d_joint_positions
+      source_embodiment: humanml3d_22
+      backend: gmr_mink_heading_aligned
+      target_fps: 30.0
+    compatible_trackers: [gmt_g1]
+    runtime_dependencies:
+      required_paths:
+        - external/motion_sources/generation_models/tencent_hymotion_1_0/repo
+        - external/motion_sources/generation_models/tencent_hymotion_1_0/venv/bin/python
+        - external/motion_sources/generation_models/tencent_hymotion_1_0/latest_parallel.ckpt
+        - external/motion_sources/generation_models/motius_hymotion/assets/text_encoder/llm/model.safetensors.index.json
+        - external/motion_sources/generation_models/motius_hymotion/assets/text_encoder/sentence/model.safetensors
+    validation_results:
+      smoke_rollout:
+        status: passed
+        evidence_path: outputs/tencent_hymotion_g1_mainline_20261026_v1/formal_runtime/wave_right/runtime/trial_4335e5f113247ea1/run_summary.json
+      success_rate: 0.5
+      trials: 6
+      admitted_trials: 3
+      scope: Six official text samples; three G1 GMT23 actions passed registered frozen GMT/G1 MuJoCo and video/semantic review; remaining three rejected
+    upstream_revision: 4e426f5a1021cbcf7f375458c37b840ee7225229
+    checkpoint_sha256: d83f118f8d74db76249db86dcf9982a8229f43ef4e9fa11f683019d6230dd486
+    license: Tencent HY-MOTION 1.0 Community License, territorial restrictions; encoder terms separate
+
+  momadiff_humanml3d_g1:
+    kind: text_motion
+    enabled: true
+    produces_novel_motion: true
+    priority: 60
+    supported_motion_semantics: [momadiff_raise_right_arm_g1, momadiff_walk_forward_g1, momadiff_turn_left_g1]
+    semantic_categories: [upper_body_gesture, locomotion]
+    supported_contracts: [complete_event, duration]
+    input_conditions: []
+    source_config: configs/sources/momadiff_humanml3d_g1.yaml
+    source_embodiment: humanml3d_22
+    output_representation:
+      representation_id: humanml3d_joint_positions
+      asset_type: human_motion
+      embodiment: humanml3d_22
+      dof: 22
+      fps: 20.0
+      shape_signatures: [[-1, 22, 3]]
+      coordinate_conventions: {units: meters, axes: HumanML3D, root: pelvis_joint_0}
+    fps_and_coordinate_conventions: {native_fps: 20.0, output_fps: 30.0}
+    rollout_or_sampling_procedure:
+      method: frozen_CLIP_ViT_B32_masked_autoregressive_diffusion_DDIM100_KL_VAE_HumanML3D_decode
+      max_attempts: 1
+      validated_prompts: 6
+    retarget_route_to_g1:
+      profile_id: full_body_humanml3d_gmr_v1
+      source_representation: humanml3d_joint_positions
+      source_embodiment: humanml3d_22
+      backend: gmr_mink_heading_aligned
+      target_fps: 30.0
+    compatible_trackers: [gmt_g1]
+    runtime_dependencies:
+      required_paths:
+        - external/motion_sources/generation_models/momadiff/repo
+        - external/motion_sources/generation_models/momadiff/venv/bin/python
+        - external/motion_sources/generation_models/momadiff/checkpoints/t2m/Trans-B_EMA_klv0-stable_masked-only_diff1000/model/latest_ema.tar
+        - external/motion_sources/generation_models/momadiff/checkpoints/t2m/kl_vae_ver0-stable/net_last.pth
+        - external/motion_sources/diffusion_models/mdm/clip_cache/ViT-B-32.pt
+    validation_results:
+      smoke_rollout:
+        status: passed
+        evidence_path: outputs/momadiff_g1_mainline_20261026_v1/formal_runtime/trial_26be7e3b9a3a06ad/run_summary.json
+      success_rate: 0.5
+      trials: 6
+      admitted_trials: 3
+      scope: Six fixed text prompts; three GMT G1 actions passed registered frozen GMT/G1 MuJoCo and video/semantic review; each new output needs review
+    upstream_revision: 6dd9bea254bbca6cf19756ac3ee037cbf4f6021c
+    checkpoint_sha256: b907bc4502916e3dd4bb751c0baf0f37c47b8539a70278f913264c86a550
+    license: MIT; HumanML3D and third-party model terms separate
+
+  parco_humanml3d_g1:
+    kind: text_motion
+    enabled: true
+    produces_novel_motion: true
+    priority: 60
+    supported_motion_semantics: [parco_raise_right_arm_g1, parco_raise_left_arm_g1, parco_both_hands_near_head_g1]
+    semantic_categories: [upper_body_gesture]
+    supported_contracts: [complete_event]
+    input_conditions: []
+    source_config: configs/sources/parco_humanml3d_g1.yaml
+    source_embodiment: humanml3d_22
+    output_representation:
+      representation_id: humanml3d_joint_positions
+      asset_type: human_motion
+      embodiment: humanml3d_22
+      dof: 22
+      fps: 20.0
+      shape_signatures: [[-1, 22, 3]]
+      coordinate_conventions: {units: meters, axes: HumanML3D, root: pelvis_joint_0}
+    fps_and_coordinate_conventions: {native_fps: 20.0, output_fps: 30.0}
+    rollout_or_sampling_procedure:
+      method: frozen_CLIP_ViT_B32_part_coordinated_transformer_six_part_VQ_VAE_HumanML3D_decode
+      max_attempts: 1
+      validated_prompts: 16
+    retarget_route_to_g1:
+      profile_id: full_body_humanml3d_gmr_v1
+      source_representation: humanml3d_joint_positions
+      source_embodiment: humanml3d_22
+      backend: gmr_mink_heading_aligned
+      target_fps: 30.0
+    compatible_trackers: [gmt_g1]
+    runtime_dependencies:
+      required_paths:
+        - external/motion_sources/generation_models/parco/repo
+        - external/motion_sources/generation_models/parco/venv/bin/python
+        - external/motion_sources/generation_models/parco/weights/ParCo_official_HumanML3D/VQVAE-ParCo-t2m-default/00000-Trans-ParCo-default/net_best_fid.pth
+        - external/motion_sources/generation_models/parco/weights/ParCo_official_HumanML3D/VQVAE-ParCo-t2m-default/net_best_fid.pth
+        - external/motion_sources/diffusion_models/mdm/clip_cache/ViT-B-32.pt
+        - external/motion_sources/generation_models/t2mgpt/checkpoints/meta/mean.npy
+        - external/motion_sources/generation_models/t2mgpt/checkpoints/meta/std.npy
+    validation_results:
+      smoke_rollout:
+        status: passed
+        evidence_path: outputs/parco_g1_mainline_20261026_v1/formal_runtime_video/trial_661ffa43491d036e/run_summary.json
+      success_rate: 0.1875
+      trials: 16
+      admitted_trials: 3
+      scope: Sixteen frozen text/seed trials; three observed gestures passed registered frozen GMT/G1 MuJoCo and video review; prompt deviations recorded; each new output needs review
+    upstream_revision: 0fa4af0d61167fd51e638fcfdc2c01902e4b9df6
+    checkpoint_sha256: 391db962340fae5846a7a0f9a2182c4bc22de2e72f8a1b65f4d88894f3a7f32b
+    license: Apache-2.0; HumanML3D and third-party model terms separate
+
+  unitree_rl_mjlab_peru_caporal_opening_46k:
+    kind: rl_command
+    enabled: true
+    produces_novel_motion: true
+    priority: 85
+    supported_motion_semantics: [unitree_rl_mjlab_peru_caporal_opening_46k]
+    semantic_categories: [full_body_expressive]
+    supported_contracts: [duration]
+    input_conditions: []
+    source_config: configs/sources/rl_unitree_rl_mjlab_peru_caporal_opening.yaml
+    source_embodiment: unitree_g1_29dof
+    output_representation:
+      representation_id: g1_29_joint_qpos_qvel
+      asset_type: robot_qpos
+      embodiment: unitree_g1_29dof
+      dof: 29
+      fps: 50.0
+      shape_signatures: [[-1, 36], [-1, 35]]
+      coordinate_conventions: {root_quaternion: xyzw, joint_units: radians}
+    fps_and_coordinate_conventions: {native_fps: 50.0, output_fps: 30.0}
+    rollout_or_sampling_procedure:
+      method: unitree_rl_mjlab_peru_caporal_tracking
+      reference_case: caporal_opening
+      steps: 100
+    retarget_route_to_g1:
+      profile_id: g1_29_to_gmt_23_joint_projection
+      source_representation: g1_29_joint_qpos_qvel
+      source_embodiment: unitree_g1_29dof
+      backend: named_joint_projection
+      target_fps: 30.0
+    compatible_trackers: [gmt_g1]
+    runtime_dependencies:
+      required_paths:
+        - external/motion_sources/rl_policies/unitree_rl_mjlab_peru/source/unitree_rl_mjlab_peru-20ba3a800777ad9f33ab4c60e0dd976ff3bf6f4c/best_checkpoints/g1_caporal/model_46000.pt
+        - external/motion_sources/rl_policies/unitree_rl_mjlab_peru/source/unitree_rl_mjlab_peru-20ba3a800777ad9f33ab4c60e0dd976ff3bf6f4c/src/assets/motions/g1/caporal.npz
+        - external/motion_sources/rl_policies/unitree_rl_mjlab_peru/venv/bin/python
+        - source_adapter/rl/unitree_rl_mjlab_peru_native.py
+        - outputs/unitree_rl_mjlab_peru_g1_mainline_20261026_v1/trial_plan_v2.json
+    validation_results:
+      smoke_rollout:
+        status: passed
+        evidence_path: outputs/unitree_rl_mjlab_peru_g1_mainline_20261026_v1/formal_runtime_static/trial_061a1fca2df062c9/run_summary.json
+      success_rate: 1.0
+      trials: 1
+      admitted_trials: 1
+      scope: fixed two-second Caporal segment in native G1 mjlab then frozen GMT replay
+    upstream_revision: 20ba3a800777ad9f33ab4c60e0dd976ff3bf6f4c
+    checkpoint_sha256: 9b798d1c5a7504b09e09c3ab012e8db27141e453a39094d17642eaae9d3230ca
+    license: upstream fork has no root license file; check upstream terms before redistribution
+
+  edge_music_aistpp_g1:
+    kind: audio_motion
+    enabled: false
+    disabled_reason: TaskPlan has no music-audio input; two reviewed G1 SkillMotion assets remain callable by action_id
+    produces_novel_motion: true
+    priority: 0
+    supported_motion_semantics: [edge_music_house_step_g1, edge_music_popping_arm_g1]
+    semantic_categories: [full_body_expressive]
+    supported_contracts: [complete_event, duration]
+    input_conditions: [music_audio]
+    source_config: configs/sources/edge_music_g1.yaml
+    source_embodiment: smpl24
+    output_representation:
+      representation_id: edge_smpl24_world_joints
+      asset_type: human_motion
+      embodiment: smpl24
+      dof: 24
+      fps: 30.0
+      shape_signatures: [[-1, 24, 3]]
+      coordinate_conventions: {units: meters, axes: Y_up, root: pelvis_joint_0}
+    fps_and_coordinate_conventions: {native_fps: 30.0, output_fps: 30.0}
+    rollout_or_sampling_procedure:
+      method: jukebox_music_embedding_and_frozen_edge_diffusion
+      validated_music_trials: [mHO5, mPO1]
+      test_time_gradient_updates: 0
+    retarget_route_to_g1:
+      profile_id: edge_smpl24_yup_to_humanml22_gmr_g1
+      source_representation: edge_smpl24_world_joints
+      source_embodiment: smpl24
+      backend: gmr_mink_heading_aligned
+      target_fps: 30.0
+    compatible_trackers: [gmt_g1]
+    runtime_dependencies:
+      required_paths:
+        - external/motion_sources/generation_models/edge/venv/bin/python
+        - external/motion_sources/generation_models/edge/converted/model.safetensors
+        - external/motion_sources/generation_models/edge/weights/jukebox_fast/prior_level_2.pth.tar
+        - external/motion_sources/generation_models/edge/weights/jukebox_fast/vqvae.pth.tar
+        - scripts/generation/generate_edge_music_motion.py
+        - scripts/generation/retarget_edge_g1.py
+    validation_results:
+      smoke_rollout:
+        status: passed
+        evidence_path: outputs/edge_g1_mainline_20261026_v1/actual_mHO5_gmt.json
+      trials: 4
+      physically_passed: 2
+      admitted_trials: 2
+      scope: four independently generated music clips; two passed frozen GMT and G1 MuJoCo engineering checks
+    upstream_revision: 17c3428669ed6733edd9d8c66f7dc62060b8e46d
+    converted_checkpoint_sha256: c2da726c0e8132bfc68bbb70fc66cac3dc3eb9f7d5e7cb60997c5104027ad64f
+    license: EDGE MIT; Jukebox and music inputs retain upstream terms
+
+  bailando_music_aistpp_g1:
+    kind: audio_motion
+    enabled: false
+    disabled_reason: TaskPlan has no music-audio input; four reviewed G1 SkillMotion assets remain callable by action_id
+    produces_novel_motion: true
+    priority: 0
+    supported_motion_semantics: [bailando_music_break_sway_g1, bailando_music_house_reach_g1, bailando_music_popping_step_g1, bailando_music_krump_turn_g1]
+    semantic_categories: [full_body_expressive]
+    supported_contracts: [complete_event, duration]
+    input_conditions: [music_audio]
+    source_config: configs/sources/bailando_music_g1.yaml
+    source_embodiment: smpl24
+    output_representation:
+      representation_id: bailando_smpl24_world_joints
+      asset_type: human_motion
+      embodiment: smpl24
+      dof: 24
+      fps: 60.0
+      shape_signatures: [[-1, 24, 3]]
+      coordinate_conventions: {units: meters, axes: Y_up, root: pelvis_joint_0}
+    fps_and_coordinate_conventions: {native_fps: 60.0, output_fps: 30.0}
+    rollout_or_sampling_procedure:
+      method: music_features_438_vq_choreographic_memory_actor_critic_gpt_autoregression
+      validated_music_trials: [mBR0, mHO5, mPO1, mKR2]
+      test_time_gradient_updates: 0
+    retarget_route_to_g1:
+      profile_id: bailando_smpl24_yup_to_humanml22_gmr_g1
+      source_representation: bailando_smpl24_world_joints
+      source_embodiment: smpl24
+      backend: gmr_mink_heading_aligned
+      target_fps: 30.0
+    compatible_trackers: [gmt_g1, sonic_g1]
+    runtime_dependencies:
+      required_paths:
+        - external/motion_sources/generation_models/bailando/venv/bin/python
+        - external/motion_sources/generation_models/bailando/checkpoint_ranges/gpt.safetensors
+        - external/motion_sources/generation_models/bailando/checkpoint_ranges/vqvae.safetensors
+        - scripts/generation/generate_bailando_music_motion.py
+        - scripts/generation/retarget_bailando_g1.py
+    validation_results:
+      smoke_rollout:
+        status: passed
+        evidence_path: outputs/bailando_g1_mainline_20261026_v1/actual_mHO5_gmt.json
+      trials: 6
+      physically_passed_gmt: 4
+      physically_passed_sonic: 6
+      admitted_trials: 4
+      scope: six independently generated music clips; four reviewed for frozen GMT G1 MuJoCo mainline use
+    upstream_revision: cc90b98bff81c9709570db413c9610c2562e27ca
+    converted_gpt_sha256: a9a5efd15b79d4576ff3a0546614a19b9077248fb49fb5c9117302a1b1c40439
+    converted_vqvae_sha256: ed0af826ef709824b59e3977ce54f9e61056929b8ed069aa33ce9d7b80675c58
+    license: Bailando S-Lab License 1.0, noncommercial; input music retains upstream terms
+
+  robogesture_speech_g1:
+    kind: audio_motion
+    enabled: false
+    disabled_reason: TaskPlan has no speech-WAV input; three reviewed SkillMotion assets remain callable by action_id
+    produces_novel_motion: true
+    priority: 0
+    supported_motion_semantics:
+      - robogesture_speech_subtle_forward_g1
+      - robogesture_speech_both_arms_extend_g1
+      - robogesture_speech_gesture_then_lower_g1
+    semantic_categories: [upper_body_gesture]
+    supported_contracts: [complete_event, duration]
+    input_conditions: [speech_audio_wav]
+    source_config: configs/sources/robogesture_speech_g1.yaml
+    source_embodiment: unitree_g1_brainco_53
+    output_representation:
+      representation_id: robogesture_fixed_base_qpos_60
+      asset_type: robot_motion
+      embodiment: unitree_g1_brainco_53
+      dof: 53
+      fps: 30.0
+      shape_signatures: [[-1, 60]]
+      coordinate_conventions: {units: radians, root: reserved_zero, legs: fixed_zero}
+    fps_and_coordinate_conventions: {native_fps: 30.0, output_fps: 30.0}
+    rollout_or_sampling_procedure:
+      method: mimi_audio_tokens_flow_matching_50_steps_with_collision_filter
+      validated_speech_trials: [speech_01, speech_11, speech_14_full]
+      test_time_gradient_updates: 0
+    retarget_route_to_g1:
+      profile_id: robogesture_upper_body_on_validated_g1_stand
+      source_representation: robogesture_fixed_base_qpos_60
+      source_embodiment: unitree_g1_brainco_53
+      backend: named_joint_projection_with_validated_standing_root_and_legs
+      target_fps: 30.0
+    compatible_trackers: [gmt_g1]
+    runtime_dependencies:
+      required_paths:
+        - external/motion_sources/robogesture/.venv/bin/robogesture
+        - external/motion_sources/robogesture/checkpoints/motion/model.pt
+        - external/motion_sources/robogesture_weights/mimi/model.safetensors
+        - scripts/generation/import_robogesture_g1_candidate.py
+    validation_results:
+      smoke_rollout:
+        status: passed
+        evidence_path: outputs/robogesture_g1_mainline_20261026_v1/audit_01.json
+      trials: 6
+      physically_passed: 6
+      admitted_trials: 3
+      scope: three distinct frozen speech inputs; normal Runtime GMT G1 MuJoCo engineering checks
+    upstream_revision: 2913f1d92751de79a777c4b7b7326266d8c0e32d
+    checkpoint_sha256: 313edbd16c166a8dd37b5a4d60e09979be5d502d5b1f9d000d26922019f12427
+    mimi_sha256: bac7e85083dcded655d24eaadde7e6eea34c0da1b35fa2d284e641bd2b942a5e
+    license: RoboGesture MIT; Mimi CC-BY-4.0; robot assets retain upstream licenses
+
+  unitree_rl_mjlab_peru_caporal_second_46k:
+    kind: rl_command
+    enabled: true
+    produces_novel_motion: true
+    priority: 85
+    supported_motion_semantics: [unitree_rl_mjlab_peru_caporal_second_46k]
+    semantic_categories: [full_body_expressive]
+    supported_contracts: [duration]
+    input_conditions: []
+    source_config: configs/sources/rl_unitree_rl_mjlab_peru_caporal_second.yaml
+    source_embodiment: unitree_g1_29dof
+    output_representation:
+      representation_id: g1_29_joint_qpos_qvel
+      asset_type: robot_qpos
+      embodiment: unitree_g1_29dof
+      dof: 29
+      fps: 50.0
+      shape_signatures: [[-1, 36], [-1, 35]]
+      coordinate_conventions: {root_quaternion: xyzw, joint_units: radians}
+    fps_and_coordinate_conventions: {native_fps: 50.0, output_fps: 30.0}
+    rollout_or_sampling_procedure:
+      method: unitree_rl_mjlab_peru_caporal_tracking
+      reference_case: caporal_second
+      steps: 100
+    retarget_route_to_g1:
+      profile_id: g1_29_to_gmt_23_joint_projection
+      source_representation: g1_29_joint_qpos_qvel
+      source_embodiment: unitree_g1_29dof
+      backend: named_joint_projection
+      target_fps: 30.0
+    compatible_trackers: [gmt_g1]
+    runtime_dependencies:
+      required_paths:
+        - external/motion_sources/rl_policies/unitree_rl_mjlab_peru/source/unitree_rl_mjlab_peru-20ba3a800777ad9f33ab4c60e0dd976ff3bf6f4c/best_checkpoints/g1_caporal/model_46000.pt
+        - external/motion_sources/rl_policies/unitree_rl_mjlab_peru/source/unitree_rl_mjlab_peru-20ba3a800777ad9f33ab4c60e0dd976ff3bf6f4c/src/assets/motions/g1/caporal.npz
+        - external/motion_sources/rl_policies/unitree_rl_mjlab_peru/venv/bin/python
+        - source_adapter/rl/unitree_rl_mjlab_peru_native.py
+        - outputs/unitree_rl_mjlab_peru_g1_mainline_20261026_v1/trial_plan_v2.json
+    validation_results:
+      smoke_rollout:
+        status: passed
+        evidence_path: outputs/unitree_rl_mjlab_peru_g1_mainline_20261026_v1/formal_runtime_static/trial_a0dc3c27f8aecdde/run_summary.json
+      success_rate: 1.0
+      trials: 1
+      admitted_trials: 1
+      scope: fixed two-second Caporal segment in native G1 mjlab then frozen GMT replay
+    upstream_revision: 20ba3a800777ad9f33ab4c60e0dd976ff3bf6f4c
+    checkpoint_sha256: 9b798d1c5a7504b09e09c3ab012e8db27141e453a39094d17642eaae9d3230ca
+    license: upstream fork has no root license file; check upstream terms before redistribution

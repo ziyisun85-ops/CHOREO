@@ -1,0 +1,53 @@
+schema_version: 1
+source_name: motionlcm_humanml3d
+source_type: diffusion_generated
+license: MotionLCM License; non-commercial scientific research only
+model:
+  name: MotionLCM v1
+  repository: https://github.com/Dai-Wenxun/MotionLCM
+  source_revision: 81c06368c17b056713deef2e9f6483f3172eea42
+  checkpoint_sha256: 40b5a2db36f05d9be0388301bacf6884266b97d777fd44a3e17a3a95d9155128
+  repo_dir: external/motion_sources/generation_models/motionlcm/MotionLCM-81c06368c17b056713deef2e9f6483f3172eea42
+  checkpoint_path: external/motion_sources/generation_models/motionlcm/MotionLCM-81c06368c17b056713deef2e9f6483f3172eea42/experiments_t2m/motionlcm_humanml/motionlcm_humanml_v1.ckpt
+generation:
+  default_duration_s: 3.2
+  entrypoint:
+    - external/motion_sources/generation_models/motionlcm/port_venv/bin/python
+    - scripts/generation/generate_motionlcm_humanml3d.py
+    - --repo
+    - external/motion_sources/generation_models/motionlcm/MotionLCM-81c06368c17b056713deef2e9f6483f3172eea42
+    - --checkpoint
+    - external/motion_sources/generation_models/motionlcm/MotionLCM-81c06368c17b056713deef2e9f6483f3172eea42/experiments_t2m/motionlcm_humanml/motionlcm_humanml_v1.ckpt
+    - --text-encoder
+    - external/motion_sources/generation_models/motionlcm/sentence-t5-large
+    - --prompt
+    - "{prompt}"
+    - --duration
+    - "{duration}"
+    - --seed
+    - "{seed}"
+    - --device
+    - cuda:0
+    - --output
+    - "{output_dir}/results.npy"
+  prompt: request supplied at runtime
+output:
+  representation: human_joints
+  skeleton: humanml3d_22
+  fps: 20.0
+  raw_output_dir: external/motion_sources/generation_models/motionlcm/generated
+  raw_output_format: mdm_results_npy
+  skill_name: motionlcm_generated_motion
+  skill_export_path: assets/actions/skills/motionlcm_generated_motion
+role:
+  skill_type: upper_body_gesture
+  recovery_tag: normal
+target_robot: unitree_g1
+retargeting:
+  retarget_profile: full_body_humanml3d_gmr_v1
+  base_pose_skill: stable_stand_bridge
+  base_library_root: assets/actions/skills
+  align_heading_to_stand: true
+  active_side: full_body
+  controlled_joints: []
+  output_fps: 30.0

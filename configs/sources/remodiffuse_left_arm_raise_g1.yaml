@@ -1,0 +1,59 @@
+schema_version: 1
+source_name: remodiffuse_left_arm_raise_g1
+source_type: diffusion_generated
+license: S-Lab License 1.0; non-commercial use only
+model:
+  name: ReMoDiffuse
+  repository: https://github.com/MotrixLab/ReMoDiffuse
+  source_revision: d81c83ddbf72a989dc334cd48cb7d46fb6feba63
+  checkpoint_sha256: aaa34b3328942769478e96283678424c95c4b817ca6f7162c4cf1fc512d4951b
+  retrieval_database_sha256: ae3575b686e29623f9e1715345b052726650f53c5bfcc770d9fb87a827a60249
+  repo_dir: external/motion_sources/generation_models/remodiffuse/upstream
+  checkpoint_path: external/motion_sources/generation_models/remodiffuse/fast_assets/latest.pth
+generation:
+  default_duration_s: 3.0
+  entrypoint:
+  - external/motion_sources/generation_models/remodiffuse/fast_venv/bin/python
+  - scripts/generation/generate_remodiffuse_humanml3d.py
+  - --repo
+  - external/motion_sources/generation_models/remodiffuse/upstream
+  - --checkpoint
+  - external/motion_sources/generation_models/remodiffuse/fast_assets/latest.pth
+  - --retrieval-database
+  - external/motion_sources/generation_models/remodiffuse/xet_assets/data/database/t2m_text_train.npz
+  - --clip-weights
+  - external/motion_sources/diffusion_models/mdm/clip_cache/ViT-B-32.pt
+  - --prompt
+  - '{prompt}'
+  - --duration
+  - '{duration}'
+  - --seed
+  - '{seed}'
+  - --device
+  - cuda:0
+  - --output
+  - '{output_dir}/results.npy'
+  prompt: a person raises the left arm and then lowers it while standing still
+  validated_seed: 42
+  validation_scope: fixed left-arm prompt, seed 42; flat-ground GMT/G1 simulation;
+    other prompts unverified
+output:
+  representation: human_joints
+  skeleton: humanml3d_22
+  fps: 20.0
+  raw_output_dir: outputs/remodiffuse_more_actions_20261024_v1/left_arm_seed42
+  raw_output_format: mdm_results_npy
+  skill_name: remodiffuse_left_arm_raise_lower_g1
+  skill_export_path: assets/actions/skills/remodiffuse_left_arm_raise_lower_g1
+role:
+  skill_type: upper_body_gesture
+  recovery_tag: normal
+target_robot: unitree_g1
+retargeting:
+  retarget_profile: full_body_humanml3d_gmr_v1
+  base_pose_skill: stable_stand_bridge
+  base_library_root: assets/actions/skills
+  align_heading_to_stand: true
+  active_side: full_body
+  controlled_joints: []
+  output_fps: 30.0

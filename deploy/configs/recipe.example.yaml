@@ -1,0 +1,24 @@
+schema_version: 1
+protocol: real_robot_deploy_v1
+reference_stage: after_transition_planning
+# Describe the actual saved TaskPlanAgent / resolution / transition output.
+plan_provenance:
+  task_plan: /ABSOLUTE/PATH/TO/plan.json
+  task_plan_sha256: REPLACE_WITH_ACTUAL_SHA256
+  note: Replace this example with the actual plan and all transition segments.
+# Explicit reference defaults for wrists; these zeros are EXAMPLES, not calibration.
+wrist_defaults_29: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+segments:
+  - segment_id: stand_000
+    asset_id: REPLACE_WITH_RESOLVED_ASSET_ID
+    action_id: REPLACE_WITH_ACTION_ID
+    tracker_id: gmt_g1
+    format: canonical_xyzw_gmt23
+    reference: /ABSOLUTE/PATH/TO/reference_frames.npz
+    sha256: REPLACE_WITH_ACTUAL_SHA256
+    end_behavior: hold
+# For every actual tracker switch, include an EXACT directed pair:
+# - {source_tracker: gmt_g1, target_tracker: sonic_g1,
+#    source_asset: sm_REAL_SOURCE, target_asset: sm_REAL_TARGET}
+# The route is a commissioning instruction, not a record of physical qualification.
+routes: []

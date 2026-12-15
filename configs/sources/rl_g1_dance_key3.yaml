@@ -1,0 +1,39 @@
+schema_version: 1
+mode: real
+upstream_revision: f7d36808f8c7e02d51dfda29de87c3f5ee01c4f0
+output:
+  skill_name: g1_dance_pipeline_key3_dance_102
+  library_root: assets/actions/skills
+policy:
+  path: external/policy_sources/g1_dance_pipeline/g1-dance-pipeline-f7d36808f8c7e02d51dfda29de87c3f5ee01c4f0/examples/dances/key_3_dance_102/deploy_bundle/exported/policy.onnx
+  format: onnx
+  sha256: 335d1230121a66ea0943053061998acad704aa4ad0643d75369f022112faec3f
+rollout:
+  method: g1_dance_key3_tracking
+  simulator: mujoco
+  model_path: external/motion_sources/rl_models/holosoma/repo/src/holosoma/holosoma/data/robots/g1/scenes/scene_g1_29dof_wbt_plane.xml
+  robot: g1
+  dof: 29
+  joint_order: g1_29
+  fps: 50.0
+  control_dt: 0.02
+  duration_seconds: 8.0
+  initial_state: official_reference_frame_0
+  termination:
+    min_root_height: 0.45
+  entry_control:
+    entry_transition_frames: 18
+    action_ramp_steps: 20
+    pd_target_slew_rate_rad_s: 4.0
+  python: external/motion_sources/generation_models/momask/venv/bin/python
+  model_sha256: 0555862e648ad9b4a1e4e773fa888a7ea6e3795c79b1ebfd7e36c3976615bb24
+  reference_motion_path: external/policy_sources/g1_dance_pipeline/g1-dance-pipeline-f7d36808f8c7e02d51dfda29de87c3f5ee01c4f0/examples/dances/key_3_dance_102/deploy_bundle/params/motion.csv
+  reference_motion_sha256: 8450bdc8ad9fc3babd9e3d0c97ca998c8604b4a0d48a3746039ca33661a87dfe
+recording:
+  qpos: true
+  qvel: true
+  root_quat_order: xyzw
+  contacts: none
+role:
+  skill_type: full_body
+  recovery_tag: normal

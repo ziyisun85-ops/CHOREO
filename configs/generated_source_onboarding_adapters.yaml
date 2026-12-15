@@ -1,0 +1,158 @@
+adapters:
+- adapter_id: generic_joint_npz_v1
+  matcher:
+    extension: .npz
+    source_fingerprint: 04157a3c94d22a6c50b647a490a24188c1382a5e7e8f157f8a3abcded723ee05
+  source_profile:
+    sample_loader: npz
+    source_fingerprint: 04157a3c94d22a6c50b647a490a24188c1382a5e7e8f157f8a3abcded723ee05
+    candidate_fields:
+      qpos: null
+      timestamps: null
+      fps: fps
+      root_translation: translation
+      root_quaternion: orientation
+      dof: joints
+    timing_candidates:
+      fps: null
+      timestamps: null
+    field_shapes:
+      translation:
+      - 8
+      - 3
+      orientation:
+      - 8
+      - 4
+      joints:
+      - 8
+      - 23
+      fps: []
+      joint_names:
+      - 23
+  route:
+    kind: declarative_mapping
+    source_format: generic_joint_npz
+    plan_version: source_integration_plan_v1
+    mapping:
+      root_translation_field: translation
+      root_quaternion_field: orientation
+      dof_field: joints
+      fps_field: fps
+      joint_order_field: joint_names
+      quaternion_order: xyzw
+      runtime_joint_order:
+      - left_hip_pitch_joint
+      - left_hip_roll_joint
+      - left_hip_yaw_joint
+      - left_knee_joint
+      - left_ankle_pitch_joint
+      - left_ankle_roll_joint
+      - right_hip_pitch_joint
+      - right_hip_roll_joint
+      - right_hip_yaw_joint
+      - right_knee_joint
+      - right_ankle_pitch_joint
+      - right_ankle_roll_joint
+      - waist_yaw_joint
+      - waist_roll_joint
+      - waist_pitch_joint
+      - left_shoulder_pitch_joint
+      - left_shoulder_roll_joint
+      - left_shoulder_yaw_joint
+      - left_elbow_joint
+      - right_shoulder_pitch_joint
+      - right_shoulder_roll_joint
+      - right_shoulder_yaw_joint
+      - right_elbow_joint
+- adapter_id: xsens_bvh_gmr_v1
+  matcher:
+    extension: .bvh
+    source_fingerprint: 38e7da5b726a5b4c8f8eb6c476cf646b332c872fd3201e86702568b470fc0514
+  source_profile:
+    sample_loader: bvh
+    source_fingerprint: 38e7da5b726a5b4c8f8eb6c476cf646b332c872fd3201e86702568b470fc0514
+    candidate_fields: {}
+    timing_candidates:
+      fps: null
+      timestamps: null
+    field_shapes: {}
+  route:
+    kind: human_retarget
+    source_format: xsens_bvh
+    plan_version: source_integration_plan_v1
+    confidence: 1.0
+    reason: matched generated adapter registry
+    unresolved_assumptions: []
+    retarget_profile: ''
+- adapter_id: generated_1624f66a685c
+  matcher:
+    extension: .npz
+    source_fingerprint: 1624f66a685c64b702b0b8a47e3501d1a17af7109a74a9f01a7e8e57bb2fb908
+  source_profile:
+    sample_loader: npz
+    source_fingerprint: 1624f66a685c64b702b0b8a47e3501d1a17af7109a74a9f01a7e8e57bb2fb908
+    candidate_fields:
+      qpos: null
+      timestamps: null
+      fps: fps
+      root_translation: translation
+      root_quaternion: orientation
+      dof: joints
+    timing_candidates:
+      fps: null
+      timestamps: null
+    field_shapes:
+      translation:
+      - 187
+      - 3
+      orientation:
+      - 187
+      - 4
+      joints:
+      - 187
+      - 23
+      fps: []
+      joint_names:
+      - 23
+      quaternion_order: []
+      coordinate_transform: []
+      position_units: []
+      dof_units: []
+  route:
+    kind: declarative_mapping
+    source_format: ''
+    plan_version: source_integration_plan_v1
+    confidence: 0.0
+    reason: ''
+    unresolved_assumptions: []
+    mapping:
+      root_translation_field: translation
+      root_quaternion_field: orientation
+      dof_field: joints
+      quaternion_order: xyzw
+      runtime_joint_order:
+      - left_hip_pitch_joint
+      - left_hip_roll_joint
+      - left_hip_yaw_joint
+      - left_knee_joint
+      - left_ankle_pitch_joint
+      - left_ankle_roll_joint
+      - right_hip_pitch_joint
+      - right_hip_roll_joint
+      - right_hip_yaw_joint
+      - right_knee_joint
+      - right_ankle_pitch_joint
+      - right_ankle_roll_joint
+      - waist_yaw_joint
+      - waist_roll_joint
+      - waist_pitch_joint
+      - left_shoulder_pitch_joint
+      - left_shoulder_roll_joint
+      - left_shoulder_yaw_joint
+      - left_elbow_joint
+      - right_shoulder_pitch_joint
+      - right_shoulder_roll_joint
+      - right_shoulder_yaw_joint
+      - right_elbow_joint
+      coordinate_transform: identity
+      fps_field: fps

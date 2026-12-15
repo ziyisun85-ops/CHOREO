@@ -1,0 +1,128 @@
+schema_version: skill_asset_v2
+identity:
+  name: rl_forward_10s
+  robot: g1
+  fps: 30.0
+  num_frames: 300
+  dof: 23
+  asset_id: sm_636dac698dd8
+  action_id: rl_forward_10s
+source:
+  type: rl_rollout
+  original_asset: third_party/unitree_rl_gym/deploy/pre_train/g1/motion.pt
+  adapter: RLPolicyRolloutAdapter
+  metadata:
+    config_path: configs/sources/rl_unitree_g1_velocity.yaml
+    simulator: mujoco
+    initial_state: stand_ready
+    contacts_source: simulator
+    placeholder: false
+    source_dof: 12
+    source_joint_order: unitree_g1_12
+    target_dof: 23
+    target_joint_order: gmt_g1_23
+    method: unitree_velocity_command
+    generator: unitree_rl_gym_g1_velocity
+    generation_request:
+      intent: Walk forward
+      canonical_skill: rl_forward_10s
+      params: {}
+      task_context:
+        previous_skill: null
+        next_skill: null
+        requires_locomotion: false
+        requires_contact_change: false
+      constraints:
+        robot: Unitree G1
+        runtime: CHOREO
+        must_return_to_stand: true
+      library_matches: []
+      action_category: locomotion
+      motion_semantics: walk_forward
+      semantic_category: locomotion
+      input_conditions:
+        linear_velocity_x: 0.5
+        linear_velocity_y: 0.0
+        yaw_rate: 0.0
+      requested_duration_s: 10.0
+      cycle_count: null
+      target_angle_deg: null
+      complete_event: false
+      max_duration_s: null
+      seed: 3003
+    command:
+    - 0.5
+    - 0.0
+    - 0.0
+    detected_cycles: 12
+    achieved_angle_deg: -9.33925186720461
+    upstream_revision: 276801e46c5d433564f24658bac64f254b7d2d4b
+    temporal_normalization:
+      source_fps: 50.0
+      target_fps: 30.0
+role:
+  skill_type: locomotion
+  recovery_tag: normal
+  target_safe_state: null
+boundaries:
+  default_start_frame: 0
+  default_end_frame: null
+  entry_window_start: 0
+  entry_window_end: 10
+  exit_window_start: 290
+  exit_window_end: 300
+  entry_window_low_confidence: true
+  exit_window_low_confidence: true
+semantics:
+  description: RL policy rollout export from third_party/unitree_rl_gym/deploy/pre_train/g1/motion.pt.
+  rl_rollout_config: configs/sources/rl_unitree_g1_velocity.yaml
+  placeholder: false
+  feature_extraction:
+    config:
+      foot_body_indices:
+      - 6
+      - 14
+      foot_height_margin: 0.05
+      foot_vertical_velocity_threshold: 0.3
+      stable_root_velocity_threshold: 0.25
+      stable_dof_velocity_threshold: 0.9
+      min_stable_window_frames: 5
+      fallback_window_frames: 10
+    contact_columns:
+    - left
+    - right
+    contact_body_indices:
+    - 6
+    - 14
+    entry_window_low_confidence: true
+    exit_window_low_confidence: true
+  semantic_label: walking
+  action_category: locomotion
+  motion_library_expansion_source: G:\Code\Python\HumaSkill\outputs\source_adapter_benchmark\request_v2\registered_skills\sm_636dac698dd8
+tracking:
+  primary_tracker: gmt_g1
+  recommended_tracker: gmt_g1
+  tracker_spec: configs/trackers/gmt_g1.yaml
+  playability: {}
+recovery:
+  enabled: false
+  recommended_reentry_skill: null
+  notes: ''
+trajectory:
+  root_quat_order: xyzw
+  dof_order: gmt_g1_23
+  units: meters_radians
+  qpos_shape:
+  - 300
+  - 30
+  qvel_shape:
+  - 300
+  - 29
+  local_body_pos_shape: null
+arrays:
+  qpos: qpos.npy
+  qvel: qvel.npy
+  features: features.npz
+  tracker_audit: tracker_audit.json
+motion_profile: {}
+quality: {}

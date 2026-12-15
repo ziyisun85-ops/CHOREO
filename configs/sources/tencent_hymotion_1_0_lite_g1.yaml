@@ -1,0 +1,55 @@
+schema_version: 1
+source_name: tencent_hymotion_1_0_lite_g1
+source_type: text_motion_generated
+license: Tencent HY-MOTION 1.0 Community License; text encoders retain their own terms
+model:
+  name: Tencent HY-Motion-1.0-Lite
+  repository: https://github.com/Tencent-Hunyuan/HY-Motion-1.0
+  source_revision: 4e426f5a1021cbcf7f375458c37b840ee7225229
+  checkpoint_repository: https://huggingface.co/tencent/HY-Motion-1.0
+  checkpoint_revision: 620dd559f8d964aac2f82f1204fe6a35ad8ad14d
+  checkpoint_sha256: d83f118f8d74db76249db86dcf9982a8229f43ef4e9fa11f683019d6230dd486
+  repo_dir: external/motion_sources/generation_models/tencent_hymotion_1_0/repo
+  checkpoint_path: external/motion_sources/generation_models/tencent_hymotion_1_0/latest_parallel.ckpt
+generation:
+  default_duration_s: 3.0
+  entrypoint:
+  - external/motion_sources/generation_models/tencent_hymotion_1_0/venv/bin/python
+  - scripts/generation/generate_tencent_hymotion_humanml3d.py
+  - --repo
+  - external/motion_sources/generation_models/tencent_hymotion_1_0/repo
+  - --prompt
+  - '{prompt}'
+  - --duration
+  - '{duration}'
+  - --seed
+  - '{seed}'
+  - --output
+  - '{output_dir}/results.npy'
+  - --source-commit
+  - 4e426f5a1021cbcf7f375458c37b840ee7225229
+  - --checkpoint-sha256
+  - d83f118f8d74db76249db86dcf9982a8229f43ef4e9fa11f683019d6230dd486
+  prompt: a person stands in place and waves the right hand slowly
+  validated_seeds: [274, 761, 322]
+  validation_scope: Six fixed prompt-seed motions generated; three semantic and physical passes; every new output requires review
+output:
+  representation: human_joints
+  skeleton: humanml3d_22
+  fps: 30.0
+  raw_output_dir: outputs/tencent_hymotion_g1_mainline_20261026_v1/dynamic_generated
+  raw_output_format: mdm_results_npy
+  skill_name: tencent_hymotion_lite_generated_g1
+  skill_export_path: outputs/tencent_hymotion_g1_mainline_20261026_v1/dynamic_skills
+role:
+  skill_type: full_body
+  recovery_tag: normal
+target_robot: unitree_g1
+retargeting:
+  retarget_profile: full_body_humanml3d_gmr_v1
+  base_pose_skill: stable_stand_bridge
+  base_library_root: assets/actions/skills
+  align_heading_to_stand: true
+  active_side: full_body
+  controlled_joints: []
+  output_fps: 30.0

@@ -1,0 +1,465 @@
+schema_version: skill_asset_v2
+identity:
+  name: tencent_hymotion_point_forward_g1
+  robot: g1
+  fps: 30.0
+  num_frames: 90
+  dof: 23
+  asset_id: sm_22b1e876e67a
+  action_id: tencent_hymotion_point_forward_g1
+source:
+  type: text_motion_generated
+  original_asset: ${CHOREO_OUTPUTS}/tencent_hymotion_g1_mainline_20261026_v1/official_raw_retry/00000004_000.npz
+  adapter: Tencent HY-Motion-1.0-Lite SMPL-H FK + GMRRetargetAdapter
+  metadata:
+    source_format: mdm_results_npy
+    target_robot: g1_23dof
+    gmr_root: ${CHOREO_ROOT}/third_party/GMR
+    gmr_python: ${CHOREO_ROOT}/third_party/GMR/.venv/bin/python
+    smplx_body_model_path: null
+    resolved_adapter: source_adapter.diffusion.gmr_retarget.GMRRetargetAdapter
+    resolved_adapter_class: GMRRetargetAdapter
+    resolved_adapter_module: source_adapter.diffusion.gmr_retarget
+    resolved_adapter_file: ${CHOREO_ROOT}/source_adapter/diffusion/gmr_retarget.py
+    retarget_profile: full_body_humanml3d_gmr_v1
+    retarget_backend: gmr
+    gmr_identifier: ${CHOREO_ROOT}/third_party/GMR
+    gmr_revision: bb1bbe40774794fceb2a7c579a3464a28e68c844
+    align_heading_to_stand: true
+    model_name: Tencent HY-Motion-1.0-Lite
+    model_type: text-conditioned flow-matching DiT motion generator
+    official_repository: https://github.com/Tencent-Hunyuan/HY-Motion-1.0
+    official_commit: 4e426f5a1021cbcf7f375458c37b840ee7225229
+    checkpoint_sha256: d83f118f8d74db76249db86dcf9982a8229f43ef4e9fa11f683019d6230dd486
+    prompt: a person stands in place and points forward with the right arm, then lowers
+      it
+    native_representation: SMPL-H 52-joint axis-angle, 30 fps
+    test_time_gradient_updates: 0
+    checkpoint_revision: 620dd559f8d964aac2f82f1204fe6a35ad8ad14d
+    seed: 761
+    converted_representation: HumanML3D-order 22 joint positions, 30 fps, then GMT
+      G1 23 joints
+    raw_npz_sha256: b3bf8b7f8b477de8cdac7e56d35befcc5a54d12311ced61ce693d0aa485161a0
+    candidate_execution_video: ${CHOREO_OUTPUTS}/tencent_hymotion_g1_mainline_20261026_v1/audit/point_forward/execution.mp4
+role:
+  skill_type: upper_body_gesture
+  recovery_tag: normal
+  target_safe_state: null
+boundaries:
+  default_start_frame: 0
+  default_end_frame: 90
+  entry_window_start: 0
+  entry_window_end: 7
+  exit_window_start: 84
+  exit_window_end: 90
+  entry_window_low_confidence: false
+  exit_window_low_confidence: false
+semantics:
+  description: "\u7AD9\u7ACB\u4F38\u51FA\u53F3\u81C2\u6307\u5411\u524D\u65B9\uFF0C\
+    \u968F\u540E\u653E\u4E0B\u3002"
+  limitations: "\u5355\u63D0\u793A\u4E0E\u5355\u968F\u673A\u79CD\u5B50\uFF1B\u4EC5\
+    \ G1 MuJoCo / \u51BB\u7ED3 GMT \u5DE5\u7A0B\u9A8C\u8BC1\u3002\u4FDD\u5B58\u7684\
+    \u662F GMT G1 23 \u5173\u8282\u52A8\u4F5C\uFF0C\u4E0D\u662F\u539F\u751F 29DoF\
+    \ \u6216\u771F\u673A\u9A8C\u8BC1\u3002"
+  diagnostics:
+    joint_order_match: true
+    expected_joint_order:
+    - left_hip_pitch_joint
+    - left_hip_roll_joint
+    - left_hip_yaw_joint
+    - left_knee_joint
+    - left_ankle_pitch_joint
+    - left_ankle_roll_joint
+    - right_hip_pitch_joint
+    - right_hip_roll_joint
+    - right_hip_yaw_joint
+    - right_knee_joint
+    - right_ankle_pitch_joint
+    - right_ankle_roll_joint
+    - waist_yaw_joint
+    - waist_roll_joint
+    - waist_pitch_joint
+    - left_shoulder_pitch_joint
+    - left_shoulder_roll_joint
+    - left_shoulder_yaw_joint
+    - left_elbow_joint
+    - right_shoulder_pitch_joint
+    - right_shoulder_roll_joint
+    - right_shoulder_yaw_joint
+    - right_elbow_joint
+    model_joint_order:
+    - left_hip_pitch_joint
+    - left_hip_roll_joint
+    - left_hip_yaw_joint
+    - left_knee_joint
+    - left_ankle_pitch_joint
+    - left_ankle_roll_joint
+    - right_hip_pitch_joint
+    - right_hip_roll_joint
+    - right_hip_yaw_joint
+    - right_knee_joint
+    - right_ankle_pitch_joint
+    - right_ankle_roll_joint
+    - waist_yaw_joint
+    - waist_roll_joint
+    - waist_pitch_joint
+    - left_shoulder_pitch_joint
+    - left_shoulder_roll_joint
+    - left_shoulder_yaw_joint
+    - left_elbow_joint
+    - right_shoulder_pitch_joint
+    - right_shoulder_roll_joint
+    - right_shoulder_yaw_joint
+    - right_elbow_joint
+    route_evidence:
+      resolved_adapter: source_adapter.diffusion.gmr_retarget.GMRRetargetAdapter
+      resolved_adapter_class: GMRRetargetAdapter
+      resolved_adapter_module: source_adapter.diffusion.gmr_retarget
+      resolved_adapter_file: ${CHOREO_ROOT}/source_adapter/diffusion/gmr_retarget.py
+      retarget_profile: full_body_humanml3d_gmr_v1
+      retarget_backend: gmr
+      gmr_identifier: ${CHOREO_ROOT}/third_party/GMR
+      gmr_revision: bb1bbe40774794fceb2a7c579a3464a28e68c844
+      align_heading_to_stand: true
+    finite_check:
+      passed: true
+      checked_arrays:
+      - dof_pos
+      - dof_vel
+      - qpos
+      - qvel
+      - root_pos
+      - root_quat
+      offenders: {}
+    replay_check:
+      passed: true
+      frames_checked: 90
+      model_path: ${CHOREO_ROOT}/assets/robots/g1/g1.xml
+    joint_limit_violations: {}
+    abnormal_root_height:
+      min: 0.7529438138008118
+      max: 0.7656847238540649
+      expected_min: 0.2
+      expected_max: 1.6
+      below_min: false
+      above_max: false
+    pose_jumps:
+      root_position_jump_max_m: 0.00876007042825222
+      root_quat_step_max: 0.05459704250097275
+      dof_position_jump_max_rad: 0.12464594095945358
+    velocity_jumps:
+      root_velocity_jump_max: 0.013966239057481289
+      angular_velocity_jump_max: 0.2205595225095749
+      dof_velocity_jump_max: 0.19680938124656677
+    foot_sliding:
+      per_foot:
+        left:
+          min_height: 0.003198881633579731
+          contact_frames: 45
+          sliding_m: 0.024278318509459496
+        right:
+          min_height: 0.0009841497521847486
+          contact_frames: 43
+          sliding_m: 0.02597212977707386
+      total_sliding_m: 0.050250448286533356
+    gmr_backend:
+      source_fps: 30.0
+      target_fps: 30.0
+      qpos_wxyz_shape:
+      - 90
+      - 30
+      gmr_error1_max: 3.7976369857788086
+      gmr_error2_max: 3.7976369857788086
+      summary:
+        status: ok
+        repo_root: ${CHOREO_ROOT}
+        gmr_root: ${CHOREO_ROOT}/third_party/GMR
+        source_motion: ${CHOREO_OUTPUTS}/tencent_hymotion_g1_mainline_20261026_v1/candidates/point_forward/7807f148299218a9_humanml22.npy
+        source_format: mdm_results_npy
+        gmr_src_human: humanml3d_positions
+        target_robot: unitree_g1_23dof
+        robot_xml_path: ${CHOREO_ROOT}/assets/robots/g1/g1.xml
+        ik_config_path: ${CHOREO_ROOT}/configs/retargeting/humanml3d_to_g1_23dof.json
+        frames_loaded: 90
+        source_fps: 30.0
+        human_height: 1.5156453847885132
+        qpos_shape:
+        - 90
+        - 30
+        robot_dof_names:
+          pelvis: 5
+          left_hip_pitch_joint: 6
+          left_hip_roll_joint: 7
+          left_hip_yaw_joint: 8
+          left_knee_joint: 9
+          left_ankle_pitch_joint: 10
+          left_ankle_roll_joint: 11
+          right_hip_pitch_joint: 12
+          right_hip_roll_joint: 13
+          right_hip_yaw_joint: 14
+          right_knee_joint: 15
+          right_ankle_pitch_joint: 16
+          right_ankle_roll_joint: 17
+          waist_yaw_joint: 18
+          waist_roll_joint: 19
+          waist_pitch_joint: 20
+          left_shoulder_pitch_joint: 21
+          left_shoulder_roll_joint: 22
+          left_shoulder_yaw_joint: 23
+          left_elbow_joint: 24
+          right_shoulder_pitch_joint: 25
+          right_shoulder_roll_joint: 26
+          right_shoulder_yaw_joint: 27
+          right_elbow_joint: 28
+        robot_motor_names:
+          left_hip_pitch_joint: 0
+          left_hip_roll_joint: 1
+          left_hip_yaw_joint: 2
+          left_knee_joint: 3
+          left_ankle_pitch_joint: 4
+          left_ankle_roll_joint: 5
+          right_hip_pitch_joint: 6
+          right_hip_roll_joint: 7
+          right_hip_yaw_joint: 8
+          right_knee_joint: 9
+          right_ankle_pitch_joint: 10
+          right_ankle_roll_joint: 11
+          waist_yaw_joint: 12
+          waist_roll_joint: 13
+          waist_pitch_joint: 14
+          left_shoulder_pitch_joint: 15
+          left_shoulder_roll_joint: 16
+          left_shoulder_yaw_joint: 17
+          left_elbow_joint: 18
+          right_shoulder_pitch_joint: 19
+          right_shoulder_roll_joint: 20
+          right_shoulder_yaw_joint: 21
+          right_elbow_joint: 22
+        gmr_error1_max: 3.7976369188961985
+        gmr_error2_max: 3.7976369188961985
+        gmr_error1_mean: 2.87614224347259
+        gmr_error2_mean: 2.87614224347259
+        expected_joint_names:
+        - pelvis
+        - left_hip_pitch_joint
+        - left_hip_roll_joint
+        - left_hip_yaw_joint
+        - left_knee_joint
+        - left_ankle_pitch_joint
+        - left_ankle_roll_joint
+        - right_hip_pitch_joint
+        - right_hip_roll_joint
+        - right_hip_yaw_joint
+        - right_knee_joint
+        - right_ankle_pitch_joint
+        - right_ankle_roll_joint
+        - waist_yaw_joint
+        - waist_roll_joint
+        - waist_pitch_joint
+        - left_shoulder_pitch_joint
+        - left_shoulder_roll_joint
+        - left_shoulder_yaw_joint
+        - left_elbow_joint
+        - right_shoulder_pitch_joint
+        - right_shoulder_roll_joint
+        - right_shoulder_yaw_joint
+        - right_elbow_joint
+        persistent_worker_pid: 3991409
+        smplx_body_models_cached: 0
+        bridge_mode: humanml3d_positions_pose_only
+        bridge_rotation_source: pelvis_frame_from_hips_and_chest; identity_other_joints
+        human_frame_axes: humanml3d[x,y,z]_to_gmr[x,-z,y]
+        human_height_estimate_m: 1.5156453847885132
+        bridge_joint_names: &id001
+        - pelvis
+        - chest
+        - left_hip
+        - right_hip
+        - left_knee
+        - right_knee
+        - left_foot
+        - right_foot
+        - left_shoulder
+        - right_shoulder
+        - left_elbow
+        - right_elbow
+        - left_wrist
+        - right_wrist
+        input_motion_shape: &id002
+        - 90
+        - 22
+        - 3
+        text_prompt: a person stands in place and points forward with the right arm,
+          then lowers it
+    entry_blend:
+      enabled: true
+      reason: mdm_stand_ready_warm_start
+      base_pose_skill: stable_stand_bridge
+      blend_frames: 30
+      start_dof_delta_max_rad_before_blend: 0.49600332975387573
+      start_dof_delta_max_rad_after_blend: 0.0
+      heading_alignment: fixed_global_yaw_and_xy_to_stand_before_entry_blend
+      source_yaw_rad: 0.006318104305077883
+      stand_yaw_rad: 3.112478332109473
+      applied_yaw_rad: 3.1061602278043954
+      hemisphere_flipped_frames: 0
+    trajectory_conditioning:
+      enabled: false
+      reason: not_amass_smplx
+    physical_refinement:
+      version: gmr_physical_refinement_v1
+      semantic_text: tencent_hymotion_point_forward_candidate
+      source_frames: 90
+      output_frames: 90
+      time_scale: 1.0
+      smoothing_passes: 1
+      quaternion_max_adjustment: 5.960464477539063e-08
+      joint_limit_margin_rad: 0.015
+      corrected_frame_count: 63
+      corrected_joints:
+        left_knee_joint:
+          frame_count: 34
+          max_adjustment_rad: 0.01499999314546585
+        right_knee_joint:
+          frame_count: 61
+          max_adjustment_rad: 0.01499999314546585
+        right_ankle_pitch_joint:
+          frame_count: 61
+          max_adjustment_rad: 0.014999985694885254
+      interventions:
+      - joint_limit_margin_projection
+      - acceleration_spike_smoothing
+      spatial_endpoints_preserved: true
+      full_semantic_event_preserved: true
+      before:
+        max_root_step_m: 0.008760071072913043
+        max_joint_step_rad: 0.22228792309761047
+        max_root_speed_mps: 0.2628021321873913
+        max_root_angular_speed_rad_s: 3.2762296337152756
+        max_joint_speed_rad_s: 6.668637692928314
+        max_joint_acceleration_rad_s2: 236.68949604034424
+        max_quaternion_norm_error: 6.994859136355558e-08
+      after:
+        max_root_step_m: 0.008760071072913043
+        max_joint_step_rad: 0.12464594095945358
+        max_root_speed_mps: 0.2628021321873913
+        max_root_angular_speed_rad_s: 3.2762296337152756
+        max_joint_speed_rad_s: 3.7393782287836075
+        max_joint_acceleration_rad_s2: 49.671345949172974
+        max_quaternion_norm_error: 2.9599701578675308e-08
+      policy:
+        joint_limit_margin_rad: 0.015
+        acceleration_smoothing_trigger_rad_s2: 180.0
+        max_smoothing_passes: 2
+        max_joint_speed_rad_s: 8.0
+        max_root_speed_mps: 3.0
+        max_root_angular_speed_rad_s: 5.0
+        max_time_scale: 2.0
+    bridge_mode: humanml3d_positions_pose_only
+    bridge_rotation_source: pelvis_frame_from_hips_and_chest; identity_other_joints
+    human_frame_axes: humanml3d[x,y,z]_to_gmr[x,-z,y]
+    human_height_estimate_m: 1.5156453847885132
+    bridge_joint_names: *id001
+    input_motion_shape: *id002
+    text_prompt: a person stands in place and points forward with the right arm, then
+      lowers it
+  feature_extraction:
+    config:
+      foot_body_indices:
+      - 6
+      - 14
+      foot_height_margin: 0.05
+      foot_vertical_velocity_threshold: 0.3
+      stable_root_velocity_threshold: 0.25
+      stable_dof_velocity_threshold: 0.9
+      min_stable_window_frames: 5
+      fallback_window_frames: 10
+    contact_columns:
+    - left
+    - right
+    contact_body_indices:
+    - 6
+    - 14
+    entry_window_low_confidence: false
+    exit_window_low_confidence: false
+tracking:
+  primary_tracker: gmt_g1
+  recommended_tracker: gmt_g1
+  tracker_spec: configs/trackers/gmt_g1.yaml
+  playability:
+    gmt_g1: passed
+    engineering_check: true
+recovery:
+  enabled: false
+  recommended_reentry_skill: null
+  notes: ''
+trajectory:
+  root_quat_order: xyzw
+  dof_order: gmt_g1_23
+  units: meters_radians
+  qpos_shape:
+  - 90
+  - 30
+  qvel_shape:
+  - 90
+  - 29
+  local_body_pos_shape: null
+arrays:
+  qpos: qpos.npy
+  qvel: qvel.npy
+  features: features.npz
+  tracker_audit: tracker_audit.json
+motion_profile:
+  schema_version: motion_profile_v1
+  extractor_version: motion_profile_extractor_v1
+  threshold_config_version: g1_motion_profile_thresholds_v1
+  frame_count: 90
+  fps: 30.0
+  duration_s: 2.966666666666667
+  root_displacement_xy_m:
+  - -0.018548615276813507
+  - -0.005486288573592901
+  mean_planar_speed_mps: 0.012751690112054348
+  mean_forward_speed_mps: 0.006518463138490915
+  entry_root_velocity_world_mps:
+  - 0.0013488114345818758
+  - -0.0032769162207841873
+  - -0.002131744520738721
+  exit_root_velocity_world_mps:
+  - -0.0037832458037883043
+  - -0.001141049200668931
+  - 0.0018189518013969064
+  entry_root_velocity_heading_frame_mps:
+  - -0.0014471550239250064
+  - 0.003234637202695012
+  - -0.002131744520738721
+  exit_root_velocity_heading_frame_mps:
+  - 0.0037936281878501177
+  - 0.001014290377497673
+  - 0.0018189518013969064
+  yaw_delta_rad: 0.032705068588256836
+  yaw_delta_deg: 1.8738623987929983
+  root_height_min_m: 0.7529438138008118
+  root_height_max_m: 0.7656847238540649
+  root_height_mean_m: 0.7578984498977661
+  entry_root_height_m: 0.7653151750564575
+  exit_root_height_m: 0.7546645998954773
+  entry_contact_mode: unknown
+  exit_contact_mode: unknown
+  entry_support_foot: unknown
+  exit_support_foot: unknown
+  first_swing_foot: null
+  contact_inference_source: features.left_right_foot_contact
+  contact_inference_confidence: 0.0
+  contact_inference_reason: entry=contact_confidence_below_threshold; exit=contact_confidence_below_threshold
+  start_mode: upright
+  end_mode: upright
+  start_mode_reason: root_height_and_tilt_within_upright_thresholds
+  end_mode_reason: root_height_and_tilt_within_upright_thresholds
+quality:
+  runtime_valid: false
+  tracking_error_mean: null
+  tracking_error_max: null
+  foot_slip_score: null
+  safety_status: unknown
+  completion_status: unknown

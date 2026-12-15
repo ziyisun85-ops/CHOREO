@@ -1,0 +1,1808 @@
+benchmark_name: choreo_language_main_table_v1
+benchmark_version: 1
+status: formal
+mapping_policy: Only official-demo-verified per-action mappings are non-null.
+action_primitive_policy: Each canonical action is one frozen method action/asset and
+  one evaluator label. A source clip may contain an internal transition; internal
+  phases are not switch boundaries.
+actions:
+- canonical_action_id: stand_still
+  display_name: Stand still
+  category: posture
+  description: Stand still
+  minimum_execution_duration_s: 1.0
+  fall_profile: standing
+  source_evidence:
+  - method: choreo
+    source_type: skill_registry
+    method_action_id: stand_idle
+    evidence_path: configs/skills.yaml
+  method_mapping:
+    choreo: stand_idle
+    textop: null
+    uniact: null
+    omg: null
+    ardy_sonic: null
+    from_w1: null
+- canonical_action_id: stand_ready
+  display_name: Stand in a ready pose
+  category: posture
+  description: Stand in a ready pose
+  minimum_execution_duration_s: 1.0
+  fall_profile: standing
+  source_evidence:
+  - method: choreo
+    source_type: skill_registry
+    method_action_id: stand_ready
+    evidence_path: configs/skills.yaml
+  method_mapping:
+    choreo: stand_ready
+    textop: null
+    uniact: null
+    omg: null
+    ardy_sonic: null
+    from_w1: null
+- canonical_action_id: stand_up
+  display_name: Stand up
+  category: posture
+  description: Stand up
+  minimum_execution_duration_s: 1.0
+  fall_profile: standing
+  source_evidence:
+  - method: choreo
+    source_type: skill_registry
+    method_action_id: stand_up
+    evidence_path: configs/skills.yaml
+  method_mapping:
+    choreo: stand_up
+    textop: null
+    uniact: null
+    omg: null
+    ardy_sonic: null
+    from_w1: null
+- canonical_action_id: crouch_down
+  display_name: Crouch down
+  category: posture
+  description: Crouch down
+  minimum_execution_duration_s: 1.0
+  fall_profile: low_posture
+  source_evidence:
+  - method: choreo
+    source_type: skill_registry
+    method_action_id: crouch_down
+    evidence_path: configs/skills.yaml
+  method_mapping:
+    choreo: crouch_down
+    textop: null
+    uniact: null
+    omg: null
+    ardy_sonic: null
+    from_w1: null
+- canonical_action_id: horse_squat
+  display_name: Hold a horse squat
+  category: posture
+  description: Hold a horse squat
+  minimum_execution_duration_s: 1.0
+  fall_profile: low_posture
+  source_evidence:
+  - method: choreo
+    source_type: skill_registry
+    method_action_id: rl_horse_squat
+    evidence_path: configs/skills.yaml
+  method_mapping:
+    choreo: rl_horse_squat
+    textop: null
+    uniact: null
+    omg: null
+    ardy_sonic: null
+    from_w1: null
+- canonical_action_id: squat_back
+  display_name: Squat backward
+  category: posture
+  description: Squat backward
+  minimum_execution_duration_s: 1.0
+  fall_profile: low_posture
+  source_evidence:
+  - method: choreo
+    source_type: skill_registry
+    method_action_id: squat_back
+    evidence_path: configs/skills.yaml
+  method_mapping:
+    choreo: squat_back
+    textop: null
+    uniact: null
+    omg: null
+    ardy_sonic: null
+    from_w1: null
+- canonical_action_id: sit_down
+  display_name: Sit down
+  category: posture
+  description: Sit down
+  minimum_execution_duration_s: 1.0
+  fall_profile: low_posture
+  source_evidence:
+  - method: choreo
+    source_type: skill_registry
+    method_action_id: 0012_sitting2_stageii
+    evidence_path: configs/skills.yaml
+  method_mapping:
+    choreo: 0012_sitting2_stageii
+    textop: null
+    uniact: null
+    omg: null
+    ardy_sonic: null
+    from_w1: null
+- canonical_action_id: sway_body
+  display_name: Sway your body
+  category: posture
+  description: Sway your body
+  minimum_execution_duration_s: 1.0
+  fall_profile: standing
+  source_evidence:
+  - method: choreo
+    source_type: skill_registry
+    method_action_id: a2_-_sway_stageii
+    evidence_path: configs/skills.yaml
+  method_mapping:
+    choreo: a2_-_sway_stageii
+    textop: null
+    uniact: null
+    omg: null
+    ardy_sonic: null
+    from_w1: null
+- canonical_action_id: fighting_ready_stance
+  display_name: Take a fighting-ready stance
+  category: posture
+  description: Take a fighting-ready stance
+  minimum_execution_duration_s: 1.0
+  fall_profile: standing
+  source_evidence:
+  - method: choreo
+    source_type: skill_registry
+    method_action_id: fighting_ready_stance
+    evidence_path: configs/skills.yaml
+  method_mapping:
+    choreo: fighting_ready_stance
+    textop: null
+    uniact: null
+    omg: null
+    ardy_sonic: null
+    from_w1: null
+- canonical_action_id: at_ease_then_step_back
+  display_name: Stand at ease and then step back
+  category: posture
+  description: Stand at ease and then step back
+  minimum_execution_duration_s: 1.0
+  fall_profile: standing
+  source_evidence:
+  - method: choreo
+    source_type: skill_registry
+    method_action_id: at_ease_then_step_back
+    evidence_path: configs/skills.yaml
+  method_mapping:
+    choreo: at_ease_then_step_back
+    textop: null
+    uniact: null
+    omg: null
+    ardy_sonic: null
+    from_w1: null
+- canonical_action_id: walk_forward
+  display_name: Walk forward
+  category: locomotion
+  description: Walk forward
+  minimum_execution_duration_s: 2.0
+  fall_profile: standing
+  source_evidence:
+  - method: choreo
+    source_type: skill_registry
+    method_action_id: rl_walk_forward
+    evidence_path: configs/skills.yaml
+  method_mapping:
+    choreo: rl_walk_forward
+    textop: null
+    uniact: null
+    omg: null
+    ardy_sonic: null
+    from_w1: null
+- canonical_action_id: walk_backward
+  display_name: Walk backward
+  category: locomotion
+  description: Walk backward
+  minimum_execution_duration_s: 2.0
+  fall_profile: standing
+  source_evidence:
+  - method: choreo
+    source_type: skill_registry
+    method_action_id: b5_-_walk_backwards_stageii
+    evidence_path: configs/skills.yaml
+  method_mapping:
+    choreo: b5_-_walk_backwards_stageii
+    textop: null
+    uniact: null
+    omg: null
+    ardy_sonic: null
+    from_w1: null
+- canonical_action_id: step_forward_once
+  display_name: Take one step forward
+  category: locomotion
+  description: Take one step forward
+  minimum_execution_duration_s: 2.0
+  fall_profile: standing
+  source_evidence:
+  - method: choreo
+    source_type: skill_registry
+    method_action_id: step_forward_once
+    evidence_path: configs/skills.yaml
+  method_mapping:
+    choreo: step_forward_once
+    textop: null
+    uniact: null
+    omg: null
+    ardy_sonic: null
+    from_w1: null
+- canonical_action_id: step_back_right_face_diagonal
+  display_name: Step back to the right and face the right diagonal
+  category: locomotion
+  description: Step back to the right and face the right diagonal
+  minimum_execution_duration_s: 2.0
+  fall_profile: standing
+  source_evidence:
+  - method: choreo
+    source_type: skill_registry
+    method_action_id: step_back_right_face_right_diagonal
+    evidence_path: configs/skills.yaml
+  method_mapping:
+    choreo: step_back_right_face_right_diagonal
+    textop: null
+    uniact: null
+    omg: null
+    ardy_sonic: null
+    from_w1: null
+- canonical_action_id: side_step_left
+  display_name: Step sideways to the left
+  category: locomotion
+  description: Step sideways to the left
+  minimum_execution_duration_s: 2.0
+  fall_profile: standing
+  source_evidence:
+  - method: choreo
+    source_type: skill_registry
+    method_action_id: b22_-_side_step_left_stageii
+    evidence_path: configs/skills.yaml
+  method_mapping:
+    choreo: b22_-_side_step_left_stageii
+    textop: null
+    uniact: null
+    omg: null
+    ardy_sonic: null
+    from_w1: null
+- canonical_action_id: side_step_right
+  display_name: Step sideways to the right
+  category: locomotion
+  description: Step sideways to the right
+  minimum_execution_duration_s: 2.0
+  fall_profile: standing
+  source_evidence:
+  - method: choreo
+    source_type: skill_registry
+    method_action_id: b23_-_side_step_right_stageii
+    evidence_path: configs/skills.yaml
+  method_mapping:
+    choreo: b23_-_side_step_right_stageii
+    textop: null
+    uniact: null
+    omg: null
+    ardy_sonic: null
+    from_w1: null
+- canonical_action_id: turn_left_45
+  display_name: Turn left by 45 degrees
+  category: locomotion
+  description: Turn left by 45 degrees
+  minimum_execution_duration_s: 2.0
+  fall_profile: standing
+  source_evidence:
+  - method: choreo
+    source_type: skill_registry
+    method_action_id: rl_turn_left_45
+    evidence_path: configs/skills.yaml
+  method_mapping:
+    choreo: rl_turn_left_45
+    textop: null
+    uniact: null
+    omg: null
+    ardy_sonic: null
+    from_w1: null
+- canonical_action_id: turn_left_90
+  display_name: Turn left by 90 degrees
+  category: locomotion
+  description: Turn left by 90 degrees
+  minimum_execution_duration_s: 2.0
+  fall_profile: standing
+  source_evidence:
+  - method: choreo
+    source_type: skill_registry
+    method_action_id: rl_turn_left_90
+    evidence_path: configs/skills.yaml
+  method_mapping:
+    choreo: rl_turn_left_90
+    textop: null
+    uniact: null
+    omg: null
+    ardy_sonic: null
+    from_w1: null
+- canonical_action_id: turn_left_110
+  display_name: Turn left by 110 degrees
+  category: locomotion
+  description: Turn left by 110 degrees
+  minimum_execution_duration_s: 2.0
+  fall_profile: standing
+  source_evidence:
+  - method: choreo
+    source_type: skill_registry
+    method_action_id: turn_left_110
+    evidence_path: configs/skills.yaml
+  method_mapping:
+    choreo: turn_left_110
+    textop: null
+    uniact: null
+    omg: null
+    ardy_sonic: null
+    from_w1: null
+- canonical_action_id: turn_right_45
+  display_name: Turn right by 45 degrees
+  category: locomotion
+  description: Turn right by 45 degrees
+  minimum_execution_duration_s: 2.0
+  fall_profile: standing
+  source_evidence:
+  - method: choreo
+    source_type: skill_registry
+    method_action_id: rl_turn_right_45
+    evidence_path: configs/skills.yaml
+  method_mapping:
+    choreo: rl_turn_right_45
+    textop: null
+    uniact: null
+    omg: null
+    ardy_sonic: null
+    from_w1: null
+- canonical_action_id: turn_right_90
+  display_name: Turn right by 90 degrees
+  category: locomotion
+  description: Turn right by 90 degrees
+  minimum_execution_duration_s: 2.0
+  fall_profile: standing
+  source_evidence:
+  - method: choreo
+    source_type: skill_registry
+    method_action_id: turn_right_90
+    evidence_path: configs/skills.yaml
+  method_mapping:
+    choreo: turn_right_90
+    textop: null
+    uniact: null
+    omg: null
+    ardy_sonic: null
+    from_w1: null
+- canonical_action_id: turn_right_180
+  display_name: Turn right by 180 degrees
+  category: locomotion
+  description: Turn right by 180 degrees
+  minimum_execution_duration_s: 2.0
+  fall_profile: standing
+  source_evidence:
+  - method: choreo
+    source_type: skill_registry
+    method_action_id: rl_turn_right_180
+    evidence_path: configs/skills.yaml
+  method_mapping:
+    choreo: rl_turn_right_180
+    textop: null
+    uniact: null
+    omg: null
+    ardy_sonic: null
+    from_w1: null
+- canonical_action_id: walk_turn_left_45
+  display_name: Walk and turn left by 45 degrees
+  category: locomotion
+  description: Walk and turn left by 45 degrees
+  minimum_execution_duration_s: 2.0
+  fall_profile: standing
+  source_evidence:
+  - method: choreo
+    source_type: skill_registry
+    method_action_id: b10_-_walk_turn_left_45_stageii
+    evidence_path: configs/skills.yaml
+  method_mapping:
+    choreo: b10_-_walk_turn_left_45_stageii
+    textop: null
+    uniact: null
+    omg: null
+    ardy_sonic: null
+    from_w1: null
+- canonical_action_id: walk_turn_left_90
+  display_name: Walk and turn left by 90 degrees
+  category: locomotion
+  description: Walk and turn left by 90 degrees
+  minimum_execution_duration_s: 2.0
+  fall_profile: standing
+  source_evidence:
+  - method: choreo
+    source_type: skill_registry
+    method_action_id: b9_-_walk_turn_left_90_stageii
+    evidence_path: configs/skills.yaml
+  method_mapping:
+    choreo: b9_-_walk_turn_left_90_stageii
+    textop: null
+    uniact: null
+    omg: null
+    ardy_sonic: null
+    from_w1: null
+- canonical_action_id: walk_turn_left_135
+  display_name: Walk and turn left by 135 degrees
+  category: locomotion
+  description: Walk and turn left by 135 degrees
+  minimum_execution_duration_s: 2.0
+  fall_profile: standing
+  source_evidence:
+  - method: choreo
+    source_type: skill_registry
+    method_action_id: b11_-_walk_turn_left_135_stageii
+    evidence_path: configs/skills.yaml
+  method_mapping:
+    choreo: b11_-_walk_turn_left_135_stageii
+    textop: null
+    uniact: null
+    omg: null
+    ardy_sonic: null
+    from_w1: null
+- canonical_action_id: walk_turn_right_45
+  display_name: Walk and turn right by 45 degrees
+  category: locomotion
+  description: Walk and turn right by 45 degrees
+  minimum_execution_duration_s: 2.0
+  fall_profile: standing
+  source_evidence:
+  - method: choreo
+    source_type: skill_registry
+    method_action_id: b13_-_walk_turn_right_45_stageii
+    evidence_path: configs/skills.yaml
+  method_mapping:
+    choreo: b13_-_walk_turn_right_45_stageii
+    textop: null
+    uniact: null
+    omg: null
+    ardy_sonic: null
+    from_w1: null
+- canonical_action_id: walk_turn_right_90
+  display_name: Walk and turn right by 90 degrees
+  category: locomotion
+  description: Walk and turn right by 90 degrees
+  minimum_execution_duration_s: 2.0
+  fall_profile: standing
+  source_evidence:
+  - method: choreo
+    source_type: skill_registry
+    method_action_id: b12_-_walk_turn_right_90_stageii
+    evidence_path: configs/skills.yaml
+  method_mapping:
+    choreo: b12_-_walk_turn_right_90_stageii
+    textop: null
+    uniact: null
+    omg: null
+    ardy_sonic: null
+    from_w1: null
+- canonical_action_id: walk_turn_right_135
+  display_name: Walk and turn right by 135 degrees
+  category: locomotion
+  description: Walk and turn right by 135 degrees
+  minimum_execution_duration_s: 2.0
+  fall_profile: standing
+  source_evidence:
+  - method: choreo
+    source_type: skill_registry
+    method_action_id: b14_-_walk_turn_right_135_stageii
+    evidence_path: configs/skills.yaml
+  method_mapping:
+    choreo: b14_-_walk_turn_right_135_stageii
+    textop: null
+    uniact: null
+    omg: null
+    ardy_sonic: null
+    from_w1: null
+- canonical_action_id: turn_around_left
+  display_name: Turn around to the left
+  category: locomotion
+  description: Turn around to the left
+  minimum_execution_duration_s: 2.0
+  fall_profile: standing
+  source_evidence:
+  - method: choreo
+    source_type: skill_registry
+    method_action_id: e2_-_turn_around_left_stageii
+    evidence_path: configs/skills.yaml
+  method_mapping:
+    choreo: e2_-_turn_around_left_stageii
+    textop: null
+    uniact: null
+    omg: null
+    ardy_sonic: null
+    from_w1: null
+- canonical_action_id: walk_turn_around
+  display_name: Turn around while walking
+  category: locomotion
+  description: Turn around while walking
+  minimum_execution_duration_s: 2.0
+  fall_profile: standing
+  source_evidence:
+  - method: choreo
+    source_type: skill_registry
+    method_action_id: walk_b15_-_walk_turn_around_stageii
+    evidence_path: configs/skills.yaml
+  method_mapping:
+    choreo: walk_b15_-_walk_turn_around_stageii
+    textop: null
+    uniact: null
+    omg: null
+    ardy_sonic: null
+    from_w1: null
+- canonical_action_id: run_forward
+  display_name: Run forward
+  category: locomotion
+  description: Run forward
+  minimum_execution_duration_s: 2.0
+  fall_profile: standing
+  source_evidence:
+  - method: choreo
+    source_type: skill_registry
+    method_action_id: c3_-_run_stageii
+    evidence_path: configs/skills.yaml
+  method_mapping:
+    choreo: c3_-_run_stageii
+    textop: null
+    uniact: null
+    omg: null
+    ardy_sonic: null
+    from_w1: null
+- canonical_action_id: run_backward
+  display_name: Run backward
+  category: locomotion
+  description: Run backward
+  minimum_execution_duration_s: 2.0
+  fall_profile: standing
+  source_evidence:
+  - method: choreo
+    source_type: skill_registry
+    method_action_id: c7_-_run_backwards_stageii
+    evidence_path: configs/skills.yaml
+  method_mapping:
+    choreo: c7_-_run_backwards_stageii
+    textop: null
+    uniact: null
+    omg: null
+    ardy_sonic: null
+    from_w1: null
+- canonical_action_id: run_turn_left_90
+  display_name: Run and turn left by 90 degrees
+  category: locomotion
+  description: Run and turn left by 90 degrees
+  minimum_execution_duration_s: 2.0
+  fall_profile: standing
+  source_evidence:
+  - method: choreo
+    source_type: skill_registry
+    method_action_id: c11_-_run_turn_left_90_stageii
+    evidence_path: configs/skills.yaml
+  method_mapping:
+    choreo: c11_-_run_turn_left_90_stageii
+    textop: null
+    uniact: null
+    omg: null
+    ardy_sonic: null
+    from_w1: null
+- canonical_action_id: run_turn_left_135
+  display_name: Run and turn left by 135 degrees
+  category: locomotion
+  description: Run and turn left by 135 degrees
+  minimum_execution_duration_s: 2.0
+  fall_profile: standing
+  source_evidence:
+  - method: choreo
+    source_type: skill_registry
+    method_action_id: c13_-_run_turn_left_135_stageii
+    evidence_path: configs/skills.yaml
+  method_mapping:
+    choreo: c13_-_run_turn_left_135_stageii
+    textop: null
+    uniact: null
+    omg: null
+    ardy_sonic: null
+    from_w1: null
+- canonical_action_id: run_turn_right_45
+  display_name: Run and turn right by 45 degrees
+  category: locomotion
+  description: Run and turn right by 45 degrees
+  minimum_execution_duration_s: 2.0
+  fall_profile: standing
+  source_evidence:
+  - method: choreo
+    source_type: skill_registry
+    method_action_id: c15_-_run_turn_right_45_stageii
+    evidence_path: configs/skills.yaml
+  method_mapping:
+    choreo: c15_-_run_turn_right_45_stageii
+    textop: null
+    uniact: null
+    omg: null
+    ardy_sonic: null
+    from_w1: null
+- canonical_action_id: run_turn_right_90
+  display_name: Run and turn right by 90 degrees
+  category: locomotion
+  description: Run and turn right by 90 degrees
+  minimum_execution_duration_s: 2.0
+  fall_profile: standing
+  source_evidence:
+  - method: choreo
+    source_type: skill_registry
+    method_action_id: c14_-_run_turn_right_90_stageii
+    evidence_path: configs/skills.yaml
+  method_mapping:
+    choreo: c14_-_run_turn_right_90_stageii
+    textop: null
+    uniact: null
+    omg: null
+    ardy_sonic: null
+    from_w1: null
+- canonical_action_id: run_turn_right_135
+  display_name: Run and turn right by 135 degrees
+  category: locomotion
+  description: Run and turn right by 135 degrees
+  minimum_execution_duration_s: 2.0
+  fall_profile: standing
+  source_evidence:
+  - method: choreo
+    source_type: skill_registry
+    method_action_id: c16_-_run_turn_right_135_stageii
+    evidence_path: configs/skills.yaml
+  method_mapping:
+    choreo: c16_-_run_turn_right_135_stageii
+    textop: null
+    uniact: null
+    omg: null
+    ardy_sonic: null
+    from_w1: null
+- canonical_action_id: jog_forward
+  display_name: Jog forward
+  category: locomotion
+  description: Jog forward
+  minimum_execution_duration_s: 2.0
+  fall_profile: standing
+  source_evidence:
+  - method: choreo
+    source_type: skill_registry
+    method_action_id: 0011_normal_jog3_stageii
+    evidence_path: configs/skills.yaml
+  method_mapping:
+    choreo: 0011_normal_jog3_stageii
+    textop: null
+    uniact: null
+    omg: null
+    ardy_sonic: null
+    from_w1: null
+- canonical_action_id: skip_forward
+  display_name: Skip forward
+  category: locomotion
+  description: Skip forward
+  minimum_execution_duration_s: 2.0
+  fall_profile: standing
+  source_evidence:
+  - method: choreo
+    source_type: skill_registry
+    method_action_id: a14_-_stand_to_skip_stageii
+    evidence_path: configs/skills.yaml
+  method_mapping:
+    choreo: a14_-_stand_to_skip_stageii
+    textop: null
+    uniact: null
+    omg: null
+    ardy_sonic: null
+    from_w1: null
+- canonical_action_id: jump_in_place
+  display_name: Jump in place
+  category: locomotion
+  description: Jump in place
+  minimum_execution_duration_s: 2.0
+  fall_profile: standing
+  source_evidence:
+  - method: choreo
+    source_type: skill_registry
+    method_action_id: 0028_jumping1_stageii
+    evidence_path: configs/skills.yaml
+  method_mapping:
+    choreo: 0028_jumping1_stageii
+    textop: null
+    uniact: null
+    omg: null
+    ardy_sonic: null
+    from_w1: null
+- canonical_action_id: hop_while_walking
+  display_name: Hop once while walking
+  category: locomotion
+  description: Hop once while walking
+  minimum_execution_duration_s: 2.0
+  fall_profile: standing
+  source_evidence:
+  - method: choreo
+    source_type: skill_registry
+    method_action_id: b17_-_walk_to_hop_to_walk1_stageii
+    evidence_path: configs/skills.yaml
+  method_mapping:
+    choreo: b17_-_walk_to_hop_to_walk1_stageii
+    textop: null
+    uniact: null
+    omg: null
+    ardy_sonic: null
+    from_w1: null
+- canonical_action_id: walk_to_run
+  display_name: Change from walking to running
+  category: locomotion
+  description: Change from walking to running
+  minimum_execution_duration_s: 2.0
+  fall_profile: standing
+  source_evidence:
+  - method: choreo
+    source_type: skill_registry
+    method_action_id: c5_-_walk_to_run_stageii
+    evidence_path: configs/skills.yaml
+  method_mapping:
+    choreo: c5_-_walk_to_run_stageii
+    textop: null
+    uniact: null
+    omg: null
+    ardy_sonic: null
+    from_w1: null
+- canonical_action_id: run_to_walk
+  display_name: Change from running to walking
+  category: locomotion
+  description: Change from running to walking
+  minimum_execution_duration_s: 2.0
+  fall_profile: standing
+  source_evidence:
+  - method: choreo
+    source_type: skill_registry
+    method_action_id: c4_-_run_to_walk1_stageii
+    evidence_path: configs/skills.yaml
+  method_mapping:
+    choreo: c4_-_run_to_walk1_stageii
+    textop: null
+    uniact: null
+    omg: null
+    ardy_sonic: null
+    from_w1: null
+- canonical_action_id: run_to_stand
+  display_name: Come to a stand from a run
+  category: locomotion
+  description: Come to a stand from a run
+  minimum_execution_duration_s: 2.0
+  fall_profile: standing
+  source_evidence:
+  - method: choreo
+    source_type: skill_registry
+    method_action_id: c2_-_run_to_stand_stageii
+    evidence_path: configs/skills.yaml
+  method_mapping:
+    choreo: c2_-_run_to_stand_stageii
+    textop: null
+    uniact: null
+    omg: null
+    ardy_sonic: null
+    from_w1: null
+- canonical_action_id: walk_to_stand
+  display_name: Come to a stand from a walk
+  category: locomotion
+  description: Come to a stand from a walk
+  minimum_execution_duration_s: 2.0
+  fall_profile: standing
+  source_evidence:
+  - method: choreo
+    source_type: skill_registry
+    method_action_id: b2_-_walk_to_stand_stageii
+    evidence_path: configs/skills.yaml
+  method_mapping:
+    choreo: b2_-_walk_to_stand_stageii
+    textop: null
+    uniact: null
+    omg: null
+    ardy_sonic: null
+    from_w1: null
+- canonical_action_id: stand_to_walk
+  display_name: Start walking from standing
+  category: locomotion
+  description: Start walking from standing
+  minimum_execution_duration_s: 2.0
+  fall_profile: standing
+  source_evidence:
+  - method: choreo
+    source_type: skill_registry
+    method_action_id: b1_-_stand_to_walk_stageii
+    evidence_path: configs/skills.yaml
+  method_mapping:
+    choreo: b1_-_stand_to_walk_stageii
+    textop: null
+    uniact: null
+    omg: null
+    ardy_sonic: null
+    from_w1: null
+- canonical_action_id: stand_to_walk_backward
+  display_name: Start walking backward from standing
+  category: locomotion
+  description: Start walking backward from standing
+  minimum_execution_duration_s: 2.0
+  fall_profile: standing
+  source_evidence:
+  - method: choreo
+    source_type: skill_registry
+    method_action_id: b4_-_stand_to_walk_back_stageii
+    evidence_path: configs/skills.yaml
+  method_mapping:
+    choreo: b4_-_stand_to_walk_back_stageii
+    textop: null
+    uniact: null
+    omg: null
+    ardy_sonic: null
+    from_w1: null
+- canonical_action_id: walk_backward_turn_forward
+  display_name: Turn to face forward while walking backward
+  category: locomotion
+  description: Turn to face forward while walking backward
+  minimum_execution_duration_s: 2.0
+  fall_profile: standing
+  source_evidence:
+  - method: choreo
+    source_type: skill_registry
+    method_action_id: b7_-_walk_backwards_turn_forwards_stageii
+    evidence_path: configs/skills.yaml
+  method_mapping:
+    choreo: b7_-_walk_backwards_turn_forwards_stageii
+    textop: null
+    uniact: null
+    omg: null
+    ardy_sonic: null
+    from_w1: null
+- canonical_action_id: run_backward_turn_forward
+  display_name: Turn and run forward from a backward run
+  category: locomotion
+  description: Turn and run forward from a backward run
+  minimum_execution_duration_s: 2.0
+  fall_profile: standing
+  source_evidence:
+  - method: choreo
+    source_type: skill_registry
+    method_action_id: c9_-_run_backwards_turn_run_forward_stageii
+    evidence_path: configs/skills.yaml
+  method_mapping:
+    choreo: c9_-_run_backwards_turn_run_forward_stageii
+    textop: null
+    uniact: null
+    omg: null
+    ardy_sonic: null
+    from_w1: null
+- canonical_action_id: run_backward_stop_run_forward
+  display_name: Stop a backward run and run forward
+  category: locomotion
+  description: Stop a backward run and run forward
+  minimum_execution_duration_s: 2.0
+  fall_profile: standing
+  source_evidence:
+  - method: choreo
+    source_type: skill_registry
+    method_action_id: c10_-_run_backwards_stop_run_forward_stageii
+    evidence_path: configs/skills.yaml
+  method_mapping:
+    choreo: c10_-_run_backwards_stop_run_forward_stageii
+    textop: null
+    uniact: null
+    omg: null
+    ardy_sonic: null
+    from_w1: null
+- canonical_action_id: wave_right_hand
+  display_name: Wave with your right hand
+  category: gesture
+  description: Wave with your right hand
+  minimum_execution_duration_s: 1.0
+  fall_profile: standing
+  source_evidence:
+  - method: choreo
+    source_type: skill_registry
+    method_action_id: diffusion_wave_right_hand
+    evidence_path: configs/skills.yaml
+  method_mapping:
+    choreo: diffusion_wave_right_hand
+    textop: null
+    uniact: null
+    omg: null
+    ardy_sonic: null
+    from_w1: null
+- canonical_action_id: raise_both_arms
+  display_name: Raise both arms
+  category: gesture
+  description: Raise both arms
+  minimum_execution_duration_s: 1.0
+  fall_profile: standing
+  source_evidence:
+  - method: choreo
+    source_type: skill_registry
+    method_action_id: raise_both_arms
+    evidence_path: configs/skills.yaml
+  method_mapping:
+    choreo: raise_both_arms
+    textop: null
+    uniact: null
+    omg: null
+    ardy_sonic: null
+    from_w1: null
+- canonical_action_id: spread_both_arms
+  display_name: Spread both arms out
+  category: gesture
+  description: Spread both arms out
+  minimum_execution_duration_s: 1.0
+  fall_profile: standing
+  source_evidence:
+  - method: choreo
+    source_type: skill_registry
+    method_action_id: spread_both_arms
+    evidence_path: configs/skills.yaml
+  method_mapping:
+    choreo: spread_both_arms
+    textop: null
+    uniact: null
+    omg: null
+    ardy_sonic: null
+    from_w1: null
+- canonical_action_id: raise_and_spread_both_arms
+  display_name: Raise and spread both arms
+  category: gesture
+  description: Raise and spread both arms
+  minimum_execution_duration_s: 1.0
+  fall_profile: standing
+  source_evidence:
+  - method: choreo
+    source_type: skill_registry
+    method_action_id: raise_and_spread_both_arms
+    evidence_path: configs/skills.yaml
+  method_mapping:
+    choreo: raise_and_spread_both_arms
+    textop: null
+    uniact: null
+    omg: null
+    ardy_sonic: null
+    from_w1: null
+- canonical_action_id: lower_raised_hands
+  display_name: Lower your raised hands
+  category: gesture
+  description: Lower your raised hands
+  minimum_execution_duration_s: 1.0
+  fall_profile: standing
+  source_evidence:
+  - method: choreo
+    source_type: skill_registry
+    method_action_id: put_down_raised_hands
+    evidence_path: configs/skills.yaml
+  method_mapping:
+    choreo: put_down_raised_hands
+    textop: null
+    uniact: null
+    omg: null
+    ardy_sonic: null
+    from_w1: null
+- canonical_action_id: raise_right_hand_fast
+  display_name: Raise your right hand quickly
+  category: gesture
+  description: Raise your right hand quickly
+  minimum_execution_duration_s: 1.0
+  fall_profile: standing
+  source_evidence:
+  - method: choreo
+    source_type: skill_registry
+    method_action_id: raise_right_hand_fast
+    evidence_path: configs/skills.yaml
+  method_mapping:
+    choreo: raise_right_hand_fast
+    textop: null
+    uniact: null
+    omg: null
+    ardy_sonic: null
+    from_w1: null
+- canonical_action_id: hold_arms_out
+  display_name: Hold both arms out
+  category: gesture
+  description: Hold both arms out
+  minimum_execution_duration_s: 1.0
+  fall_profile: standing
+  source_evidence:
+  - method: choreo
+    source_type: skill_registry
+    method_action_id: hold_arms_out
+    evidence_path: configs/skills.yaml
+  method_mapping:
+    choreo: hold_arms_out
+    textop: null
+    uniact: null
+    omg: null
+    ardy_sonic: null
+    from_w1: null
+- canonical_action_id: raise_arms_forward_arc
+  display_name: Raise both arms in a forward arc
+  category: gesture
+  description: Raise both arms in a forward arc
+  minimum_execution_duration_s: 1.0
+  fall_profile: standing
+  source_evidence:
+  - method: choreo
+    source_type: skill_registry
+    method_action_id: raise_arms_forward_arc
+    evidence_path: configs/skills.yaml
+  method_mapping:
+    choreo: raise_arms_forward_arc
+    textop: null
+    uniact: null
+    omg: null
+    ardy_sonic: null
+    from_w1: null
+- canonical_action_id: rest_hands_forward
+  display_name: Rest both hands forward
+  category: gesture
+  description: Rest both hands forward
+  minimum_execution_duration_s: 1.0
+  fall_profile: standing
+  source_evidence:
+  - method: choreo
+    source_type: skill_registry
+    method_action_id: hands_rest_forward
+    evidence_path: configs/skills.yaml
+  method_mapping:
+    choreo: hands_rest_forward
+    textop: null
+    uniact: null
+    omg: null
+    ardy_sonic: null
+    from_w1: null
+- canonical_action_id: swing_arms_standing
+  display_name: Swing both arms while standing
+  category: gesture
+  description: Swing both arms while standing
+  minimum_execution_duration_s: 1.0
+  fall_profile: standing
+  source_evidence:
+  - method: choreo
+    source_type: skill_registry
+    method_action_id: general_a3_-_swing_arms_while_stand_stageii
+    evidence_path: configs/skills.yaml
+  method_mapping:
+    choreo: general_a3_-_swing_arms_while_stand_stageii
+    textop: null
+    uniact: null
+    omg: null
+    ardy_sonic: null
+    from_w1: null
+- canonical_action_id: shake_arms
+  display_name: Shake both arms
+  category: gesture
+  description: Shake both arms
+  minimum_execution_duration_s: 1.0
+  fall_profile: standing
+  source_evidence:
+  - method: choreo
+    source_type: skill_registry
+    method_action_id: 50020_shake_arms_stageii
+    evidence_path: configs/skills.yaml
+  method_mapping:
+    choreo: 50020_shake_arms_stageii
+    textop: null
+    uniact: null
+    omg: null
+    ardy_sonic: null
+    from_w1: null
+- canonical_action_id: conversation_gestures
+  display_name: Make conversational hand gestures
+  category: gesture
+  description: Make conversational hand gestures
+  minimum_execution_duration_s: 1.0
+  fall_profile: standing
+  source_evidence:
+  - method: choreo
+    source_type: skill_registry
+    method_action_id: d3_-_conversation_gestures_stageii
+    evidence_path: configs/skills.yaml
+  method_mapping:
+    choreo: d3_-_conversation_gestures_stageii
+    textop: null
+    uniact: null
+    omg: null
+    ardy_sonic: null
+    from_w1: null
+- canonical_action_id: shy_body_sway
+  display_name: Make a shy body sway
+  category: gesture
+  description: Make a shy body sway
+  minimum_execution_duration_s: 1.0
+  fall_profile: standing
+  source_evidence:
+  - method: choreo
+    source_type: skill_registry
+    method_action_id: shy_body_sway
+    evidence_path: configs/skills.yaml
+  method_mapping:
+    choreo: shy_body_sway
+    textop: null
+    uniact: null
+    omg: null
+    ardy_sonic: null
+    from_w1: null
+- canonical_action_id: step_forward_torso_twist
+  display_name: Step forward and twist your torso
+  category: gesture
+  description: Step forward and twist your torso
+  minimum_execution_duration_s: 1.0
+  fall_profile: standing
+  source_evidence:
+  - method: choreo
+    source_type: skill_registry
+    method_action_id: step_forward_then_torso_twist
+    evidence_path: configs/skills.yaml
+  method_mapping:
+    choreo: step_forward_then_torso_twist
+    textop: null
+    uniact: null
+    omg: null
+    ardy_sonic: null
+    from_w1: null
+- canonical_action_id: lean_forward_arms_open
+  display_name: Lean forward with your arms open
+  category: gesture
+  description: Lean forward with your arms open
+  minimum_execution_duration_s: 1.0
+  fall_profile: standing
+  source_evidence:
+  - method: choreo
+    source_type: skill_registry
+    method_action_id: lean_forward_arms_open
+    evidence_path: configs/skills.yaml
+  method_mapping:
+    choreo: lean_forward_arms_open
+    textop: null
+    uniact: null
+    omg: null
+    ardy_sonic: null
+    from_w1: null
+- canonical_action_id: bend_forward_hands_between_legs
+  display_name: Bend forward with your hands between your legs
+  category: gesture
+  description: Bend forward with your hands between your legs
+  minimum_execution_duration_s: 1.0
+  fall_profile: standing
+  source_evidence:
+  - method: choreo
+    source_type: skill_registry
+    method_action_id: bend_forward_hands_between_legs
+    evidence_path: configs/skills.yaml
+  method_mapping:
+    choreo: bend_forward_hands_between_legs
+    textop: null
+    uniact: null
+    omg: null
+    ardy_sonic: null
+    from_w1: null
+- canonical_action_id: raise_arms_lean_forward
+  display_name: Raise your arms and lean forward
+  category: gesture
+  description: Raise your arms and lean forward
+  minimum_execution_duration_s: 1.0
+  fall_profile: standing
+  source_evidence:
+  - method: choreo
+    source_type: skill_registry
+    method_action_id: raise_arms_then_lean_forward
+    evidence_path: configs/skills.yaml
+  method_mapping:
+    choreo: raise_arms_then_lean_forward
+    textop: null
+    uniact: null
+    omg: null
+    ardy_sonic: null
+    from_w1: null
+- canonical_action_id: jolt_then_stand_tall
+  display_name: Jolt your body and then stand tall
+  category: gesture
+  description: Jolt your body and then stand tall
+  minimum_execution_duration_s: 1.0
+  fall_profile: standing
+  source_evidence:
+  - method: choreo
+    source_type: skill_registry
+    method_action_id: jolt_then_stand_tall
+    evidence_path: configs/skills.yaml
+  method_mapping:
+    choreo: jolt_then_stand_tall
+    textop: null
+    uniact: null
+    omg: null
+    ardy_sonic: null
+    from_w1: null
+- canonical_action_id: look_around
+  display_name: Look around
+  category: gesture
+  description: Look around
+  minimum_execution_duration_s: 1.0
+  fall_profile: standing
+  source_evidence:
+  - method: choreo
+    source_type: skill_registry
+    method_action_id: a4_-_look_stageii
+    evidence_path: configs/skills.yaml
+  method_mapping:
+    choreo: a4_-_look_stageii
+    textop: null
+    uniact: null
+    omg: null
+    ardy_sonic: null
+    from_w1: null
+- canonical_action_id: dance
+  display_name: Dance freely
+  category: dance
+  description: Dance freely
+  minimum_execution_duration_s: 2.0
+  fall_profile: standing
+  source_evidence:
+  - method: choreo
+    source_type: skill_registry
+    method_action_id: dance
+    evidence_path: configs/skills.yaml
+  method_mapping:
+    choreo: dance
+    textop: null
+    uniact: null
+    omg: null
+    ardy_sonic: null
+    from_w1: null
+- canonical_action_id: waltz
+  display_name: Perform a waltz
+  category: dance
+  description: Perform a waltz
+  minimum_execution_duration_s: 2.0
+  fall_profile: standing
+  source_evidence:
+  - method: choreo
+    source_type: skill_registry
+    method_action_id: dance_waltz
+    evidence_path: configs/skills.yaml
+  method_mapping:
+    choreo: dance_waltz
+    textop: null
+    uniact: null
+    omg: null
+    ardy_sonic: null
+    from_w1: null
+- canonical_action_id: pick_up_box
+  display_name: Pick up a box
+  category: object
+  description: Pick up a box
+  minimum_execution_duration_s: 1.5
+  fall_profile: standing
+  source_evidence:
+  - method: choreo
+    source_type: skill_registry
+    method_action_id: a5_-_pick_up_box_stageii
+    evidence_path: configs/skills.yaml
+  method_mapping:
+    choreo: a5_-_pick_up_box_stageii
+    textop: null
+    uniact: null
+    omg: null
+    ardy_sonic: null
+    from_w1: null
+- canonical_action_id: lift_box
+  display_name: Lift a box
+  category: object
+  description: Lift a box
+  minimum_execution_duration_s: 1.5
+  fall_profile: standing
+  source_evidence:
+  - method: choreo
+    source_type: skill_registry
+    method_action_id: a6_-_lift_box_stageii
+    evidence_path: configs/skills.yaml
+  method_mapping:
+    choreo: a6_-_lift_box_stageii
+    textop: null
+    uniact: null
+    omg: null
+    ardy_sonic: null
+    from_w1: null
+- canonical_action_id: walk_with_box
+  display_name: Walk while carrying a box
+  category: object
+  description: Walk while carrying a box
+  minimum_execution_duration_s: 1.5
+  fall_profile: standing
+  source_evidence:
+  - method: choreo
+    source_type: skill_registry
+    method_action_id: b20_-_walk_with_box_stageii
+    evidence_path: configs/skills.yaml
+  method_mapping:
+    choreo: b20_-_walk_with_box_stageii
+    textop: null
+    uniact: null
+    omg: null
+    ardy_sonic: null
+    from_w1: null
+- canonical_action_id: run_with_box
+  display_name: Run while carrying a box
+  category: object
+  description: Run while carrying a box
+  minimum_execution_duration_s: 1.5
+  fall_profile: standing
+  source_evidence:
+  - method: choreo
+    source_type: skill_registry
+    method_action_id: c22_-_run_with_box_stageii
+    evidence_path: configs/skills.yaml
+  method_mapping:
+    choreo: c22_-_run_with_box_stageii
+    textop: null
+    uniact: null
+    omg: null
+    ardy_sonic: null
+    from_w1: null
+- canonical_action_id: put_down_box_then_walk
+  display_name: Put down a box and walk away
+  category: object
+  description: Put down a box and walk away
+  minimum_execution_duration_s: 1.5
+  fall_profile: standing
+  source_evidence:
+  - method: choreo
+    source_type: skill_registry
+    method_action_id: b21_-_put_down_box_to_walk_stageii
+    evidence_path: configs/skills.yaml
+  method_mapping:
+    choreo: b21_-_put_down_box_to_walk_stageii
+    textop: null
+    uniact: null
+    omg: null
+    ardy_sonic: null
+    from_w1: null
+- canonical_action_id: walk_to_pick_up_box
+  display_name: Walk to a box and pick it up
+  category: object
+  description: Walk to a box and pick it up
+  minimum_execution_duration_s: 1.5
+  fall_profile: standing
+  source_evidence:
+  - method: choreo
+    source_type: skill_registry
+    method_action_id: b19_-_walk_to_pick_up_box_stageii
+    evidence_path: configs/skills.yaml
+  method_mapping:
+    choreo: b19_-_walk_to_pick_up_box_stageii
+    textop: null
+    uniact: null
+    omg: null
+    ardy_sonic: null
+    from_w1: null
+- canonical_action_id: run_to_pick_up_box
+  display_name: Run to a box and pick it up
+  category: object
+  description: Run to a box and pick it up
+  minimum_execution_duration_s: 1.5
+  fall_profile: standing
+  source_evidence:
+  - method: choreo
+    source_type: skill_registry
+    method_action_id: c21_-_run_to_pick_up_box_stageii
+    evidence_path: configs/skills.yaml
+  method_mapping:
+    choreo: c21_-_run_to_pick_up_box_stageii
+    textop: null
+    uniact: null
+    omg: null
+    ardy_sonic: null
+    from_w1: null
+- canonical_action_id: catch_and_throw
+  display_name: Catch an object and throw it
+  category: object
+  description: Catch an object and throw it
+  minimum_execution_duration_s: 1.5
+  fall_profile: standing
+  source_evidence:
+  - method: choreo
+    source_type: skill_registry
+    method_action_id: 0021_catching_and_throwing_stageii
+    evidence_path: configs/skills.yaml
+  method_mapping:
+    choreo: 0021_catching_and_throwing_stageii
+    textop: null
+    uniact: null
+    omg: null
+    ardy_sonic: null
+    from_w1: null
+- canonical_action_id: throw_hard
+  display_name: Throw an object forcefully
+  category: object
+  description: Throw an object forcefully
+  minimum_execution_duration_s: 1.5
+  fall_profile: standing
+  source_evidence:
+  - method: choreo
+    source_type: skill_registry
+    method_action_id: 0023_throwing_hard2_stageii
+    evidence_path: configs/skills.yaml
+  method_mapping:
+    choreo: 0023_throwing_hard2_stageii
+    textop: null
+    uniact: null
+    omg: null
+    ardy_sonic: null
+    from_w1: null
+- canonical_action_id: throw_and_catch
+  display_name: Throw an object and catch it
+  category: object
+  description: Throw an object and catch it
+  minimum_execution_duration_s: 1.5
+  fall_profile: standing
+  source_evidence:
+  - method: choreo
+    source_type: skill_registry
+    method_action_id: throwcatch_3_stageii
+    evidence_path: configs/skills.yaml
+  method_mapping:
+    choreo: throwcatch_3_stageii
+    textop: null
+    uniact: null
+    omg: null
+    ardy_sonic: null
+    from_w1: null
+- canonical_action_id: front_kick
+  display_name: Perform a front kick
+  category: combat
+  description: Perform a front kick
+  minimum_execution_duration_s: 1.5
+  fall_profile: standing
+  source_evidence:
+  - method: choreo
+    source_type: skill_registry
+    method_action_id: kick_leg
+    evidence_path: configs/skills.yaml
+  method_mapping:
+    choreo: kick_leg
+    textop: null
+    uniact: null
+    omg: null
+    ardy_sonic: null
+    from_w1: null
+- canonical_action_id: sidekick_left
+  display_name: Perform a left side kick
+  category: combat
+  description: Perform a left side kick
+  minimum_execution_duration_s: 1.5
+  fall_profile: standing
+  source_evidence:
+  - method: choreo
+    source_type: skill_registry
+    method_action_id: g2_-_sidekick_leading_left_stageii
+    evidence_path: configs/skills.yaml
+  method_mapping:
+    choreo: g2_-_sidekick_leading_left_stageii
+    textop: null
+    uniact: null
+    omg: null
+    ardy_sonic: null
+    from_w1: null
+- canonical_action_id: sidekick_right
+  display_name: Perform a right side kick
+  category: combat
+  description: Perform a right side kick
+  minimum_execution_duration_s: 1.5
+  fall_profile: standing
+  source_evidence:
+  - method: choreo
+    source_type: skill_registry
+    method_action_id: g3_-_sidekick_leading_right_stageii
+    evidence_path: configs/skills.yaml
+  method_mapping:
+    choreo: g3_-_sidekick_leading_right_stageii
+    textop: null
+    uniact: null
+    omg: null
+    ardy_sonic: null
+    from_w1: null
+- canonical_action_id: spinning_back_kick
+  display_name: Perform a spinning back kick
+  category: combat
+  description: Perform a spinning back kick
+  minimum_execution_duration_s: 1.5
+  fall_profile: standing
+  source_evidence:
+  - method: choreo
+    source_type: skill_registry
+    method_action_id: g4_-spinning_back_kick_stageii
+    evidence_path: configs/skills.yaml
+  method_mapping:
+    choreo: g4_-spinning_back_kick_stageii
+    textop: null
+    uniact: null
+    omg: null
+    ardy_sonic: null
+    from_w1: null
+- canonical_action_id: back_kick
+  display_name: Perform a back kick
+  category: combat
+  description: Perform a back kick
+  minimum_execution_duration_s: 1.5
+  fall_profile: standing
+  source_evidence:
+  - method: choreo
+    source_type: skill_registry
+    method_action_id: g5_-_back_kick_stageii
+    evidence_path: configs/skills.yaml
+  method_mapping:
+    choreo: g5_-_back_kick_stageii
+    textop: null
+    uniact: null
+    omg: null
+    ardy_sonic: null
+    from_w1: null
+- canonical_action_id: axe_kick
+  display_name: Perform an axe kick
+  category: combat
+  description: Perform an axe kick
+  minimum_execution_duration_s: 1.5
+  fall_profile: standing
+  source_evidence:
+  - method: choreo
+    source_type: skill_registry
+    method_action_id: g6_-_axe_kick_stageii
+    evidence_path: configs/skills.yaml
+  method_mapping:
+    choreo: g6_-_axe_kick_stageii
+    textop: null
+    uniact: null
+    omg: null
+    ardy_sonic: null
+    from_w1: null
+- canonical_action_id: roundhouse_left
+  display_name: Perform a leading left roundhouse kick
+  category: combat
+  description: Perform a leading left roundhouse kick
+  minimum_execution_duration_s: 1.5
+  fall_profile: standing
+  source_evidence:
+  - method: choreo
+    source_type: skill_registry
+    method_action_id: g10-_roundhouse_leading_left_stageii
+    evidence_path: configs/skills.yaml
+  method_mapping:
+    choreo: g10-_roundhouse_leading_left_stageii
+    textop: null
+    uniact: null
+    omg: null
+    ardy_sonic: null
+    from_w1: null
+- canonical_action_id: crescent_kick_left
+  display_name: Perform a left crescent kick
+  category: combat
+  description: Perform a left crescent kick
+  minimum_execution_duration_s: 1.5
+  fall_profile: standing
+  source_evidence:
+  - method: choreo
+    source_type: skill_registry
+    method_action_id: g12-_cresent_left_stageii
+    evidence_path: configs/skills.yaml
+  method_mapping:
+    choreo: g12-_cresent_left_stageii
+    textop: null
+    uniact: null
+    omg: null
+    ardy_sonic: null
+    from_w1: null
+- canonical_action_id: roundhouse_body_left
+  display_name: Perform a left roundhouse kick to body height
+  category: combat
+  description: Perform a left roundhouse kick to body height
+  minimum_execution_duration_s: 1.5
+  fall_profile: standing
+  source_evidence:
+  - method: choreo
+    source_type: skill_registry
+    method_action_id: g14-_roundhouse_body_left_stageii
+    evidence_path: configs/skills.yaml
+  method_mapping:
+    choreo: g14-_roundhouse_body_left_stageii
+    textop: null
+    uniact: null
+    omg: null
+    ardy_sonic: null
+    from_w1: null
+- canonical_action_id: roundhouse_body_right
+  display_name: Perform a right roundhouse kick to body height
+  category: combat
+  description: Perform a right roundhouse kick to body height
+  minimum_execution_duration_s: 1.5
+  fall_profile: standing
+  source_evidence:
+  - method: choreo
+    source_type: skill_registry
+    method_action_id: g15-_roundhouse_body_right_stageii
+    evidence_path: configs/skills.yaml
+  method_mapping:
+    choreo: g15-_roundhouse_body_right_stageii
+    textop: null
+    uniact: null
+    omg: null
+    ardy_sonic: null
+    from_w1: null
+- canonical_action_id: push_kick_left
+  display_name: Perform a left push kick
+  category: combat
+  description: Perform a left push kick
+  minimum_execution_duration_s: 1.5
+  fall_profile: standing
+  source_evidence:
+  - method: choreo
+    source_type: skill_registry
+    method_action_id: g17-_push_kick_left_stageii
+    evidence_path: configs/skills.yaml
+  method_mapping:
+    choreo: g17-_push_kick_left_stageii
+    textop: null
+    uniact: null
+    omg: null
+    ardy_sonic: null
+    from_w1: null
+- canonical_action_id: push_kick_right
+  display_name: Perform a right push kick
+  category: combat
+  description: Perform a right push kick
+  minimum_execution_duration_s: 1.5
+  fall_profile: standing
+  source_evidence:
+  - method: choreo
+    source_type: skill_registry
+    method_action_id: g18-_push_kick_right_stageii
+    evidence_path: configs/skills.yaml
+  method_mapping:
+    choreo: g18-_push_kick_right_stageii
+    textop: null
+    uniact: null
+    omg: null
+    ardy_sonic: null
+    from_w1: null
+- canonical_action_id: reverse_spin_crescent_left
+  display_name: Perform a reverse-spin left crescent kick
+  category: combat
+  description: Perform a reverse-spin left crescent kick
+  minimum_execution_duration_s: 1.5
+  fall_profile: standing
+  source_evidence:
+  - method: choreo
+    source_type: skill_registry
+    method_action_id: g19-_reverse_spin_cresent_left_stageii
+    evidence_path: configs/skills.yaml
+  method_mapping:
+    choreo: g19-_reverse_spin_cresent_left_stageii
+    textop: null
+    uniact: null
+    omg: null
+    ardy_sonic: null
+    from_w1: null
+- canonical_action_id: reverse_spin_crescent_right
+  display_name: Perform a reverse-spin right crescent kick
+  category: combat
+  description: Perform a reverse-spin right crescent kick
+  minimum_execution_duration_s: 1.5
+  fall_profile: standing
+  source_evidence:
+  - method: choreo
+    source_type: skill_registry
+    method_action_id: g20_-_reverse_spin_cresent_right_stageii
+    evidence_path: configs/skills.yaml
+  method_mapping:
+    choreo: g20_-_reverse_spin_cresent_right_stageii
+    textop: null
+    uniact: null
+    omg: null
+    ardy_sonic: null
+    from_w1: null
+- canonical_action_id: kick_while_walking
+  display_name: Kick and then walk backward
+  category: combat
+  description: Kick and then walk backward
+  minimum_execution_duration_s: 1.5
+  fall_profile: standing
+  source_evidence:
+  - method: choreo
+    source_type: skill_registry
+    method_action_id: kick_walk
+    evidence_path: configs/skills.yaml
+  method_mapping:
+    choreo: kick_walk
+    textop: null
+    uniact: null
+    omg: null
+    ardy_sonic: null
+    from_w1: null
+- canonical_action_id: run_to_crouch
+  display_name: Change from running to a crouch
+  category: dynamic
+  description: Change from running to a crouch
+  minimum_execution_duration_s: 2.0
+  fall_profile: low_posture
+  source_evidence:
+  - method: choreo
+    source_type: skill_registry
+    method_action_id: c26_-_run_to_crouch_stageii
+    evidence_path: configs/skills.yaml
+  method_mapping:
+    choreo: c26_-_run_to_crouch_stageii
+    textop: null
+    uniact: null
+    omg: null
+    ardy_sonic: null
+    from_w1: null
+- canonical_action_id: walk_to_crouch
+  display_name: Change from walking to a crouch
+  category: dynamic
+  description: Change from walking to a crouch
+  minimum_execution_duration_s: 2.0
+  fall_profile: low_posture
+  source_evidence:
+  - method: choreo
+    source_type: skill_registry
+    method_action_id: b24_-_walk_to_crouch_stageii
+    evidence_path: configs/skills.yaml
+  method_mapping:
+    choreo: b24_-_walk_to_crouch_stageii
+    textop: null
+    uniact: null
+    omg: null
+    ardy_sonic: null
+    from_w1: null
+- canonical_action_id: run_jump_walk
+  display_name: Jump during a run and continue walking
+  category: dynamic
+  description: Jump during a run and continue walking
+  minimum_execution_duration_s: 2.0
+  fall_profile: standing
+  source_evidence:
+  - method: choreo
+    source_type: skill_registry
+    method_action_id: c20_-_run_to_jump_to_walk_stageii
+    evidence_path: configs/skills.yaml
+  method_mapping:
+    choreo: c20_-_run_to_jump_to_walk_stageii
+    textop: null
+    uniact: null
+    omg: null
+    ardy_sonic: null
+    from_w1: null
+- canonical_action_id: run_hop_walk
+  display_name: Hop during a run and continue walking
+  category: dynamic
+  description: Hop during a run and continue walking
+  minimum_execution_duration_s: 2.0
+  fall_profile: standing
+  source_evidence:
+  - method: choreo
+    source_type: skill_registry
+    method_action_id: c19_-_run_to_hop_to_walk_stageii
+    evidence_path: configs/skills.yaml
+  method_mapping:
+    choreo: c19_-_run_to_hop_to_walk_stageii
+    textop: null
+    uniact: null
+    omg: null
+    ardy_sonic: null
+    from_w1: null

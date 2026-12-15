@@ -1,0 +1,131 @@
+{
+  "phase": "R1_live_llm_and_smoke",
+  "status": "completed",
+  "completed_at": "2026-08-12T01:45:14+08:00",
+  "credential_preflight": {
+    "credential_file": "configs/local_llm_credentials.py",
+    "credential_file_present": true,
+    "api_key_nonempty": true,
+    "secret_value_recorded": false,
+    "environment_key_used": false,
+    "model": "deepseek-v4-flash",
+    "api_host": "api.deepseek.com",
+    "live_interface_validation": "passed"
+  },
+  "provider_contract": {
+    "official_thinking_mode_documentation": "https://api-docs.deepseek.com/guides/thinking_mode",
+    "official_chat_completion_documentation": "https://api-docs.deepseek.com/api/create-chat-completion",
+    "documented_default": "thinking enabled",
+    "documented_toggle": {
+      "thinking": {
+        "type": "disabled"
+      }
+    },
+    "evaluation_setting": "disabled",
+    "reason": "TaskPlan generation requires concise deterministic JSON; provider reasoning tokens consumed the output ceiling before emitting JSON for long prompts.",
+    "model_weights_updated": false,
+    "test_time_gradient_updates": 0
+  },
+  "diagnostic_smokes": [
+    {
+      "output_dir": "experiments/main_table/outputs/choreo_smoke_rerun_20260812",
+      "worker_raw_sha256": "9146473a39da23c386bb69d58947a355650a52a5c15ae12df25274dca65af6b0",
+      "records": 10,
+      "retry_budgets": [1024, 2048, 4096],
+      "runtime_failures": 5,
+      "diagnosis": "max_tokens_cap=8192 was unreachable with max_attempts=3"
+    },
+    {
+      "output_dir": "experiments/main_table/outputs/choreo_smoke_rerun2_20260812",
+      "worker_raw_sha256": "63e72bab6271da2aa8612f92a93821b1e30bc71aabfb2d790ffd02a65bb8fd63",
+      "records": 10,
+      "retry_budgets": [1024, 2048, 4096, 8192],
+      "runtime_failures": 4,
+      "diagnosis": "five- and eight-action prompts exhausted the provider's thinking-mode output budget even at 8192"
+    }
+  ],
+  "verified_smoke": {
+    "output_dir": "experiments/main_table/outputs/choreo_smoke_rerun3_20260812",
+    "worker_id": "choreo-s000",
+    "worker_raw_sha256": "0d33387de45115b64a3430c4a539dce5e7adfa10763af05a0c76c65fb1bb5cf4",
+    "merged_raw_sha256": "d3ab2dc67cf126ab046d48502e8208a12c6f5c9bdd3693f50cf0eb997c718fc4",
+    "method_events_sha256": "2e0af29477a5d1c2dc0322c6704576932705522a97f308d73c5eb863ee7740eb",
+    "runtime_events_sha256": "c211a4126e29e7c21d98d07513cb712bda98f44946b630cf7eeeff971d0b8e3e",
+    "records": 10,
+    "records_per_sequence_length": {
+      "1": 2,
+      "2": 2,
+      "3": 2,
+      "5": 2,
+      "8": 2
+    },
+    "semantic_successes": 3,
+    "physical_successes": 2,
+    "e2e_successes": 2,
+    "semantic_sr": 0.3,
+    "physical_sr": 0.2,
+    "e2e_sr": 0.2,
+    "fall_rate": 0.0,
+    "failure_categories": {
+      "success": 2,
+      "semantic_failure": 7,
+      "physical_failure": 1,
+      "runtime_failure": 0,
+      "resource_failure": 0
+    },
+    "exception_log_bytes": 0,
+    "wall_time_s": 87.57830815389752,
+    "observed_total_gpu_peak_mib": 885,
+    "background_gpu_mib": 400,
+    "observed_incremental_gpu_peak_mib": 485,
+    "serial_workers": 1,
+    "planner_thinking_mode_records": {
+      "disabled": 10
+    },
+    "validator": "passed"
+  },
+  "verification": [
+    "real LLM planner live-interface validation passed",
+    "bounded retry regression 1024/2048/4096/8192 passed",
+    "live five-action non-thinking preflight returned schema-valid JSON in 7.616 seconds",
+    "method smoke validator passed every check",
+    "formal benchmark manifest check passed",
+    "main-table framework validator passed",
+    "TaskPlan validation passed",
+    "Ruff, Python compilation, JSON parsing, and git diff whitespace checks passed"
+  ],
+  "active_motion_library_jobs": [
+    {
+      "pid_observed": 3159100,
+      "parent_pid_observed": 3138494,
+      "command": "external/motion_sources/diffusion_models/mdm/venv/bin/gdown <official Google Drive asset> -O external/motion_sources/diffusion_models/mdm/downloads/humanml_encoder_512_50steps.zip",
+      "status_at_phase_close": "active",
+      "preserved": true,
+      "touched": false
+    }
+  ],
+  "commands": [
+    "python scripts/validation/validate_real_llm_planner_live_interface.py",
+    "three serial run_main_table.py --method choreo --smoke executions in distinct output directories",
+    "run_main_table.py --merge-only for the verified smoke",
+    "validate_method_smoke.py --expected-trials 10",
+    "scripts/benchmarks/finalize_benchmark.py --check",
+    "scripts/benchmarks/validate_main_table_framework.py",
+    "python -m task_plan.validation.validate"
+  ],
+  "modified_files": [
+    "task_plan/planner.py",
+    "scripts/validation/validate_real_llm_planner_live_interface.py",
+    "experiments/main_table/methods/adapters.py",
+    "experiments/main_table/progress.md",
+    "experiments/main_table/progress.json"
+  ],
+  "new_files": [
+    "experiments/main_table/results/r1_live_smoke_20260812.json",
+    "experiments/main_table/outputs/choreo_smoke_rerun_20260812/*",
+    "experiments/main_table/outputs/choreo_smoke_rerun2_20260812/*",
+    "experiments/main_table/outputs/choreo_smoke_rerun3_20260812/*"
+  ],
+  "blockers": [],
+  "next_phase": "R2_fresh_formal_choreo_500"
+}

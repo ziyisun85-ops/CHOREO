@@ -1,0 +1,1 @@
+"""Digital asset validation entry."""

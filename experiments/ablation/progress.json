@@ -1,0 +1,109 @@
+{
+  "experiment": "Table 4 Ablation Study",
+  "phase": 6,
+  "status": "fast_challenge_complete",
+  "updated_at": "2026-07-29T18:31:11+09:00",
+  "completed": [
+    "protocol_audit",
+    "variant_definition",
+    "runner_implementation",
+    "python_compile",
+    "self_check",
+    "smoke_v2",
+    "formal_3200_preserved_invalid",
+    "transition_parity_compile",
+    "transition_parity_self_check",
+    "transition_parity_pilot_validation",
+    "fast_challenge_compile",
+    "fast_challenge_self_check",
+    "fast_challenge_preflight",
+    "fast_challenge_validation"
+  ],
+  "fixed_conditions": {
+    "prompts": 400,
+    "sequence_lengths": [2, 3, 5, 8],
+    "seed": 20260726,
+    "reference_fps": 30.0,
+    "control_frequency_hz": 50.0,
+    "max_inserted_transitions": 5,
+    "test_time_gradient_updates": 0
+  },
+  "preserved_processes": {
+    "transition_v3_completed": 400
+  },
+  "commands": [
+    "G:\\App\\Miniconda\\python.exe -m py_compile experiments\\Ablation\\run.py",
+    "G:\\App\\Miniconda\\python.exe experiments\\Ablation\\run.py --self-check",
+    "G:\\App\\Miniconda\\python.exe experiments\\Ablation\\run.py --smoke --output-dir experiments\\Ablation\\outputs_smoke_table4_v2 --no-resume",
+    "G:\\App\\Miniconda\\python.exe experiments\\Ablation\\run.py --output-dir experiments\\Ablation\\outputs_table4 --no-resume"
+  ],
+  "formal": {
+    "completed": 3200,
+    "expected": 3200,
+    "validation": "failed",
+    "runtime_failures": 323
+  },
+  "transition_parity_pilot": {
+    "status": "passed",
+    "completed": 240,
+    "expected": 240,
+    "tasks_per_variant": 30,
+    "length_distribution": {
+      "2": 8,
+      "3": 8,
+      "5": 7,
+      "8": 7
+    },
+    "output": "experiments/Ablation/outputs_table4_transition_parity_n30",
+    "run_py_sha256": "eece9940da16830e0a6f0a75872ff55a11a378ad875dde66e8052da3dfd00ab3",
+    "unique_trial_keys": 240,
+    "runtime_failures": 0,
+    "resource_failures": 16,
+    "trace_hash_failures": 0
+  },
+  "transition_parity_5x25_8x25": {
+    "status": "passed",
+    "episodes_expected": 400,
+    "tasks_per_variant": 50,
+    "length_distribution": {"5": 25, "8": 25},
+    "success_definition": "Table 3 v7 complete execution with finite state and no persistent fall",
+    "transition_parity": true,
+    "sr_excludes_resource_causes": true,
+    "output": "experiments/Ablation/outputs_table4_transition_parity_5x25_8x25",
+    "episodes_completed": 400,
+    "unique_trial_keys": 400,
+    "resource_failures": 97,
+    "runtime_failures": 0,
+    "trace_files": 303,
+    "trace_hash_failures": 0,
+    "resume": {"initial_pid": 30948, "resume_pid": 14048, "resume_from": 350, "cause": "MemoryError: bad allocation"}
+  },
+  "fast_challenge_n15": {
+    "status": "passed",
+    "protocol": "activation-balanced challenge set",
+    "output": "experiments/Ablation/outputs_table4_fast_challenge_n15_v1",
+    "variants": 6,
+    "tasks_per_variant": 15,
+    "episodes": 90,
+    "unique_trial_keys": 90,
+    "resource_failures": 0,
+    "runtime_failures": 0,
+    "trace_files": 90,
+    "trace_hash_failures": 0,
+    "velocity_scale": 0.25,
+    "contact_scale": 2.0,
+    "selected_activation_tasks": {
+      "boundary_window": 15,
+      "velocity": 15,
+      "contact": 0,
+      "bridge_retrieval": 14,
+      "bridge_validation": 15
+    },
+    "started_at": "2026-07-29T17:53:44+09:00",
+    "completed_at": "2026-07-29T18:15:05+09:00",
+    "run_py_sha256": "9ee22ee67c9494bd2a101439c4ac4bfb1ba1731b148753209be6e9bf868da562",
+    "raw_trials_sha256": "aba3515e092b49d94c69100ed7281c50b7407524265ab7477ae76ef96011503d",
+    "paper_latex_sha256": "bfddf3c670ac188a457d38f9bcdfe1877ba6d526609772836aa6e096dab4d081"
+  },
+  "next": "Report the fast challenge set with its contact-inactive and small-sample limitations; do not claim broad-distribution significance."
+}

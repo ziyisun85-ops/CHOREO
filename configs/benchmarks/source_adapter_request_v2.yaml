@@ -1,0 +1,92 @@
+version: 2
+benchmark_name: source_adapter_request_v2
+output_root: outputs/source_adapter_benchmark/request_v2
+isolated_registry_root: outputs/source_adapter_benchmark/request_v2/registered_skills
+isolated_skills_config: outputs/source_adapter_benchmark/request_v2/skills.yaml
+tracker: gmt_g1
+tracker_config: configs/trackers/gmt_g1.yaml
+admission:
+  semantic_satisfaction_overall: 0.90
+  semantic_satisfaction_per_category: 0.80
+  duration_compliance: 0.95
+  cycle_count_accuracy: 0.90
+  target_angle_compliance: 0.90
+  complete_event_rate: 0.90
+  retargeting_success: 0.90
+  gmt_initialization: 1.00
+  gmt_tracking_success: 0.90
+  generator_registration: 0.85
+  representation_identification: 0.95
+  embodiment_identification: 0.95
+  skill_schema: 1.00
+  skill_round_trip: 1.00
+  mujoco_forward_validation: 1.00
+  joint_limit_violation_frame_ratio_max: 0.001
+  ik_failure_frame_ratio_max: 0.01
+  foot_sliding_mps_max: 0.20
+cases:
+  # Complete H1_2 source clips. The adapter reuses the dataset's paired G1
+  # open-source retarget instead of adding a second FK/IK implementation.
+  - {id: h12_walk1_subject1, source: h1_2, category: locomotion, semantics: walk_forward, clip: walk1_subject1.csv, complete_event: true}
+  - {id: h12_run1_subject2, source: h1_2, category: locomotion, semantics: run_forward, clip: run1_subject2.csv, complete_event: true}
+  - {id: h12_dance1_subject1, source: h1_2, category: expressive_dance, semantics: dance, clip: dance1_subject1.csv, complete_event: true}
+  - {id: h12_dance1_subject2, source: h1_2, category: expressive_dance, semantics: dance, clip: dance1_subject2.csv, complete_event: true}
+  - {id: h12_dance1_subject3, source: h1_2, category: expressive_dance, semantics: dance, clip: dance1_subject3.csv, complete_event: true}
+  - {id: h12_dance2_subject1, source: h1_2, category: expressive_dance, semantics: dance, clip: dance2_subject1.csv, complete_event: true}
+  - {id: h12_dance2_subject2, source: h1_2, category: expressive_dance, semantics: dance, clip: dance2_subject2.csv, complete_event: true}
+  - {id: h12_dance2_subject3, source: h1_2, category: expressive_dance, semantics: dance, clip: dance2_subject3.csv, complete_event: true}
+  - {id: h12_jumps1_subject1, source: h1_2, category: dynamic_contact, semantics: jump, clip: jumps1_subject1.csv, complete_event: true}
+  - {id: h12_jumps1_subject2, source: h1_2, category: dynamic_contact, semantics: jump, clip: jumps1_subject2.csv, complete_event: true}
+  - {id: h12_jumps1_subject5, source: h1_2, category: dynamic_contact, semantics: jump, clip: jumps1_subject5.csv, complete_event: true}
+  - {id: h12_fight1_subject2, source: h1_2, category: dynamic_contact, semantics: fight, clip: fight1_subject2.csv, complete_event: true}
+  - {id: h12_fight1_subject3, source: h1_2, category: dynamic_contact, semantics: fight, clip: fight1_subject3.csv, complete_event: true}
+  - {id: h12_fall_recover_subject1, source: h1_2, category: dynamic_contact, semantics: fall_and_recovery, clip: fallAndGetUp1_subject1.csv, complete_event: true, must_return_to_stand: true}
+  - {id: h12_fall_recover_subject4, source: h1_2, category: dynamic_contact, semantics: fall_and_recovery, clip: fallAndGetUp1_subject4.csv, complete_event: true, must_return_to_stand: true}
+
+  - {id: mdm_walk_6s, source: mdm_humanml3d, category: locomotion, semantics: walk_forward, prompt: Walk forward, requested_duration_s: 6, seed: 1001, input_conditions: {direction: forward}}
+  - {id: mdm_dance_6s, source: mdm_humanml3d, category: expressive_dance, semantics: dance, prompt: Freestyle dance, requested_duration_s: 6, seed: 1002}
+  - {id: mdm_dance_10s, source: mdm_humanml3d, category: expressive_dance, semantics: dance, prompt: Freestyle dance, requested_duration_s: 10, seed: 1003}
+  - {id: mdm_sway_5, source: mdm_humanml3d, category: expressive_dance, semantics: sway, prompt: Sway side to side for five complete cycles, cycle_count: 5, max_duration_s: 12, seed: 1004}
+  - {id: mdm_wave_3, source: mdm_humanml3d, category: expressive_dance, semantics: right_hand_wave, prompt: Wave the right hand for three complete cycles, cycle_count: 3, max_duration_s: 10, seed: 1005}
+  - {id: mdm_clap_4, source: mdm_humanml3d, category: expressive_dance, semantics: clap, prompt: Clap four complete times, cycle_count: 4, max_duration_s: 10, seed: 1006}
+  - {id: mdm_raise_arms, source: mdm_humanml3d, category: expressive_dance, semantics: raise_both_arms, prompt: Raise both arms and return to standing, complete_event: true, max_duration_s: 8, seed: 1007}
+  - {id: mdm_spread_arms, source: mdm_humanml3d, category: expressive_dance, semantics: spread_arms_and_return, prompt: Spread both arms and return to standing, complete_event: true, max_duration_s: 8, seed: 1008}
+  - {id: mdm_crouch, source: mdm_humanml3d, category: dynamic_contact, semantics: crouch, prompt: Crouch and return to standing, complete_event: true, max_duration_s: 8, seed: 1009}
+  - {id: mdm_squat, source: mdm_humanml3d, category: dynamic_contact, semantics: squat_and_stand, prompt: Squat and return to standing, complete_event: true, max_duration_s: 8, seed: 1010}
+  - {id: mdm_right_kick, source: mdm_humanml3d, category: dynamic_contact, semantics: right_kick, prompt: Perform one complete right kick and recover, complete_event: true, max_duration_s: 8, seed: 1011}
+  - {id: mdm_left_kick, source: mdm_humanml3d, category: dynamic_contact, semantics: left_kick, prompt: Perform one complete left kick and recover, complete_event: true, max_duration_s: 8, seed: 1012}
+  - {id: mdm_fall_recover, source: mdm_humanml3d, category: dynamic_contact, semantics: fall_and_recovery, prompt: Fall down and recover to standing, complete_event: true, max_duration_s: 12, seed: 1013, must_return_to_stand: true}
+  - {id: mdm_jump_3, source: mdm_humanml3d, category: dynamic_contact, semantics: jump, prompt: Perform three complete jumps, cycle_count: 3, max_duration_s: 12, seed: 1014}
+  - {id: mdm_punch_4, source: mdm_humanml3d, category: dynamic_contact, semantics: punch, prompt: Perform four complete punches, cycle_count: 4, max_duration_s: 12, seed: 1015}
+
+  - {id: kimodo_walk_8s, source: kimodo_g1_seed, category: locomotion, semantics: walk_forward, prompt: Walk forward, requested_duration_s: 8, seed: 2001, input_conditions: {direction: forward}}
+  - {id: kimodo_turn_left_90, source: kimodo_g1_seed, category: locomotion, semantics: turn, prompt: Turn left ninety degrees and settle, target_angle_deg: 90, max_duration_s: 10, seed: 2002}
+  - {id: kimodo_dance_5s, source: kimodo_g1_seed, category: expressive_dance, semantics: dance, prompt: Dance, requested_duration_s: 5, seed: 2003}
+  - {id: kimodo_dance_12s, source: kimodo_g1_seed, category: expressive_dance, semantics: dance, prompt: Dance, requested_duration_s: 12, seed: 2004}
+  - {id: kimodo_sway_6, source: kimodo_g1_seed, category: expressive_dance, semantics: sway, prompt: Sway side to side for six complete cycles, cycle_count: 6, max_duration_s: 14, seed: 2005}
+  - {id: kimodo_wave_4, source: kimodo_g1_seed, category: expressive_dance, semantics: wave, prompt: Wave for four complete cycles, cycle_count: 4, max_duration_s: 12, seed: 2006}
+  - {id: kimodo_clap_6, source: kimodo_g1_seed, category: expressive_dance, semantics: clap, prompt: Clap six complete times, cycle_count: 6, max_duration_s: 12, seed: 2007}
+  - {id: kimodo_twist_3, source: kimodo_g1_seed, category: expressive_dance, semantics: torso_twist, prompt: Twist the torso for three complete cycles, cycle_count: 3, max_duration_s: 10, seed: 2008}
+  - {id: kimodo_raise_arms, source: kimodo_g1_seed, category: expressive_dance, semantics: raise_both_arms, prompt: Raise both arms and return to standing, complete_event: true, max_duration_s: 8, seed: 2009}
+  - {id: kimodo_crouch, source: kimodo_g1_seed, category: dynamic_contact, semantics: crouch, prompt: Crouch and return to standing, complete_event: true, max_duration_s: 8, seed: 2010}
+  - {id: kimodo_squat, source: kimodo_g1_seed, category: dynamic_contact, semantics: squat_and_stand, prompt: Squat and return to standing, complete_event: true, max_duration_s: 8, seed: 2011}
+  - {id: kimodo_right_kick, source: kimodo_g1_seed, category: dynamic_contact, semantics: right_kick, prompt: Perform one complete right kick and recover, complete_event: true, max_duration_s: 8, seed: 2012}
+  - {id: kimodo_fall_recover, source: kimodo_g1_seed, category: dynamic_contact, semantics: fall_and_recovery, prompt: Fall down and recover to standing, complete_event: true, max_duration_s: 12, seed: 2013, must_return_to_stand: true}
+  - {id: kimodo_jump_2, source: kimodo_g1_seed, category: dynamic_contact, semantics: jump, prompt: Perform two complete jumps, cycle_count: 2, max_duration_s: 10, seed: 2014}
+  - {id: kimodo_punch_3, source: kimodo_g1_seed, category: dynamic_contact, semantics: punch, prompt: Perform three complete punches, cycle_count: 3, max_duration_s: 10, seed: 2015}
+
+  - {id: rl_forward_3s, source: unitree_g1_velocity, category: locomotion, semantics: walk_forward, prompt: Walk forward, requested_duration_s: 3, seed: 3001, input_conditions: {linear_velocity_x: 0.5, linear_velocity_y: 0.0, yaw_rate: 0.0}}
+  - {id: rl_forward_6s, source: unitree_g1_velocity, category: locomotion, semantics: walk_forward, prompt: Walk forward, requested_duration_s: 6, seed: 3002, input_conditions: {linear_velocity_x: 0.5, linear_velocity_y: 0.0, yaw_rate: 0.0}}
+  - {id: rl_forward_10s, source: unitree_g1_velocity, category: locomotion, semantics: walk_forward, prompt: Walk forward, requested_duration_s: 10, seed: 3003, input_conditions: {linear_velocity_x: 0.5, linear_velocity_y: 0.0, yaw_rate: 0.0}}
+  - {id: rl_backward_4s, source: unitree_g1_velocity, category: locomotion, semantics: walk_backward, prompt: Walk backward, requested_duration_s: 4, seed: 3004, input_conditions: {linear_velocity_x: -0.4, linear_velocity_y: 0.0, yaw_rate: 0.0}}
+  - {id: rl_backward_8s, source: unitree_g1_velocity, category: locomotion, semantics: walk_backward, prompt: Walk backward, requested_duration_s: 8, seed: 3005, input_conditions: {linear_velocity_x: -0.4, linear_velocity_y: 0.0, yaw_rate: 0.0}}
+  - {id: rl_left_5s, source: unitree_g1_velocity, category: locomotion, semantics: walk_lateral, prompt: Walk left, requested_duration_s: 5, seed: 3006, input_conditions: {linear_velocity_x: 0.0, linear_velocity_y: 0.35, yaw_rate: 0.0}}
+  - {id: rl_right_5s, source: unitree_g1_velocity, category: locomotion, semantics: walk_lateral, prompt: Walk right, requested_duration_s: 5, seed: 3007, input_conditions: {linear_velocity_x: 0.0, linear_velocity_y: -0.35, yaw_rate: 0.0}}
+  - {id: rl_forward_4cycles, source: unitree_g1_velocity, category: locomotion, semantics: walk_forward, prompt: Walk forward, cycle_count: 4, max_duration_s: 8, seed: 3008, input_conditions: {linear_velocity_x: 0.5, linear_velocity_y: 0.0, yaw_rate: 0.0}}
+  - {id: rl_forward_8cycles, source: unitree_g1_velocity, category: locomotion, semantics: walk_forward, prompt: Walk forward, cycle_count: 8, max_duration_s: 12, seed: 3009, input_conditions: {linear_velocity_x: 0.5, linear_velocity_y: 0.0, yaw_rate: 0.0}}
+  - {id: rl_left_4cycles, source: unitree_g1_velocity, category: locomotion, semantics: walk_lateral, prompt: Walk left, cycle_count: 4, max_duration_s: 8, seed: 3010, input_conditions: {linear_velocity_x: 0.0, linear_velocity_y: 0.35, yaw_rate: 0.0}}
+  - {id: rl_right_4cycles, source: unitree_g1_velocity, category: locomotion, semantics: walk_lateral, prompt: Walk right, cycle_count: 4, max_duration_s: 8, seed: 3011, input_conditions: {linear_velocity_x: 0.0, linear_velocity_y: -0.35, yaw_rate: 0.0}}
+  - {id: rl_turn_left_45, source: unitree_g1_velocity, category: locomotion, semantics: turn, prompt: Turn left, target_angle_deg: 45, max_duration_s: 8, seed: 3012, input_conditions: {linear_velocity_x: 0.0, linear_velocity_y: 0.0, yaw_rate: 0.5}}
+  - {id: rl_turn_left_90, source: unitree_g1_velocity, category: locomotion, semantics: turn, prompt: Turn left, target_angle_deg: 90, max_duration_s: 10, seed: 3013, input_conditions: {linear_velocity_x: 0.0, linear_velocity_y: 0.0, yaw_rate: 0.5}}
+  - {id: rl_turn_right_45, source: unitree_g1_velocity, category: locomotion, semantics: turn, prompt: Turn right, target_angle_deg: -45, max_duration_s: 8, seed: 3014, input_conditions: {linear_velocity_x: 0.0, linear_velocity_y: 0.0, yaw_rate: -0.5}}
+  - {id: rl_turn_right_180, source: unitree_g1_velocity, category: locomotion, semantics: turn, prompt: Turn right, target_angle_deg: -180, max_duration_s: 14, seed: 3015, input_conditions: {linear_velocity_x: 0.0, linear_velocity_y: 0.0, yaw_rate: -0.5}}

@@ -1,0 +1,34 @@
+mode: real
+output:
+  library_root: assets/actions/skills
+  skill_name: falcon_g1_turn_left
+policy:
+  format: onnx
+  path: external/motion_sources/rl_policies/falcon/source_git/sim2real/models/falcon/g1_29dof.onnx
+  sha256: 8ac8f51875b878a79d9b5782e702b66572697e204ed262e2002b55631f3105d0
+recording:
+  contacts: simulator
+  qpos: true
+  qvel: true
+  root_quat_order: xyzw
+role:
+  recovery_tag: normal
+  skill_type: locomotion
+rollout:
+  control_dt: 0.02
+  dof: 29
+  duration_seconds: 4.0
+  fps: 50.0
+  initial_state: official_default_pose
+  joint_order: g1_29
+  method: falcon_g1_velocity_command
+  model_path: external/motion_sources/rl_policies/falcon/source_git/humanoidverse/data/robots/g1/scene_g1_29dof_freebase.xml
+  model_sha256: 8182b089b4105124c061333dcb51bf0c3b714dd7233631e1dd317c97a2abc7dd
+  official_config_path: external/motion_sources/rl_policies/falcon/source_git/sim2real/config/g1/g1_29dof_falcon.yaml
+  official_config_sha256: d56f9a633b925ce6ca7355a85615610cc9a0246e04aaf5a695e02756641f18af
+  robot: g1
+  simulator: mujoco
+  termination:
+    min_root_height: 0.45
+schema_version: 1
+upstream_revision: a967a6d8494f57777cf8d266a644ac8e45833301

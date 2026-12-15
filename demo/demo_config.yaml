@@ -1,0 +1,31 @@
+harness_config: configs/harness.yaml
+skills_config: configs/skills.yaml
+transitions_config: configs/transitions.yaml
+instructions_file: demo/instructions.json
+
+repository_root: .
+dataset_root: null
+bridge_library_path: assets/actions/skills
+checkpoint_root: assets/trackers
+
+runtime:
+  output_root: outputs/demo
+  save_reference_frames: false
+skill:
+  library_root: assets/actions/skills
+gmt:
+  model_path: assets/robots/g1/g1.xml
+  policy_path: assets/trackers/gmt_g1/pretrained.pt
+runner_timing:
+  control_dt: 0.02
+
+demo:
+  default_instruction_id: paper_five_action
+  random_seed: 20260730
+  rendering_mode: viewer
+  aliases:
+    walk_forward: rl_walk_forward
+    horse_squat: rl_horse_squat
+    turn_right: rl_turn_right_45
+    kick: kick_leg
+    wave: diffusion_wave_right_hand

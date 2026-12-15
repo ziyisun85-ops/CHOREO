@@ -1,0 +1,62 @@
+{"status": "running", "method": "choreo", "completed": 1, "expected": 14, "last_trial_key": "choreo|sequence_3_008_v0|20260726", "updated_at": "2026-08-26T13:12:32.542209+08:00"}
+{"status": "running", "method": "choreo", "completed": 2, "expected": 14, "last_trial_key": "choreo|sequence_3_013_v0|20260726", "updated_at": "2026-08-26T13:12:36.991435+08:00"}
+{"status": "running", "method": "choreo", "completed": 3, "expected": 14, "last_trial_key": "choreo|sequence_3_065_v0|20260726", "updated_at": "2026-08-26T13:12:39.337494+08:00"}
+{"status": "running", "method": "choreo", "completed": 4, "expected": 14, "last_trial_key": "choreo|sequence_3_091_v0|20260726", "updated_at": "2026-08-26T13:12:44.435116+08:00"}
+{"status": "running", "method": "choreo", "completed": 5, "expected": 14, "last_trial_key": "choreo|sequence_5_007_v0|20260726", "updated_at": "2026-08-26T13:12:50.552352+08:00"}
+{"status": "running", "method": "choreo", "completed": 6, "expected": 14, "last_trial_key": "choreo|sequence_5_031_v0|20260726", "updated_at": "2026-08-26T13:13:02.565288+08:00"}
+{"status": "running", "method": "choreo", "completed": 7, "expected": 14, "last_trial_key": "choreo|sequence_5_049_v0|20260726", "updated_at": "2026-08-26T13:13:10.550165+08:00"}
+{"status": "running", "method": "choreo", "completed": 8, "expected": 14, "last_trial_key": "choreo|sequence_5_071_v0|20260726", "updated_at": "2026-08-26T13:13:19.864021+08:00"}
+{"status": "running", "method": "choreo", "completed": 9, "expected": 14, "last_trial_key": "choreo|sequence_5_073_v0|20260726", "updated_at": "2026-08-26T13:13:32.090383+08:00"}
+{"status": "running", "method": "choreo", "completed": 10, "expected": 14, "last_trial_key": "choreo|sequence_5_078_v0|20260726", "updated_at": "2026-08-26T13:13:36.447470+08:00"}
+Traceback (most recent call last):
+  File "${CHOREO_HOME}/ziyisun/CHOREO/experiments/transition/run.py", line 2573, in <module>
+    raise SystemExit(main())
+                     ~~~~^^
+  File "${CHOREO_HOME}/ziyisun/CHOREO/experiments/transition/run.py", line 2439, in main
+    record = runner.execute(runtime_task, action_ids)
+  File "${CHOREO_HOME}/ziyisun/CHOREO/experiments/transition/run.py", line 1337, in execute
+    results = self.orchestrator.execute(plan)
+  File "${CHOREO_HOME}/ziyisun/CHOREO/execution_runtime/orchestrator.py", line 813, in execute
+    post_result = self._execute_segment(
+        post_seg,
+    ...<2 lines>...
+        next_entry_context=(item.skill, target_frame_idx),
+    )
+  File "${CHOREO_HOME}/ziyisun/CHOREO/execution_runtime/orchestrator.py", line 3035, in _execute_segment
+    track_result = self._track_segment(
+        segment.reference_frames,
+        future_reference_frames,
+        track_kwargs,
+    )
+  File "${CHOREO_HOME}/ziyisun/CHOREO/execution_runtime/orchestrator.py", line 2006, in _track_segment
+    return self.tracker_adapter.track(
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~^
+        CanonicalReference.from_reference_frames(reference_frames),
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<5 lines>...
+        **kwargs,
+        ^^^^^^^^^
+    )
+    ^
+  File "${CHOREO_HOME}/ziyisun/CHOREO/execution_runtime/tracker/registry.py", line 1376, in track
+    result = adapter.track(reference, **track_kwargs)
+  File "${CHOREO_HOME}/ziyisun/CHOREO/execution_runtime/tracker/adapter.py", line 329, in track
+    return self.runner.track(
+           ~~~~~~~~~~~~~~~~~^
+        reference.to_reference_frames(),
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        future_reference_frames=future_reference_frames,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        **kwargs,
+        ^^^^^^^^^
+    )
+    ^
+  File "${CHOREO_HOME}/ziyisun/CHOREO/experiments/transition/run.py", line 573, in track
+    result = original(reference_frames, **kwargs)
+  File "${CHOREO_HOME}/ziyisun/CHOREO/execution_runtime/tracker/gmt_runner.py", line 911, in track
+    self._step_mujoco_physics()
+    ~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "${CHOREO_HOME}/ziyisun/CHOREO/execution_runtime/tracker/gmt_runner.py", line 1289, in _step_mujoco_physics
+    mujoco.mj_step(self.model, self.data)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+KeyboardInterrupt

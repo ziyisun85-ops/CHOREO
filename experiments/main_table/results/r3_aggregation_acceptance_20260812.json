@@ -1,0 +1,85 @@
+{
+  "status": "passed",
+  "phase": "R3 aggregation and final acceptance",
+  "completed_at": "2026-08-12T05:06:06+08:00",
+  "integrated_methods": ["omg", "choreo"],
+  "n_a_methods": ["textop", "uniact", "ardy_sonic", "from_w1"],
+  "n_a_policy": "verified official-release blockers are reported N/A and are not scored as zero",
+  "raw_trials": {
+    "omg": {
+      "path": "experiments/main_table/outputs/omg/raw_trials.jsonl",
+      "records": 500,
+      "sha256": "29aaada94852b115bfeb8a058579fedf45d2c6e52bdfb336c1ce61eed897be04",
+      "event_log_audit": "verified_pre_cleanup_formal_validation"
+    },
+    "choreo": {
+      "path": "experiments/main_table/outputs/choreo/raw_trials.jsonl",
+      "selected_source": "experiments/main_table/outputs/choreo_formal_rerun4_20260812/raw_trials.jsonl",
+      "records": 500,
+      "sha256": "f151652f9237ec1fc566ab03662ec9f2833a2f5b27bf3ed3cbc372b6a262a04f",
+      "event_log_audit": "current_500_worker_events"
+    }
+  },
+  "metrics_percent": {
+    "omg": {
+      "coverage": 8.0,
+      "atomic_e2e": 8.0,
+      "semantic": 8.0,
+      "physical": 98.0,
+      "switch": 7.4,
+      "action_2": 0.0,
+      "action_3": 0.0,
+      "action_5": 0.0,
+      "action_8": 0.0,
+      "fall_rate": 5.2
+    },
+    "choreo": {
+      "coverage": 28.0,
+      "atomic_e2e": 28.0,
+      "semantic": 31.0,
+      "physical": 79.0,
+      "switch": 2.6,
+      "action_2": 5.0,
+      "action_3": 1.0,
+      "action_5": 0.0,
+      "action_8": 0.0,
+      "fall_rate": 0.0
+    }
+  },
+  "acceptance": {
+    "status": "passed",
+    "passed": 19,
+    "total": 19,
+    "report": "experiments/main_table/results/acceptance_report.json",
+    "sha256": "d89f8767b9c23be29ba7cb54304735cd971086a0f5cd45628971978767e79339"
+  },
+  "artifact_hashes": {
+    "table1_main_results.csv": "91fa61082e12a7096cf267d6a39c551b6273bbbe364c566c64dce66177189637",
+    "table1_main_results.md": "360383b5846c2132f5ee46b7cda912299b9bd9dc008952b36715424c71ab64a1",
+    "main_table_metrics.json": "d3b6318f2da9ce6f659379dd9daab3e9bd83d2ab499fbff59567dd7416a35ea7",
+    "formal_execution_status.json": "9c28d4e000e9b7687408cedacc9f6fc5d4610ada60b0da28a6a00a0a04cc63c3"
+  },
+  "preserved_prior_evidence": {
+    "result_archive": "experiments/main_table/results/archive/pre_r3_20260812",
+    "previous_choreo_raw": "experiments/main_table/outputs/choreo/archive/raw_trials_1875d2e5b9c1df479f1a4b65f7a1140c3cec80683b3f1a60eab3166a599d11aa.jsonl",
+    "previous_choreo_raw_sha256": "1875d2e5b9c1df479f1a4b65f7a1140c3cec80683b3f1a60eab3166a599d11aa"
+  },
+  "commands": [
+    "aggregate_main_table.py --method-output choreo=experiments/main_table/outputs/choreo_formal_rerun4_20260812",
+    "validate_main_table_acceptance.py",
+    "validate_main_table_framework.py",
+    "finalize_benchmark.py --check",
+    "python -m task_plan.validation.validate",
+    "python -m execution_runtime.validation.validate",
+    "Ruff, Python compilation, JSON parsing, and SHA-256 checks"
+  ],
+  "resource_policy": {
+    "max_parallel_benchmark_workers": 1,
+    "test_time_gradient_updates": 0,
+    "temperature_zero_plan_cache": false,
+    "active_motion_library_jobs_at_close": 0,
+    "unrelated_shared_host_processes_touched": 0
+  },
+  "blockers": [],
+  "next_phase": null
+}

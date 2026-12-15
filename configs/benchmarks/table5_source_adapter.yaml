@@ -1,0 +1,74 @@
+version: 2
+benchmark_name: table5_heterogeneous_source_adapter_extended
+output_root: outputs/source_adapter_benchmark/table5_adapter_extended
+thresholds:
+  qpos: 0.90
+  rl_policy: 0.80
+  diffusion: 0.80
+trajectory_quality:
+  rl_policy:
+    max_abs_position_step_rad: 0.12
+    max_abs_velocity_rad_s: 3.6
+    max_abs_acceleration_rad_s2: 60.0
+    max_abs_jerk_rad_s3: 1200.0
+  diffusion:
+    max_abs_position_step_rad: 0.13
+    max_abs_velocity_rad_s: 3.9
+    max_abs_acceleration_rad_s2: 45.0
+    max_abs_jerk_rad_s3: 650.0
+video:
+  expected_fps: 50.0
+  fps_tolerance: 0.1
+provenance:
+  unitree_rl_gym_commit: 276801e46c5d433564f24658bac64f254b7d2d4b
+  unitree_policy_sha256: cf668f75b90d1abf73d2b87612a6e76bccc61ff7e083b63582d3f6aaa3c1759d
+  mdm_commit: ef8edce6a53c6ab19e53b4d4dcf15bc0bc60a778
+  mdm_checkpoint_sha256: 0fbdc8547c8f262b8838645586790b55f983d90db3bb7ed58e4b5d49429587ca
+  clip_weight_sha256: 40d365715913c9da98579312b702a82c18be219cc2a73407c4526f58eba950af
+
+# Every Skill present when the run starts is re-imported from its canonical
+# qpos. A fixed random subset receives the expensive frozen-GMT/MuJoCo audit.
+qpos_library:
+  library_root: assets/actions/skills
+  asset_glob: sm_*
+  expected_min_assets: 1000
+  execution_sample_size: 256
+  execution_sample_seed: 20260812
+  execution_sample_manifest: configs/benchmarks/table5_qpos_execution_sample_20260812.txt
+
+rl_policy:
+  source_config: configs/sources/rl_unitree_g1_velocity.yaml
+  case_count: 50
+  seed_start: 3001
+  duration_s: 3.0
+  commands:
+    - [0.50, 0.00, 0.00]
+    - [0.45, 0.00, 0.00]
+    - [0.55, 0.00, 0.00]
+    - [0.50, 0.03, 0.00]
+    - [0.50, -0.03, 0.00]
+    - [0.40, 0.00, 0.00]
+    - [0.60, 0.00, 0.00]
+    - [0.50, 0.00, 0.03]
+    - [0.50, 0.00, -0.03]
+  video_sample_count: 5
+  video_sample_seed: 20260813
+
+diffusion:
+  source_config: configs/sources/diffusion_mdm_table5.yaml
+  case_count: 50
+  seed_start: 1001
+  duration_s: 4.0
+  prompts:
+    - a person stands and waves their right hand
+    - a person stands and raises their right arm
+    - a person stands and reaches forward with their right hand
+    - a person stands and points forward with their right hand
+    - a person stands and moves their right arm side to side
+    - a person stands and lifts their right hand
+    - a person stands and makes a small right arm gesture
+    - a person stands and extends their right arm
+    - a person stands and swings their right forearm
+    - a person stands and gestures with their right hand
+  video_sample_count: 5
+  video_sample_seed: 20260814

@@ -1,0 +1,233 @@
+schema_version: skill_asset_v2
+identity:
+  name: g1moves_dance_b_spiraldance
+  robot: g1
+  fps: 30.0
+  num_frames: 1435
+  dof: 23
+  asset_id: sm_cb4f0f0812c6
+  action_id: g1moves_dance_b_spiraldance
+source:
+  type: qpos_clip
+  original_asset: G:\Code\Python\HumaSkill\outputs\motion_library_expansion\iteration_4\intake\dance\g1moves_dance_b_spiraldance.pkl
+  adapter: QposClipAdapter
+  metadata:
+    gmt_motion_path: G:\Code\Python\HumaSkill\outputs\motion_library_expansion\iteration_4\intake\dance\g1moves_dance_b_spiraldance.pkl
+    conversion_path: g1_29_to_runtime_23
+    source_dof: 29
+    source_joint_order:
+    - left_hip_pitch_joint
+    - left_hip_roll_joint
+    - left_hip_yaw_joint
+    - left_knee_joint
+    - left_ankle_pitch_joint
+    - left_ankle_roll_joint
+    - right_hip_pitch_joint
+    - right_hip_roll_joint
+    - right_hip_yaw_joint
+    - right_knee_joint
+    - right_ankle_pitch_joint
+    - right_ankle_roll_joint
+    - waist_yaw_joint
+    - waist_roll_joint
+    - waist_pitch_joint
+    - left_shoulder_pitch_joint
+    - left_shoulder_roll_joint
+    - left_shoulder_yaw_joint
+    - left_elbow_joint
+    - left_wrist_roll_joint
+    - left_wrist_pitch_joint
+    - left_wrist_yaw_joint
+    - right_shoulder_pitch_joint
+    - right_shoulder_roll_joint
+    - right_shoulder_yaw_joint
+    - right_elbow_joint
+    - right_wrist_roll_joint
+    - right_wrist_pitch_joint
+    - right_wrist_yaw_joint
+    runtime_joint_order:
+    - left_hip_pitch_joint
+    - left_hip_roll_joint
+    - left_hip_yaw_joint
+    - left_knee_joint
+    - left_ankle_pitch_joint
+    - left_ankle_roll_joint
+    - right_hip_pitch_joint
+    - right_hip_roll_joint
+    - right_hip_yaw_joint
+    - right_knee_joint
+    - right_ankle_pitch_joint
+    - right_ankle_roll_joint
+    - waist_yaw_joint
+    - waist_roll_joint
+    - waist_pitch_joint
+    - left_shoulder_pitch_joint
+    - left_shoulder_roll_joint
+    - left_shoulder_yaw_joint
+    - left_elbow_joint
+    - right_shoulder_pitch_joint
+    - right_shoulder_roll_joint
+    - right_shoulder_yaw_joint
+    - right_elbow_joint
+    dropped_joints:
+    - left_wrist_roll_joint
+    - left_wrist_pitch_joint
+    - left_wrist_yaw_joint
+    - right_wrist_roll_joint
+    - right_wrist_pitch_joint
+    - right_wrist_yaw_joint
+    onboarding_agent: true
+    coarse_label: dance
+    temporal_normalization:
+      source_fps: 60.0
+      target_fps: 30.0
+role:
+  skill_type: full_body
+  recovery_tag: normal
+  target_safe_state: null
+boundaries:
+  default_start_frame: 0
+  default_end_frame: null
+  entry_window_start: 0
+  entry_window_end: 303
+  exit_window_start: 1425
+  exit_window_end: 1435
+  entry_window_low_confidence: false
+  exit_window_low_confidence: true
+semantics:
+  description: dance motion imported from .pkl asset g1moves_dance_b_spiraldance (qpos_clip).
+  source_motion_file: G:\Code\Python\HumaSkill\outputs\motion_library_expansion\iteration_4\intake\dance\g1moves_dance_b_spiraldance.pkl
+  source_matching_mode: null
+  feature_extraction:
+    config:
+      foot_body_indices:
+      - 6
+      - 14
+      foot_height_margin: 0.05
+      foot_vertical_velocity_threshold: 0.3
+      stable_root_velocity_threshold: 0.25
+      stable_dof_velocity_threshold: 0.9
+      min_stable_window_frames: 5
+      fallback_window_frames: 10
+    contact_columns:
+    - left
+    - right
+    contact_body_indices:
+    - 6
+    - 14
+    entry_window_low_confidence: false
+    exit_window_low_confidence: true
+  semantic_label: dance
+  aliases:
+  - dance
+  action_category: full_body_expressive
+  onboarded_from: G:\Code\Python\HumaSkill\outputs\motion_library_expansion\iteration_4\intake\dance\g1moves_dance_b_spiraldance.pkl
+  config_authored_by: deterministic
+  coarse_label: dance
+  semantic: &id001
+    display_name: null
+    variant_tags: []
+    review_status: unreviewed
+  semantic_suggestions: &id002
+    source: motion_profile
+    status: unreviewed
+    rules_version: motion_profile_semantic_suggestions_v1
+    thresholds:
+      slow_max_forward_speed_mps: 0.35
+      fast_min_forward_speed_mps: 0.9
+      turn_min_abs_yaw_deg: 20.0
+      hold_pose_max_forward_speed_mps: 0.08
+      hold_pose_max_yaw_deg: 8.0
+      hold_pose_max_root_height_delta_m: 0.05
+    suggested_variant_tags: []
+    evidence:
+      mean_forward_speed_mps: -0.007883927784860134
+      entry_support_foot: unknown
+      exit_support_foot: unknown
+      entry_contact_mode: unknown
+      exit_contact_mode: unknown
+      first_swing_foot: null
+      start_mode: upright
+      end_mode: upright
+      yaw_delta_deg: -14.531555308282288
+tracking:
+  primary_tracker: gmt_g1
+  recommended_tracker: gmt_g1
+  tracker_spec: configs/trackers/gmt_g1.yaml
+  playability: {}
+recovery:
+  enabled: false
+  recommended_reentry_skill: null
+  notes: ''
+trajectory:
+  root_quat_order: xyzw
+  dof_order: gmt_g1_23
+  units: meters_radians
+  qpos_shape:
+  - 1435
+  - 30
+  qvel_shape:
+  - 1435
+  - 29
+  local_body_pos_shape: null
+arrays:
+  qpos: qpos.npy
+  qvel: qvel.npy
+  features: features.npz
+  tracker_audit: tracker_audit.json
+semantic: *id001
+semantic_suggestions: *id002
+motion_profile:
+  schema_version: motion_profile_v1
+  extractor_version: motion_profile_extractor_v1
+  threshold_config_version: g1_motion_profile_thresholds_v1
+  frame_count: 2868
+  fps: 60.0
+  duration_s: 47.78333333333333
+  root_displacement_xy_m:
+  - 0.03551643714308739
+  - 0.12041700631380081
+  mean_planar_speed_mps: 0.07008001953363419
+  mean_forward_speed_mps: -0.007883927784860134
+  entry_root_velocity_world_mps:
+  - 3.226070839446038e-05
+  - 0.006975447293370962
+  - 0.0001779104641173035
+  exit_root_velocity_world_mps:
+  - 0.019936254248023033
+  - 0.04265766218304634
+  - -0.0028205167036503553
+  entry_root_velocity_heading_frame_mps:
+  - -0.006921676453202963
+  - 0.0008647339418530464
+  - 0.0001779104641173035
+  exit_root_velocity_heading_frame_mps:
+  - -0.04486246779561043
+  - 0.014316539280116558
+  - -0.0028205167036503553
+  yaw_delta_rad: -0.25362348556518555
+  yaw_delta_deg: -14.531555308282288
+  root_height_min_m: 0.7344084978103638
+  root_height_max_m: 0.8245764374732971
+  root_height_mean_m: 0.7952194809913635
+  entry_root_height_m: 0.8174136877059937
+  exit_root_height_m: 0.8200456500053406
+  entry_contact_mode: unknown
+  exit_contact_mode: unknown
+  entry_support_foot: unknown
+  exit_support_foot: unknown
+  first_swing_foot: null
+  contact_inference_source: features.left_right_foot_contact
+  contact_inference_confidence: 0.0
+  contact_inference_reason: entry=contact_confidence_below_threshold; exit=contact_confidence_below_threshold
+  start_mode: upright
+  end_mode: upright
+  start_mode_reason: root_height_and_tilt_within_upright_thresholds
+  end_mode_reason: root_height_and_tilt_within_upright_thresholds
+quality:
+  runtime_valid: false
+  tracking_error_mean: null
+  tracking_error_max: null
+  foot_slip_score: null
+  safety_status: unknown
+  completion_status: unknown

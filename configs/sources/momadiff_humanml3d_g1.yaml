@@ -1,0 +1,59 @@
+schema_version: 1
+source_name: momadiff_humanml3d_g1
+source_type: text_motion_generated
+license: MIT
+model:
+  name: MoMADiff HumanML3D T2M
+  repository: https://github.com/zzysteve/MoMADiff
+  source_revision: 6dd9bea254bbca6cf19756ac3ee037cbf4f6021c
+  checkpoint_repository: https://huggingface.co/SteveZh/momadiff_models
+  checkpoint_revision: daf83c1441fbb9e8bacd377e28f557b54080c2a1
+  checkpoint_sha256: b907bc4502916e3dd4bb751c0baf0f37c47b8539a70278f913264c86a550
+  vae_sha256: 04e23cfb081e11795c0d16569c5d81bd7b285101440c15861404c6d54168ed3c
+  repo_dir: external/motion_sources/generation_models/momadiff/repo
+  checkpoint_root: external/motion_sources/generation_models/momadiff/checkpoints
+  checkpoint_path: external/motion_sources/generation_models/momadiff/checkpoints/t2m/Trans-B_EMA_klv0-stable_masked-only_diff1000/model/latest_ema.tar
+generation:
+  default_duration_s: 4.0
+  entrypoint:
+  - external/motion_sources/generation_models/momadiff/venv/bin/python
+  - scripts/generation/generate_momadiff_humanml3d.py
+  - --repo
+  - external/motion_sources/generation_models/momadiff/repo
+  - --checkpoint-root
+  - external/motion_sources/generation_models/momadiff/checkpoints
+  - --clip-weights
+  - external/motion_sources/diffusion_models/mdm/clip_cache/ViT-B-32.pt
+  - --prompt
+  - '{prompt}'
+  - --duration
+  - '{duration}'
+  - --seed
+  - '{seed}'
+  - --device
+  - cuda:0
+  - --output
+  - '{output_dir}/results.npy'
+  prompt: a person raises the right arm overhead and then lowers it while standing
+  validated_seeds: [102]
+  validation_scope: Six fixed prompts generated; right-arm lift, forward walk, and left turn passed semantic review and registered frozen GMT/G1 MuJoCo; each new output needs review
+output:
+  representation: human_joints
+  skeleton: humanml3d_22
+  fps: 20.0
+  raw_output_dir: outputs/momadiff_g1_mainline_20261026_v1/dynamic_generated
+  raw_output_format: mdm_results_npy
+  skill_name: momadiff_humanml3d_generated_g1
+  skill_export_path: outputs/momadiff_g1_mainline_20261026_v1/dynamic_skills
+role:
+  skill_type: full_body
+  recovery_tag: normal
+target_robot: unitree_g1
+retargeting:
+  retarget_profile: full_body_humanml3d_gmr_v1
+  base_pose_skill: stable_stand_bridge
+  base_library_root: assets/actions/skills
+  align_heading_to_stand: true
+  active_side: full_body
+  controlled_joints: []
+  output_fps: 30.0

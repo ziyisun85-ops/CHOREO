@@ -1,0 +1,35 @@
+benchmark_name: choreo_language_main_table_v1
+benchmark_version: 1
+
+methods: [textop, uniact, omg, ardy_sonic, from_w1, choreo]
+repetitions: 1
+seeds: [20260726]
+prompt_variants_per_task: 1
+sequence_lengths: [1, 2, 3, 5, 8]
+
+thresholds:
+  coverage_reliability: 0.6
+  prompt_reliability: 0.6
+  max_switch_latency_s: 2.0
+  target_sustain_s: 1.0
+  persistent_fall_frames: 5
+
+execution:
+  zero_test_time_adaptation: true
+  cache_temperature_zero_plans_across_repetitions: false
+  render: false
+  resume: true
+  stop_after_failure: true
+  save_frame_diagnostics: true
+
+gpu:
+  enabled: true
+  auto_schedule: true
+  max_memory_fraction: 0.8
+  preserve_library_expansion_resources: true
+
+robot:
+  embodiment: unitree_g1
+  simulator: mujoco
+  harness_config: configs/harness.yaml
+  skills_config: configs/skills.yaml

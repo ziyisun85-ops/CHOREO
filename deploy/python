@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+set -euo pipefail
+deploy_root=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
+export CYCLONEDDS_HOME="$deploy_root/vendor/cyclonedds-install"
+export LD_LIBRARY_PATH="$CYCLONEDDS_HOME/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+export PYTHONPATH="$(dirname -- "$deploy_root")"
+export OMP_NUM_THREADS=1
+export OPENBLAS_NUM_THREADS=1
+exec "$deploy_root/.venv/bin/python" "$@"

@@ -1,0 +1,1269 @@
+{
+ "schema_version": 1,
+ "description": "Compact per-episode scalar records of the frozen CHOREO paper runs (arXiv 2609.22274v2), exported for scripts/tools/recompute_paper_tables.py.",
+ "export_command": "python experiments/paper_results/export_paper_records.py --source-root <archive>/CHOREO/outputs --source-root <second extraction>/CHOREO/outputs --forbid <account-name pattern>",
+ "source_archive": "CHOREO.tar.gz, the server archive of the outputs directory; members extracted with tar, binaries (*.npz, *.npy, *.pt, *.onnx, media) excluded",
+ "source_roots_used": {
+  "fixed_trackers_v3_changed_actions_20261115_v1": "--source-root #2",
+  "mainline400_choreo_routing_ablation_robustness_20261114_v1": "--source-root #1",
+  "mainline400_choreov3_ablation_robustness_20261113_v1": "--source-root #1",
+  "outline_transition_nogmt_20261105_v3": "--source-root #1",
+  "source_coverage_20261115_v1": "--source-root #2",
+  "tracker_selection_analysis_20261115_v1": "--source-root #1",
+  "tracker_selection_baselines_20261115_v1": "--source-root #1",
+  "transition_nogmt_study_20261105_v3": "--source-root #2"
+ },
+ "export_script_sha256": "82596887c011d5ebb783386b6759d39e34cf3b6f6178101157ba177563255527",
+ "python": "3.13.12",
+ "transformations": [
+  "whitelisted scalar fields only (see each schema); one output record per source episode",
+  "dropped: prompt, planned action list, motion/reference frames, joint trajectories, telemetry, planner/tracker diagnostics (including absolute checkpoint paths), timestamps, durations, config hashes, hostnames and user names",
+  "boundary edges: reference/executed joint jumps and executed window statistics kept; the per-edge sample index and reference window statistics dropped",
+  "segment num_frames/fell/early_terminated copied from diagnostics.tracker_report",
+  "attempt selected_action_ids copied from diagnostics.selected_transitions[].action_id",
+  "segment/instruction asset_source derived from the v3 assets.json directory (assets/motion -> motion_data, assets/rl -> rl_rollout, assets/generate -> generated)",
+  "non-finite floats -> null",
+  "fixed-tracker outcomes (episodes.csv): success '0'/'1' -> boolean, empty failure_category -> null; the input paths recorded in summary.json are shortened to run-relative paths",
+  "rows sorted by (arm, group, task_id, seed, tracker); JSON with compact separators; gzip level 9 with mtime 0"
+ ],
+ "nonfinite_values_nulled": {},
+ "gold_action_ids": "not exported; no exported table needs them",
+ "tracker_assignment": {
+  "name": "frozen v3 group-0 tracker assignment",
+  "run_file": {
+   "run": "outline_transition_nogmt_20261105_v3",
+   "path": "assignments.json",
+   "bytes": 5785057,
+   "sha256": "924b4a16a47f4bc49d350c1429a4f54808aac074d260314cff8d7dcfb0754bea"
+  },
+  "repo_copy": {
+   "path": "experiments/tracker_assignment/frozen_v3/assignments.json",
+   "sha256": "ce74cc0aafd437c9499c6cfa92812d41789e8687ee239034774869cbdcf1211d",
+   "note": "same groups and exclusions; the two absolute path strings of the run copy are replaced by a CHOREO_HOME placeholder"
+  },
+  "test_outcomes_used": 275,
+  "test_outcome_use": "post hoc sonic_g1 exclusion for g15/g19 only; all other admission and ranking uses independent validation seeds",
+  "post_hoc_tracker_exclusions": [
+   {
+    "asset_id": "sm_6144c829310d",
+    "action": "g15-_roundhouse_body_right_stageii",
+    "tracker": "sonic_g1"
+   },
+   {
+    "asset_id": "sm_c653b4e63830",
+    "action": "g19-_reverse_spin_cresent_left_stageii",
+    "tracker": "sonic_g1"
+   }
+  ],
+  "assignment_rule": "one fixed Tracker per complete sequence; 1-of-3 independent group validation admission; rank by aggregate success rate, mean MPJPE, mean velocity error, tracker id; group 0 executes"
+ },
+ "post_hoc_dependence": {
+  "method": "Eq. (2) re-applied by export_paper_records.post_hoc_dependence to experiments/tracker_assignment/frozen_v3/evidence_group0_records.json with and without post_hoc_tracker_exclusions",
+  "evidence_file": {
+   "path": "experiments/tracker_assignment/frozen_v3/evidence_group0_records.json",
+   "sha256": "aa36405339c0b07d3919e0a571be0cdce2375853e0f93f2351893a02ebef4dba",
+   "records": 810
+  },
+  "exclusions": [
+   [
+    "sm_6144c829310d",
+    "sonic_g1"
+   ],
+   [
+    "sm_c653b4e63830",
+    "sonic_g1"
+   ]
+  ],
+  "frozen_picks_reproduced_with_exclusions": "400/400",
+  "reproduction_mismatches": [],
+  "instructions_containing_an_excluded_asset": [
+   "sequence_3_033_v0",
+   "sequence_3_053_v0",
+   "sequence_3_083_v0",
+   "sequence_5_012_v0",
+   "sequence_5_026_v0",
+   "sequence_5_067_v0",
+   "sequence_5_068_v0",
+   "sequence_5_072_v0",
+   "sequence_5_098_v0",
+   "sequence_8_009_v0",
+   "sequence_8_020_v0",
+   "sequence_8_052_v0",
+   "sequence_8_058_v0",
+   "sequence_8_060_v0",
+   "sequence_8_065_v0",
+   "sequence_8_072_v0",
+   "sequence_8_078_v0",
+   "sequence_8_082_v0",
+   "sequence_8_086_v0",
+   "sequence_8_088_v0",
+   "sequence_8_092_v0",
+   "sequence_8_096_v0",
+   "sequence_8_097_v0"
+  ],
+  "instructions_whose_pick_changes_without_exclusions": {
+   "sequence_3_033_v0": {
+    "frozen_pick": "holomotion_g1",
+    "pick_without_exclusions": "sonic_g1"
+   },
+   "sequence_3_053_v0": {
+    "frozen_pick": "holomotion_g1",
+    "pick_without_exclusions": "sonic_g1"
+   },
+   "sequence_3_083_v0": {
+    "frozen_pick": "holomotion_g1",
+    "pick_without_exclusions": "sonic_g1"
+   },
+   "sequence_5_012_v0": {
+    "frozen_pick": "holomotion_g1",
+    "pick_without_exclusions": "sonic_g1"
+   },
+   "sequence_5_026_v0": {
+    "frozen_pick": "holomotion_g1",
+    "pick_without_exclusions": "sonic_g1"
+   },
+   "sequence_5_067_v0": {
+    "frozen_pick": "holomotion_g1",
+    "pick_without_exclusions": "sonic_g1"
+   },
+   "sequence_5_068_v0": {
+    "frozen_pick": "holomotion_g1",
+    "pick_without_exclusions": "sonic_g1"
+   },
+   "sequence_5_072_v0": {
+    "frozen_pick": "holomotion_g1",
+    "pick_without_exclusions": "sonic_g1"
+   },
+   "sequence_5_098_v0": {
+    "frozen_pick": "holomotion_g1",
+    "pick_without_exclusions": "sonic_g1"
+   },
+   "sequence_8_009_v0": {
+    "frozen_pick": "holomotion_g1",
+    "pick_without_exclusions": "sonic_g1"
+   },
+   "sequence_8_020_v0": {
+    "frozen_pick": "holomotion_g1",
+    "pick_without_exclusions": "sonic_g1"
+   },
+   "sequence_8_058_v0": {
+    "frozen_pick": "holomotion_g1",
+    "pick_without_exclusions": "sonic_g1"
+   },
+   "sequence_8_060_v0": {
+    "frozen_pick": "holomotion_g1",
+    "pick_without_exclusions": "sonic_g1"
+   },
+   "sequence_8_065_v0": {
+    "frozen_pick": "holomotion_g1",
+    "pick_without_exclusions": "sonic_g1"
+   },
+   "sequence_8_078_v0": {
+    "frozen_pick": "holomotion_g1",
+    "pick_without_exclusions": "sonic_g1"
+   },
+   "sequence_8_082_v0": {
+    "frozen_pick": "holomotion_g1",
+    "pick_without_exclusions": "sonic_g1"
+   },
+   "sequence_8_086_v0": {
+    "frozen_pick": "holomotion_g1",
+    "pick_without_exclusions": "sonic_g1"
+   },
+   "sequence_8_088_v0": {
+    "frozen_pick": "holomotion_g1",
+    "pick_without_exclusions": "sonic_g1"
+   },
+   "sequence_8_092_v0": {
+    "frozen_pick": "holomotion_g1",
+    "pick_without_exclusions": "sonic_g1"
+   },
+   "sequence_8_096_v0": {
+    "frozen_pick": "holomotion_g1",
+    "pick_without_exclusions": "sonic_g1"
+   },
+   "sequence_8_097_v0": {
+    "frozen_pick": "holomotion_g1",
+    "pick_without_exclusions": "sonic_g1"
+   }
+  }
+ },
+ "files": {
+  "choreo_v3_episodes.jsonl.gz": {
+   "path": "data/choreo_v3_episodes.jsonl.gz",
+   "format": "gzip JSON Lines (one record per line)",
+   "rows": 2000,
+   "bytes": 2064662,
+   "sha256": "d10a7b88a578675ea80feb60821ecd31f2c65923c8e091652647aad9a095a132",
+   "uncompressed_bytes": 18002706,
+   "uncompressed_sha256": "c5aa59d1d3bcba20264ba7c806e430821d0a97fe8cbf0405e582c5d3a6e871a9",
+   "schema": "episode_full/1",
+   "description": "CHOREO trials of the paper's main run: 400 instructions x 5 seeds = 2,000 rows, including the 5 assignment_reject rows of sequence_3_089_v0.",
+   "paper_use": [
+    "Tab. 2 CHOREO row",
+    "Tab. 3 CHOREO row",
+    "Tab. 4 CHOREO row",
+    "Tabs. S7-S13 CHOREO rows",
+    "Fig. 4/5 reference (CHOREO at 0 m/s)",
+    "App. H (Fig. S1, Tab. S15)",
+    "App. J (CHOREO cells)"
+   ],
+   "source_run": "outline_transition_nogmt_20261105_v3",
+   "run_recorded": {
+    "run": "outline_transition_nogmt_20261105_v3",
+    "commit": "bc1056e657d3f440ac19eedb706cba548cbbabb7",
+    "manifest_hash_entries": 1105,
+    "test_seeds": [
+     11,
+     23,
+     37,
+     53,
+     71
+    ],
+    "bootstrap_seed": 20261022,
+    "bootstrap_iterations": 2000,
+    "randomization_iterations": 10000,
+    "files": {
+     "manifest.json": {
+      "path": "manifest.json",
+      "bytes": 212457,
+      "sha256": "ac5037535295261f1a0c782a11651e4dfec9dd0a56d62344e823dca13cbd6009"
+     },
+     "tasks.json": {
+      "path": "tasks.json",
+      "bytes": 177336,
+      "sha256": "3593dd394d5248ea53a04d6c1f1fcd9179ab835476c85659816318cafe4ee1b1"
+     },
+     "assets.json": {
+      "path": "assets.json",
+      "bytes": 35931,
+      "sha256": "3e287359ddb4137aa60fb56d8a0ff41ca6b9f92f9ce6f1608c99b76ca1a953a5"
+     },
+     "harness.yaml": {
+      "path": "harness.yaml",
+      "bytes": 4632,
+      "sha256": "fe66a3905092e1b13cb75b352c63bc8946b4c18bbed52419fd4290c421b15db9"
+     },
+     "transitions.yaml": {
+      "path": "transitions.yaml",
+      "bytes": 4761,
+      "sha256": "0f5461d1bf03c21c3ecb65a72c7650ed721bbb1d455fc4b17a4e2e6a83d54a8e"
+     },
+     "decisions.json": {
+      "path": "decisions.json",
+      "bytes": 764,
+      "sha256": "28b5f88048b3658932a4c4a7f27401d8d4db6e9f7614d63bcc808b3d3c782d19"
+     },
+     "worktree.patch": {
+      "path": "worktree.patch",
+      "bytes": 21606025,
+      "sha256": "23209ef5ffc2e630bdd9d6a33230b662b353ece5a1c5936258ff483208a90315"
+     },
+     "worktree_status.txt": {
+      "path": "worktree_status.txt",
+      "bytes": 21201,
+      "sha256": "b25d9ee3f38497347cd8222abee3ac8baeb2d1f8931e224b2d30ec3ca2f52daf"
+     },
+     "results/results.json": {
+      "path": "results/results.json",
+      "bytes": 347784,
+      "sha256": "d644e4e0439ffaaf6af2ef7bdef16f8711c4f47fc5dfa2298e584be924786603"
+     }
+    },
+    "note": "the run recorded a dirty worktree; worktree.patch is hashed above"
+   },
+   "source_files": [
+    {
+     "path": "results/raw_formal_episodes.jsonl",
+     "bytes": 396221060,
+     "sha256": "dcd8b7d6e40cb83e15da8a1d99858f98a94b8d967c6f501f7a1b5a34525607f9",
+     "rows": 2660
+    }
+   ],
+   "rows_read": 2660,
+   "rows_not_exported": {
+    "fixed_hermite": 140,
+    "motion_matching": 240,
+    "fixed_stand_bridge": 140,
+    "direct": 140
+   },
+   "rows_not_exported_reason": "partial baseline rows of this run; the paper's Table 3/4 baseline rows come from the transition_nogmt_study_20261105_v3/views/v3_table view (exported separately)",
+   "consistency": "every row is identical (as parsed JSON) to its episodes/transition/*/episode.json",
+   "assignment": {
+    "depends_on_frozen_v3_group0_assignment": true,
+    "depends_on_post_hoc_tracker_exclusions": true,
+    "note": "Uses the frozen v3 group-0 tracker assignment (outline_transition_nogmt_20261105_v3/assignments.json; repo copy experiments/tracker_assignment/frozen_v3/assignments.json). That assignment applies post_hoc_tracker_exclusions: sonic_g1 was made ineligible for two assets (g15/g19 kicks) after test-seed falls (test_outcomes_used: 275), so these records are not independent of test outcomes."
+   }
+  },
+  "transition_baselines_v3_table_episodes.jsonl.gz": {
+   "path": "data/transition_baselines_v3_table_episodes.jsonl.gz",
+   "format": "gzip JSON Lines (one record per line)",
+   "rows": 8000,
+   "bytes": 7206554,
+   "sha256": "feefe2a75d4e975169a7dc8ec54194b24b421f12c78c22971bb38601bfaedb51",
+   "uncompressed_bytes": 65546484,
+   "uncompressed_sha256": "2c4e646398f336ea58ff19e83c8903a992a323a84f850a83438aff681267b472",
+   "schema": "episode_full/1",
+   "description": "Direct Concatenation, Fixed Hermite, Fixed Stand Bridge and Motion Matching trials of the v3_table view (4 x 2,000 rows). origin_run gives the run that executed each row.",
+   "paper_use": [
+    "Tab. 3 baseline rows",
+    "Tab. 4 baseline rows",
+    "Tabs. S7-S13 baseline rows"
+   ],
+   "source_run": "transition_nogmt_study_20261105_v3/views/v3_table",
+   "run_recorded": {
+    "run": "transition_nogmt_study_20261105_v3",
+    "files": {
+     "views/v3_table/view_origin.json": {
+      "path": "views/v3_table/view_origin.json",
+      "bytes": 507,
+      "sha256": "14e7e4c724418f605a9e669b6663b94be59a760a0fb4996abef7d8856909cd9b"
+     },
+     "views/v3_table/results/results.json": {
+      "path": "views/v3_table/results/results.json",
+      "bytes": 350078,
+      "sha256": "9bff4a7f55901fa37c3fb74af79099f9b213a406074f66e38ae47bb49ca27117"
+     },
+     "README.md": {
+      "path": "README.md",
+      "bytes": 5631,
+      "sha256": "017f6408e0acf79c0c56696d0ea2625b02309635a0ac4f78583d09b07b974545"
+     },
+     "build_views.py": {
+      "path": "build_views.py",
+      "bytes": 2897,
+      "sha256": "af971e68fa2cbf1df557c8926c0a2955c54ad506cc9368354a599aee7591270e"
+     },
+     "transition_timing.py": {
+      "path": "transition_timing.py",
+      "bytes": 3363,
+      "sha256": "43baa391ee65979dd52defcc6b7c50fcb0b3da4b2d56fafdb91d239b38d5a71b"
+     },
+     "transition_timing_v3.json": {
+      "path": "transition_timing_v3.json",
+      "bytes": 3907,
+      "sha256": "99ecc800d35d17dfe7d21bce19504d6c1c76d05ed289fa5be4a124afdb6ecc92"
+     },
+     "compare_v2_v3.json": {
+      "path": "compare_v2_v3.json",
+      "bytes": 10033,
+      "sha256": "e1a444fe7846f2771f9199eb24db16aa71cfea8f466bf64db116ccc769e48401"
+     },
+     "assignment_summary.json": {
+      "path": "assignment_summary.json",
+      "bytes": 5817,
+      "sha256": "e21ada4bc43c1595b5cede1f6de10392a9456cc91cce5d20d5ad1eac5ea3bba1"
+     }
+    },
+    "composition": "symlink view built by build_views.py: CHOREO and every baseline episode affected by the v2->v3 changes from outline_transition_nogmt_20261105_v3, unaffected baseline episodes from outline_transition_nogmt_20261104_v2 (view_origin.json: v2 6,375, v3 2,600, v2_overflow 1,025). All rows record commit bc1056e657d3f440ac19eedb706cba548cbbabb7."
+   },
+   "source_files": [
+    {
+     "path": "views/v3_table/results/raw_formal_episodes.jsonl",
+     "bytes": 913781339,
+     "sha256": "0fc517d67dba2672212c3b0b621d9a1ae8987f34216714a8bd860b93d9777240",
+     "rows": 10000
+    }
+   ],
+   "rows_read": 10000,
+   "rows_not_exported": {
+    "choreo": 2000
+   },
+   "rows_not_exported_reason": "the view's CHOREO rows are the outline_transition_nogmt_20261105_v3 rows exported in choreo_v3_episodes",
+   "rows_by_origin_run": {
+    "direct|outline_transition_nogmt_20261104_v2": 1875,
+    "direct|outline_transition_nogmt_20261105_v3": 125,
+    "fixed_hermite|outline_transition_nogmt_20261104_v2": 1875,
+    "fixed_hermite|outline_transition_nogmt_20261105_v3": 125,
+    "fixed_stand_bridge|outline_transition_nogmt_20261104_v2": 1875,
+    "fixed_stand_bridge|outline_transition_nogmt_20261105_v3": 125,
+    "motion_matching|outline_transition_nogmt_20261104_v2": 1775,
+    "motion_matching|outline_transition_nogmt_20261105_v3": 225
+   },
+   "assignment": {
+    "depends_on_frozen_v3_group0_assignment": true,
+    "depends_on_post_hoc_tracker_exclusions": true,
+    "note": "Uses the frozen v3 group-0 tracker assignment (outline_transition_nogmt_20261105_v3/assignments.json; repo copy experiments/tracker_assignment/frozen_v3/assignments.json). That assignment applies post_hoc_tracker_exclusions: sonic_g1 was made ineligible for two assets (g15/g19 kicks) after test-seed falls (test_outcomes_used: 275), so these records are not independent of test outcomes."
+   }
+  },
+  "choreo_v3_fall_onsets.jsonl.gz": {
+   "path": "data/choreo_v3_fall_onsets.jsonl.gz",
+   "format": "gzip JSON Lines (one record per line)",
+   "rows": 79,
+   "bytes": 2159,
+   "sha256": "8bebecf849f3e6a015fe814c2ad44972395a2e5c8cde19342c35edd36fc0d739",
+   "uncompressed_bytes": 36717,
+   "uncompressed_sha256": "818f674bb35e72d505979c0b09d639b4e2d4a4709b241b7e9745d72bb3abc5d2",
+   "schema": "fall_onset/1",
+   "description": "One row per CHOREO fall (79). Derived records: onset frame, preceding boundary and transition type computed by scripts/tools/analyze_tracker_selection_20261115.py section C from the v3 episode.json files and their telemetry/sequence_trace.npz (frame-level fall flags), which are not in the extracted archive.",
+   "paper_use": [
+    "App. F fall attribution (72/4/3, 54/25, top actions)",
+    "Sec. 4.3 (72 of 79 falls follow a standing fallback)"
+   ],
+   "source_run": "tracker_selection_analysis_20261115_v1",
+   "run_recorded": {
+    "analysis_script": "scripts/tools/analyze_tracker_selection_20261115.py (section C)",
+    "analysis_inputs": "outline_transition_nogmt_20261105_v3/episodes/transition/*/episode.json and */telemetry/sequence_trace.npz"
+   },
+   "source_files": [
+    {
+     "path": "results/tracker_selection_analysis_20261115_v1.json",
+     "bytes": 83317,
+     "sha256": "b8e454ed64713371b23f1b03c75eb7eaf99292fc0f72696da304ca2bc0a5bfd9",
+     "rows": 79
+    }
+   ],
+   "rows_read": 79,
+   "archived_section_C_counts": {
+    "choreo_failures_total": 84,
+    "falls": 79,
+    "assignment_rejects": 5,
+    "by_transition_type": {
+     "stand": 72,
+     "direct_hermite": 4,
+     "None": 3,
+     "bridge_chain": 0
+    },
+    "by_length": {
+     "3": 6,
+     "5": 18,
+     "8": 55
+    },
+    "by_segment_kind": {
+     "transition": 54,
+     "skill": 25
+    }
+   },
+   "assignment": {
+    "depends_on_frozen_v3_group0_assignment": true,
+    "depends_on_post_hoc_tracker_exclusions": true,
+    "note": "Uses the frozen v3 group-0 tracker assignment (outline_transition_nogmt_20261105_v3/assignments.json; repo copy experiments/tracker_assignment/frozen_v3/assignments.json). That assignment applies post_hoc_tracker_exclusions: sonic_g1 was made ineligible for two assets (g15/g19 kicks) after test-seed falls (test_outcomes_used: 275), so these records are not independent of test outcomes."
+   }
+  },
+  "tracker_selection_instructions.jsonl.gz": {
+   "path": "data/tracker_selection_instructions.jsonl.gz",
+   "format": "gzip JSON Lines (one record per line)",
+   "rows": 400,
+   "bytes": 58737,
+   "sha256": "4480bad9b801b15f09f15bb64025a80c8db3ebcb5529dfb8345f4ebfb6a70917",
+   "uncompressed_bytes": 562588,
+   "uncompressed_sha256": "5eb31e3747546fe9fc8fde769b65b8ac21479b6df0ed36995574818a26150cc5",
+   "schema": "instruction_selection/1",
+   "description": "Per instruction: eligible pool, CHOREO pick, tie sets of the selection baselines and per-tracker pooled group-0 validation scores (successes/runs, mean MPJPE, mean velocity error). asset_sources is derived from the v3 assets.json directory; pick_without_post_hoc_exclusions is recomputed (see post_hoc_dependence).",
+   "paper_use": [
+    "Tab. 2 Random eligible / Validation success rows",
+    "Sec. 4.2 / App. C counts",
+    "App. J (Tabs. S16-S18)",
+    "App. H planned boundary sources"
+   ],
+   "source_run": "tracker_selection_baselines_20261115_v1",
+   "run_recorded": {
+    "run": "tracker_selection_baselines_20261115_v1",
+    "commit": "bc1056e657d3f440ac19eedb706cba548cbbabb7",
+    "worktree_patch_sha256": "42c3bdf2d6ab3dc3c72ddfd6d3122f92174038701b7cb712247bb6f1c257b868",
+    "source_sha256": {
+     "scripts/tools/run_transition_ablation.py": "e6e1061e4c6285f168f87cfad31e479b327d451ce1c6f27c6c5c1083bb658eb7",
+     "scripts/tools/run_mainline400_ablation.py": "6574cfca396d2d2a7d04c28b241359a35ae76ed32dc84a34d1cc1fae4029e518",
+     "scripts/tools/analyze_mainline400_ablation.py": "d93be6a681b0492ffe3536068200773b768501aae54c557bc134e2b25aabf9de",
+     "execution_runtime/orchestrator.py": "ec77c0e92876e127bd2b94c46a88b692f3ba9881fbefe3253ab33a8ecbe86014",
+     "execution_runtime/transition/planner.py": "a230864620146fd0228a56fd10ca5814d1741118debf70a7fe888c63d1294146",
+     "execution_runtime/transition/baselines.py": "fd96342fa3a9b5639fabbf4c53b1dfdbd62266ea5297924a4419d88c5cb97b62",
+     "execution_runtime/validation/sequence_execution.py": "03d82ee4a06fb936542358a17a9d142bea3612faf8e21205ed7b11db43f04796",
+     "execution_runtime/tracker/gmt_runner.py": "f0489f9a3ac02285a2fcff9fce299cec49e0fa415e80cbcde4abf82b12b795da",
+     "assets/trackers/gmt_g1/pretrained.pt": "bf965da77571a5bb0dbb291b349b387a258c1b34cb86173cc7502f9ec2015755",
+     "scripts/tools/run_tracker_selection_baselines.py": "8978d232e2b3e843f1b356ceeddbb6b9011c093efe315adecec6deb2b67620f3"
+    },
+    "rules": {
+     "choreo": "frozen v3 group 0: pooled success rate, mean MPJPE, mean velocity error, ID",
+     "success_only": "max pooled validation success rate; exact ties uniform at random",
+     "wilson_only": "max sum over actions of Wilson lower bound (z=1.645); exact ties uniform at random",
+     "random_eligible": "uniform over the eligible pool"
+    },
+    "eligible_pool": "frozen v3 group-0 candidates (identical for every rule)",
+    "files": {
+     "plan.json": {
+      "path": "plan.json",
+      "bytes": 2726,
+      "sha256": "d82ae0ea49b6ae6a7aa2901bba87cec451f260e5a181d850e7fbe9ad148c59a8"
+     },
+     "evidence_group0.json": {
+      "path": "evidence_group0.json",
+      "bytes": 162389,
+      "sha256": "aa36405339c0b07d3919e0a571be0cdce2375853e0f93f2351893a02ebef4dba"
+     },
+     "results/selection_baselines.json": {
+      "path": "results/selection_baselines.json",
+      "bytes": 164824,
+      "sha256": "c566d8ee32083eb2bff28da008556bd736b96966af6344bc654c8dbe0ae41dba"
+     },
+     "provenance/worktree.patch": {
+      "path": "provenance/worktree.patch",
+      "bytes": 21631806,
+      "sha256": "42c3bdf2d6ab3dc3c72ddfd6d3122f92174038701b7cb712247bb6f1c257b868"
+     },
+     "provenance/git_status.txt": {
+      "path": "provenance/git_status.txt",
+      "bytes": 22045,
+      "sha256": "06e288277370f725d8ec2a04d0211a96bc14efde141da3d0b58c0719c84ce9c5"
+     }
+    }
+   },
+   "source_files": [
+    {
+     "path": "selection.json",
+     "bytes": 1413795,
+     "sha256": "f6d8e58573ac7961ee8b97f65cc08bae195541b77bd4bc3d0d0570e0dda802a9",
+     "rows": 400
+    }
+   ],
+   "rows_read": 400,
+   "recheck_pairs": 100,
+   "extra_source_files": [
+    {
+     "run": "outline_transition_nogmt_20261105_v3",
+     "path": "assets.json",
+     "bytes": 35931,
+     "sha256": "3e287359ddb4137aa60fb56d8a0ff41ca6b9f92f9ce6f1608c99b76ca1a953a5"
+    }
+   ],
+   "assignment": {
+    "depends_on_frozen_v3_group0_assignment": true,
+    "depends_on_post_hoc_tracker_exclusions": true,
+    "note": "Uses the frozen v3 group-0 tracker assignment (outline_transition_nogmt_20261105_v3/assignments.json; repo copy experiments/tracker_assignment/frozen_v3/assignments.json). That assignment applies post_hoc_tracker_exclusions: sonic_g1 was made ineligible for two assets (g15/g19 kicks) after test-seed falls (test_outcomes_used: 275), so these records are not independent of test outcomes."
+   }
+  },
+  "tracker_selection_matrix_episodes.jsonl.gz": {
+   "path": "data/tracker_selection_matrix_episodes.jsonl.gz",
+   "format": "gzip JSON Lines (one record per line)",
+   "rows": 7340,
+   "bytes": 1683530,
+   "sha256": "45b81abf8a268e475736962adf0e46055b1f6977ba5f7599045dcfba1a7dbf16",
+   "uncompressed_bytes": 27782314,
+   "uncompressed_sha256": "29498a5aa750e2fff994257a6f6a5d39a73db80e0f45b6ea3f5b4734a89a049f",
+   "schema": "episode_compact/1",
+   "description": "Every eligible non-CHOREO (instruction, tracker, seed) cell (group 'matrix', 7,240 rows) and 100 re-executions of CHOREO picks (group 'recheck'). CHOREO's own cells are the choreo_v3_episodes rows.",
+   "paper_use": [
+    "Tab. 2 Random eligible / Validation success rows",
+    "Sec. 4.2 paired gains",
+    "App. J (Tabs. S16-S18)"
+   ],
+   "source_run": "tracker_selection_baselines_20261115_v1",
+   "run_recorded": {
+    "run": "tracker_selection_baselines_20261115_v1",
+    "commit": "bc1056e657d3f440ac19eedb706cba548cbbabb7",
+    "worktree_patch_sha256": "42c3bdf2d6ab3dc3c72ddfd6d3122f92174038701b7cb712247bb6f1c257b868",
+    "source_sha256": {
+     "scripts/tools/run_transition_ablation.py": "e6e1061e4c6285f168f87cfad31e479b327d451ce1c6f27c6c5c1083bb658eb7",
+     "scripts/tools/run_mainline400_ablation.py": "6574cfca396d2d2a7d04c28b241359a35ae76ed32dc84a34d1cc1fae4029e518",
+     "scripts/tools/analyze_mainline400_ablation.py": "d93be6a681b0492ffe3536068200773b768501aae54c557bc134e2b25aabf9de",
+     "execution_runtime/orchestrator.py": "ec77c0e92876e127bd2b94c46a88b692f3ba9881fbefe3253ab33a8ecbe86014",
+     "execution_runtime/transition/planner.py": "a230864620146fd0228a56fd10ca5814d1741118debf70a7fe888c63d1294146",
+     "execution_runtime/transition/baselines.py": "fd96342fa3a9b5639fabbf4c53b1dfdbd62266ea5297924a4419d88c5cb97b62",
+     "execution_runtime/validation/sequence_execution.py": "03d82ee4a06fb936542358a17a9d142bea3612faf8e21205ed7b11db43f04796",
+     "execution_runtime/tracker/gmt_runner.py": "f0489f9a3ac02285a2fcff9fce299cec49e0fa415e80cbcde4abf82b12b795da",
+     "assets/trackers/gmt_g1/pretrained.pt": "bf965da77571a5bb0dbb291b349b387a258c1b34cb86173cc7502f9ec2015755",
+     "scripts/tools/run_tracker_selection_baselines.py": "8978d232e2b3e843f1b356ceeddbb6b9011c093efe315adecec6deb2b67620f3"
+    },
+    "rules": {
+     "choreo": "frozen v3 group 0: pooled success rate, mean MPJPE, mean velocity error, ID",
+     "success_only": "max pooled validation success rate; exact ties uniform at random",
+     "wilson_only": "max sum over actions of Wilson lower bound (z=1.645); exact ties uniform at random",
+     "random_eligible": "uniform over the eligible pool"
+    },
+    "eligible_pool": "frozen v3 group-0 candidates (identical for every rule)",
+    "files": {
+     "plan.json": {
+      "path": "plan.json",
+      "bytes": 2726,
+      "sha256": "d82ae0ea49b6ae6a7aa2901bba87cec451f260e5a181d850e7fbe9ad148c59a8"
+     },
+     "evidence_group0.json": {
+      "path": "evidence_group0.json",
+      "bytes": 162389,
+      "sha256": "aa36405339c0b07d3919e0a571be0cdce2375853e0f93f2351893a02ebef4dba"
+     },
+     "results/selection_baselines.json": {
+      "path": "results/selection_baselines.json",
+      "bytes": 164824,
+      "sha256": "c566d8ee32083eb2bff28da008556bd736b96966af6344bc654c8dbe0ae41dba"
+     },
+     "provenance/worktree.patch": {
+      "path": "provenance/worktree.patch",
+      "bytes": 21631806,
+      "sha256": "42c3bdf2d6ab3dc3c72ddfd6d3122f92174038701b7cb712247bb6f1c257b868"
+     },
+     "provenance/git_status.txt": {
+      "path": "provenance/git_status.txt",
+      "bytes": 22045,
+      "sha256": "06e288277370f725d8ec2a04d0211a96bc14efde141da3d0b58c0719c84ce9c5"
+     }
+    }
+   },
+   "episode_glob": "episodes/<arm>/*/episode.json",
+   "per_arm": {
+    "M_hact_g1": {
+     "episode_files": 1426,
+     "exported": 1425,
+     "files_digest_sha256": "ce59c2032e23deaf723cb042033098096c25a0436a98b2ca85e4b84d9f24ed41"
+    },
+    "M_holomotion_g1": {
+     "episode_files": 1451,
+     "exported": 1450,
+     "files_digest_sha256": "4babd2a3127bf6ca40d0db9e3c8befcb610780405a4760e9aba7375123e19a3b"
+    },
+    "M_humanoid_gpt_g1": {
+     "episode_files": 960,
+     "exported": 959,
+     "files_digest_sha256": "1cb6e5ab6111c7882cc913bd733bf8e0e5898fffb1fc4ab0ea5ee02bded1de7c"
+    },
+    "M_mimiclite_g1": {
+     "episode_files": 489,
+     "exported": 486,
+     "files_digest_sha256": "434f0b33e51cb727ad38bb015457f9b8605273bdf7247466065c39c0e09b11c4"
+    },
+    "M_opentrack_g1": {
+     "episode_files": 206,
+     "exported": 205,
+     "files_digest_sha256": "f911c3b135e3123a6d79b4cb20649b511a3bebff9ed7c193860ea4b19cba9655"
+    },
+    "M_protomotions_gtp_g1": {
+     "episode_files": 1061,
+     "exported": 1060,
+     "files_digest_sha256": "e772b1f7a1e01822d1ac3a445eee74de8b8e83fb378ea2c7ca090dfb29639e5e"
+    },
+    "M_sonic_g1": {
+     "episode_files": 1051,
+     "exported": 1050,
+     "files_digest_sha256": "4f088e7fa892a8b8e681ff0c6f92b85c552bfdddeb8c71b32166ad8705f9fac3"
+    },
+    "M_twist2_g1": {
+     "episode_files": 706,
+     "exported": 705,
+     "files_digest_sha256": "560a6375170c86e5c03a34d4703ba3b4201a3b5135b0bed09d9c897cbe1ecdb0"
+    }
+   },
+   "rows_not_exported": {
+    "M_hact_g1|smoke": 1,
+    "M_holomotion_g1|smoke": 1,
+    "M_humanoid_gpt_g1|smoke": 1,
+    "M_mimiclite_g1|smoke": 3,
+    "M_opentrack_g1|smoke": 1,
+    "M_protomotions_gtp_g1|smoke": 1,
+    "M_sonic_g1|smoke": 1,
+    "M_twist2_g1|smoke": 1
+   },
+   "rows_not_exported_reason": "phase != 'transition' (smoke checks)",
+   "assignment": {
+    "depends_on_frozen_v3_group0_assignment": true,
+    "depends_on_post_hoc_tracker_exclusions": true,
+    "note": "Uses the frozen v3 group-0 tracker assignment (outline_transition_nogmt_20261105_v3/assignments.json; repo copy experiments/tracker_assignment/frozen_v3/assignments.json). That assignment applies post_hoc_tracker_exclusions: sonic_g1 was made ineligible for two assets (g15/g19 kicks) after test-seed falls (test_outcomes_used: 275), so these records are not independent of test outcomes."
+   }
+  },
+  "table2_fixed_trackers_v4_outcomes.jsonl.gz": {
+   "path": "data/table2_fixed_trackers_v4_outcomes.jsonl.gz",
+   "format": "gzip JSON Lines (one record per line)",
+   "rows": 16000,
+   "bytes": 53020,
+   "sha256": "95236f2e47f8485e442591e4bdb524960b9b65ed1aa8220341020ac78228a1d4",
+   "uncompressed_bytes": 3458892,
+   "uncompressed_sha256": "d4e1fc60632345e144c17e3f2e532c10bd8da9f54570f50a3e11a2df87ad70ea",
+   "schema": "fixed_outcome/1",
+   "description": "Outcome (success, status, failure category) of every trial behind the eight fixed-tracker rows of Tab. 2: 8 trackers x 2,000 trials. The trials ran in outline_prepared_20261102_v4 (fixed phase), which is not in the archive; source_coverage_20261115_v1/episodes.csv keeps one row per episode of that phase without metrics, so velocity error and MPJPE are absent. That run lacked the generated wave asset (12 instructions, 60 trials per tracker blocked as 'resource') and used the earlier squat_back entry rule. fixed:from_w1_g1 is the checkpoint that the v3 runs call hact_g1.",
+   "paper_use": [
+    "Tab. 2 fixed-tracker SSR columns",
+    "Abstract, Secs. 1, 2, 4.2 and 5 statements about the fixed trackers",
+    "Sec. 4.2 CHOREO minus the best fixed tracker (10.95 pp, 95% CI [7.55, 14.30])"
+   ],
+   "source_run": "source_coverage_20261115_v1",
+   "executed_by_run": "outline_prepared_20261102_v4",
+   "run_recorded": {
+    "run": "source_coverage_20261115_v1",
+    "commit": null,
+    "note": "derived analysis output; it records its inputs but no commit or manifest",
+    "inputs": [
+     "table2_fixed=outline_prepared_20261102_v4/results/raw_formal_episodes.jsonl@fixed",
+     "table4=transition_nogmt_study_20261105_v3/views/v3_table/results/raw_formal_episodes.jsonl"
+    ]
+   },
+   "source_files": [
+    {
+     "path": "episodes.csv",
+     "bytes": 4109979,
+     "sha256": "cb1ad1cd00e3666a960da4d9cb8fa5a22ee75e355ccc50e7f5aff9e3dc638a82",
+     "rows": 28000
+    },
+    {
+     "path": "summary.json",
+     "bytes": 423535,
+     "sha256": "79a88de9fdb82c6526ec1d363da81a3e9b1f6c24d8c56d4cb496952ecc494ad2"
+    }
+   ],
+   "rows_read": 28000,
+   "rows_not_exported": {
+    "table2_fixed|fixed:gmt_g1": 2000,
+    "table4|choreo": 2000,
+    "table4|direct": 2000,
+    "table4|fixed_hermite": 2000,
+    "table4|fixed_stand_bridge": 2000,
+    "table4|motion_matching": 2000
+   },
+   "rows_not_exported_reason": "fixed:gmt_g1 is the frozen 23-DOF GMT profile, not a Tab. 2 row; the table4 rows repeat the outcomes exported in choreo_v3_episodes and transition_baselines_v3_table_episodes",
+   "consistency": "the table4 rows of the same episodes.csv agree with the exported v3 outcomes in 10000/10000 trials",
+   "assignment": {
+    "depends_on_frozen_v3_group0_assignment": false,
+    "depends_on_post_hoc_tracker_exclusions": false,
+    "note": "Fixed-tracker trials: every trial runs the named tracker, so no tracker assignment is used. Comparisons with CHOREO inherit the CHOREO rows' dependence on the frozen v3 assignment."
+   }
+  },
+  "table2_fixed_trackers_v3_rerun_episodes.jsonl.gz": {
+   "path": "data/table2_fixed_trackers_v3_rerun_episodes.jsonl.gz",
+   "format": "gzip JSON Lines (one record per line)",
+   "rows": 2960,
+   "bytes": 666341,
+   "sha256": "800abdcf795e985c9927378e1c7f3a689f84af3852b2d52ec1fddee79abffc05",
+   "uncompressed_bytes": 12478215,
+   "uncompressed_sha256": "ee5bcc7066893afd4a8b9448721230c9c0c53275b422911101f5b3c7c8b2293b",
+   "schema": "episode_compact/1",
+   "description": "The eight fixed trackers re-run with the v3 pipeline and resources on the 74 instructions that contain diffusion_wave_right_hand or squat_back (370 rows per tracker). No paper number uses it; with the v4 outcomes of the other 326 instructions it gives the fixed-tracker rows on CHOREO's inputs.",
+   "paper_use": [],
+   "source_run": "fixed_trackers_v3_changed_actions_20261115_v1",
+   "run_recorded": {
+    "run": "fixed_trackers_v3_changed_actions_20261115_v1",
+    "commit": "bc1056e657d3f440ac19eedb706cba548cbbabb7",
+    "worktree_patch_sha256": "42c3bdf2d6ab3dc3c72ddfd6d3122f92174038701b7cb712247bb6f1c257b868",
+    "source_sha256": {
+     "scripts/tools/run_transition_ablation.py": "e6e1061e4c6285f168f87cfad31e479b327d451ce1c6f27c6c5c1083bb658eb7",
+     "scripts/tools/run_mainline400_ablation.py": "6574cfca396d2d2a7d04c28b241359a35ae76ed32dc84a34d1cc1fae4029e518",
+     "scripts/tools/analyze_mainline400_ablation.py": "d93be6a681b0492ffe3536068200773b768501aae54c557bc134e2b25aabf9de",
+     "execution_runtime/orchestrator.py": "ec77c0e92876e127bd2b94c46a88b692f3ba9881fbefe3253ab33a8ecbe86014",
+     "execution_runtime/transition/planner.py": "a230864620146fd0228a56fd10ca5814d1741118debf70a7fe888c63d1294146",
+     "execution_runtime/transition/baselines.py": "fd96342fa3a9b5639fabbf4c53b1dfdbd62266ea5297924a4419d88c5cb97b62",
+     "execution_runtime/validation/sequence_execution.py": "03d82ee4a06fb936542358a17a9d142bea3612faf8e21205ed7b11db43f04796",
+     "execution_runtime/tracker/gmt_runner.py": "f0489f9a3ac02285a2fcff9fce299cec49e0fa415e80cbcde4abf82b12b795da",
+     "assets/trackers/gmt_g1/pretrained.pt": "bf965da77571a5bb0dbb291b349b387a258c1b34cb86173cc7502f9ec2015755",
+     "scripts/tools/rerun_fixed_trackers_v3.py": "d0f16bddd3e13c6fc0eebc0fe9f0629c3822c896540997d16f19ac6d53e427fe"
+    },
+    "changed_actions": [
+     "diffusion_wave_right_hand",
+     "squat_back"
+    ],
+    "subset_instructions": 74,
+    "reference_runs": {
+     "frozen_run": "outline_transition_nogmt_20261105_v3",
+     "v4_run": "outline_prepared_20261102_v4"
+    },
+    "files": {
+     "plan.json": {
+      "path": "plan.json",
+      "bytes": 3970,
+      "sha256": "71c32ce541fc78175594dfff204ed028c9253b1fb5fb5c76db64dc0ca6ed3221"
+     },
+     "pool_transition_status.json": {
+      "path": "pool_transition_status.json",
+      "bytes": 1521,
+      "sha256": "d8aedeab9b85e90187e1da9e9db972055316952eaec2a1ccc812e0c8063d8d04"
+     },
+     "results/fixed_rows_v3.json": {
+      "path": "results/fixed_rows_v3.json",
+      "bytes": 55430,
+      "sha256": "0c803316d89f5f346f8a27deb451e3c95d9098ce48b6bc74062bae02279c0547"
+     },
+     "results/fixed_rows_v3.md": {
+      "path": "results/fixed_rows_v3.md",
+      "bytes": 1849,
+      "sha256": "9694b7a274266db7cc73ade57289f4a17b30ab068bcfacf2e786de2c57478de0"
+     },
+     "provenance/git_status.txt": {
+      "path": "provenance/git_status.txt",
+      "bytes": 22198,
+      "sha256": "ea253d122ad166d1e4008f30744f87eed08b8ec311e747e05cf9a338fea9b58a"
+     }
+    }
+   },
+   "episode_glob": "episodes/<arm>/*/episode.json",
+   "per_arm": {
+    "M_hact_g1": {
+     "episode_files": 372,
+     "exported": 370,
+     "files_digest_sha256": "71d098be4a0343c45961fd9a5b7110531585b8ad05edea921f343835dbd7a603"
+    },
+    "M_holomotion_g1": {
+     "episode_files": 372,
+     "exported": 370,
+     "files_digest_sha256": "c2811760b5981bd5056355076310acc7080ceb13f69b13d9e5e3570df55c048b"
+    },
+    "M_humanoid_gpt_g1": {
+     "episode_files": 372,
+     "exported": 370,
+     "files_digest_sha256": "41eb2067331e83490db5a1c9ad30344ae8108249dec68139ece53510356234e6"
+    },
+    "M_mimiclite_g1": {
+     "episode_files": 372,
+     "exported": 370,
+     "files_digest_sha256": "dcc9b7cddb892da567935ae4ef63f8c51ec9783d0338260ed299a5eda2f4442b"
+    },
+    "M_opentrack_g1": {
+     "episode_files": 372,
+     "exported": 370,
+     "files_digest_sha256": "4f23c5ec53fa1eccadf8d1f5799c95c65448ee2dc81fc961ff3cf29a81d65b35"
+    },
+    "M_protomotions_gtp_g1": {
+     "episode_files": 372,
+     "exported": 370,
+     "files_digest_sha256": "242a9a1381ce39d47b6b0afe100e4456462bc780f60ff9343a4758289bc37be6"
+    },
+    "M_sonic_g1": {
+     "episode_files": 372,
+     "exported": 370,
+     "files_digest_sha256": "0ef0c5e874b046532ea20f696f3da9a9af219eaccbfa8fe56f26b64e10b70558"
+    },
+    "M_twist2_g1": {
+     "episode_files": 372,
+     "exported": 370,
+     "files_digest_sha256": "fd5a0023a24d22a437fa7a816cbd8184a4cbf956960bbbd4c12898c39e0a1e9c"
+    }
+   },
+   "rows_not_exported": {
+    "M_hact_g1|smoke": 2,
+    "M_holomotion_g1|smoke": 2,
+    "M_humanoid_gpt_g1|smoke": 2,
+    "M_mimiclite_g1|smoke": 2,
+    "M_opentrack_g1|smoke": 2,
+    "M_protomotions_gtp_g1|smoke": 2,
+    "M_sonic_g1|smoke": 2,
+    "M_twist2_g1|smoke": 2
+   },
+   "rows_not_exported_reason": "phase != 'transition' (smoke checks)",
+   "assignment": {
+    "depends_on_frozen_v3_group0_assignment": false,
+    "depends_on_post_hoc_tracker_exclusions": false,
+    "note": "Fixed-tracker trials: every trial runs the named tracker, so no tracker assignment is used. Comparisons with CHOREO inherit the CHOREO rows' dependence on the frozen v3 assignment."
+   }
+  },
+  "ablation_episodes.jsonl.gz": {
+   "path": "data/ablation_episodes.jsonl.gz",
+   "format": "gzip JSON Lines (one record per line)",
+   "rows": 11970,
+   "bytes": 2958200,
+   "sha256": "773a04b1cf2fd0b7d571e9a0ab3d3b9b9c6e60f74a281d91222db9096e11316a",
+   "uncompressed_bytes": 53490289,
+   "uncompressed_sha256": "0d3908677ad998bb9e4d9557bbb3566a2d04824d07866454e395a92681f46c2a",
+   "schema": "episode_compact/1",
+   "description": "The six ablated variants of Fig. 4 (399 assignable instructions x 5 seeds = 1,995 rows each). The unassignable sequence_3_089_v0 has no rows and counts as failed.",
+   "arm_labels": {
+    "B1a": "w/o measured state",
+    "B1b": "w/o bridge search",
+    "B1c": "w/o adaptive decision",
+    "B1d": "w/o standing fallback",
+    "A_wo_compat": "w/o entry matching",
+    "A_wo_continuity": "w/o continuity score"
+   },
+   "paper_use": [
+    "Fig. 4",
+    "Sec. 4.4",
+    "App. G"
+   ],
+   "source_run": "mainline400_choreov3_ablation_robustness_20261113_v1",
+   "run_recorded": {
+    "run": "mainline400_choreov3_ablation_robustness_20261113_v1",
+    "commit": "bc1056e657d3f440ac19eedb706cba548cbbabb7 (per-episode commit_sha)",
+    "variants": {
+     "B1a": {
+      "transition_planner": {
+       "nominal_state_transition": true
+      }
+     },
+     "B1b": {
+      "transition_planner": {
+       "bridge_search_enabled": false
+      }
+     },
+     "B1c": {
+      "transition_planner": {
+       "adaptive_decision_enabled": false
+      }
+     },
+     "B1d": {
+      "transition_planner": {
+       "stand_fallback_enabled": false
+      }
+     },
+     "A_wo_compat": {
+      "matching": {
+       "mode": "static"
+      }
+     },
+     "A_wo_continuity": {
+      "transition_planner": {
+       "ablation_component_switches": {
+        "motion_continuity_score": false
+       }
+      }
+     }
+    },
+    "files": {
+     "plan.json": {
+      "path": "plan.json",
+      "bytes": 14197,
+      "sha256": "b4ecf5898409495e0416634c167463549257a25bfecc6164121f845d3bce0eaf"
+     },
+     "results/summary.json": {
+      "path": "results/summary.json",
+      "bytes": 83749,
+      "sha256": "83b8f822779193605d9789e7f53699fababae2f70d958bc0678c035814e094b9"
+     },
+     "results/ablation_table.md": {
+      "path": "results/ablation_table.md",
+      "bytes": 1675,
+      "sha256": "fefb4a09f533f3717efe4f7bc12851e0536a6a8ca45d8108807622bf56cc3502"
+     },
+     "provenance/worktree.patch": {
+      "path": "provenance/worktree.patch",
+      "bytes": 21625019,
+      "sha256": "6a6eb69a54ab55cb56f71f3be448cfa736bcca6167ba1a3ce5d5eb16a4f15d50"
+     },
+     "provenance/git_status.txt": {
+      "path": "provenance/git_status.txt",
+      "bytes": 21799,
+      "sha256": "bd4ea61030d50e81797cacc987b7de302e07e18943d64c495bd37997907f5a3a"
+     }
+    }
+   },
+   "episode_glob": "episodes/<arm>/*/episode.json",
+   "per_arm": {
+    "B1a": {
+     "episode_files": 1996,
+     "exported": 1995,
+     "files_digest_sha256": "632a4e59b8675c7398847dd3c73c6200f75bef12d8c879893b61a0939ebb387e"
+    },
+    "B1b": {
+     "episode_files": 1996,
+     "exported": 1995,
+     "files_digest_sha256": "b7e6e34c2bc8c28d6c152402c089042b3fab51857de2a2135b52ce46fa5cca8a"
+    },
+    "B1c": {
+     "episode_files": 1996,
+     "exported": 1995,
+     "files_digest_sha256": "df7d7dc22782ad6c86a071b66927e9a70e247a3135a8e6f011a1cfb7c369e894"
+    },
+    "B1d": {
+     "episode_files": 1996,
+     "exported": 1995,
+     "files_digest_sha256": "711053310f462a98ffa028373484bc40e547b7128933a0aca0ce655bf6c41b5f"
+    },
+    "A_wo_compat": {
+     "episode_files": 1996,
+     "exported": 1995,
+     "files_digest_sha256": "1faaa06012604851aa932988505603226749679a2a7ed8e8f9a8050f140b07bc"
+    },
+    "A_wo_continuity": {
+     "episode_files": 1996,
+     "exported": 1995,
+     "files_digest_sha256": "b560558f2591a919dbb250755340811076fe84c13af672daf2df23989b1e3cd1"
+    }
+   },
+   "rows_not_exported": {
+    "A_wo_compat|smoke": 1,
+    "A_wo_continuity|smoke": 1,
+    "B1a|smoke": 1,
+    "B1b|smoke": 1,
+    "B1c|smoke": 1,
+    "B1d|smoke": 1
+   },
+   "rows_not_exported_reason": "phase != 'transition' (smoke checks)",
+   "arms_not_exported": "Full_check (100 smoke_check rows) and the 16 R_* arms of this run: they force gmt_g1 on 319 instructions and are not the paper's Fig. 5 run",
+   "assignment": {
+    "depends_on_frozen_v3_group0_assignment": true,
+    "depends_on_post_hoc_tracker_exclusions": true,
+    "note": "Uses the frozen v3 group-0 tracker assignment (outline_transition_nogmt_20261105_v3/assignments.json; repo copy experiments/tracker_assignment/frozen_v3/assignments.json). That assignment applies post_hoc_tracker_exclusions: sonic_g1 was made ineligible for two assets (g15/g19 kicks) after test-seed falls (test_outcomes_used: 275), so these records are not independent of test outcomes."
+   }
+  },
+  "robustness_episodes.jsonl.gz": {
+   "path": "data/robustness_episodes.jsonl.gz",
+   "format": "gzip JSON Lines (one record per line)",
+   "rows": 31920,
+   "bytes": 7941824,
+   "sha256": "8710c591fb556fb4f4f0f1c56f06bf196f3b869cf9d38e9e23aff6f220414bbb",
+   "uncompressed_bytes": 141485110,
+   "uncompressed_sha256": "ba0e15c64f148ec8eb656722164a0782a8f47cb2d09c1f0dfaecad306893ff52",
+   "schema": "episode_compact/1",
+   "description": "Fig. 5 grid: CHOREO, w/o measured state (B1a), Fixed Stand Bridge and Fixed Hermite at 0, 0.3, 0.6 and 0.9 m/s (1,995 rows per cell) with CHOREO's per-instruction trackers.",
+   "paper_use": [
+    "Fig. 5",
+    "Sec. 4.5",
+    "App. G"
+   ],
+   "runtime_error_rows": [
+    "R_fixed_stand_bridge_0p9|sequence_8_004_v0|23"
+   ],
+   "runtime_error_note": "status 'error' rows are kept; like the archived analysis they count as failed trials in every rate",
+   "source_run": "mainline400_choreo_routing_ablation_robustness_20261114_v1",
+   "run_recorded": {
+    "run": "mainline400_choreo_routing_ablation_robustness_20261114_v1",
+    "commit": "bc1056e657d3f440ac19eedb706cba548cbbabb7 (per-episode commit_sha)",
+    "perturbation": {
+     "R_choreo_0p0": {
+      "experiment_perturbation_schedule": {
+       "enabled": true,
+       "magnitude": 0.0,
+       "seed": 20261110
+      }
+     },
+     "R_choreo_0p3": {
+      "experiment_perturbation_schedule": {
+       "enabled": true,
+       "magnitude": 0.3,
+       "seed": 20261110
+      }
+     },
+     "R_choreo_0p6": {
+      "experiment_perturbation_schedule": {
+       "enabled": true,
+       "magnitude": 0.6,
+       "seed": 20261110
+      }
+     },
+     "R_choreo_0p9": {
+      "experiment_perturbation_schedule": {
+       "enabled": true,
+       "magnitude": 0.9,
+       "seed": 20261110
+      }
+     },
+     "R_B1a_0p0": {
+      "experiment_perturbation_schedule": {
+       "enabled": true,
+       "magnitude": 0.0,
+       "seed": 20261110
+      },
+      "transition_planner": {
+       "nominal_state_transition": true
+      }
+     },
+     "R_B1a_0p3": {
+      "experiment_perturbation_schedule": {
+       "enabled": true,
+       "magnitude": 0.3,
+       "seed": 20261110
+      },
+      "transition_planner": {
+       "nominal_state_transition": true
+      }
+     },
+     "R_B1a_0p6": {
+      "experiment_perturbation_schedule": {
+       "enabled": true,
+       "magnitude": 0.6,
+       "seed": 20261110
+      },
+      "transition_planner": {
+       "nominal_state_transition": true
+      }
+     },
+     "R_B1a_0p9": {
+      "experiment_perturbation_schedule": {
+       "enabled": true,
+       "magnitude": 0.9,
+       "seed": 20261110
+      },
+      "transition_planner": {
+       "nominal_state_transition": true
+      }
+     },
+     "R_fixed_stand_bridge_0p0": {
+      "experiment_perturbation_schedule": {
+       "enabled": true,
+       "magnitude": 0.0,
+       "seed": 20261110
+      }
+     },
+     "R_fixed_stand_bridge_0p3": {
+      "experiment_perturbation_schedule": {
+       "enabled": true,
+       "magnitude": 0.3,
+       "seed": 20261110
+      }
+     },
+     "R_fixed_stand_bridge_0p6": {
+      "experiment_perturbation_schedule": {
+       "enabled": true,
+       "magnitude": 0.6,
+       "seed": 20261110
+      }
+     },
+     "R_fixed_stand_bridge_0p9": {
+      "experiment_perturbation_schedule": {
+       "enabled": true,
+       "magnitude": 0.9,
+       "seed": 20261110
+      }
+     },
+     "R_fixed_hermite_0p0": {
+      "experiment_perturbation_schedule": {
+       "enabled": true,
+       "magnitude": 0.0,
+       "seed": 20261110
+      }
+     },
+     "R_fixed_hermite_0p3": {
+      "experiment_perturbation_schedule": {
+       "enabled": true,
+       "magnitude": 0.3,
+       "seed": 20261110
+      }
+     },
+     "R_fixed_hermite_0p6": {
+      "experiment_perturbation_schedule": {
+       "enabled": true,
+       "magnitude": 0.6,
+       "seed": 20261110
+      }
+     },
+     "R_fixed_hermite_0p9": {
+      "experiment_perturbation_schedule": {
+       "enabled": true,
+       "magnitude": 0.9,
+       "seed": 20261110
+      }
+     }
+    },
+    "files": {
+     "plan.json": {
+      "path": "plan.json",
+      "bytes": 14181,
+      "sha256": "16cb579a021792c18279f0ecbc7fd2049a633acaa43485a693972725fdc56cb7"
+     },
+     "results/summary.json": {
+      "path": "results/summary.json",
+      "bytes": 83907,
+      "sha256": "cbc9e5ba992660ec1ee419e38fbbdac61e15fb9493d8c76a8d21c0f6b10a9d1b"
+     },
+     "results/robustness_table.md": {
+      "path": "results/robustness_table.md",
+      "bytes": 2212,
+      "sha256": "c9b7323deb698aec4553981917ca6164d7c911b3f65852f76bef2e9c6571acb9"
+     },
+     "pool_transition_status.json": {
+      "path": "pool_transition_status.json",
+      "bytes": 2700,
+      "sha256": "9f7f8b868b8f3a84a7a3c92b20ebac59be5f2ffd61d5abb20d2a1cf3832c8217"
+     },
+     "provenance/worktree.patch": {
+      "path": "provenance/worktree.patch",
+      "bytes": 21631806,
+      "sha256": "42c3bdf2d6ab3dc3c72ddfd6d3122f92174038701b7cb712247bb6f1c257b868"
+     },
+     "provenance/git_status.txt": {
+      "path": "provenance/git_status.txt",
+      "bytes": 21993,
+      "sha256": "1d6f260f0d10ed65c6e5a8deb2126187972798027180cdbf939e3a61df7f10b1"
+     }
+    }
+   },
+   "episode_glob": "episodes/<arm>/*/episode.json",
+   "per_arm": {
+    "R_choreo_0p0": {
+     "episode_files": 1995,
+     "exported": 1995,
+     "files_digest_sha256": "4c5edc53cf0c9064264e6befbb1f666f8bcf2be0f54d9b049a483d38693dd46b"
+    },
+    "R_choreo_0p3": {
+     "episode_files": 1995,
+     "exported": 1995,
+     "files_digest_sha256": "464f546e2f62827a3f78733841e0f81174ef3d20c350ddf677a3b6d92a143dbd"
+    },
+    "R_choreo_0p6": {
+     "episode_files": 1995,
+     "exported": 1995,
+     "files_digest_sha256": "0d0320fc27e1bf03dd31d674f21883d0831724ea47e1454f46ca614abb3d7169"
+    },
+    "R_choreo_0p9": {
+     "episode_files": 1995,
+     "exported": 1995,
+     "files_digest_sha256": "ecaf994f281d2142a1c11e0e61da14b0666019b52753be723f40b400ee672cba"
+    },
+    "R_B1a_0p0": {
+     "episode_files": 1995,
+     "exported": 1995,
+     "files_digest_sha256": "460ab8f58a430d2b8fb7bc3e6a2266da260757491fe3ac345f163c75fb4d289e"
+    },
+    "R_B1a_0p3": {
+     "episode_files": 1995,
+     "exported": 1995,
+     "files_digest_sha256": "32c0201581ce1c1f1d47fde0cbff5d4a14e385a7ae2e3a50a4ba8981355c9a85"
+    },
+    "R_B1a_0p6": {
+     "episode_files": 1995,
+     "exported": 1995,
+     "files_digest_sha256": "ddadd74f51843e3197b6fb80e7f877c79a96079af0eb4f84516e41038da5827d"
+    },
+    "R_B1a_0p9": {
+     "episode_files": 1995,
+     "exported": 1995,
+     "files_digest_sha256": "c5cf39ff4f79db6404231498009e66f225df23f5422347c19885e67af4fbe93e"
+    },
+    "R_fixed_stand_bridge_0p0": {
+     "episode_files": 1995,
+     "exported": 1995,
+     "files_digest_sha256": "1c98bfd1655fe5bb4f4ed7c43de2b143d10d48aa3181d4a6817b39125d3ccaca"
+    },
+    "R_fixed_stand_bridge_0p3": {
+     "episode_files": 1995,
+     "exported": 1995,
+     "files_digest_sha256": "9444730a651cb1c9a5dec5e21e013f1b89aa811e720ae86aa6d98a6c49ed18b5"
+    },
+    "R_fixed_stand_bridge_0p6": {
+     "episode_files": 1995,
+     "exported": 1995,
+     "files_digest_sha256": "e480381f0e7ec66fcdf8c897812445402e63a3b778f62797397f15e3e2e065df"
+    },
+    "R_fixed_stand_bridge_0p9": {
+     "episode_files": 1995,
+     "exported": 1995,
+     "files_digest_sha256": "f28e9be880023f1f1805d4c18aeb0839a7528e38d98659e369aa9e95f46b47f8"
+    },
+    "R_fixed_hermite_0p0": {
+     "episode_files": 1995,
+     "exported": 1995,
+     "files_digest_sha256": "942c4a88c82baa47cb476d305a91865e18e7c14d956249d3173e98ef9078061e"
+    },
+    "R_fixed_hermite_0p3": {
+     "episode_files": 1995,
+     "exported": 1995,
+     "files_digest_sha256": "03189c34f5c954ff19198c30e8a45a3b871b0e9e905fd7621d9b5211b4720414"
+    },
+    "R_fixed_hermite_0p6": {
+     "episode_files": 1995,
+     "exported": 1995,
+     "files_digest_sha256": "e66784f674b8f23d5e72178377c038469cb4b089470952affbe878cf6ffb217a"
+    },
+    "R_fixed_hermite_0p9": {
+     "episode_files": 1995,
+     "exported": 1995,
+     "files_digest_sha256": "62417f344b8adb5be3d5de707f9276e697908dbc4bdcb54cf65e9b3a6cd72fd4"
+    }
+   },
+   "rows_not_exported": {},
+   "rows_not_exported_reason": "phase != 'transition' (smoke checks)",
+   "arms_not_exported": "the six ablation arms of this run: the paper's Fig. 4 matches the mainline400_choreov3_ablation_robustness_20261113_v1 arms; this run's B1c has one runtime-error row (Fig. 4 would read -0.65, not -0.60)",
+   "assignment": {
+    "depends_on_frozen_v3_group0_assignment": true,
+    "depends_on_post_hoc_tracker_exclusions": true,
+    "note": "Uses the frozen v3 group-0 tracker assignment (outline_transition_nogmt_20261105_v3/assignments.json; repo copy experiments/tracker_assignment/frozen_v3/assignments.json). That assignment applies post_hoc_tracker_exclusions: sonic_g1 was made ineligible for two assets (g15/g19 kicks) after test-seed falls (test_outcomes_used: 275), so these records are not independent of test outcomes."
+   }
+  }
+ },
+ "source_file_manifest": {
+  "path": "data/source_file_manifest.tsv.gz",
+  "rows": 54268,
+  "bytes": 3187696,
+  "sha256": "4d6555f7e5a817c2430d310805e14fadb4c03eeb3355675ee4805a89f6ea50c5",
+  "uncompressed_sha256": "b2c79de8df88db4990984673960a4bb018fd3e26198c915de8a13d7c97c4a8d3",
+  "columns": [
+   "run",
+   "path (relative to the run directory)",
+   "bytes",
+   "sha256"
+  ]
+ }
+}

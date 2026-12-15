@@ -1,0 +1,193 @@
+schema_version: skill_asset_v2
+identity:
+  name: dribbleamp_g1_pursuit_target_right
+  robot: g1
+  fps: 30.0
+  num_frames: 90
+  dof: 29
+  asset_id: sm_8219289075f6
+  action_id: dribbleamp_g1_pursuit_target_right
+source:
+  type: rl_rollout
+  original_asset: external/motion_sources/rl_policies/dribbleamp/source_git/models/g1_stage2.pt
+  adapter: RLPolicyRolloutAdapter
+  metadata:
+    config_path: configs/sources/rl_dribbleamp_g1_target_right.yaml
+    simulator: newton
+    initial_state: official_seeded_random_reference
+    contacts_source: none
+    placeholder: false
+    source_dof: 29
+    source_joint_order: g1_29
+    target_dof: 29
+    target_joint_order: g1_29
+    generator: dribbleamp_g1_amp_ppo
+    policy_repository: https://github.com/ErykHalicki/DribbleAMP
+    policy_revision: f25a4bcf0362c60730faf07b0604b5213aa40dd1
+    official_policy_sha256: 74e329a5bb6541cac88b813596922e9e828b8f709e2fb421ac93de7fa89bb00e
+    generation_request:
+      requested_duration_s: 3.0
+      input_conditions: {}
+    rollout_diagnostics:
+      name: dribbleamp_g1_right_seed12_phase_3_45_slow2
+      stage: 2
+      status: complete
+      control_steps: 240
+      fps: 30.0
+      seed: 12
+      target_direction:
+      - 0.0
+      - -1.0
+      target_speed_mps: 1.0
+      robot_displacement_xy_m:
+      - -3.653857469558716
+      - -5.697998523712158
+      ball_displacement_xy_m:
+      - -2.9212727546691895
+      - -4.239410877227783
+      ball_final_speed_mps: 0.9808059930801392
+      ball_mean_speed_mps: 0.6576379537582397
+      robot_min_height_m: 0.6434506773948669
+      mean_reward: 0.7595336135476828
+      done_last: 3
+      policy_sha256: 74e329a5bb6541cac88b813596922e9e828b8f709e2fb421ac93de7fa89bb00e
+      env_config_sha256: f27b2e6d0ba6045710302e35d366bd3a423b666d230bfcf91d4397f84e5c460f
+      engine_config_sha256: 85c4897eb8ebb62fa0828813b97e139653c0129ae0ae6d0d5bca47db90f0a315
+      source_commit: f25a4bcf0362c60730faf07b0604b5213aa40dd1
+      test_time_gradient_updates: 0
+      environment_overlay: ${CHOREO_OUTPUTS}/dribbleamp_g1_mainline_20261026_v1/dynamic_right/policy_rollout/official_episode.env.yaml
+      fixed_target_injection: true
+      source_window_frames:
+      - 90
+      - 135
+      retime_factor: 2
+      output_frames: 90
+      output_fps: 30
+      ball_window_displacement_xy_m:
+      - -0.8909947872161865
+      - -1.2357146739959717
+      source_report: outputs/dribbleamp_g1_mainline_20261026_v1/dynamic_right/policy_rollout/official_episode.json
+      tested_scope: fixed G1 soccer command and seed; robot-only Runtime replay
+    ball_trajectory_scope: official_source_environment_only; CHOREO replay has no
+      ball
+role:
+  skill_type: locomotion
+  recovery_tag: normal
+  target_safe_state: null
+boundaries:
+  default_start_frame: 0
+  default_end_frame: null
+  entry_window_start: 0
+  entry_window_end: 10
+  exit_window_start: 80
+  exit_window_end: 90
+  entry_window_low_confidence: true
+  exit_window_low_confidence: true
+semantics:
+  description: RL policy rollout export from external/motion_sources/rl_policies/dribbleamp/source_git/models/g1_stage2.pt.
+  rl_rollout_config: configs/sources/rl_dribbleamp_g1_target_right.yaml
+  placeholder: false
+  feature_extraction:
+    config:
+      foot_body_indices:
+      - 6
+      - 14
+      foot_height_margin: 0.05
+      foot_vertical_velocity_threshold: 0.3
+      stable_root_velocity_threshold: 0.25
+      stable_dof_velocity_threshold: 0.9
+      min_stable_window_frames: 5
+      fallback_window_frames: 10
+    contact_columns:
+    - left
+    - right
+    contact_body_indices:
+    - 6
+    - 14
+    entry_window_low_confidence: true
+    exit_window_low_confidence: true
+tracking:
+  primary_tracker: gmt_g1
+  recommended_tracker: gmt_g1
+  tracker_spec: configs/trackers/gmt_g1.yaml
+  playability:
+    entry_control:
+      entry_transition_frames: 18
+      action_ramp_steps: 20
+      pd_target_slew_rate_rad_s: 4.0
+    reference_sampling:
+      terminal_mode: hold
+recovery:
+  enabled: false
+  recommended_reentry_skill: null
+  notes: ''
+trajectory:
+  root_quat_order: xyzw
+  dof_order: g1_29
+  units: meters_radians
+  qpos_shape:
+  - 90
+  - 36
+  qvel_shape:
+  - 90
+  - 35
+  local_body_pos_shape: null
+arrays:
+  qpos: qpos.npy
+  qvel: qvel.npy
+  features: features.npz
+  tracker_audit: tracker_audit.json
+motion_profile:
+  schema_version: motion_profile_v1
+  extractor_version: motion_profile_extractor_v1
+  threshold_config_version: g1_motion_profile_thresholds_v1
+  frame_count: 90
+  fps: 30.0
+  duration_s: 2.966666666666667
+  root_displacement_xy_m:
+  - -0.8506453037261963
+  - -1.0976463556289673
+  mean_planar_speed_mps: 0.4847797453403473
+  mean_forward_speed_mps: 0.45456618070602417
+  entry_root_velocity_world_mps:
+  - -0.46687182784080505
+  - -0.27235037088394165
+  - -0.052344657480716705
+  exit_root_velocity_world_mps:
+  - -0.39205628633499146
+  - -0.38795095682144165
+  - -0.1722641885280609
+  entry_root_velocity_heading_frame_mps:
+  - 0.4548652768135071
+  - -0.2915358543395996
+  - -0.052344657480716705
+  exit_root_velocity_heading_frame_mps:
+  - 0.5080049633979797
+  - -0.21673186123371124
+  - -0.1722641885280609
+  yaw_delta_rad: 0.14230680465698242
+  yaw_delta_deg: 8.153579302837741
+  root_height_min_m: 0.7502681016921997
+  root_height_max_m: 0.7969586253166199
+  root_height_mean_m: 0.7743275761604309
+  entry_root_height_m: 0.7928248643875122
+  exit_root_height_m: 0.7816535234451294
+  entry_contact_mode: unknown
+  exit_contact_mode: unknown
+  entry_support_foot: unknown
+  exit_support_foot: unknown
+  first_swing_foot: null
+  contact_inference_source: features.left_right_foot_contact
+  contact_inference_confidence: 0.0
+  contact_inference_reason: entry=contact_confidence_below_threshold; exit=contact_confidence_below_threshold
+  start_mode: upright
+  end_mode: upright
+  start_mode_reason: root_height_and_tilt_within_upright_thresholds
+  end_mode_reason: root_height_and_tilt_within_upright_thresholds
+quality:
+  runtime_valid: false
+  tracking_error_mean: null
+  tracking_error_max: null
+  foot_slip_score: null
+  safety_status: unknown
+  completion_status: unknown

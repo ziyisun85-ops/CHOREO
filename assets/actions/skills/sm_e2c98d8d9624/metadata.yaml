@@ -1,0 +1,196 @@
+schema_version: skill_asset_v2
+identity:
+  name: duet_g1_arms_forward
+  robot: g1
+  fps: 30.0
+  num_frames: 180
+  dof: 29
+  asset_id: sm_e2c98d8d9624
+  action_id: duet_g1_arms_forward
+source:
+  type: rl_rollout
+  original_asset: assets/actions/skills/sm_e2c98d8d9624/native_policy_recording.npz
+  adapter: DUETPolicyRollout+RobotMotionNormalizer
+  metadata:
+    official_repository: https://github.com/bae-air-lab/DUET
+    official_commit: 439c21bd2817feedd519475e8301195b95cb6fcb
+    checkpoint_sha256: 84f716f43c5fb19d45a8aa69e99fe1a39a49894528546c18b5b86d62c4301c64
+    source_recording_sha256: 9b6f43902d05fbeefc1352318936ac1a550a5ad74b7d8756ac3be90c702e368a
+    native_joint_order:
+    - left_hip_pitch_joint
+    - left_hip_roll_joint
+    - left_hip_yaw_joint
+    - left_knee_joint
+    - left_ankle_pitch_joint
+    - left_ankle_roll_joint
+    - right_hip_pitch_joint
+    - right_hip_roll_joint
+    - right_hip_yaw_joint
+    - right_knee_joint
+    - right_ankle_pitch_joint
+    - right_ankle_roll_joint
+    - waist_yaw_joint
+    - left_shoulder_pitch_joint
+    - left_shoulder_roll_joint
+    - left_shoulder_yaw_joint
+    - left_elbow_joint
+    - left_wrist_roll_joint
+    - right_shoulder_pitch_joint
+    - right_shoulder_roll_joint
+    - right_shoulder_yaw_joint
+    - right_elbow_joint
+    - right_wrist_roll_joint
+    neutral_filled_joints:
+    - left_wrist_pitch_joint
+    - left_wrist_yaw_joint
+    - right_wrist_pitch_joint
+    - right_wrist_yaw_joint
+    - waist_pitch_joint
+    - waist_roll_joint
+    joint_limit_corrections_rad: {}
+    initial_heading_shift_rad: 0.8215208047083185
+    native_command:
+    - 0.0
+    - 0.0
+    - 0.0
+    target_height_m: 0.73
+    external_arm_pose: forward
+    arm_motion_source: scripted external targets; DUET policy outputs only 13 leg/waist
+      actions
+    test_time_gradient_updates: 0
+    detected_type: robot_qpos
+    conversion_path: robot_qpos_normalize
+    robot: g1
+    joint_order: g1_29
+    source_model: DUET
+    root_height_policy: upright
+    ground_normalization_shift_m: 0.0
+    temporal_smoothing:
+      window_frames: 5
+      method: centered_moving_average
+      applied_to: dof_pos
+    temporal_normalization:
+      source_fps: 50.0
+      target_fps: 30.0
+role:
+  skill_type: full_body
+  recovery_tag: normal
+  target_safe_state: null
+boundaries:
+  default_start_frame: 0
+  default_end_frame: 180
+  entry_window_start: 0
+  entry_window_end: 10
+  exit_window_start: 24
+  exit_window_end: 180
+  entry_window_low_confidence: true
+  exit_window_low_confidence: false
+semantics:
+  description: DUET frozen PPO standing balance with externally scripted bilateral
+    arm raise
+  text_prompt: Stand while both arms move forward
+  limitations: DUET controls only 13 leg/waist axes; arm motion comes from external
+    scripted targets; six absent G1-29 joints fixed neutral
+  root_height_policy: upright
+  feature_extraction:
+    config:
+      foot_body_indices:
+      - 6
+      - 14
+      foot_height_margin: 0.05
+      foot_vertical_velocity_threshold: 0.3
+      stable_root_velocity_threshold: 0.25
+      stable_dof_velocity_threshold: 0.9
+      min_stable_window_frames: 5
+      fallback_window_frames: 10
+    contact_columns:
+    - left
+    - right
+    contact_body_indices:
+    - 6
+    - 14
+    entry_window_low_confidence: true
+    exit_window_low_confidence: false
+tracking:
+  primary_tracker: gmt_g1
+  recommended_tracker: gmt_g1
+  tracker_spec: configs/trackers/gmt_g1.yaml
+  playability:
+    status: not_run
+recovery:
+  enabled: false
+  recommended_reentry_skill: null
+  notes: ''
+trajectory:
+  root_quat_order: xyzw
+  dof_order: g1_29
+  units: meters_radians
+  qpos_shape:
+  - 180
+  - 36
+  qvel_shape:
+  - 180
+  - 35
+  local_body_pos_shape: null
+arrays:
+  qpos: qpos.npy
+  qvel: qvel.npy
+  features: features.npz
+  tracker_audit: tracker_audit.json
+motion_profile:
+  schema_version: motion_profile_v1
+  extractor_version: motion_profile_extractor_v1
+  threshold_config_version: g1_motion_profile_thresholds_v1
+  frame_count: 180
+  fps: 30.0
+  duration_s: 5.966666666666667
+  root_displacement_xy_m:
+  - -0.08356641978025436
+  - -0.003887321799993515
+  mean_planar_speed_mps: 0.023585807532072067
+  mean_forward_speed_mps: -0.009202993474900723
+  entry_root_velocity_world_mps:
+  - -0.1203741580247879
+  - -0.008136900141835213
+  - -0.14111611247062683
+  exit_root_velocity_world_mps:
+  - 5.0289072532905266e-05
+  - -0.00024558990844525397
+  - -2.055419099633582e-05
+  entry_root_velocity_heading_frame_mps:
+  - -0.12038906663656235
+  - -0.007930999621748924
+  - -0.14111611247062683
+  exit_root_velocity_heading_frame_mps:
+  - 5.7789577112998813e-05
+  - -0.00024395114451181144
+  - -2.055419099633582e-05
+  yaw_delta_rad: -0.03082706779241562
+  yaw_delta_deg: -1.7662608792690868
+  root_height_min_m: 0.6966352462768555
+  root_height_max_m: 0.7977291345596313
+  root_height_mean_m: 0.7044212222099304
+  entry_root_height_m: 0.767655074596405
+  exit_root_height_m: 0.70267653465271
+  entry_contact_mode: unknown
+  exit_contact_mode: unknown
+  entry_support_foot: unknown
+  exit_support_foot: unknown
+  first_swing_foot: null
+  contact_inference_source: features.left_right_foot_contact
+  contact_inference_confidence: 0.0
+  contact_inference_reason: entry=contact_confidence_below_threshold; exit=contact_confidence_below_threshold
+  start_mode: upright
+  end_mode: upright
+  start_mode_reason: root_height_and_tilt_within_upright_thresholds
+  end_mode_reason: root_height_and_tilt_within_upright_thresholds
+quality:
+  runtime_valid: true
+  tracking_error_mean: null
+  tracking_error_max: null
+  foot_slip_score: null
+  safety_status: passed_candidate_gmt_and_twist2
+  completion_status: passed_candidate_gmt_and_twist2
+  evidence:
+    gmt: outputs/duet_g1_mainline_20261025_v1/arms_forward_gmt_runtime/runtime/trial_3b7aba544a6eb3b2/run_summary.json
+    twist2: outputs/duet_g1_mainline_20261025_v1/arms_forward_twist2_runtime/runtime/trial_3b7aba544a6eb3b2/run_summary.json

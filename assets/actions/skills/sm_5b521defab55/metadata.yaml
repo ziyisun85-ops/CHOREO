@@ -1,0 +1,160 @@
+schema_version: skill_asset_v2
+identity:
+  name: motionbricks_walk_zombie_g1_29
+  robot: g1
+  fps: 30.0
+  num_frames: 180
+  dof: 29
+  asset_id: sm_5b521defab55
+  action_id: motionbricks_walk_zombie_g1_29
+source:
+  type: qpos_clip
+  original_asset: ${CHOREO_POLICY_ASSETS}/groot_wbc_motionbricks_20261024_v1/outputs/raw/walk_zombie_e4023fde1caf9394.npz
+  adapter: MotionBricksOfficialQpos+RobotMotionNormalizer
+  metadata:
+    official_repository: https://github.com/NVlabs/GR00T-WholeBodyControl
+    official_commit: 45c03facbf848e0c743091b7d9c17952096ff908
+    official_xml: ${CHOREO_POLICY_ASSETS}/groot_wbc_motionbricks_20261024_v1/upstream/motionbricks/assets/skeletons/g1/g1.xml
+    checkpoint_sha256:
+      G1-clip.ckpt: 84afc7c229473351a24b0a7d79fc47be9dbb81bd12774285f2f60a3c0e9028df
+      motionbricks_pose/version_1/checkpoints/model-step=2000000.ckpt: 0223c352b308ba638a499cc5c92104da36cb1d04cea2f8ce61d54a2489f853f1
+      motionbricks_root/version_1/checkpoints/model-step=2000000.ckpt: d7299a9b1f5aca35730c36dfe7ea28075708ac8266bf384fe8e2ef9c9aee69c7
+      motionbricks_vqvae/version_1/checkpoints/model-step=2000000.ckpt: f12a09d46ad390a8e2eecbe7219b2472fcab6b59df0a13f6a40c35cb6da4d99a
+    conditioning_style: walk_zombie
+    seed: 20261027
+    native_representation: MuJoCo qpos 36D, G1 29 joints
+    test_time_gradient_updates: 0
+    detected_type: robot_qpos
+    conversion_path: robot_qpos_normalize
+    robot: g1
+    joint_order: g1_29
+    source_model: MotionBricks
+    root_height_policy: upright
+    ground_normalization_shift_m: 0.0
+    temporal_smoothing:
+      window_frames: 5
+      method: centered_moving_average
+      applied_to: dof_pos
+role:
+  skill_type: locomotion
+  recovery_tag: normal
+  target_safe_state: null
+boundaries:
+  default_start_frame: 0
+  default_end_frame: 180
+  entry_window_start: 0
+  entry_window_end: 17
+  exit_window_start: 170
+  exit_window_end: 180
+  entry_window_low_confidence: false
+  exit_window_low_confidence: true
+semantics:
+  description: 躯干略前倾、双臂前伸的僵尸式步态
+  text_prompt: walk zombie
+  limitations: style-conditioned generated motion; 29 joints stored; frozen GMT tracker
+    controls 23 joints and leaves wrist joints uncontrolled; flat-ground MuJoCo engineering
+    check only
+  root_height_policy: upright
+  feature_extraction:
+    config:
+      foot_body_indices:
+      - 6
+      - 14
+      foot_height_margin: 0.05
+      foot_vertical_velocity_threshold: 0.3
+      stable_root_velocity_threshold: 0.25
+      stable_dof_velocity_threshold: 0.9
+      min_stable_window_frames: 5
+      fallback_window_frames: 10
+    contact_columns:
+    - left
+    - right
+    contact_body_indices:
+    - 6
+    - 14
+    entry_window_low_confidence: false
+    exit_window_low_confidence: true
+tracking:
+  primary_tracker: gmt_g1
+  recommended_tracker: gmt_g1
+  tracker_spec: configs/trackers/gmt_g1.yaml
+  playability:
+    status: passed
+    tracker: gmt_g1
+    candidate_audit: ${CHOREO_OUTPUTS}/motionbricks_g1_mainline_20261024_v1/audit_walk_zombie.json
+    registered_trial: ${CHOREO_OUTPUTS}/motionbricks_g1_mainline_20261024_v1/registered_runtime/trial_49b372ed95668ce9/run_summary.json
+    segments_passed: 2
+recovery:
+  enabled: false
+  recommended_reentry_skill: null
+  notes: ''
+trajectory:
+  root_quat_order: xyzw
+  dof_order: g1_29
+  units: meters_radians
+  qpos_shape:
+  - 180
+  - 36
+  qvel_shape:
+  - 180
+  - 35
+  local_body_pos_shape: null
+arrays:
+  qpos: qpos.npy
+  qvel: qvel.npy
+  features: features.npz
+  tracker_audit: tracker_audit.json
+motion_profile:
+  schema_version: motion_profile_v1
+  extractor_version: motion_profile_extractor_v1
+  threshold_config_version: g1_motion_profile_thresholds_v1
+  frame_count: 180
+  fps: 30.0
+  duration_s: 5.966666666666667
+  root_displacement_xy_m:
+  - 2.7454259395599365
+  - 0.19160664081573486
+  mean_planar_speed_mps: 0.505369246006012
+  mean_forward_speed_mps: 0.49871012568473816
+  entry_root_velocity_world_mps:
+  - 0.006550892256200314
+  - 0.002574702724814415
+  - -0.0002051466581178829
+  exit_root_velocity_world_mps:
+  - 0.2856873869895935
+  - 0.33003050088882446
+  - 0.027731124311685562
+  entry_root_velocity_heading_frame_mps:
+  - 0.006550570484250784
+  - 0.0025754559319466352
+  - -0.0002051466581178829
+  exit_root_velocity_heading_frame_mps:
+  - 0.43628057837486267
+  - 0.012429466471076012
+  - 0.027731124311685562
+  yaw_delta_rad: 0.8153144717216492
+  yaw_delta_deg: 46.714078205588805
+  root_height_min_m: 0.7168171405792236
+  root_height_max_m: 0.7822805643081665
+  root_height_mean_m: 0.7522644996643066
+  entry_root_height_m: 0.7796700596809387
+  exit_root_height_m: 0.7494455575942993
+  entry_contact_mode: unknown
+  exit_contact_mode: unknown
+  entry_support_foot: unknown
+  exit_support_foot: unknown
+  first_swing_foot: null
+  contact_inference_source: features.left_right_foot_contact
+  contact_inference_confidence: 0.0
+  contact_inference_reason: entry=contact_confidence_below_threshold; exit=contact_confidence_below_threshold
+  start_mode: upright
+  end_mode: upright
+  start_mode_reason: root_height_and_tilt_within_upright_thresholds
+  end_mode_reason: root_height_and_tilt_within_upright_thresholds
+quality:
+  runtime_valid: false
+  tracking_error_mean: null
+  tracking_error_max: null
+  foot_slip_score: null
+  safety_status: unknown
+  completion_status: unknown

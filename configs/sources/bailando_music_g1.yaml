@@ -1,0 +1,44 @@
+schema_version: 1
+source_name: bailando_music_g1
+source_type: diffusion_generated  # Existing CHOREO generated-motion adapter class; Bailando itself is autoregressive.
+license: Bailando S-Lab License 1.0, noncommercial; music inputs retain AIST terms
+model:
+  name: Bailando
+  type: music-conditioned autoregressive dance generation model with actor-critic training
+  repository: https://github.com/lisiyao21/Bailando
+  source_revision: cc90b98bff81c9709570db413c9610c2562e27ca
+  repo_dir: external/motion_sources/generation_models/bailando/repo
+  converted_checkpoint: external/motion_sources/generation_models/bailando/checkpoint_ranges
+  converted_gpt_sha256: a9a5efd15b79d4576ff3a0546614a19b9077248fb49fb5c9117302a1b1c40439
+  converted_vqvae_sha256: ed0af826ef709824b59e3977ce54f9e61056929b8ed069aa33ce9d7b80675c58
+generation:
+  automatic_text_task_routing: false
+  input_modality: music_audio
+  prompt: music_audio_path_required
+  default_duration_s: 5.0
+  entrypoint:
+  - external/motion_sources/generation_models/bailando/venv/bin/python
+  - scripts/generation/generate_bailando_music_motion.py
+  validated_audio:
+  - outputs/bailando_g1_mainline_20261026_v1/inputs/mBR0.wav
+  - outputs/bailando_g1_mainline_20261026_v1/inputs/mHO5.wav
+  - outputs/bailando_g1_mainline_20261026_v1/inputs/mPO1.wav
+  - outputs/bailando_g1_mainline_20261026_v1/inputs/mKR2.wav
+output:
+  representation: smpl24_world_joints
+  skeleton: smpl24
+  fps: 60.0
+  raw_output_format: bailando_music_npz
+  native_shape: [-1, 24, 3]
+  raw_output_dir: outputs/bailando_g1_mainline_20261026_v1/generated
+  skill_export_path: assets/actions/skills
+role:
+  skill_type: full_body
+  recovery_tag: normal
+target_robot: unitree_g1
+retargeting:
+  retarget_profile: bailando_smpl24_yup_to_humanml22_gmr_g1
+  output_fps: 30.0
+  output_joint_order: gmt_g1_23
+  converter: scripts/generation/retarget_bailando_g1.py
+  dropped_joints: smpl_joints_22_23_and_g1_six_wrist_joints

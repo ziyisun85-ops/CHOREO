@@ -1,0 +1,291 @@
+schema_version: skill_asset_v2
+identity:
+  name: rl_horse_squat
+  robot: g1
+  fps: 30.0
+  num_frames: 160
+  dof: 23
+  asset_id: sm_8f1b06891fa9
+  action_id: rl_horse_squat
+source:
+  type: rl_rollout
+  original_asset: external/g1-moves-code/RoboJuDo/assets/models/g1/asap/mimic/kongfu/horse_squat.onnx
+  adapter: RLPolicyRolloutAdapter
+  metadata:
+    config_path: configs/sources/rl_robojudo_horse_squat.yaml
+    simulator: mujoco_robojudo_asap_native
+    initial_state: stand_ready
+    contacts_source: none
+    placeholder: false
+    method: external_command
+    source_framework: RoboJuDo/ASAP
+    native_policy_id: robojudo_asap_g1_horse_squat_v1
+    checkpoint_path: /data/xiuze_xia/jingwen/HumaSkill_RL/HumaSkill/external/g1-moves-code/RoboJuDo/assets/models/g1/asap/mimic/kongfu/horse_squat.onnx
+    checkpoint_sha256: 09a68a247fc9fc59bb78e542c5d66e0b72f56fb277f919d3945a6fb5b8565e9b
+    command: {}
+    native_observation_dimension: 380
+    native_action_dimension: 23
+    native_controlled_joints:
+    - left_hip_pitch_joint
+    - left_hip_roll_joint
+    - left_hip_yaw_joint
+    - left_knee_joint
+    - left_ankle_pitch_joint
+    - left_ankle_roll_joint
+    - right_hip_pitch_joint
+    - right_hip_roll_joint
+    - right_hip_yaw_joint
+    - right_knee_joint
+    - right_ankle_pitch_joint
+    - right_ankle_roll_joint
+    - waist_yaw_joint
+    - waist_roll_joint
+    - waist_pitch_joint
+    - left_shoulder_pitch_joint
+    - left_shoulder_roll_joint
+    - left_shoulder_yaw_joint
+    - left_elbow_joint
+    - right_shoulder_pitch_joint
+    - right_shoulder_roll_joint
+    - right_shoulder_yaw_joint
+    - right_elbow_joint
+    rollout_model_xml: /data/xiuze_xia/jingwen/HumaSkill_RL/HumaSkill/external/g1-moves-code/RoboJuDo/assets/robots/g1/g1_29dof_rev_1_0.xml
+    control_frequency_hz: 50.0
+    rollout_duration_seconds: 4.000999999999671
+    seed: 0
+    finite_ratio: 1.0
+    fall_status: false
+    native_runtime_mode: robojudo_asap_native
+    joint_mapping:
+      source_joint_order:
+      - left_hip_pitch_joint
+      - left_hip_roll_joint
+      - left_hip_yaw_joint
+      - left_knee_joint
+      - left_ankle_pitch_joint
+      - left_ankle_roll_joint
+      - right_hip_pitch_joint
+      - right_hip_roll_joint
+      - right_hip_yaw_joint
+      - right_knee_joint
+      - right_ankle_pitch_joint
+      - right_ankle_roll_joint
+      - waist_yaw_joint
+      - waist_roll_joint
+      - waist_pitch_joint
+      - left_shoulder_pitch_joint
+      - left_shoulder_roll_joint
+      - left_shoulder_yaw_joint
+      - left_elbow_joint
+      - left_wrist_roll_joint
+      - left_wrist_pitch_joint
+      - left_wrist_yaw_joint
+      - right_shoulder_pitch_joint
+      - right_shoulder_roll_joint
+      - right_shoulder_yaw_joint
+      - right_elbow_joint
+      - right_wrist_roll_joint
+      - right_wrist_pitch_joint
+      - right_wrist_yaw_joint
+      target_joint_order:
+      - left_hip_pitch_joint
+      - left_hip_roll_joint
+      - left_hip_yaw_joint
+      - left_knee_joint
+      - left_ankle_pitch_joint
+      - left_ankle_roll_joint
+      - right_hip_pitch_joint
+      - right_hip_roll_joint
+      - right_hip_yaw_joint
+      - right_knee_joint
+      - right_ankle_pitch_joint
+      - right_ankle_roll_joint
+      - waist_yaw_joint
+      - waist_roll_joint
+      - waist_pitch_joint
+      - left_shoulder_pitch_joint
+      - left_shoulder_roll_joint
+      - left_shoulder_yaw_joint
+      - left_elbow_joint
+      - right_shoulder_pitch_joint
+      - right_shoulder_roll_joint
+      - right_shoulder_yaw_joint
+      - right_elbow_joint
+      mapped_joints:
+      - left_hip_pitch_joint
+      - left_hip_roll_joint
+      - left_hip_yaw_joint
+      - left_knee_joint
+      - left_ankle_pitch_joint
+      - left_ankle_roll_joint
+      - right_hip_pitch_joint
+      - right_hip_roll_joint
+      - right_hip_yaw_joint
+      - right_knee_joint
+      - right_ankle_pitch_joint
+      - right_ankle_roll_joint
+      - waist_yaw_joint
+      - waist_roll_joint
+      - waist_pitch_joint
+      - left_shoulder_pitch_joint
+      - left_shoulder_roll_joint
+      - left_shoulder_yaw_joint
+      - left_elbow_joint
+      - right_shoulder_pitch_joint
+      - right_shoulder_roll_joint
+      - right_shoulder_yaw_joint
+      - right_elbow_joint
+      missing_target_joints: []
+      ignored_native_joints:
+      - left_wrist_roll_joint
+      - left_wrist_pitch_joint
+      - left_wrist_yaw_joint
+      - right_wrist_roll_joint
+      - right_wrist_pitch_joint
+      - right_wrist_yaw_joint
+      source_indices_for_target:
+      - 0
+      - 1
+      - 2
+      - 3
+      - 4
+      - 5
+      - 6
+      - 7
+      - 8
+      - 9
+      - 10
+      - 11
+      - 12
+      - 13
+      - 14
+      - 15
+      - 16
+      - 17
+      - 18
+      - 22
+      - 23
+      - 24
+      - 25
+      complete: true
+      mapping_type: strict_name_based_native_29_to_gmt_23
+      native_joint_count: 29
+      target_joint_count: 23
+      array_prefix_truncation_used: false
+    temporal_normalization:
+      source_fps: 50.0
+      target_fps: 30.0
+    physical_refinement:
+      version: gmr_physical_refinement_v1
+      semantic_text: rl_horse_squat RL policy rollout export from external/g1-moves-code/RoboJuDo/assets/models/g1/asap/mimic/kongfu/horse_squat.onnx.
+      source_frames: 120
+      output_frames: 160
+      time_scale: 1.3380309753119946
+      smoothing_passes: 1
+      quaternion_max_adjustment: 5.960464477539063e-08
+      joint_limit_margin_rad: 0.015
+      corrected_frame_count: 51
+      corrected_joints:
+        left_ankle_roll_joint:
+          frame_count: 3
+          max_adjustment_rad: 0.017764508724212646
+        right_ankle_pitch_joint:
+          frame_count: 1
+          max_adjustment_rad: 0.026004672050476074
+        right_ankle_roll_joint:
+          frame_count: 48
+          max_adjustment_rad: 0.11470746994018555
+      interventions:
+      - joint_limit_margin_projection
+      - acceleration_spike_smoothing
+      - global_time_stretch
+      spatial_endpoints_preserved: true
+      full_semantic_event_preserved: true
+      before:
+        max_root_step_m: 0.03595950717743321
+        max_joint_step_rad: 0.4233917146921158
+        max_root_speed_mps: 1.0787852153229962
+        max_root_angular_speed_rad_s: 4.698367005433173
+        max_joint_speed_rad_s: 12.701751440763474
+        max_joint_acceleration_rad_s2: 239.70039635896683
+        max_quaternion_norm_error: 6.534631058485729e-08
+      after:
+        max_root_step_m: 0.02691308364243047
+        max_joint_step_rad: 0.26704518496990204
+        max_root_speed_mps: 0.8073925092729142
+        max_root_angular_speed_rad_s: 3.5163878620563986
+        max_joint_speed_rad_s: 8.011355549097061
+        max_joint_acceleration_rad_s2: 71.51011973619461
+        max_quaternion_norm_error: 2.980547464392913e-08
+      policy:
+        joint_limit_margin_rad: 0.015
+        acceleration_smoothing_trigger_rad_s2: 180.0
+        max_smoothing_passes: 2
+        max_joint_speed_rad_s: 8.0
+        max_root_speed_mps: 3.0
+        max_root_angular_speed_rad_s: 5.0
+        max_time_scale: 2.0
+    unrefined_candidate: /data/xiuze_xia/ziyisun/CHOREO/assets/actions/candidates/generated/rejected/sm_daf5b1b808f0
+role:
+  skill_type: full_body
+  recovery_tag: normal
+  target_safe_state: null
+boundaries:
+  default_start_frame: 0
+  default_end_frame: null
+  entry_window_start: 0
+  entry_window_end: 10
+  exit_window_start: 150
+  exit_window_end: 160
+  entry_window_low_confidence: true
+  exit_window_low_confidence: true
+semantics:
+  description: RL policy rollout export from external/g1-moves-code/RoboJuDo/assets/models/g1/asap/mimic/kongfu/horse_squat.onnx.
+  rl_rollout_config: configs/sources/rl_robojudo_horse_squat.yaml
+  placeholder: false
+  feature_extraction:
+    config:
+      foot_body_indices:
+      - 6
+      - 14
+      foot_height_margin: 0.05
+      foot_vertical_velocity_threshold: 0.3
+      stable_root_velocity_threshold: 0.25
+      stable_dof_velocity_threshold: 0.9
+      min_stable_window_frames: 5
+      fallback_window_frames: 10
+    contact_columns:
+    - left
+    - right
+    contact_body_indices:
+    - 6
+    - 14
+    entry_window_low_confidence: true
+    exit_window_low_confidence: true
+tracking:
+  primary_tracker: gmt_g1
+  recommended_tracker: gmt_g1
+  tracker_spec: configs/trackers/gmt_g1.yaml
+  playability: {}
+recovery:
+  enabled: false
+  recommended_reentry_skill: null
+  notes: ''
+trajectory:
+  root_quat_order: xyzw
+  dof_order: gmt_g1_23
+  units: meters_radians
+  qpos_shape:
+  - 160
+  - 30
+  qvel_shape:
+  - 160
+  - 29
+  local_body_pos_shape: null
+arrays:
+  qpos: qpos.npy
+  qvel: qvel.npy
+  features: features.npz
+  tracker_audit: tracker_audit.json
+motion_profile: {}
+quality: {}

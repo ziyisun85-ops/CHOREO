@@ -1,0 +1,123 @@
+{
+  "method": "textop",
+  "official_paper": "https://arxiv.org/abs/2602.07439",
+  "official_project_page": "https://text-op.github.io/",
+  "official_repository": "https://github.com/TeleHuman/TextOp",
+  "commit_sha": "ef6555fb174c9b5c44945a62c7ffc77b5ddbbf22",
+  "license": "MIT (code); upstream datasets retain their licenses",
+  "environment_name": "table1_textop (upstream additionally requires env_isaaclab)",
+  "python_version": "not specified; upstream tested Ubuntu 20.04, ROS2 Foxy, RTX 4090",
+  "required_dependencies": [
+    "TextOpRobotMDAR/pyproject.toml",
+    "TextOpTracker/pyproject.toml",
+    "IsaacLab",
+    "ROS2 Foxy"
+  ],
+  "supported_embodiment": "Unitree G1 23-DoF",
+  "native_input": "natural-language text",
+  "native_output": "robot motion plus tracker commands",
+  "control_frequency_hz": 50,
+  "official_demo_command": "robotmdar --config-name=loop_dar ckpt.dar=logs/pretrained/checkpoint/ckpt_200000.pth guidance_scale=5.0",
+  "unitree_g1_status": "native",
+  "blocking_reasons": [
+    "Upstream requires Ubuntu 20.04, ROS2 Foxy, IsaacLab, and two environments; host is Windows."
+  ],
+  "checkpoint_download_urls": [
+    "https://huggingface.co/datasets/Yochish/TextOp-Data/resolve/bb9604ce36ad4c0a77b5cccde89ebbb7c3ca93c9/TextOpRobotMDAR/logs/pretrained/checkpoint/ckpt_200000.pth",
+    "https://huggingface.co/datasets/Yochish/TextOp-Data/resolve/bb9604ce36ad4c0a77b5cccde89ebbb7c3ca93c9/TextOpRobotMDAR/logs/pretrained/checkpoint/vae.pth",
+    "https://huggingface.co/datasets/Yochish/TextOp-Data/resolve/bb9604ce36ad4c0a77b5cccde89ebbb7c3ca93c9/TextOpTracker/logs/rsl_rl/Pretrained/checkpoints/model_75000.pt",
+    "https://huggingface.co/datasets/Yochish/TextOp-Data/resolve/bb9604ce36ad4c0a77b5cccde89ebbb7c3ca93c9/TextOpTracker/logs/rsl_rl/Pretrained/checkpoints/latest.onnx",
+    "https://huggingface.co/datasets/Yochish/TextOp-Data/resolve/bb9604ce36ad4c0a77b5cccde89ebbb7c3ca93c9/TextOpDeploy/src/textop_ctrl/models/motion.npz",
+    "https://huggingface.co/datasets/Yochish/TextOp-Data/resolve/bb9604ce36ad4c0a77b5cccde89ebbb7c3ca93c9/TextOpRobotMDAR/dataset/BABEL-AMASS-ROBOT-23dof-FULL-50fps/action_statistics.json"
+  ],
+  "checkpoint_repository_revisions": {
+    "Yochish/TextOp-Data": "bb9604ce36ad4c0a77b5cccde89ebbb7c3ca93c9"
+  },
+  "checkpoint_paths": [
+    "external_baselines/textop/TextOpRobotMDAR/logs/pretrained/checkpoint/ckpt_200000.pth",
+    "external_baselines/textop/TextOpRobotMDAR/logs/pretrained/checkpoint/vae.pth",
+    "external_baselines/textop/TextOpTracker/logs/rsl_rl/Pretrained/checkpoints/model_75000.pt",
+    "external_baselines/textop/TextOpTracker/logs/rsl_rl/Pretrained/checkpoints/latest.onnx",
+    "external_baselines/textop/TextOpDeploy/src/textop_ctrl/models/motion.npz",
+    "external_baselines/textop/TextOpRobotMDAR/dataset/BABEL-AMASS-ROBOT-23dof-FULL-50fps/action_statistics.json"
+  ],
+  "checkpoint_hashes": {
+    "external_baselines/textop/TextOpRobotMDAR/logs/pretrained/checkpoint/ckpt_200000.pth": "9c514d8e61d6f24b9e5b6b278b9987c9d768c7c86883e834f51e0f0c2a18f00f",
+    "external_baselines/textop/TextOpRobotMDAR/logs/pretrained/checkpoint/vae.pth": "6522ab17b8904d1ea6a1dcdef241090000706b485312a319007dc4bb3eac8955",
+    "external_baselines/textop/TextOpTracker/logs/rsl_rl/Pretrained/checkpoints/model_75000.pt": "0043c99ca89b1e45e49be7fdc95dec261ab9df9a6dfeaf11cca739390421aa52",
+    "external_baselines/textop/TextOpTracker/logs/rsl_rl/Pretrained/checkpoints/latest.onnx": "8df6371cce677a6ef8fd7124d082fbf98df11735b9e1aa5808f1bf9d3152b582",
+    "external_baselines/textop/TextOpDeploy/src/textop_ctrl/models/motion.npz": "dd704428e91c2d5ffd4a6608ed2c07bee269f261d200fbcd4b417fe2f29f50a0",
+    "external_baselines/textop/TextOpRobotMDAR/dataset/BABEL-AMASS-ROBOT-23dof-FULL-50fps/action_statistics.json": "036a432ff3d8d3d790eaaa4f2e65ed0fa05cdb3f7b5fafaf749bb98383438bfc"
+  },
+  "repository_verification_evidence": [
+    "https://text-op.github.io/",
+    "https://github.com/TeleHuman/TextOp",
+    "https://arxiv.org/abs/2602.07439"
+  ],
+  "local_path": "G:\\Code\\Python\\HumaSkill\\external_baselines\\textop",
+  "repository_clean_tracked_files": true,
+  "dependency_file_hashes": {
+    "TextOpRobotMDAR/pyproject.toml": "5471468011091f47f028b75ebc7a838bfffddb91870afd6e41b512538eb08a77",
+    "TextOpTracker/pyproject.toml": "b96fbe094b9eebde303762b6d780be272ada7af823762411187cf88bff31ab43"
+  },
+  "capability_audit": {
+    "instruction_format": "free-form streaming text with on-the-fly updates",
+    "single_action": true,
+    "multi_action": true,
+    "motion_representation": "short-horizon 23-DoF G1 kinematic trajectories",
+    "native_tracker": "TextOp universal G1 tracking policy",
+    "released_action_vocabulary": "open text; no finite vocabulary published",
+    "released_maximum_sequence_length": "streaming; no fixed maximum published",
+    "retarget_requirements": "release is already G1; training data were retargeted with GMR",
+    "extra_tracker_requirements": "official TextOp tracker",
+    "test_time_gradient_updates": 0
+  },
+  "environment_details": {
+    "local_host_os": "Windows",
+    "upstream_os": "Ubuntu 20.04",
+    "pytorch": "two upstream environments",
+    "cuda": "RTX 4090-tested",
+    "simulator": "IsaacLab and Unitree MuJoCo",
+    "system_packages": [
+      "ROS2 Foxy"
+    ],
+    "lock_source": [
+      "TextOpRobotMDAR/pyproject.toml",
+      "TextOpTracker/pyproject.toml"
+    ],
+    "gpu_requirement": "1x RTX 4090 documented"
+  },
+  "environment_created": false,
+  "environment_status": "integration_blocked_before_install",
+  "environment_provision": null,
+  "official_demo_status": "attempted_integration_blocked",
+  "official_demo_attempt": {
+    "method": "textop",
+    "command": [
+      "robotmdar",
+      "--config-name=loop_dar",
+      "ckpt.dar=logs/pretrained/checkpoint/ckpt_200000.pth",
+      "guidance_scale=5.0"
+    ],
+    "working_directory": "G:\\Code\\Python\\HumaSkill\\external_baselines\\textop\\TextOpRobotMDAR",
+    "environment": "G:\\App\\Miniconda\\python.exe",
+    "exit_code": null,
+    "timed_out": false,
+    "runtime_seconds": 0.131,
+    "gpu_memory_before_mib": 109,
+    "gpu_memory_peak_mib": 109,
+    "gpu_memory_after_mib": 109,
+    "stdout": "experiments/main_table/logs/official_demos/textop.stdout.log",
+    "stderr": "experiments/main_table/logs/official_demos/textop.stderr.log",
+    "generated_outputs": [],
+    "status": "blocked"
+  },
+  "adapter_status": "pending",
+  "adapter_validation": null,
+  "readiness_states": [
+    "source_verified",
+    "repository_downloaded",
+    "checkpoint_ready",
+    "integration_blocked"
+  ]
+}

@@ -1,0 +1,81 @@
+benchmark_name: g1_motion_capability_v1
+output_root: outputs/benchmarks/g1_motion_capability_v1
+default_seed: 10
+min_verified_subclip_frames: 40
+control_dt: 0.02
+
+mdm:
+  model_name: mdm
+  repository: https://github.com/GuyTevet/motion-diffusion-model
+  repo_dir: external/motion_sources/diffusion_models/mdm/repo
+  checkpoint_path: external/motion_sources/diffusion_models/mdm/checkpoints/humanml_enc_512_50steps/model000750000.pt
+  license: MIT
+  generation_entrypoint:
+    - external/motion_sources/diffusion_models/mdm/venv/Scripts/python.exe
+    - scripts/diffusion/generate_mdm_motion.py
+    - --text
+    - "{prompt}"
+    - --motion-length
+    - "4.0"
+    - --seed
+    - "{seed}"
+    - --out
+    - "{output_dir}/results.npy"
+  representation: human_joints
+  skeleton: humanml3d_22
+  input_fps: 20.0
+  raw_output_format: mdm_results_npy
+  skill_type: full_body
+  recovery_tag: dynamic
+
+gmr:
+  retarget_profile: full_body_humanml3d_gmr_v1
+  output_fps: 30.0
+  pinned_revision: bb1bbe40774794fceb2a7c579a3464a28e68c844
+
+gmt_native_discovery:
+  gmt_roots:
+    - ../Paper-Reproduction/GMT/humanoid-general-motion-tracking
+  motion_globs:
+    - assets/actions/raw/*.pkl
+  skill_roots:
+    - assets/actions/skills
+
+suites:
+  core:
+    - { action_id: wave_right_hand, prompt: "wave right hand", suite: core, group: upper_body }
+    - { action_id: wave_left_hand, prompt: "wave left hand", suite: core, group: upper_body }
+    - { action_id: raise_both_arms, prompt: "raise both arms", suite: core, group: upper_body }
+    - { action_id: reach_forward, prompt: "reach forward", suite: core, group: upper_body }
+    - { action_id: point_forward, prompt: "point forward", suite: core, group: upper_body }
+    - { action_id: punch_forward, prompt: "punch forward", suite: core, group: upper_body }
+    - { action_id: clap_hands, prompt: "clap hands", suite: core, group: upper_body }
+    - { action_id: bend_forward, prompt: "bend forward", suite: core, group: lower_body }
+    - { action_id: twist_torso_left, prompt: "twist torso left", suite: core, group: upper_body }
+    - { action_id: walk_forward, prompt: "walk forward", suite: core, group: locomotion }
+    - { action_id: walk_backward, prompt: "walk backward", suite: core, group: locomotion }
+    - { action_id: side_step_left, prompt: "side step left", suite: core, group: locomotion }
+    - { action_id: side_step_right, prompt: "side step right", suite: core, group: locomotion }
+    - { action_id: turn_left, prompt: "turn left", suite: core, group: locomotion }
+    - { action_id: turn_right, prompt: "turn right", suite: core, group: locomotion }
+    - { action_id: walk_diagonally_left, prompt: "walk diagonally left", suite: core, group: locomotion }
+    - { action_id: crouch_down, prompt: "crouch down", suite: core, group: lower_body }
+    - { action_id: stand_up, prompt: "stand up", suite: core, group: lower_body }
+    - { action_id: squat, prompt: "squat", suite: core, group: lower_body }
+    - { action_id: half_squat, prompt: "half squat", suite: core, group: lower_body }
+    - { action_id: lunge_forward, prompt: "lunge forward", suite: core, group: lower_body }
+    - { action_id: march_in_place, prompt: "march in place", suite: core, group: locomotion }
+    - { action_id: kick_forward, prompt: "kick forward", suite: core, group: lower_body }
+    - { action_id: kick_sideways, prompt: "kick sideways", suite: core, group: lower_body }
+  extended:
+    - { action_id: salute_right_hand, prompt: "salute with the right hand", suite: extended, group: upper_body }
+    - { action_id: step_back_and_reach, prompt: "step back and reach forward", suite: extended, group: composite }
+    - { action_id: slow_turn_and_point, prompt: "slowly turn left and point forward", suite: extended, group: composite }
+    - { action_id: crouch_and_twist, prompt: "crouch down and twist torso left", suite: extended, group: composite }
+    - { action_id: march_and_clap, prompt: "march in place and clap hands", suite: extended, group: composite }
+  composite:
+    - { action_id: walk_and_wave, prompt: "walk forward and wave right hand", suite: composite, group: composite }
+    - { action_id: walk_and_point, prompt: "walk forward and point forward", suite: composite, group: composite }
+    - { action_id: step_and_punch, prompt: "side step right and punch forward", suite: composite, group: composite }
+    - { action_id: crouch_and_stand, prompt: "crouch down and stand up", suite: composite, group: composite }
+    - { action_id: turn_and_kick, prompt: "turn left and kick forward", suite: composite, group: composite }

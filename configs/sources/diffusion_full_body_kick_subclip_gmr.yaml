@@ -1,0 +1,54 @@
+# Full-body kick example routed through the verified tracked GMR subclip.
+#
+# This is a tracked window only, not a claim that the whole prompt currently
+# executes under the existing tracker.
+schema_version: 1
+source_name: diffusion_full_body_kick_subclip_gmr
+source_type: diffusion_generated
+license: MIT
+supported_action_categories:
+  - full_body_expressive
+
+model:
+  name: mdm
+  repository: https://github.com/GuyTevet/motion-diffusion-model
+  repo_dir: external/motion_sources/diffusion_models/mdm/repo
+  checkpoint_path: external/motion_sources/diffusion_models/mdm/checkpoints/humanml_enc_512_50steps/model000750000.pt
+
+generation:
+  entrypoint:
+    - external/motion_sources/diffusion_models/mdm/venv/Scripts/python.exe
+    - scripts/diffusion/generate_mdm_motion.py
+    - --text
+    - "a person stands and kicks forward with the right leg"
+    - --motion-length
+    - "4.0"
+    - --seed
+    - "22"
+    - --out
+    - "{output_dir}/results.npy"
+  prompt: "a person stands and kicks forward with the right leg"
+
+output:
+  representation: human_joints
+  skeleton: humanml3d_22
+  fps: 20.0
+  raw_output_dir: external/motion_sources/diffusion_models/mdm/generated
+  raw_output_format: mdm_results_npy
+  skill_name: diffusion_full_body_kick_subclip_gmr
+  skill_export_path: assets/actions/skills/diffusion_full_body_kick_subclip_gmr
+
+role:
+  skill_type: full_body
+  recovery_tag: dynamic
+
+target_robot: unitree_g1
+retargeting:
+  retarget_profile: full_body_humanml3d_gmr_v1
+  base_pose_skill: stable_stand_bridge
+  base_library_root: assets/actions/skills
+  active_side: full_body
+  controlled_joints: []
+  output_fps: 30.0
+  start_frame: 20
+  end_frame: 60

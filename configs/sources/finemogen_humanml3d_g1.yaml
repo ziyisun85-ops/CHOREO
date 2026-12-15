@@ -1,0 +1,56 @@
+schema_version: 1
+source_name: finemogen_humanml3d_g1
+source_type: text_motion_generated
+license: S-Lab License 1.0, non-commercial use only
+model:
+  name: FineMoGen HumanML3D
+  repository: https://github.com/MotrixLab/FineMoGen
+  source_revision: d5697b5aa6ad2de0301e77a251c7d28fb177ee23
+  checkpoint_repository: https://drive.google.com/drive/folders/1utEV_NTZ14tDFPG20bGmbSRmjizCVKxF
+  checkpoint_sha256: 8fd39808c1f0a9f57374e76ec99388359bd639a85273c5d8bd6f93f2097e0749
+  repo_dir: external/motion_sources/generation_models/finemogen/repo
+  checkpoint_path: external/motion_sources/generation_models/finemogen/official_checkpoint/latest.pth
+generation:
+  default_duration_s: 4.0
+  entrypoint:
+  - external/motion_sources/generation_models/finemogen/venv/bin/python
+  - scripts/generation/generate_finemogen_humanml3d.py
+  - --repo
+  - external/motion_sources/generation_models/finemogen/repo
+  - --checkpoint
+  - external/motion_sources/generation_models/finemogen/official_checkpoint/latest.pth
+  - --clip-weights
+  - external/motion_sources/diffusion_models/mdm/clip_cache/ViT-B-32.pt
+  - --prompt
+  - '{prompt}'
+  - --duration
+  - '{duration}'
+  - --seed
+  - '{seed}'
+  - --device
+  - cuda:0
+  - --output
+  - '{output_dir}/results.npy'
+  prompt: a person waves the right hand while standing still
+  validated_seeds: [42]
+  validation_scope: Seven fixed text prompts tested; wave and forward walk passed semantic review and normal frozen GMT/G1 Runtime; each new output requires review
+output:
+  representation: human_joints
+  skeleton: humanml3d_22
+  fps: 20.0
+  raw_output_dir: outputs/finemogen_g1_mainline_20261025_v1/dynamic_generated
+  raw_output_format: mdm_results_npy
+  skill_name: finemogen_humanml3d_generated_g1
+  skill_export_path: outputs/finemogen_g1_mainline_20261025_v1/dynamic_skills
+role:
+  skill_type: full_body
+  recovery_tag: normal
+target_robot: unitree_g1
+retargeting:
+  retarget_profile: full_body_humanml3d_gmr_v1
+  base_pose_skill: stable_stand_bridge
+  base_library_root: assets/actions/skills
+  align_heading_to_stand: true
+  active_side: full_body
+  controlled_joints: []
+  output_fps: 30.0

@@ -1,0 +1,53 @@
+schema_version: 1
+source_name: dart_humanml3d_g1
+source_type: text_motion_generated
+license: DART code and model Apache-2.0; SMPL-X body model has separate terms
+model:
+  name: DART
+  repository: https://github.com/zkf1997/DART
+  source_revision: bb67ae1ed6ce051080468bf15bc6e54a6c3f8417
+  inference_port: https://github.com/ZeyuLing/Motius
+  inference_port_revision: 8ace07573153067079358e6da34e4377bc951001
+  checkpoint_repository: https://huggingface.co/ZeyuLing/motius-dart-humanml3d
+  checkpoint_revision: 58b3526c76fc8f9c05ae8309eeb563a3753671a2
+  repo_dir: external/motion_sources/generation_models/dart/upstream_archive/DART-bb67ae1ed6ce051080468bf15bc6e54a6c3f8417
+  checkpoint_path: external/motion_sources/generation_models/dart/hf_checkpoint
+generation:
+  default_duration_s: 4.0
+  entrypoint:
+  - external/motion_sources/generation_models/motius_hymotion/venv/bin/python
+  - scripts/generation/generate_dart_humanml3d.py
+  - --prompt
+  - '{prompt}'
+  - --duration
+  - '{duration}'
+  - --seed
+  - '{seed}'
+  - --device
+  - cuda:0
+  - --output
+  - '{output_dir}/results.npy'
+  prompt: a person walks forward
+  validated_seeds: [20261025, 20261029]
+  validation_scope: Two fixed prompt/seed pairs passed GMT/G1 Runtime; seven prompts tested; every new sample needs separate semantic and physical review
+  body_model_limitation: Uses user-supplied neutral SMPL-X as a surrogate for unavailable official SMPL-H male/female models
+output:
+  representation: human_joints
+  skeleton: humanml3d_22
+  fps: 20.0
+  raw_output_dir: outputs/dart_g1_mainline_20261025_v2/dynamic_generated
+  raw_output_format: mdm_results_npy
+  skill_name: dart_humanml3d_generated_g1
+  skill_export_path: outputs/dart_g1_mainline_20261025_v2/dynamic_skills
+role:
+  skill_type: full_body
+  recovery_tag: normal
+target_robot: unitree_g1
+retargeting:
+  retarget_profile: full_body_humanml3d_gmr_v1
+  base_pose_skill: stable_stand_bridge
+  base_library_root: assets/actions/skills
+  align_heading_to_stand: true
+  active_side: full_body
+  controlled_joints: []
+  output_fps: 30.0

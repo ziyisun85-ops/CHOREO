@@ -1,0 +1,38 @@
+% Current method replacement fragment; historical PDF is preserved as evidence.
+\subsection{Adaptive Skill-Level Tracker Assignment}
+We evaluate whether selecting a frozen tracker per SkillMotion improves execution
+relative to fixed and random assignments. This revised experiment does not claim
+reproduction of the historical Equation (11). All compared methods share the
+resolved SkillMotion sequences and transition mechanism.
+
+We compare two candidate selectors on independent validation data. The hierarchical
+selector sorts the same eligible trackers by
+\[
+\left(-\widehat{SR}_{i,k},\;\operatorname{MPJPE}_{i,k},\;
+E_{\mathrm{vel},i,k},\;\operatorname{ID}_k\right)
+\]
+in lexicographic order. Thus success rate takes strict priority; position error,
+velocity error, and finally tracker identity break exact ties. No heterogeneous
+units are added. The comparator uses the implemented runtime utility with its
+frozen coefficients and scales, without cross-skill priors or sequence optimization.
+Both selectors and random assignment use an identical measured eligibility pool.
+Missing compatible trackers cause recorded rejection rather than task removal.
+
+\begin{verbatim}
+for each independent validation group g:
+    for each validation budget n in {3, 5, 10, 20}:
+        summarize each SkillMotion--Tracker pair from the first n trials
+        rank the identical eligible pool using each candidate rule
+compare rules using selection on group g and evaluation on group (g+1) mod 5
+freeze one global rule using held-out success, then position and velocity error
+freeze its per-skill assignments before any final sequence-test results are read
+run the four fixed, random, and adaptive methods on the same paired sequences
+\end{verbatim}
+
+Five independent groups provide all ten pairwise assignment agreements. Repeated
+rejection is not counted as selecting the same tracker. We retain validation
+budgets of 3, 5, 10, and 20 trials and report SSR, root-relative body MPJPE,
+velocity error, fall rate, assignment stability, and measured validation cost.
+The held-out rule comparison evaluates single-skill validation outcomes; it is
+not reported as sequence SSR. The chosen rule and full comparison must be stated
+with the final results, including ties and incomplete coverage.

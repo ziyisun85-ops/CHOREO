@@ -1,0 +1,1035 @@
+{
+  "skill_id": "raise_both_arms",
+  "candidate_path": "assets/actions/candidates/generated/pending/sm_ae7cbf241ce6",
+  "checks": {
+    "schema": "pass",
+    "features": "pass",
+    "joint_limits": "pass",
+    "contact": "pass",
+    "semantic_root_height": "pass",
+    "semantic_phases": "pass",
+    "semantic_consistency": "pass",
+    "physical_reference": "pass",
+    "physical_execution": "pass",
+    "single_skill_rollout": "pass",
+    "stand_skill_stand": "warning",
+    "tracker_audit": "pass"
+  },
+  "approved": true,
+  "library_entry": null,
+  "approved_library_path": null,
+  "planner_config_updated": false,
+  "report_path": null,
+  "details": {
+    "checks": [
+      {
+        "name": "schema",
+        "status": "pass",
+        "detail": "load_skill passed",
+        "metrics": {}
+      },
+      {
+        "name": "features",
+        "status": "pass",
+        "detail": "features finite and complete",
+        "metrics": {}
+      },
+      {
+        "name": "joint_limits",
+        "status": "pass",
+        "detail": "all DOF values within XML limits",
+        "metrics": {}
+      },
+      {
+        "name": "contact",
+        "status": "pass",
+        "detail": "foot contact switch count=0",
+        "metrics": {
+          "switches": 0
+        }
+      },
+      {
+        "name": "semantic_root_height",
+        "status": "pass",
+        "detail": "semantic-aware low-pose and terminal-height contract passed",
+        "metrics": {
+          "minimum_root_height": 0.7818970084190369,
+          "terminal_root_height": 0.7873551249504089,
+          "low_pose": false
+        }
+      },
+      {
+        "name": "semantic_phases",
+        "status": "pass",
+        "detail": "full trajectory retained; contact phases measured without cropping",
+        "metrics": {
+          "num_frames": 93,
+          "discrete": false,
+          "contact_phase_switches": 0,
+          "start_contact_phase": [
+            false,
+            false
+          ],
+          "end_contact_phase": [
+            false,
+            false
+          ]
+        }
+      },
+      {
+        "name": "semantic_consistency",
+        "status": "pass",
+        "detail": "no family-specific contradiction; semantic identity and evidence recorded",
+        "metrics": {
+          "semantic_text": "raise_both_arms raise_both_arms_slow  \u7f13\u6162\u62ac\u8d77\u53cc\u81c2  ",
+          "evaluated_rules": [],
+          "failed_rules": [],
+          "observations": {
+            "mean_forward_speed_mps": 0.01430157944560051,
+            "forward_speed_p10_mps": -0.009866463951766491,
+            "forward_speed_p90_mps": 0.04853925108909607,
+            "forward_displacement_m": 0.048449039459228516,
+            "mean_planar_speed_mps": 0.0224913377314806,
+            "yaw_delta_deg": -8.516383583623186,
+            "root_height_excursion_m": 0.006181001663208008,
+            "arm_excursion_rad": 0.903395414352417,
+            "leg_excursion_rad": 0.2345159947872162
+          }
+        }
+      },
+      {
+        "name": "physical_reference",
+        "status": "pass",
+        "detail": "finite continuous reference satisfies pre-execution dynamics contract",
+        "metrics": {
+          "max_root_step_m": 0.0021613473063945726,
+          "max_joint_step_rad": 0.0331825315952301,
+          "max_root_speed_mps": 0.06484041919183718,
+          "max_root_angular_speed_rad_s": 0.27414749552487094,
+          "max_joint_speed_rad_s": 0.9954759478569031,
+          "max_joint_acceleration_rad_s2": 3.6672234535217285,
+          "max_quaternion_norm_error": 2.9608765217403743e-08,
+          "limits": {
+            "max_quaternion_norm_error": 0.002,
+            "max_root_step_m": 0.2,
+            "max_joint_step_rad": 0.45,
+            "max_root_speed_mps": 4.0,
+            "max_root_angular_speed_rad_s": 8.0,
+            "max_joint_speed_rad_s": 12.0,
+            "max_joint_acceleration_rad_s2": 300.0
+          },
+          "failures": {},
+          "physical_refinement": {}
+        }
+      },
+      {
+        "name": "physical_execution",
+        "status": "pass",
+        "detail": "full reference executed",
+        "metrics": {
+          "tracker_id": "gmt_g1",
+          "tracker_attempts": [
+            {
+              "tracker_id": "gmt_g1",
+              "checkpoint": "assets/trackers/gmt_g1/pretrained.pt",
+              "checkpoint_sha256": "bf965da77571a5bb0dbb291b349b387a258c1b34cb86173cc7502f9ec2015755",
+              "initialized": true,
+              "actual_dimensions": {
+                "reference_joint_dimension": 23,
+                "policy_output_dimension": 23,
+                "controlled_joint_dimension": 23,
+                "actuator_dimension": 23,
+                "joint_names": [
+                  "left_hip_pitch_joint",
+                  "left_hip_roll_joint",
+                  "left_hip_yaw_joint",
+                  "left_knee_joint",
+                  "left_ankle_pitch_joint",
+                  "left_ankle_roll_joint",
+                  "right_hip_pitch_joint",
+                  "right_hip_roll_joint",
+                  "right_hip_yaw_joint",
+                  "right_knee_joint",
+                  "right_ankle_pitch_joint",
+                  "right_ankle_roll_joint",
+                  "waist_yaw_joint",
+                  "waist_roll_joint",
+                  "waist_pitch_joint",
+                  "left_shoulder_pitch_joint",
+                  "left_shoulder_roll_joint",
+                  "left_shoulder_yaw_joint",
+                  "left_elbow_joint",
+                  "right_shoulder_pitch_joint",
+                  "right_shoulder_roll_joint",
+                  "right_shoulder_yaw_joint",
+                  "right_elbow_joint"
+                ],
+                "observation_dimension": 2154
+              },
+              "completed": true,
+              "fell": false,
+              "early_terminated": false,
+              "tracking_error_mean": 0.043035462498664856,
+              "foot_slip_mean_mps": 0.006294894066348777,
+              "joint_limit_violation_frames": 0,
+              "joint_limit_violation_frame_ratio": 0.0,
+              "failure_reason": null,
+              "real_playback": true,
+              "quality_admitted": true,
+              "admitted": true
+            }
+          ],
+          "real_checkpoint_playback": true,
+          "returncode": 1,
+          "run_summary_path": "${CHOREO_HOME}/ziyisun/CHOREO/outputs/validation_gate/sm_ae7cbf241ce6/runtime/runs/trial_20a448920ea83d72/run_summary.json",
+          "driver_log_path": "${CHOREO_HOME}/ziyisun/CHOREO/outputs/validation_gate/sm_ae7cbf241ce6/runtime/driver.log",
+          "single_skill_ok": true,
+          "stand_transition_ok": false,
+          "single_skill_reason": "",
+          "stand_transition_reason": "failed_segments=['transition_001_raise_both_arms_to_stable_stand_bridge']",
+          "candidate_results": [
+            {
+              "segment_id": "skill_001_raise_both_arms",
+              "segment_type": "skill",
+              "skill_name": "raise_both_arms",
+              "action_id": "raise_both_arms",
+              "asset_id": "sm_ae7cbf241ce6",
+              "success": true,
+              "num_frames": 154,
+              "source_motion_path": "skill:sm_ae7cbf241ce6",
+              "start_frame": 0,
+              "end_frame": 93,
+              "target_duration": null,
+              "timing": null,
+              "transition_type": null,
+              "from_skill": null,
+              "to_skill": null,
+              "failed_reason": null,
+              "final_root_pos": [
+                -0.005808979272842407,
+                0.0057341568171978,
+                0.7857424020767212
+              ],
+              "metrics": {
+                "maje": 0.043035462498664856,
+                "root_height_error": 0.005410737358033657,
+                "root_pos_error": 0.05307421088218689,
+                "root_rot_error": 0.1408725529909134,
+                "velocity_error": 0.0355803519487381,
+                "accel_error": 0.26434552669525146,
+                "success_margin": 0.5714329361915589,
+                "phase_lag_frame": -5,
+                "num_steps": 154,
+                "max_abs_roll": 0.03351830318570137,
+                "max_abs_pitch": 0.09249886125326157,
+                "mean_qvel_norm": 0.9989821910858154,
+                "max_qvel_norm": 9.542973518371582,
+                "mean_root_velocity_norm": 0.028997691348195076,
+                "max_root_velocity_norm": 0.24719132483005524,
+                "foot_contact_switch_count": 0,
+                "foot_contact_consistency": 1.0,
+                "foot_sliding": 0.038524751686054515,
+                "foot_sliding_mean_mps": 0.006294894066348777,
+                "joint_limit_violation_frames": 0,
+                "joint_limit_violation_frame_ratio": 0.0
+              },
+              "diagnostics": {
+                "first_second_stability": {
+                  "num_steps": 50,
+                  "min_base_height": 0.7714329361915588,
+                  "mean_base_height": 0.7750470042228699,
+                  "max_base_height": 0.7817988395690918,
+                  "max_abs_roll": 0.03351830318570137,
+                  "max_abs_pitch": 0.08345875889062881,
+                  "max_qvel_norm": 7.112888813018799,
+                  "mean_qvel_norm": 1.9101715087890625,
+                  "max_root_velocity_norm": 0.24719132483005524,
+                  "mean_root_velocity_norm": 0.050040263682603836,
+                  "left_foot_contact_ratio": 1.0,
+                  "right_foot_contact_ratio": 1.0,
+                  "both_feet_contact_ratio": 1.0,
+                  "no_foot_contact_ratio": 0.0
+                },
+                "step_trace": [],
+                "joint_limit_diagnostics": {
+                  "tolerance_rad": 1e-05,
+                  "violation_frames": 0,
+                  "violation_frame_ratio": 0.0,
+                  "joints": {}
+                },
+                "pd_target_joint_margin_rad": 0.05,
+                "hard_limit_projection_substeps": 0,
+                "tracker_report": {
+                  "selected_tracker_id": "gmt_g1",
+                  "selected_checkpoint": "assets/trackers/gmt_g1/pretrained.pt",
+                  "attempts": [
+                    {
+                      "tracker_id": "gmt_g1",
+                      "checkpoint": "assets/trackers/gmt_g1/pretrained.pt",
+                      "checkpoint_sha256": "bf965da77571a5bb0dbb291b349b387a258c1b34cb86173cc7502f9ec2015755",
+                      "initialized": true,
+                      "actual_dimensions": {
+                        "reference_joint_dimension": 23,
+                        "policy_output_dimension": 23,
+                        "controlled_joint_dimension": 23,
+                        "actuator_dimension": 23,
+                        "joint_names": [
+                          "left_hip_pitch_joint",
+                          "left_hip_roll_joint",
+                          "left_hip_yaw_joint",
+                          "left_knee_joint",
+                          "left_ankle_pitch_joint",
+                          "left_ankle_roll_joint",
+                          "right_hip_pitch_joint",
+                          "right_hip_roll_joint",
+                          "right_hip_yaw_joint",
+                          "right_knee_joint",
+                          "right_ankle_pitch_joint",
+                          "right_ankle_roll_joint",
+                          "waist_yaw_joint",
+                          "waist_roll_joint",
+                          "waist_pitch_joint",
+                          "left_shoulder_pitch_joint",
+                          "left_shoulder_roll_joint",
+                          "left_shoulder_yaw_joint",
+                          "left_elbow_joint",
+                          "right_shoulder_pitch_joint",
+                          "right_shoulder_roll_joint",
+                          "right_shoulder_yaw_joint",
+                          "right_elbow_joint"
+                        ],
+                        "observation_dimension": 2154
+                      },
+                      "completed": true,
+                      "fell": false,
+                      "early_terminated": false,
+                      "tracking_error_mean": 0.043035462498664856,
+                      "foot_slip_mean_mps": 0.006294894066348777,
+                      "joint_limit_violation_frames": 0,
+                      "joint_limit_violation_frame_ratio": 0.0,
+                      "failure_reason": null,
+                      "real_playback": true,
+                      "quality_admitted": true,
+                      "admitted": true
+                    }
+                  ],
+                  "category": "expressive",
+                  "matrix_update_error": null
+                }
+              },
+              "tracking_report": {
+                "selected_tracker_id": "gmt_g1",
+                "selected_checkpoint": "assets/trackers/gmt_g1/pretrained.pt",
+                "attempts": [
+                  {
+                    "tracker_id": "gmt_g1",
+                    "checkpoint": "assets/trackers/gmt_g1/pretrained.pt",
+                    "checkpoint_sha256": "bf965da77571a5bb0dbb291b349b387a258c1b34cb86173cc7502f9ec2015755",
+                    "initialized": true,
+                    "actual_dimensions": {
+                      "reference_joint_dimension": 23,
+                      "policy_output_dimension": 23,
+                      "controlled_joint_dimension": 23,
+                      "actuator_dimension": 23,
+                      "joint_names": [
+                        "left_hip_pitch_joint",
+                        "left_hip_roll_joint",
+                        "left_hip_yaw_joint",
+                        "left_knee_joint",
+                        "left_ankle_pitch_joint",
+                        "left_ankle_roll_joint",
+                        "right_hip_pitch_joint",
+                        "right_hip_roll_joint",
+                        "right_hip_yaw_joint",
+                        "right_knee_joint",
+                        "right_ankle_pitch_joint",
+                        "right_ankle_roll_joint",
+                        "waist_yaw_joint",
+                        "waist_roll_joint",
+                        "waist_pitch_joint",
+                        "left_shoulder_pitch_joint",
+                        "left_shoulder_roll_joint",
+                        "left_shoulder_yaw_joint",
+                        "left_elbow_joint",
+                        "right_shoulder_pitch_joint",
+                        "right_shoulder_roll_joint",
+                        "right_shoulder_yaw_joint",
+                        "right_elbow_joint"
+                      ],
+                      "observation_dimension": 2154
+                    },
+                    "completed": true,
+                    "fell": false,
+                    "early_terminated": false,
+                    "tracking_error_mean": 0.043035462498664856,
+                    "foot_slip_mean_mps": 0.006294894066348777,
+                    "joint_limit_violation_frames": 0,
+                    "joint_limit_violation_frame_ratio": 0.0,
+                    "failure_reason": null,
+                    "real_playback": true,
+                    "quality_admitted": true,
+                    "admitted": true
+                  }
+                ],
+                "category": "expressive",
+                "matrix_update_error": null
+              },
+              "transition_metrics": null,
+              "transition_plan": null,
+              "temporal_contract": null,
+              "entry_diagnostics": null,
+              "trajectory_generation": null,
+              "motion_source": {
+                "type": "skill",
+                "action_id": "raise_both_arms",
+                "asset_id": "sm_ae7cbf241ce6",
+                "source_type": "qpos_clip",
+                "source_asset": "external\\motion_sources\\datasets\\lafan1_retargeting_lvhaidong\\g1\\run1_subject5.csv",
+                "role": {
+                  "skill_type": "upper_body_gesture",
+                  "recovery_tag": "normal",
+                  "target_safe_state": null
+                }
+              },
+              "recovery": {
+                "enabled": true,
+                "events": [],
+                "recommendations": []
+              }
+            }
+          ],
+          "physical_execution_evidence": {
+            "all_candidate_segments_complete": true,
+            "full_reference_coverage": true,
+            "real_checkpoint_playback": true,
+            "metric_failures": [],
+            "reference_coverage_failures": [],
+            "normal_completion": true,
+            "simulator": "unitree_g1_mujoco",
+            "frozen_tracker": true
+          },
+          "summary": {
+            "task_id": "gate_sm_ae7cbf241ce6_1786537081623428399",
+            "status": "FAILED",
+            "success": false,
+            "num_segments": 3,
+            "failed_segments": [
+              "transition_001_raise_both_arms_to_stable_stand_bridge"
+            ],
+            "pruned_segment_count": 0,
+            "pruned_requested_skills": []
+          }
+        }
+      },
+      {
+        "name": "single_skill_rollout",
+        "status": "pass",
+        "detail": "",
+        "metrics": {
+          "tracker_id": "gmt_g1",
+          "tracker_attempts": [
+            {
+              "tracker_id": "gmt_g1",
+              "checkpoint": "assets/trackers/gmt_g1/pretrained.pt",
+              "checkpoint_sha256": "bf965da77571a5bb0dbb291b349b387a258c1b34cb86173cc7502f9ec2015755",
+              "initialized": true,
+              "actual_dimensions": {
+                "reference_joint_dimension": 23,
+                "policy_output_dimension": 23,
+                "controlled_joint_dimension": 23,
+                "actuator_dimension": 23,
+                "joint_names": [
+                  "left_hip_pitch_joint",
+                  "left_hip_roll_joint",
+                  "left_hip_yaw_joint",
+                  "left_knee_joint",
+                  "left_ankle_pitch_joint",
+                  "left_ankle_roll_joint",
+                  "right_hip_pitch_joint",
+                  "right_hip_roll_joint",
+                  "right_hip_yaw_joint",
+                  "right_knee_joint",
+                  "right_ankle_pitch_joint",
+                  "right_ankle_roll_joint",
+                  "waist_yaw_joint",
+                  "waist_roll_joint",
+                  "waist_pitch_joint",
+                  "left_shoulder_pitch_joint",
+                  "left_shoulder_roll_joint",
+                  "left_shoulder_yaw_joint",
+                  "left_elbow_joint",
+                  "right_shoulder_pitch_joint",
+                  "right_shoulder_roll_joint",
+                  "right_shoulder_yaw_joint",
+                  "right_elbow_joint"
+                ],
+                "observation_dimension": 2154
+              },
+              "completed": true,
+              "fell": false,
+              "early_terminated": false,
+              "tracking_error_mean": 0.043035462498664856,
+              "foot_slip_mean_mps": 0.006294894066348777,
+              "joint_limit_violation_frames": 0,
+              "joint_limit_violation_frame_ratio": 0.0,
+              "failure_reason": null,
+              "real_playback": true,
+              "quality_admitted": true,
+              "admitted": true
+            }
+          ],
+          "real_checkpoint_playback": true,
+          "returncode": 1,
+          "run_summary_path": "${CHOREO_HOME}/ziyisun/CHOREO/outputs/validation_gate/sm_ae7cbf241ce6/runtime/runs/trial_20a448920ea83d72/run_summary.json",
+          "driver_log_path": "${CHOREO_HOME}/ziyisun/CHOREO/outputs/validation_gate/sm_ae7cbf241ce6/runtime/driver.log",
+          "single_skill_ok": true,
+          "stand_transition_ok": false,
+          "single_skill_reason": "",
+          "stand_transition_reason": "failed_segments=['transition_001_raise_both_arms_to_stable_stand_bridge']",
+          "candidate_results": [
+            {
+              "segment_id": "skill_001_raise_both_arms",
+              "segment_type": "skill",
+              "skill_name": "raise_both_arms",
+              "action_id": "raise_both_arms",
+              "asset_id": "sm_ae7cbf241ce6",
+              "success": true,
+              "num_frames": 154,
+              "source_motion_path": "skill:sm_ae7cbf241ce6",
+              "start_frame": 0,
+              "end_frame": 93,
+              "target_duration": null,
+              "timing": null,
+              "transition_type": null,
+              "from_skill": null,
+              "to_skill": null,
+              "failed_reason": null,
+              "final_root_pos": [
+                -0.005808979272842407,
+                0.0057341568171978,
+                0.7857424020767212
+              ],
+              "metrics": {
+                "maje": 0.043035462498664856,
+                "root_height_error": 0.005410737358033657,
+                "root_pos_error": 0.05307421088218689,
+                "root_rot_error": 0.1408725529909134,
+                "velocity_error": 0.0355803519487381,
+                "accel_error": 0.26434552669525146,
+                "success_margin": 0.5714329361915589,
+                "phase_lag_frame": -5,
+                "num_steps": 154,
+                "max_abs_roll": 0.03351830318570137,
+                "max_abs_pitch": 0.09249886125326157,
+                "mean_qvel_norm": 0.9989821910858154,
+                "max_qvel_norm": 9.542973518371582,
+                "mean_root_velocity_norm": 0.028997691348195076,
+                "max_root_velocity_norm": 0.24719132483005524,
+                "foot_contact_switch_count": 0,
+                "foot_contact_consistency": 1.0,
+                "foot_sliding": 0.038524751686054515,
+                "foot_sliding_mean_mps": 0.006294894066348777,
+                "joint_limit_violation_frames": 0,
+                "joint_limit_violation_frame_ratio": 0.0
+              },
+              "diagnostics": {
+                "first_second_stability": {
+                  "num_steps": 50,
+                  "min_base_height": 0.7714329361915588,
+                  "mean_base_height": 0.7750470042228699,
+                  "max_base_height": 0.7817988395690918,
+                  "max_abs_roll": 0.03351830318570137,
+                  "max_abs_pitch": 0.08345875889062881,
+                  "max_qvel_norm": 7.112888813018799,
+                  "mean_qvel_norm": 1.9101715087890625,
+                  "max_root_velocity_norm": 0.24719132483005524,
+                  "mean_root_velocity_norm": 0.050040263682603836,
+                  "left_foot_contact_ratio": 1.0,
+                  "right_foot_contact_ratio": 1.0,
+                  "both_feet_contact_ratio": 1.0,
+                  "no_foot_contact_ratio": 0.0
+                },
+                "step_trace": [],
+                "joint_limit_diagnostics": {
+                  "tolerance_rad": 1e-05,
+                  "violation_frames": 0,
+                  "violation_frame_ratio": 0.0,
+                  "joints": {}
+                },
+                "pd_target_joint_margin_rad": 0.05,
+                "hard_limit_projection_substeps": 0,
+                "tracker_report": {
+                  "selected_tracker_id": "gmt_g1",
+                  "selected_checkpoint": "assets/trackers/gmt_g1/pretrained.pt",
+                  "attempts": [
+                    {
+                      "tracker_id": "gmt_g1",
+                      "checkpoint": "assets/trackers/gmt_g1/pretrained.pt",
+                      "checkpoint_sha256": "bf965da77571a5bb0dbb291b349b387a258c1b34cb86173cc7502f9ec2015755",
+                      "initialized": true,
+                      "actual_dimensions": {
+                        "reference_joint_dimension": 23,
+                        "policy_output_dimension": 23,
+                        "controlled_joint_dimension": 23,
+                        "actuator_dimension": 23,
+                        "joint_names": [
+                          "left_hip_pitch_joint",
+                          "left_hip_roll_joint",
+                          "left_hip_yaw_joint",
+                          "left_knee_joint",
+                          "left_ankle_pitch_joint",
+                          "left_ankle_roll_joint",
+                          "right_hip_pitch_joint",
+                          "right_hip_roll_joint",
+                          "right_hip_yaw_joint",
+                          "right_knee_joint",
+                          "right_ankle_pitch_joint",
+                          "right_ankle_roll_joint",
+                          "waist_yaw_joint",
+                          "waist_roll_joint",
+                          "waist_pitch_joint",
+                          "left_shoulder_pitch_joint",
+                          "left_shoulder_roll_joint",
+                          "left_shoulder_yaw_joint",
+                          "left_elbow_joint",
+                          "right_shoulder_pitch_joint",
+                          "right_shoulder_roll_joint",
+                          "right_shoulder_yaw_joint",
+                          "right_elbow_joint"
+                        ],
+                        "observation_dimension": 2154
+                      },
+                      "completed": true,
+                      "fell": false,
+                      "early_terminated": false,
+                      "tracking_error_mean": 0.043035462498664856,
+                      "foot_slip_mean_mps": 0.006294894066348777,
+                      "joint_limit_violation_frames": 0,
+                      "joint_limit_violation_frame_ratio": 0.0,
+                      "failure_reason": null,
+                      "real_playback": true,
+                      "quality_admitted": true,
+                      "admitted": true
+                    }
+                  ],
+                  "category": "expressive",
+                  "matrix_update_error": null
+                }
+              },
+              "tracking_report": {
+                "selected_tracker_id": "gmt_g1",
+                "selected_checkpoint": "assets/trackers/gmt_g1/pretrained.pt",
+                "attempts": [
+                  {
+                    "tracker_id": "gmt_g1",
+                    "checkpoint": "assets/trackers/gmt_g1/pretrained.pt",
+                    "checkpoint_sha256": "bf965da77571a5bb0dbb291b349b387a258c1b34cb86173cc7502f9ec2015755",
+                    "initialized": true,
+                    "actual_dimensions": {
+                      "reference_joint_dimension": 23,
+                      "policy_output_dimension": 23,
+                      "controlled_joint_dimension": 23,
+                      "actuator_dimension": 23,
+                      "joint_names": [
+                        "left_hip_pitch_joint",
+                        "left_hip_roll_joint",
+                        "left_hip_yaw_joint",
+                        "left_knee_joint",
+                        "left_ankle_pitch_joint",
+                        "left_ankle_roll_joint",
+                        "right_hip_pitch_joint",
+                        "right_hip_roll_joint",
+                        "right_hip_yaw_joint",
+                        "right_knee_joint",
+                        "right_ankle_pitch_joint",
+                        "right_ankle_roll_joint",
+                        "waist_yaw_joint",
+                        "waist_roll_joint",
+                        "waist_pitch_joint",
+                        "left_shoulder_pitch_joint",
+                        "left_shoulder_roll_joint",
+                        "left_shoulder_yaw_joint",
+                        "left_elbow_joint",
+                        "right_shoulder_pitch_joint",
+                        "right_shoulder_roll_joint",
+                        "right_shoulder_yaw_joint",
+                        "right_elbow_joint"
+                      ],
+                      "observation_dimension": 2154
+                    },
+                    "completed": true,
+                    "fell": false,
+                    "early_terminated": false,
+                    "tracking_error_mean": 0.043035462498664856,
+                    "foot_slip_mean_mps": 0.006294894066348777,
+                    "joint_limit_violation_frames": 0,
+                    "joint_limit_violation_frame_ratio": 0.0,
+                    "failure_reason": null,
+                    "real_playback": true,
+                    "quality_admitted": true,
+                    "admitted": true
+                  }
+                ],
+                "category": "expressive",
+                "matrix_update_error": null
+              },
+              "transition_metrics": null,
+              "transition_plan": null,
+              "temporal_contract": null,
+              "entry_diagnostics": null,
+              "trajectory_generation": null,
+              "motion_source": {
+                "type": "skill",
+                "action_id": "raise_both_arms",
+                "asset_id": "sm_ae7cbf241ce6",
+                "source_type": "qpos_clip",
+                "source_asset": "external\\motion_sources\\datasets\\lafan1_retargeting_lvhaidong\\g1\\run1_subject5.csv",
+                "role": {
+                  "skill_type": "upper_body_gesture",
+                  "recovery_tag": "normal",
+                  "target_safe_state": null
+                }
+              },
+              "recovery": {
+                "enabled": true,
+                "events": [],
+                "recommendations": []
+              }
+            }
+          ],
+          "physical_execution_evidence": {
+            "all_candidate_segments_complete": true,
+            "full_reference_coverage": true,
+            "real_checkpoint_playback": true,
+            "metric_failures": [],
+            "reference_coverage_failures": [],
+            "normal_completion": true,
+            "simulator": "unitree_g1_mujoco",
+            "frozen_tracker": true
+          },
+          "summary": {
+            "task_id": "gate_sm_ae7cbf241ce6_1786537081623428399",
+            "status": "FAILED",
+            "success": false,
+            "num_segments": 3,
+            "failed_segments": [
+              "transition_001_raise_both_arms_to_stable_stand_bridge"
+            ],
+            "pruned_segment_count": 0,
+            "pruned_requested_skills": []
+          }
+        }
+      },
+      {
+        "name": "stand_skill_stand",
+        "status": "warning",
+        "detail": "failed_segments=['transition_001_raise_both_arms_to_stable_stand_bridge']",
+        "metrics": {
+          "tracker_id": "gmt_g1",
+          "tracker_attempts": [
+            {
+              "tracker_id": "gmt_g1",
+              "checkpoint": "assets/trackers/gmt_g1/pretrained.pt",
+              "checkpoint_sha256": "bf965da77571a5bb0dbb291b349b387a258c1b34cb86173cc7502f9ec2015755",
+              "initialized": true,
+              "actual_dimensions": {
+                "reference_joint_dimension": 23,
+                "policy_output_dimension": 23,
+                "controlled_joint_dimension": 23,
+                "actuator_dimension": 23,
+                "joint_names": [
+                  "left_hip_pitch_joint",
+                  "left_hip_roll_joint",
+                  "left_hip_yaw_joint",
+                  "left_knee_joint",
+                  "left_ankle_pitch_joint",
+                  "left_ankle_roll_joint",
+                  "right_hip_pitch_joint",
+                  "right_hip_roll_joint",
+                  "right_hip_yaw_joint",
+                  "right_knee_joint",
+                  "right_ankle_pitch_joint",
+                  "right_ankle_roll_joint",
+                  "waist_yaw_joint",
+                  "waist_roll_joint",
+                  "waist_pitch_joint",
+                  "left_shoulder_pitch_joint",
+                  "left_shoulder_roll_joint",
+                  "left_shoulder_yaw_joint",
+                  "left_elbow_joint",
+                  "right_shoulder_pitch_joint",
+                  "right_shoulder_roll_joint",
+                  "right_shoulder_yaw_joint",
+                  "right_elbow_joint"
+                ],
+                "observation_dimension": 2154
+              },
+              "completed": true,
+              "fell": false,
+              "early_terminated": false,
+              "tracking_error_mean": 0.043035462498664856,
+              "foot_slip_mean_mps": 0.006294894066348777,
+              "joint_limit_violation_frames": 0,
+              "joint_limit_violation_frame_ratio": 0.0,
+              "failure_reason": null,
+              "real_playback": true,
+              "quality_admitted": true,
+              "admitted": true
+            }
+          ],
+          "real_checkpoint_playback": true,
+          "returncode": 1,
+          "run_summary_path": "${CHOREO_HOME}/ziyisun/CHOREO/outputs/validation_gate/sm_ae7cbf241ce6/runtime/runs/trial_20a448920ea83d72/run_summary.json",
+          "driver_log_path": "${CHOREO_HOME}/ziyisun/CHOREO/outputs/validation_gate/sm_ae7cbf241ce6/runtime/driver.log",
+          "single_skill_ok": true,
+          "stand_transition_ok": false,
+          "single_skill_reason": "",
+          "stand_transition_reason": "failed_segments=['transition_001_raise_both_arms_to_stable_stand_bridge']",
+          "candidate_results": [
+            {
+              "segment_id": "skill_001_raise_both_arms",
+              "segment_type": "skill",
+              "skill_name": "raise_both_arms",
+              "action_id": "raise_both_arms",
+              "asset_id": "sm_ae7cbf241ce6",
+              "success": true,
+              "num_frames": 154,
+              "source_motion_path": "skill:sm_ae7cbf241ce6",
+              "start_frame": 0,
+              "end_frame": 93,
+              "target_duration": null,
+              "timing": null,
+              "transition_type": null,
+              "from_skill": null,
+              "to_skill": null,
+              "failed_reason": null,
+              "final_root_pos": [
+                -0.005808979272842407,
+                0.0057341568171978,
+                0.7857424020767212
+              ],
+              "metrics": {
+                "maje": 0.043035462498664856,
+                "root_height_error": 0.005410737358033657,
+                "root_pos_error": 0.05307421088218689,
+                "root_rot_error": 0.1408725529909134,
+                "velocity_error": 0.0355803519487381,
+                "accel_error": 0.26434552669525146,
+                "success_margin": 0.5714329361915589,
+                "phase_lag_frame": -5,
+                "num_steps": 154,
+                "max_abs_roll": 0.03351830318570137,
+                "max_abs_pitch": 0.09249886125326157,
+                "mean_qvel_norm": 0.9989821910858154,
+                "max_qvel_norm": 9.542973518371582,
+                "mean_root_velocity_norm": 0.028997691348195076,
+                "max_root_velocity_norm": 0.24719132483005524,
+                "foot_contact_switch_count": 0,
+                "foot_contact_consistency": 1.0,
+                "foot_sliding": 0.038524751686054515,
+                "foot_sliding_mean_mps": 0.006294894066348777,
+                "joint_limit_violation_frames": 0,
+                "joint_limit_violation_frame_ratio": 0.0
+              },
+              "diagnostics": {
+                "first_second_stability": {
+                  "num_steps": 50,
+                  "min_base_height": 0.7714329361915588,
+                  "mean_base_height": 0.7750470042228699,
+                  "max_base_height": 0.7817988395690918,
+                  "max_abs_roll": 0.03351830318570137,
+                  "max_abs_pitch": 0.08345875889062881,
+                  "max_qvel_norm": 7.112888813018799,
+                  "mean_qvel_norm": 1.9101715087890625,
+                  "max_root_velocity_norm": 0.24719132483005524,
+                  "mean_root_velocity_norm": 0.050040263682603836,
+                  "left_foot_contact_ratio": 1.0,
+                  "right_foot_contact_ratio": 1.0,
+                  "both_feet_contact_ratio": 1.0,
+                  "no_foot_contact_ratio": 0.0
+                },
+                "step_trace": [],
+                "joint_limit_diagnostics": {
+                  "tolerance_rad": 1e-05,
+                  "violation_frames": 0,
+                  "violation_frame_ratio": 0.0,
+                  "joints": {}
+                },
+                "pd_target_joint_margin_rad": 0.05,
+                "hard_limit_projection_substeps": 0,
+                "tracker_report": {
+                  "selected_tracker_id": "gmt_g1",
+                  "selected_checkpoint": "assets/trackers/gmt_g1/pretrained.pt",
+                  "attempts": [
+                    {
+                      "tracker_id": "gmt_g1",
+                      "checkpoint": "assets/trackers/gmt_g1/pretrained.pt",
+                      "checkpoint_sha256": "bf965da77571a5bb0dbb291b349b387a258c1b34cb86173cc7502f9ec2015755",
+                      "initialized": true,
+                      "actual_dimensions": {
+                        "reference_joint_dimension": 23,
+                        "policy_output_dimension": 23,
+                        "controlled_joint_dimension": 23,
+                        "actuator_dimension": 23,
+                        "joint_names": [
+                          "left_hip_pitch_joint",
+                          "left_hip_roll_joint",
+                          "left_hip_yaw_joint",
+                          "left_knee_joint",
+                          "left_ankle_pitch_joint",
+                          "left_ankle_roll_joint",
+                          "right_hip_pitch_joint",
+                          "right_hip_roll_joint",
+                          "right_hip_yaw_joint",
+                          "right_knee_joint",
+                          "right_ankle_pitch_joint",
+                          "right_ankle_roll_joint",
+                          "waist_yaw_joint",
+                          "waist_roll_joint",
+                          "waist_pitch_joint",
+                          "left_shoulder_pitch_joint",
+                          "left_shoulder_roll_joint",
+                          "left_shoulder_yaw_joint",
+                          "left_elbow_joint",
+                          "right_shoulder_pitch_joint",
+                          "right_shoulder_roll_joint",
+                          "right_shoulder_yaw_joint",
+                          "right_elbow_joint"
+                        ],
+                        "observation_dimension": 2154
+                      },
+                      "completed": true,
+                      "fell": false,
+                      "early_terminated": false,
+                      "tracking_error_mean": 0.043035462498664856,
+                      "foot_slip_mean_mps": 0.006294894066348777,
+                      "joint_limit_violation_frames": 0,
+                      "joint_limit_violation_frame_ratio": 0.0,
+                      "failure_reason": null,
+                      "real_playback": true,
+                      "quality_admitted": true,
+                      "admitted": true
+                    }
+                  ],
+                  "category": "expressive",
+                  "matrix_update_error": null
+                }
+              },
+              "tracking_report": {
+                "selected_tracker_id": "gmt_g1",
+                "selected_checkpoint": "assets/trackers/gmt_g1/pretrained.pt",
+                "attempts": [
+                  {
+                    "tracker_id": "gmt_g1",
+                    "checkpoint": "assets/trackers/gmt_g1/pretrained.pt",
+                    "checkpoint_sha256": "bf965da77571a5bb0dbb291b349b387a258c1b34cb86173cc7502f9ec2015755",
+                    "initialized": true,
+                    "actual_dimensions": {
+                      "reference_joint_dimension": 23,
+                      "policy_output_dimension": 23,
+                      "controlled_joint_dimension": 23,
+                      "actuator_dimension": 23,
+                      "joint_names": [
+                        "left_hip_pitch_joint",
+                        "left_hip_roll_joint",
+                        "left_hip_yaw_joint",
+                        "left_knee_joint",
+                        "left_ankle_pitch_joint",
+                        "left_ankle_roll_joint",
+                        "right_hip_pitch_joint",
+                        "right_hip_roll_joint",
+                        "right_hip_yaw_joint",
+                        "right_knee_joint",
+                        "right_ankle_pitch_joint",
+                        "right_ankle_roll_joint",
+                        "waist_yaw_joint",
+                        "waist_roll_joint",
+                        "waist_pitch_joint",
+                        "left_shoulder_pitch_joint",
+                        "left_shoulder_roll_joint",
+                        "left_shoulder_yaw_joint",
+                        "left_elbow_joint",
+                        "right_shoulder_pitch_joint",
+                        "right_shoulder_roll_joint",
+                        "right_shoulder_yaw_joint",
+                        "right_elbow_joint"
+                      ],
+                      "observation_dimension": 2154
+                    },
+                    "completed": true,
+                    "fell": false,
+                    "early_terminated": false,
+                    "tracking_error_mean": 0.043035462498664856,
+                    "foot_slip_mean_mps": 0.006294894066348777,
+                    "joint_limit_violation_frames": 0,
+                    "joint_limit_violation_frame_ratio": 0.0,
+                    "failure_reason": null,
+                    "real_playback": true,
+                    "quality_admitted": true,
+                    "admitted": true
+                  }
+                ],
+                "category": "expressive",
+                "matrix_update_error": null
+              },
+              "transition_metrics": null,
+              "transition_plan": null,
+              "temporal_contract": null,
+              "entry_diagnostics": null,
+              "trajectory_generation": null,
+              "motion_source": {
+                "type": "skill",
+                "action_id": "raise_both_arms",
+                "asset_id": "sm_ae7cbf241ce6",
+                "source_type": "qpos_clip",
+                "source_asset": "external\\motion_sources\\datasets\\lafan1_retargeting_lvhaidong\\g1\\run1_subject5.csv",
+                "role": {
+                  "skill_type": "upper_body_gesture",
+                  "recovery_tag": "normal",
+                  "target_safe_state": null
+                }
+              },
+              "recovery": {
+                "enabled": true,
+                "events": [],
+                "recommendations": []
+              }
+            }
+          ],
+          "physical_execution_evidence": {
+            "all_candidate_segments_complete": true,
+            "full_reference_coverage": true,
+            "real_checkpoint_playback": true,
+            "metric_failures": [],
+            "reference_coverage_failures": [],
+            "normal_completion": true,
+            "simulator": "unitree_g1_mujoco",
+            "frozen_tracker": true
+          },
+          "summary": {
+            "task_id": "gate_sm_ae7cbf241ce6_1786537081623428399",
+            "status": "FAILED",
+            "success": false,
+            "num_segments": 3,
+            "failed_segments": [
+              "transition_001_raise_both_arms_to_stable_stand_bridge"
+            ],
+            "pruned_segment_count": 0,
+            "pruned_requested_skills": []
+          }
+        }
+      },
+      {
+        "name": "tracker_audit",
+        "status": "pass",
+        "detail": "tracker audit field present or pending",
+        "metrics": {}
+      }
+    ],
+    "elapsed_sec": 37.972,
+    "dry_run": false,
+    "run_gmt_checks": true,
+    "action_id": "raise_both_arms",
+    "asset_id": "sm_ae7cbf241ce6"
+  }
+}

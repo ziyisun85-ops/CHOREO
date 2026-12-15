@@ -1,0 +1,99 @@
+{
+  "status": "candidate_gate_failed_formal_run_not_started",
+  "updated_at": "2026-08-12T13:42:00+08:00",
+  "branch": "transition",
+  "metric_protocol": "table3_prompt_seam_v2_switch_v2",
+  "protocol_changes": {
+    "prompt_only_planning": true,
+    "planner": "frozen_ontology_prompt_v1_via_TaskPlanAgent",
+    "gold_action_ids_read_by_method": false,
+    "test_time_gradient_updates": 0,
+    "switch_and_continuation_separated": true,
+    "reference_metrics_measure_segment_seams_only": true,
+    "actual_metrics_use_mujoco_state": true,
+    "held_out_significance_excludes_development_split": true
+  },
+  "development_gate": {
+    "candidate": "risk_gated_mid_stand_c2",
+    "tasks": 130,
+    "candidate_successes": 88,
+    "legacy_v7_successes": 64,
+    "legacy_comparison_recoveries": 30,
+    "legacy_comparison_regressions": 6,
+    "same_protocol_changed_outcome_tasks": 36,
+    "same_protocol_v7_successes": 10,
+    "same_protocol_candidate_successes": 30,
+    "same_protocol_recoveries": 22,
+    "same_protocol_regressions": 2,
+    "resource_failures": 0,
+    "runtime_failures": 0,
+    "promoted": false,
+    "rejection_reason": "zero-success-regression gate failed"
+  },
+  "candidate_metrics_seam_v2": {
+    "delta_q_rad": 0.09511926802148675,
+    "delta_qdot_rad_s": 1.1959303479579007,
+    "root_position_jump_m": 0.888966463764785,
+    "root_velocity_jump_m_s": 0.47454440987441865,
+    "contact_state_change_rate": 0.0744904076738609,
+    "mean_jerk_rad_s3": 368.1322938180899,
+    "foot_slip_m_s": 0.06302794241537717,
+    "switch_latency_s": 3.7768824940047963
+  },
+  "rejected_followups": [
+    {
+      "candidate": "risk_gated_short_stand_c2",
+      "same_protocol_tasks": 24,
+      "successes": 18,
+      "recoveries": 17,
+      "regressions": 1,
+      "reason": "lower recovery and worse jerk/slip than mid bridge"
+    },
+    {
+      "candidate": "extreme-risk-capped short/adaptive probes",
+      "sentinel_tasks": 2,
+      "successes": 1,
+      "regressions": 1,
+      "reason": "long-chain sequence_8_013_v0 still fell"
+    }
+  ],
+  "raw_evidence": {
+    "mid_130": {
+      "path": "experiments/transition/outputs_risk_mid_c2_prompt_broad130/raw_trials.jsonl",
+      "sha256": "67850d70266e8b629533678091e3528d0f252b6480ac36d503daeba5cf7f3deb"
+    },
+    "same_protocol_v7_changed36": {
+      "path": "experiments/transition/outputs_v7_prompt_changed36/raw_trials.jsonl",
+      "sha256": "93dc88e0130d54564d2e47b728ef472f0bda694bfd6dd21e6235423469328440"
+    },
+    "short_changed24": {
+      "path": "experiments/transition/outputs_risk_short_c2_prompt_changed24/raw_trials.jsonl",
+      "sha256": "59e0ba2f59643c8cfc4d365ef3430f895b500835ea685efb3dda7bec16804de5"
+    }
+  },
+  "video": {
+    "path": "experiments/transition/video_sequence_2_075_prompt_v2/table3_transition_comparison.mp4",
+    "sha256": "fac9414f1b8b40efa63f33f13c60768844f0295a3881cdc954be90c4c431b3a0",
+    "codec": "h264",
+    "pixel_format": "yuv420p",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "frames": 847,
+    "duration_s": 28.233333,
+    "source": "real Unitree G1 MuJoCo execution",
+    "compatible_path": "experiments/transition/video_sequence_2_075_prompt_v2/table3_transition_comparison_compat.mp4",
+    "compatible_sha256": "0e7e883f2e0c37bc977c30b8408e7086a6bc3819a4a4e79ad592dbcaa96540ee",
+    "compatible_profile": "H.264 Constrained Baseline/yuv420p/1280x720/faststart",
+    "gif_preview": "experiments/transition/video_sequence_2_075_prompt_v2/table3_transition_preview.gif",
+    "gif_sha256": "5ff4be88f1a4186c8458b724f62e991ee36183410a887b936c8bb55524d383b5"
+  },
+  "verification": {
+    "python_compile": "passed",
+    "transition_self_check_in_choreo_env": "passed",
+    "significance_smoke": "passed_56_comparisons",
+    "video_ffprobe": "passed",
+    "formal_400x5": "not_started_candidate_gate_failed"
+  },
+  "next_phase": "Develop a frozen candidate that clears the zero-regression 130-task gate, then run fresh prompt-only seam-v2 400x5 and held-out paired significance."
+}

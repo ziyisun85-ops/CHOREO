@@ -1,0 +1,36 @@
+schema_version: 1
+mode: real
+upstream_revision: 1a92390077d329d22cbcdbf89c4a5c982003fbc8
+output:
+  skill_name: pmt_g1_walkdance_reference_track
+  library_root: assets/actions/skills
+policy:
+  path: outputs/pmt_g1_mainline_20261023_v1/multimotionv2_flat.pt
+  format: rsl_rl
+  sha256: dce21ee052099c49b847e04a4bfe5aa4baea94bc8992b72e5f30d2b67f13dd26
+rollout:
+  method: pmt_g1_reference_tracking
+  simulator: isaaclab
+  model_path: external/policy_sources/pmt/PMT-1a92390077d329d22cbcdbf89c4a5c982003fbc8/pmt_tasks/assets/unitree_description/urdf/g1/main.urdf
+  robot: g1
+  dof: 29
+  joint_order: g1_29
+  fps: 50.0
+  control_dt: 0.02
+  duration_seconds: 3.0
+  initial_state: official_reference_sample_seed42
+  termination: {min_root_height: 0.45}
+  entry_control: {entry_transition_frames: 18, action_ramp_steps: 20, pd_target_slew_rate_rad_s: 4.0}
+  reference_motion_path: outputs/pmt_g1_mainline_20261023_v1/demo_raw_0000.npz
+  reference_motion_sha256: c6e978d9fe7b9b4dc96a78a9feebf9ee3b6d0d5293b0fdbf50c5d812e969629a
+  upstream_root: external/policy_sources/pmt/PMT-1a92390077d329d22cbcdbf89c4a5c982003fbc8
+  python: external/motion_sources/rl_models/isaaclab_g1_v2p3p2/venv/bin/python
+  cuda_visible_devices: 3
+recording:
+  qpos: true
+  qvel: true
+  root_quat_order: xyzw
+  contacts: none
+role:
+  skill_type: locomotion
+  recovery_tag: normal

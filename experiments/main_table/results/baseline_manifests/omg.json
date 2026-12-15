@@ -1,0 +1,256 @@
+{
+  "method": "omg",
+  "official_paper": "https://arxiv.org/abs/2606.10340",
+  "official_project_page": "https://tsinghua-mars-lab.github.io/OMG/",
+  "official_repository": "https://github.com/Tsinghua-MARS-Lab/OMG",
+  "commit_sha": "61e196010b332acbace223b2c449e25f454ea0a3",
+  "license": "MIT (OMG); CC-BY-NC-SA-4.0 (HoloMotion weights); Apache-2.0 (T5)",
+  "environment_name": "WSL Ubuntu-22.04: ~/.local/share/humaskill-table1/envs/table1_omg",
+  "python_version": "3.10",
+  "required_dependencies": [
+    "pyproject.toml[all]",
+    "PyTorch 2.6.0 cu124",
+    "TensorRT",
+    "HoloMotion",
+    "t5-base"
+  ],
+  "supported_embodiment": "Unitree G1 through HoloMotion",
+  "native_input": "text, audio, human reference, and mixed conditions",
+  "native_output": "125-D reference motion; HoloMotion produces G1 execution",
+  "control_frequency_hz": 50,
+  "official_demo_command": "PYTHONPATH=src python -m omg.cli.pipeline.main --mode async --diffusion-onnx models/generation/onnx/50m/last_denoiser_step.onnx --holomotion-onnx models/holomotion/motion_tracking/model.onnx --seed-motion <seed.npz> --condition-sequence \"text: walk forward\" --num-frames 300 --output-root outputs_pipeline",
+  "unitree_g1_status": "native through official HoloMotion dependency",
+  "blocking_reasons": [],
+  "checkpoint_download_urls": [
+    "https://huggingface.co/THU-MARS/OMG/resolve/0dd88abd8367d3e20f4cc1c569c2b3be146240d1/checkpoints/paper/50m/sstep=090000.ckpt",
+    "https://huggingface.co/THU-MARS/OMG/resolve/0dd88abd8367d3e20f4cc1c569c2b3be146240d1/evaluator/step_004000.pt",
+    "https://huggingface.co/THU-MARS/OMG/resolve/0dd88abd8367d3e20f4cc1c569c2b3be146240d1/SHA256SUMS",
+    "https://huggingface.co/HorizonRobotics/HoloMotion_models/resolve/ad1765db87c5191c08778c74b0973b5f1086ef2d/HoloMotion_motion_tracking_model_v1.3.2/config.yaml",
+    "https://huggingface.co/HorizonRobotics/HoloMotion_models/resolve/ad1765db87c5191c08778c74b0973b5f1086ef2d/HoloMotion_motion_tracking_model_v1.3.2/exported/motion_tracking_model.onnx",
+    "https://huggingface.co/HorizonRobotics/HoloMotion_models/resolve/ad1765db87c5191c08778c74b0973b5f1086ef2d/HoloMotion_velocity_tracking_model/config.yaml",
+    "https://huggingface.co/HorizonRobotics/HoloMotion_models/resolve/ad1765db87c5191c08778c74b0973b5f1086ef2d/HoloMotion_velocity_tracking_model/exported/velocity_model.onnx",
+    "https://huggingface.co/google-t5/t5-base/resolve/a9723ea7f1b39c1eae772870f3b547bf6ef7e6c1/config.json",
+    "https://huggingface.co/google-t5/t5-base/resolve/a9723ea7f1b39c1eae772870f3b547bf6ef7e6c1/generation_config.json",
+    "https://huggingface.co/google-t5/t5-base/resolve/a9723ea7f1b39c1eae772870f3b547bf6ef7e6c1/model.safetensors",
+    "https://huggingface.co/google-t5/t5-base/resolve/a9723ea7f1b39c1eae772870f3b547bf6ef7e6c1/spiece.model",
+    "https://huggingface.co/google-t5/t5-base/resolve/a9723ea7f1b39c1eae772870f3b547bf6ef7e6c1/tokenizer.json"
+  ],
+  "checkpoint_repository_revisions": {
+    "THU-MARS/OMG": "0dd88abd8367d3e20f4cc1c569c2b3be146240d1",
+    "HorizonRobotics/HoloMotion_models": "ad1765db87c5191c08778c74b0973b5f1086ef2d",
+    "google-t5/t5-base": "a9723ea7f1b39c1eae772870f3b547bf6ef7e6c1"
+  },
+  "checkpoint_paths": [
+    "external_baselines/omg/checkpoints/paper/50m/sstep=090000.ckpt",
+    "external_baselines/omg/evaluator/step_004000.pt",
+    "external_baselines/omg/SHA256SUMS",
+    "external_baselines/omg/models/holomotion/motion_tracking/config.yaml",
+    "external_baselines/omg/models/holomotion/motion_tracking/model.onnx",
+    "external_baselines/omg/models/holomotion/velocity_tracking/config.yaml",
+    "external_baselines/omg/models/holomotion/velocity_tracking/model.onnx",
+    "external_baselines/omg/models/t5-base-local/config.json",
+    "external_baselines/omg/models/t5-base-local/generation_config.json",
+    "external_baselines/omg/models/t5-base-local/model.safetensors",
+    "external_baselines/omg/models/t5-base-local/spiece.model",
+    "external_baselines/omg/models/t5-base-local/tokenizer.json"
+  ],
+  "checkpoint_hashes": {
+    "external_baselines/omg/checkpoints/paper/50m/sstep=090000.ckpt": "389fae1aa2ba31234e0ef621706362a19387ac485dce1f929408e06a3b012b2c",
+    "external_baselines/omg/evaluator/step_004000.pt": "e346790c5ce33c42840aa19f7fcc2891a4cab27e0d92e23bfaff7d48cb339c40",
+    "external_baselines/omg/SHA256SUMS": "5c31dbf33f78f055af6384d6aa7349d6ed43c3a5fc39ff6916aa5fbc6dd75226",
+    "external_baselines/omg/models/holomotion/motion_tracking/config.yaml": "21f171e17426484d5de45ebf3a55d43ffa32f56500ea636056839670ffb96972",
+    "external_baselines/omg/models/holomotion/motion_tracking/model.onnx": "f3fa8cecf98080fe255348fd94627038f90db64246ca7309de15e80ad6bc6f22",
+    "external_baselines/omg/models/holomotion/velocity_tracking/config.yaml": "62e84def71b65ed2b59823214dfc29d0b700036783abfca34fabab8a726c729d",
+    "external_baselines/omg/models/holomotion/velocity_tracking/model.onnx": "574f729452d7a62a6a5cd5425d53bec96c297881a091f78777a0ab5ac7a71bd3",
+    "external_baselines/omg/models/t5-base-local/config.json": "46dd7cb62d29c81fb551e0ef1ea274c24a46ba441eeb948897706252933df033",
+    "external_baselines/omg/models/t5-base-local/generation_config.json": "f5a1c7e2be8092018d8835128987edf0111637dd98e90599cc80310fef75d95a",
+    "external_baselines/omg/models/t5-base-local/model.safetensors": "a90903540cc02cbeb7ff9f823f1a80eb778c7e22426a0e620b01c77a5ec8f5b4",
+    "external_baselines/omg/models/t5-base-local/spiece.model": "d60acb128cf7b7f2536e8f38a5b18a05535c9e14c7a355904270e15b0945ea86",
+    "external_baselines/omg/models/t5-base-local/tokenizer.json": "d2acde0d8d71dd30a711834b07781b9c89feaac33fd332f60507699282740066"
+  },
+  "repository_verification_evidence": [
+    "https://tsinghua-mars-lab.github.io/OMG/",
+    "https://github.com/Tsinghua-MARS-Lab/OMG",
+    "https://arxiv.org/abs/2606.10340"
+  ],
+  "local_path": "G:\\Code\\Python\\HumaSkill\\external_baselines\\omg",
+  "repository_clean_tracked_files": false,
+  "dependency_file_hashes": {
+    "pyproject.toml": "0c59eb55171195f34dd78509a697312ca0ed01ebae07be5e1456e3128bbcc86a"
+  },
+  "capability_audit": {
+    "instruction_format": "condition-sequence chunks: text, audio, humanref, or compositions",
+    "single_action": true,
+    "multi_action": true,
+    "motion_representation": "125-D normalized G1 reference trajectory",
+    "native_tracker": "official HoloMotion G1 ONNX tracker",
+    "released_action_vocabulary": "open conditions; no finite vocabulary published",
+    "released_maximum_sequence_length": "chunk sequence; no fixed maximum published",
+    "retarget_requirements": "none after OMG generation; HoloMotion maps references to execution",
+    "extra_tracker_requirements": "HorizonRobotics HoloMotion weights",
+    "test_time_gradient_updates": 0
+  },
+  "environment_details": {
+    "local_host_os": "Windows",
+    "upstream_os": "CUDA-capable Linux",
+    "pytorch": "2.6.0 cu124",
+    "cuda": "12.4 wheel; TensorRT export/runtime",
+    "simulator": "MuJoCo plus HoloMotion",
+    "system_packages": [
+      "uv"
+    ],
+    "lock_source": [
+      "pyproject.toml"
+    ],
+    "gpu_requirement": "CUDA GPU required; exact minimum not published"
+  },
+  "environment_created": true,
+  "environment_status": "ready",
+  "environment_provision": {
+    "method": "omg",
+    "status": "ready",
+    "distro": "Ubuntu-22.04",
+    "environments": [
+      "table1_omg"
+    ],
+    "prerequisites": [
+      "HoloMotion G1 ONNX checkpoint",
+      "t5-base"
+    ],
+    "command": [
+      "wsl.exe",
+      "-d",
+      "Ubuntu-22.04",
+      "--",
+      "bash",
+      "-lc",
+      "export HTTP_PROXY=http://172.25.0.1:7897 HTTPS_PROXY=http://172.25.0.1:7897 ALL_PROXY=http://172.25.0.1:7897\n\nset -euo pipefail\n\nif ! command -v uv >/dev/null; then\n  curl -LsSf https://astral.sh/uv/install.sh | sh\nfi\nexport PATH=\"$HOME/.local/bin:$HOME/.cargo/bin:$PATH\"\n\nif [ ! -f \"$HOME/.local/share/humaskill-table1/envs/table1_omg/pyvenv.cfg\" ]; then\n  uv venv --python 3.10 \"$HOME/.local/share/humaskill-table1/envs/table1_omg\"\nfi\nsource \"$HOME/.local/share/humaskill-table1/envs/table1_omg/bin/activate\"\nuv pip install torch==2.6.0 --index-url https://download.pytorch.org/whl/cu124\nuv pip install -e \"/mnt/g/Code/Python/HumaSkill/external_baselines/omg[all]\"\npython -c \"import torch, omg; print(torch.__version__, torch.cuda.is_available())\"\n"
+    ],
+    "choreo_completed_at_start": 423,
+    "choreo_expected": 500,
+    "allowed_while_choreo_running": true,
+    "wsl_proxy": "http://172.25.0.1:7897",
+    "stdout": "experiments\\main_table\\logs\\baseline_environments\\omg\\stdout.log",
+    "stderr": "experiments\\main_table\\logs\\baseline_environments\\omg\\stderr.log",
+    "exit_code": 0,
+    "started_at": "2026-07-27T22:52:13.663683+09:00",
+    "finished_at": "2026-07-27T22:52:21.724623+09:00"
+  },
+  "official_demo_status": "verified",
+  "official_demo_attempt": {
+    "method": "omg",
+    "command": [
+      "/home/winersun/.local/share/humaskill-table1/envs/table1_omg/bin/python",
+      "-m",
+      "omg.cli.pipeline.main",
+      "--mode",
+      "offline-track",
+      "--diffusion-onnx",
+      "models/generation/onnx/50m/last_denoiser_step.onnx",
+      "--holomotion-onnx",
+      "models/holomotion/motion_tracking/model.onnx",
+      "--seed-motion",
+      "/mnt/g/Code/Python/HumaSkill/experiments/main_table/inputs/omg_seed_default.npz",
+      "--condition-sequence",
+      "text: walk forward",
+      "--num-frames",
+      "60",
+      "--output-root",
+      "/mnt/g/Code/Python/HumaSkill/experiments/main_table/outputs/omg/official_smoke/offline_track_v132_obs604"
+    ],
+    "working_directory": "/mnt/g/Code/Python/HumaSkill/external_baselines/omg",
+    "environment": "WSL Ubuntu-22.04: /home/winersun/.local/share/humaskill-table1/envs/table1_omg",
+    "exit_code": 0,
+    "timed_out": false,
+    "runtime_seconds": 4.853,
+    "gpu_memory_before_mib": 0,
+    "gpu_memory_peak_mib": 2450,
+    "gpu_memory_after_mib": 0,
+    "stdout": "experiments/main_table/logs/official_demos/omg_offline_track_v132_obs604.stdout.log",
+    "stderr": "experiments/main_table/logs/official_demos/omg_offline_track_v132_obs604.stderr.log",
+    "generated_outputs": [
+      {
+        "path": "experiments/main_table/outputs/omg/official_smoke/offline_track_v132_obs604/holomotion_rollout.npz",
+        "sha256": "30762c01c0619f84e12bd44d4e4b2a22eaac2385353290e185b8354832c936c4",
+        "executed_frames": 99,
+        "qpos_shape": [
+          99,
+          36
+        ],
+        "finite": true
+      },
+      {
+        "path": "experiments/main_table/outputs/omg/official_smoke/offline_track_v132_obs604/metadata.json",
+        "sha256": "8f7962ea7a0432f5dc9ffe1f5bc8ab3ef930e5581abf2819a2f6c19ae3c34a64"
+      }
+    ],
+    "checkpoint": {
+      "path": "external_baselines/omg/checkpoints/paper/50m/sstep=090000.ckpt",
+      "sha256": "389fae1aa2ba31234e0ef621706362a19387ac485dce1f929408e06a3b012b2c"
+    },
+    "exported_onnx": {
+      "path": "external_baselines/omg/models/generation/onnx/50m/last_denoiser_step.onnx",
+      "sha256": "638e41ef3c9ddf5cf3bb9c9714cc0d0da90bd4d1bd0affb452a2c620067364a2",
+      "legacy_attention_contract": "cross-only",
+      "parity_passed": true
+    },
+    "holomotion": {
+      "revision": "ad1765db87c5191c08778c74b0973b5f1086ef2d",
+      "version": "v1.3.2",
+      "model_sha256": "f3fa8cecf98080fe255348fd94627038f90db64246ca7309de15e80ad6bc6f22"
+    },
+    "validation": {
+      "root_height_min_m": 0.754319,
+      "root_height_max_m": 0.78501,
+      "quaternion_norm_min": 0.99999994,
+      "quaternion_norm_max": 1.0,
+      "joint_abs_max_rad": 0.700415,
+      "qpos_tracking_rmse": 0.065613,
+      "root_position_rmse": 0.018087
+    },
+    "status": "verified"
+  },
+  "adapter_status": "verified",
+  "adapter_validation": {
+    "status": "passed",
+    "method": "omg",
+    "checks": {
+      "expected_trials": true,
+      "balanced_lengths": true,
+      "unique_trial_keys": true,
+      "exact_raw_schema": true,
+      "method_matches": true,
+      "no_fatal_failures": true,
+      "finite_states": true,
+      "predicted_count_matches": true,
+      "expected_switch_attempts": true,
+      "one_method_log_per_trial": true,
+      "zero_test_time_updates": true,
+      "generated_assets_exist": true,
+      "empty_exception_log": true
+    },
+    "failure_categories": {
+      "semantic_failure": 10
+    },
+    "semantic_sr": 0.0,
+    "physical_sr": 1.0,
+    "e2e_sr": 0.0,
+    "fall_rate": 0.0,
+    "wall_time_s": 44.72669602900001,
+    "raw_trials": "experiments/main_table/outputs/_smoke/omg-official-v2/workers/smoke-s000/raw_trials.jsonl",
+    "raw_trials_sha256": "d9ca80d869f303aab6894813a24c357f63c1d0e61a0bb6dca34ae8b5d3f4d11b",
+    "observed_total_gpu_peak_mib": 2845,
+    "background_gpu_mib": 279,
+    "observed_incremental_gpu_peak_mib": 2566,
+    "max_parallel_workers": 1,
+    "expected_trials": 10
+  },
+  "readiness_states": [
+    "source_verified",
+    "repository_downloaded",
+    "environment_ready",
+    "checkpoint_ready",
+    "official_demo_verified",
+    "adapter_smoke_verified"
+  ]
+}

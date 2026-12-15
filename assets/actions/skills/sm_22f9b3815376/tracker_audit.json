@@ -1,0 +1,68 @@
+{
+  "identity": {
+    "asset_id": "sm_22f9b3815376",
+    "action_id": "crouch_down"
+  },
+  "gmt_g1": {
+    "status": "runtime_valid",
+    "validation": "scripts/validation/validate_tracker_adapter_parity.py",
+    "reference": "assets/actions/raw/walk_stand.pkl[0:70]",
+    "source": "batch_track_skill",
+    "runtime_metrics": {
+      "clip_completion_status": "completed",
+      "rollout_duration_s": 5.0600000000000005,
+      "tracking_error_mean": 0.0841698944568634,
+      "tracking_error_max": 0.16079768538475037,
+      "root_height_deviation": 0.014251705259084702,
+      "max_roll": 0.09819028526544571,
+      "max_pitch": 0.1527918428182602,
+      "root_linear_velocity": {
+        "mean": 0.19135451316833496,
+        "max": 0.9199942946434021
+      },
+      "foot_slip": {
+        "total": 0.27299766327814723,
+        "max_step": 0.006488513667136431,
+        "mean_step": 0.0010790421473444555
+      },
+      "joint_limit_violations": 0,
+      "fell": false,
+      "termination_reason": null,
+      "safety_trigger_status": "triggered",
+      "safety_triggers": [
+        "low_success_margin"
+      ],
+      "safety_trigger_errors": [],
+      "safety_trigger_warnings": [
+        "low_success_margin"
+      ],
+      "safety_event_details": [
+        {
+          "event_type": "low_success_margin",
+          "severity": "warning",
+          "metric": "success_margin",
+          "value": 0.2899589419364929,
+          "threshold": 0.3,
+          "message": "segment success margin is below warning threshold"
+        }
+      ],
+      "first_second_stability": {
+        "num_steps": 50,
+        "min_base_height": 0.7829512357711792,
+        "mean_base_height": 0.7854780554771423,
+        "max_base_height": 0.7916280627250671,
+        "max_abs_roll": 0.031351473182439804,
+        "max_abs_pitch": 0.03933003544807434,
+        "max_qvel_norm": 5.207125186920166,
+        "mean_qvel_norm": 2.376194953918457,
+        "max_root_velocity_norm": 0.15325511991977692,
+        "mean_root_velocity_norm": 0.048948511481285095,
+        "left_foot_contact_ratio": 1.0,
+        "right_foot_contact_ratio": 1.0,
+        "both_feet_contact_ratio": 1.0,
+        "no_foot_contact_ratio": 0.0
+      }
+    },
+    "failure_reason": null
+  }
+}

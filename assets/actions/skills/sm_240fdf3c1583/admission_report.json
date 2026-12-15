@@ -1,0 +1,49 @@
+{
+  "status": "admitted",
+  "model": "MotionHiFlow",
+  "type": "text_motion_generator",
+  "name": "slow_walk",
+  "visual_description": "慢速向前行走",
+  "action_id": "motionhiflow_slow_walk_g1",
+  "asset_id": "sm_240fdf3c1583",
+  "prompt": "A person walks slowly forward with short steps.",
+  "seed": 20261030,
+  "fps": 30,
+  "frames": 119,
+  "dof": 23,
+  "displacement_forward_m": 1.9331156273401184,
+  "displacement_left_m": -0.07206655455255578,
+  "candidate_audit": "${CHOREO_HOME}/ziyisun/CHOREO/outputs/motionhiflow_g1_mainline_20261024_v1/audit_slow_walk.json",
+  "registered_trial": {
+    "trial_key": "50cebfd5f4cac5b2",
+    "action_id": "motionhiflow_slow_walk_g1",
+    "asset_id": "sm_240fdf3c1583",
+    "command": [
+      "external/motion_sources/generation_models/g1_motionflow/venv/bin/python",
+      "scripts/run_harness_sequence.py",
+      "--config",
+      "outputs/motionhiflow_g1_mainline_20261024_v1/registered_harness.yaml",
+      "--sequence",
+      "outputs/motionhiflow_g1_mainline_20261024_v1/motionhiflow_slow_walk_g1_sequence.yaml",
+      "--skills",
+      "configs/skills.yaml",
+      "--tracker",
+      "gmt_g1"
+    ],
+    "returncode": 0,
+    "status": "PASS",
+    "success": true,
+    "segments": 2,
+    "summary": "outputs/motionhiflow_g1_mainline_20261024_v1/registered_runtime/trial_675964a205cc076f/run_summary.json"
+  },
+  "registered_motion_metrics": {
+    "maje": 0.17179220914840698,
+    "foot_sliding_mean_mps": 0.2187694341536428,
+    "root_pos_error": 0.4066831171512604,
+    "max_abs_roll": 0.19436658918857574,
+    "max_abs_pitch": 0.37541982531547546
+  },
+  "formal_video": "${CHOREO_HOME}/ziyisun/CHOREO/outputs/motionhiflow_g1_mainline_20261024_v1/formal_videos/slow_walk.mp4",
+  "formal_video_sha256": "a1ac05537f487b9da7cab35cc33d9355a80872bf5dff1ca9900862351b009cf2",
+  "limitations": "fixed text and seed validated on flat-ground G1 MuJoCo; generated human 22 joints retargeted to GMT-controlled G1 23 joints; not native G1 29DoF or hardware validated"
+}

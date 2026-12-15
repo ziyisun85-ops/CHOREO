@@ -1,0 +1,49 @@
+{
+  "status": "admitted",
+  "model": "MotionHiFlow",
+  "type": "text_motion_generator",
+  "name": "walk_backward",
+  "visual_description": "慢速向后行走",
+  "action_id": "motionhiflow_walk_backward_g1",
+  "asset_id": "sm_252ade02b62c",
+  "prompt": "A person walks backward slowly with small steps.",
+  "seed": 20261032,
+  "fps": 30,
+  "frames": 119,
+  "dof": 23,
+  "displacement_forward_m": -0.913759730468058,
+  "displacement_left_m": -0.026336666961485258,
+  "candidate_audit": "${CHOREO_HOME}/ziyisun/CHOREO/outputs/motionhiflow_g1_mainline_20261024_v1/audit_walk_backward.json",
+  "registered_trial": {
+    "trial_key": "7f974998fff22d13",
+    "action_id": "motionhiflow_walk_backward_g1",
+    "asset_id": "sm_252ade02b62c",
+    "command": [
+      "external/motion_sources/generation_models/g1_motionflow/venv/bin/python",
+      "scripts/run_harness_sequence.py",
+      "--config",
+      "outputs/motionhiflow_g1_mainline_20261024_v1/registered_harness.yaml",
+      "--sequence",
+      "outputs/motionhiflow_g1_mainline_20261024_v1/motionhiflow_walk_backward_g1_sequence.yaml",
+      "--skills",
+      "configs/skills.yaml",
+      "--tracker",
+      "gmt_g1"
+    ],
+    "returncode": 0,
+    "status": "PASS",
+    "success": true,
+    "segments": 2,
+    "summary": "outputs/motionhiflow_g1_mainline_20261024_v1/registered_runtime/trial_2797e47453ba6ebf/run_summary.json"
+  },
+  "registered_motion_metrics": {
+    "maje": 0.11888729780912399,
+    "foot_sliding_mean_mps": 0.03325117739388423,
+    "root_pos_error": 0.10495921224355698,
+    "max_abs_roll": 0.08313664048910141,
+    "max_abs_pitch": 0.08466760814189911
+  },
+  "formal_video": "${CHOREO_HOME}/ziyisun/CHOREO/outputs/motionhiflow_g1_mainline_20261024_v1/formal_videos/walk_backward.mp4",
+  "formal_video_sha256": "4976c4c3d7f8469023053bc89c579a33f6acd562557a2d583249e566c86f1507",
+  "limitations": "fixed text and seed validated on flat-ground G1 MuJoCo; generated human 22 joints retargeted to GMT-controlled G1 23 joints; not native G1 29DoF or hardware validated"
+}

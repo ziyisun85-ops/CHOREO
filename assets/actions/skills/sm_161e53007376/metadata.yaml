@@ -1,0 +1,154 @@
+schema_version: skill_asset_v2
+identity:
+  name: soccer_goalkeeper_trial04_g1
+  robot: g1
+  fps: 30.0
+  num_frames: 90
+  dof: 23
+  asset_id: sm_161e53007376
+  action_id: soccer_goalkeeper_trial04_g1
+source:
+  type: rl_rollout
+  original_asset: ${CHOREO_OUTPUTS}/g1_mjlab_soccer_mainline_20261025_v1/raw_trials/trial_04.npz
+  adapter: G1-mjlab-soccer official HIMPPO + RobotMotionNormalizer
+  metadata:
+    official_repository: https://github.com/xiaojxkevin/G1-mjlab-soccer
+    official_commit: 45e3d1e89ee924a263ff08d810fda5473dc3979d
+    policy_sha256: 7ecdedff5de6e30a0a4d11742561a9be6c94d8faeefc4701f3e8788381b67b14
+    policy_mode: trial04
+    source_joint_order: g1_29
+    source_fps: 50.0
+    joint_limit_clamp_max_rad: 0.09439789731979376
+    test_time_gradient_updates: 0
+    detected_type: robot_qpos
+    conversion_path: robot_qpos_normalize
+    robot: g1
+    joint_order: gmt_g1_23
+    source_model: G1-mjlab-soccer goalkeeper HIMPPO
+    root_height_policy: upright
+    ground_normalization_shift_m: 0.0
+    temporal_smoothing:
+      window_frames: 1
+      method: centered_moving_average
+      applied_to: dof_pos
+    formal_runtime_passed: true
+    maje_rad: 0.13065657019615173
+    root_pos_error_m: 0.04108741506934166
+role:
+  skill_type: full_body
+  recovery_tag: normal
+  target_safe_state: null
+boundaries:
+  default_start_frame: 0
+  default_end_frame: 90
+  entry_window_start: 0
+  entry_window_end: 10
+  exit_window_start: 80
+  exit_window_end: 90
+  entry_window_low_confidence: true
+  exit_window_low_confidence: true
+semantics:
+  description: Frozen HIMPPO goalkeeper response to ball trial 04
+  text_prompt: G1 goalkeeper save attempt trial04
+  limitations: Ball crossing metric does not prove robot-ball contact. Joint-limit
+    projection up to 0.094 rad; GMT23 tracking and flat-ground simulation only.
+  root_height_policy: upright
+  feature_extraction:
+    config:
+      foot_body_indices:
+      - 6
+      - 14
+      foot_height_margin: 0.05
+      foot_vertical_velocity_threshold: 0.3
+      stable_root_velocity_threshold: 0.25
+      stable_dof_velocity_threshold: 0.9
+      min_stable_window_frames: 5
+      fallback_window_frames: 10
+    contact_columns:
+    - left
+    - right
+    contact_body_indices:
+    - 6
+    - 14
+    entry_window_low_confidence: true
+    exit_window_low_confidence: true
+tracking:
+  primary_tracker: gmt_g1
+  recommended_tracker: gmt_g1
+  tracker_spec: configs/trackers/gmt_g1.yaml
+  playability:
+    status: not_run
+recovery:
+  enabled: false
+  recommended_reentry_skill: null
+  notes: ''
+trajectory:
+  root_quat_order: xyzw
+  dof_order: gmt_g1_23
+  units: meters_radians
+  qpos_shape:
+  - 90
+  - 30
+  qvel_shape:
+  - 90
+  - 29
+  local_body_pos_shape: null
+arrays:
+  qpos: qpos.npy
+  qvel: qvel.npy
+  features: features.npz
+  tracker_audit: tracker_audit.json
+motion_profile:
+  schema_version: motion_profile_v1
+  extractor_version: motion_profile_extractor_v1
+  threshold_config_version: g1_motion_profile_thresholds_v1
+  frame_count: 90
+  fps: 30.0
+  duration_s: 2.966666666666667
+  root_displacement_xy_m:
+  - -0.14528274536132812
+  - 0.11391647160053253
+  mean_planar_speed_mps: 0.15174500644207
+  mean_forward_speed_mps: -0.013897095806896687
+  entry_root_velocity_world_mps:
+  - -0.07856173068284988
+  - 0.1176280602812767
+  - -0.4574674665927887
+  exit_root_velocity_world_mps:
+  - 0.12055779993534088
+  - -0.22179754078388214
+  - 0.22184762358665466
+  entry_root_velocity_heading_frame_mps:
+  - -0.08169160038232803
+  - 0.11388859897851944
+  - -0.4574674665927887
+  exit_root_velocity_heading_frame_mps:
+  - 0.2133241593837738
+  - -0.1345275193452835
+  - 0.22184762358665466
+  yaw_delta_rad: -0.3337455689907074
+  yaw_delta_deg: -19.122212534359775
+  root_height_min_m: 0.4745739996433258
+  root_height_max_m: 0.794105052947998
+  root_height_mean_m: 0.5754644870758057
+  entry_root_height_m: 0.7371915578842163
+  exit_root_height_m: 0.5018261075019836
+  entry_contact_mode: unknown
+  exit_contact_mode: unknown
+  entry_support_foot: unknown
+  exit_support_foot: unknown
+  first_swing_foot: null
+  contact_inference_source: features.left_right_foot_contact
+  contact_inference_confidence: 0.0
+  contact_inference_reason: entry=contact_confidence_below_threshold; exit=contact_confidence_below_threshold
+  start_mode: upright
+  end_mode: low_upright
+  start_mode_reason: root_height_and_tilt_within_upright_thresholds
+  end_mode_reason: root_height_and_tilt_within_low_upright_thresholds
+quality:
+  runtime_valid: false
+  tracking_error_mean: null
+  tracking_error_max: null
+  foot_slip_score: null
+  safety_status: unknown
+  completion_status: unknown

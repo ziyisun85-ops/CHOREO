@@ -1,0 +1,41 @@
+schema_version: 1
+source_name: texedo_g1_text_motion
+source_type: text_motion_generated
+license: MIT code; pretrained models retain their own terms
+model:
+  name: TEXEDO
+  repository: https://github.com/JianuoCao/TEXEDO
+  source_revision: 8c5beb5e18fcf9ce24ff1df61899e731fdae225a
+  checkpoint_sha256: 5b183e2366b146e40ce470706fb25fcd06f1e748f8a1b5ae65e6ff7667467337
+  repo_dir: external/motion_sources/diffusion_models/texedo/repo
+  checkpoint_path: external/motion_sources/diffusion_models/texedo/assets/generator/epoch=489.ckpt
+generation:
+  architecture: autoregressive_motion_tokens
+  sampling: {temperature: 0.9, top_k: 50, top_p: 0.95}
+  clear_pythonpath: true
+  entrypoint:
+    - external/motion_sources/diffusion_models/texedo/venv_fast/bin/python
+    - scripts/generation/generate_texedo_motion.py
+    - --prompt
+    - "{prompt}"
+    - --seed
+    - "{seed}"
+    - --out
+    - "{output_dir}/motion.npz"
+  prompt: request supplied at runtime
+output:
+  representation: robot_qpos
+  fps: 50.0
+  raw_output_dir: external/motion_sources/diffusion_models/texedo/generated
+  raw_output_format: robot_qpos_npz
+  robot: g1
+  joint_order: gmt_g1_23
+  skill_name: texedo_generated_motion
+  skill_export_path: assets/actions/skills/texedo_generated_motion
+role:
+  skill_type: upper_body_gesture
+  recovery_tag: normal
+target_robot: unitree_g1
+retargeting:
+  retarget_profile: texedo_g1_29_to_gmt_23_joint_map
+  output_fps: 30.0

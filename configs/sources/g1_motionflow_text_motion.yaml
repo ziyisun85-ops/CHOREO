@@ -1,0 +1,40 @@
+schema_version: 1
+source_name: g1_motionflow_text_motion
+source_type: text_motion_generated
+license: MIT code; official checkpoint terms
+model:
+  name: G1-MotionFlow
+  repository: https://github.com/zhaohaozhe949/G1-MotionFlow
+  source_revision: fd3bcb60cb191432663858db1075824e4cd8fdf1
+  checkpoint_sha256: 11b56d93c1ea214cbbcf3b91ebc1f463db24136049a823ac51b913324bc47a56
+  repo_dir: external/motion_sources/generation_models/g1_motionflow/repo
+  checkpoint_path: external/motion_sources/generation_models/g1_motionflow/repo/experiments/mgpt/Pretrain_UnitreeG1_363/checkpoints/epoch=119.ckpt
+generation:
+  architecture: t5_autoregressive_motion_tokens_vqvae
+  clear_pythonpath: true
+  entrypoint:
+    - external/motion_sources/generation_models/g1_motionflow/venv/bin/python
+    - scripts/generation/generate_g1_motionflow_motion.py
+    - --prompt
+    - "{prompt}"
+    - --seed
+    - "{seed}"
+    - --out
+    - "{output_dir}/motion.npz"
+  prompt: request supplied at runtime
+output:
+  representation: robot_qpos
+  fps: 60.0
+  raw_output_dir: external/motion_sources/generation_models/g1_motionflow/generated
+  raw_output_format: robot_qpos_npz
+  robot: g1
+  joint_order: gmt_g1_23
+  skill_name: g1_motionflow_generated_motion
+  skill_export_path: assets/actions/skills/g1_motionflow_generated_motion
+role:
+  skill_type: upper_body_gesture
+  recovery_tag: normal
+target_robot: unitree_g1
+retargeting:
+  retarget_profile: g1_motionflow_g1_29_to_gmt_23_joint_map
+  output_fps: 30.0

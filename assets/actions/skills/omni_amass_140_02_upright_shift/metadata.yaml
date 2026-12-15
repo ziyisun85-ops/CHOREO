@@ -1,0 +1,233 @@
+schema_version: skill_asset_v2
+identity:
+  name: OmniRetargeting AMASS short upright step
+  robot: g1
+  fps: 30.0
+  num_frames: 30
+  dof: 23
+  asset_id: omni_amass_140_02_upright_shift
+  action_id: omni_amass_140_02_upright_shift
+source:
+  type: optimized_motion
+  original_asset: outputs/omniretargeting_g1_mainline_20261020_v1/omni_140_02_f600_f720_retargeted.npz
+  adapter: OmniRetargeting v0.1.0 29DoF G1 + named GMT23 projection + G1QposAdmission
+  metadata:
+    source_hash: fe80dac3db481d9375745ed28a8562984b73f5944ef6d304946e0d8943d6e076
+    input_format: npz
+    detected_layout: root_translation(3) + root_quaternion_xyzw(4) + dof_positions_gmt_g1_23(23)
+    joint_order: gmt_g1_23
+    qvel_source: derived
+    fps: 30.0
+    timestamp_start: 0.0
+    timestamp_end: 0.9666666388511658
+    conversion_warnings: []
+    coordinate_assumptions: root position meters, root quaternion xyzw, dof radians,
+      gmt_g1_23 order
+    source_metadata:
+      fps: 30.0
+      robot: g1
+      joint_order: gmt_g1_23
+      root_quat_order: xyzw
+      prompt: Upright body shift retargeted from AMASS 140_02 frames 600-719
+    detected_type: robot_qpos
+    robot: g1
+    root_quat_order: xyzw
+    prompt: Upright body shift retargeted from AMASS 140_02 frames 600-719
+    conversion_path: robot_qpos_normalize
+    source_model: native_g1_qpos
+    root_height_policy: upright
+    ground_normalization_shift_m: 0.0
+    temporal_smoothing:
+      window_frames: 5
+      method: centered_moving_average
+      applied_to: dof_pos
+    admission_path: native_g1_qpos
+    timestamps_count: 30
+    runtime_metrics:
+      clip_completion_status: completed
+      rollout_duration_s: 0.98
+      tracking_error_mean: 0.0721965879201889
+      tracking_error_max: 0.09744559228420258
+      root_height_deviation: 0.006245639640837908
+      max_roll: 0.08875101804733276
+      max_pitch: 0.09363920986652374
+      root_linear_velocity:
+        mean: 0.40938252210617065
+        max: 0.6134892106056213
+      foot_slip:
+        total: 0.11028491284378106
+        max_step: 0.014871967025101185
+        mean_step: 0.00225071250701594
+      joint_limit_violations: 0
+      fell: false
+      termination_reason: null
+      safety_trigger_status: clear
+      safety_triggers: []
+      safety_trigger_errors: []
+      safety_trigger_warnings: []
+      safety_event_details: []
+      first_second_stability:
+        num_steps: 49
+        min_base_height: 0.6943508386611938
+        mean_base_height: 0.7309237718582153
+        max_base_height: 0.7508713603019714
+        max_abs_roll: 0.08875101804733276
+        max_abs_pitch: 0.09363920986652374
+        max_qvel_norm: 5.706418037414551
+        mean_qvel_norm: 3.2115485668182373
+        max_root_velocity_norm: 0.6134892106056213
+        mean_root_velocity_norm: 0.40938252210617065
+        left_foot_contact_ratio: 0.5714285714285714
+        right_foot_contact_ratio: 0.6530612244897959
+        both_feet_contact_ratio: 0.22448979591836735
+        no_foot_contact_ratio: 0.0
+    admission_history:
+    - status: converted
+      changed_at: '2026-10-20T10:59:19+00:00'
+      reason: null
+    - status: representation_valid
+      changed_at: '2026-10-20T10:59:19+00:00'
+      reason: null
+    - status: runtime_valid
+      changed_at: '2026-10-20T10:59:20+00:00'
+      reason: null
+    official_repository: https://github.com/project-instinct/omniretargeting
+    official_commit: 6518c36a2be9dab2538cc1b95840da00fbd6d4b7
+    source_motion: tests/resources/amass/140_02_stageii.npz
+    source_frame_range:
+    - 600
+    - 720
+    native_joint_count: 29
+    formal_joint_count: 23
+    native_motion_path: outputs/omniretargeting_g1_mainline_20261020_v1/omni_140_02_f600_f720_retargeted.npz
+    choreo_admission_report: outputs/omniretargeting_g1_mainline_20261020_v1/admission/omni_amass_140_02_upright_shift/admission_report.json
+    mainline_engineering_report: outputs/omniretargeting_g1_mainline_20261020_v1/mainline_runtime/trial_98f87c1d254f5392/run_summary.json
+    validation_gate_report: outputs/omniretargeting_g1_mainline_20261020_v1/validation_gate/omni_amass_140_02_upright_shift/approval_record.json
+    final_mainline_report: outputs/omniretargeting_g1_mainline_20261020_v1/mainline_runtime_video/trial_98f87c1d254f5392/run_summary.json
+    source_sha256: a3f9a1dcd2c789c28f6680f9a2cede93c2fda8428fcadc1a622a62c36d189487
+    native_29dof_sha256: 6667fe8174bb76b5c0f0310a4daa3839bd12ae0ca2b8737f36fa180d89f82d6d
+    projected_23dof_sha256: fe80dac3db481d9375745ed28a8562984b73f5944ef6d304946e0d8943d6e076
+role:
+  skill_type: locomotion
+  recovery_tag: normal
+  target_safe_state: null
+boundaries:
+  default_start_frame: 0
+  default_end_frame: 30
+  entry_window_start: 0
+  entry_window_end: 10
+  exit_window_start: 20
+  exit_window_end: 30
+  entry_window_low_confidence: true
+  exit_window_low_confidence: true
+semantics:
+  description: A brief upright G1 leg step and weight shift retargeted from official
+    AMASS sample 140_02 frames 600-719; no object interaction.
+  text_prompt: Upright body shift retargeted from AMASS 140_02 frames 600-719
+  limitations: robot_qpos_only; tracker_validation_required
+  root_height_policy: upright
+  feature_extraction:
+    config:
+      foot_body_indices:
+      - 6
+      - 14
+      foot_height_margin: 0.05
+      foot_vertical_velocity_threshold: 0.3
+      stable_root_velocity_threshold: 0.25
+      stable_dof_velocity_threshold: 0.9
+      min_stable_window_frames: 5
+      fallback_window_frames: 10
+    contact_columns:
+    - left
+    - right
+    contact_body_indices:
+    - 6
+    - 14
+    entry_window_low_confidence: true
+    exit_window_low_confidence: true
+  admission_status: registry_admitted
+  admission_input_format: npz
+  semantic_label: short upright step
+  model_type: motion retargeting optimizer; neither trained generator nor RL policy
+tracking:
+  primary_tracker: gmt_g1
+  recommended_tracker: gmt_g1
+  tracker_spec: configs/trackers/gmt_g1.yaml
+  playability:
+    status: passed
+    tracker: gmt_g1
+    report: outputs/omniretargeting_g1_mainline_20261020_v1/mainline_runtime_video/trial_98f87c1d254f5392/run_summary.json
+recovery:
+  enabled: false
+  recommended_reentry_skill: null
+  notes: ''
+trajectory:
+  root_quat_order: xyzw
+  dof_order: gmt_g1_23
+  units: meters_radians
+  qpos_shape:
+  - 30
+  - 30
+  qvel_shape:
+  - 30
+  - 29
+  local_body_pos_shape: null
+arrays:
+  qpos: qpos.npy
+  qvel: qvel.npy
+  features: features.npz
+  tracker_audit: tracker_audit.json
+motion_profile:
+  schema_version: motion_profile_v1
+  extractor_version: motion_profile_extractor_v1
+  threshold_config_version: g1_motion_profile_thresholds_v1
+  frame_count: 30
+  fps: 30.0
+  duration_s: 0.9666666666666667
+  root_displacement_xy_m:
+  - -0.0712202712893486
+  - 0.11197659373283386
+  mean_planar_speed_mps: 0.1655573695898056
+  mean_forward_speed_mps: 0.09954022616147995
+  entry_root_velocity_world_mps:
+  - -0.14953239262104034
+  - 0.13038189709186554
+  - 0.06432987749576569
+  exit_root_velocity_world_mps:
+  - 0.10011035203933716
+  - -0.0077034360729157925
+  - -0.10262308269739151
+  entry_root_velocity_heading_frame_mps:
+  - 0.13651564717292786
+  - 0.1439112424850464
+  - 0.06432987749576569
+  exit_root_velocity_heading_frame_mps:
+  - -0.0042404672130942345
+  - -0.1002855896949768
+  - -0.10262308269739151
+  yaw_delta_rad: -0.07896995544433594
+  yaw_delta_deg: -4.524645155296607
+  root_height_min_m: 0.6863122582435608
+  root_height_max_m: 0.7452844381332397
+  root_height_mean_m: 0.7258560657501221
+  entry_root_height_m: 0.7089664936065674
+  exit_root_height_m: 0.6998779773712158
+  entry_contact_mode: unknown
+  exit_contact_mode: unknown
+  entry_support_foot: unknown
+  exit_support_foot: unknown
+  first_swing_foot: null
+  contact_inference_source: features.left_right_foot_contact
+  contact_inference_confidence: 0.0
+  contact_inference_reason: entry=contact_confidence_below_threshold; exit=contact_confidence_below_threshold
+  start_mode: upright
+  end_mode: upright
+  start_mode_reason: root_height_and_tilt_within_upright_thresholds
+  end_mode_reason: root_height_and_tilt_within_upright_thresholds
+quality:
+  runtime_valid: true
+  tracking_error_mean: 0.0721965879201889
+  tracking_error_max: 0.09744559228420258
+  foot_slip_score: 0.11028491284378106
+  safety_status: clear
+  completion_status: completed

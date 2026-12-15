@@ -1,0 +1,712 @@
+{
+  "schema": "choreo_fig1_assets_v1",
+  "tool": "scripts/demo/render_fig1_assets.py",
+  "command": "python scripts/demo/render_fig1_assets.py --out-dir fig1_assets",
+  "git": {
+    "commit": "bc1056e657d3f440ac19eedb706cba548cbbabb7",
+    "uncommitted_changes": true
+  },
+  "environment": {
+    "python": "3.13.12",
+    "mujoco": "3.3.7",
+    "numpy": "2.4.3",
+    "mujoco_gl": "egl"
+  },
+  "note": "Kinematic replay of stored frames only; no policy, simulation, retargeting or generation was run.",
+  "render_model": {
+    "file": "third_party/TWIST2/assets/g1/g1_sim2sim_29dof.xml",
+    "sha256": "8e185a84604f2a05eaa6f13efd96bc162a68368b933605fb164e8159cd3593d2",
+    "note": "default twist2_g1 tracker robot model; meshes identical to assets/robots/g1"
+  },
+  "style": {
+    "projection": "orthographic",
+    "px_per_m": 1000,
+    "png_dpi": 600,
+    "supersample": 3,
+    "elevation_deg": -12.0,
+    "view_offset_from_facing_deg": -30.0,
+    "skeleton_color": "#1E60B4",
+    "trajectory_color": "#E8833A",
+    "floor_color": "#D5DCE6",
+    "shadow_color": "#3A4558",
+    "depth_tint_max": 0.35,
+    "floor_radius_m": 0.6,
+    "ghost_opacity": "0.25 -> 1.00 linear, earliest keyframe lightest"
+  },
+  "frozen_scope_3102": {
+    "omni_amass_140_02_upright_shift": true,
+    "sm_f2d704a26ff6": true,
+    "sm_ebd5090bad43": true
+  },
+  "rows": [
+    {
+      "row": "row1",
+      "title": "Motion dataset skeleton -> retargeted G1",
+      "source": {
+        "kind": "AMASS SMPL-X motion capture (CMU 140_02 sample shipped with OmniRetargeting tests)",
+        "file": "external/motion_sources/retargeters/omniretargeting/tests/resources/amass/140_02_stageii.npz",
+        "sha256": "aa9fbdf6d25e6a763e3150660af5a8f888300e45ba1aca11e489d3d1bf95daa3",
+        "retarget_input_crop": "outputs/omniretargeting_g1_mainline_20261020_v1/source_140_02_f600_f720.npz",
+        "retarget_input_crop_sha256": "a3f9a1dcd2c789c28f6680f9a2cede93c2fda8428fcadc1a622a62c36d189487",
+        "body_model": "assets/robots/SMPLX_NEUTRAL_2020.npz",
+        "body_model_sha256": "bdf06146e27d92022fe5dadad3b9203373f6879eca8e4d8235359ee3ec6a5a74",
+        "fps": 120.0,
+        "frames": [
+          696
+        ],
+        "time_s": [
+          5.8
+        ],
+        "skeleton": "SMPL-X body joints 0-21, parents from the model kintree_table",
+        "num_betas": 10
+      },
+      "asset": {
+        "asset_id": "omni_amass_140_02_upright_shift",
+        "action_id": "omni_amass_140_02_upright_shift",
+        "metadata": "assets/actions/skills/omni_amass_140_02_upright_shift/metadata.yaml",
+        "qpos": "assets/actions/skills/omni_amass_140_02_upright_shift/qpos.npy",
+        "qpos_sha256": "6a06f96043fe1dfc8eaa83b606b63b4241a81ca3ec0514e88d3fd8f4c0fd5610",
+        "joint_order_rendered": "g1_29",
+        "source_joint_order": "gmt_g1_23",
+        "fps": 30.0,
+        "num_frames": 30,
+        "frames": [
+          24
+        ],
+        "time_s": [
+          0.8
+        ],
+        "registry_validation": {
+          "action_id": "omni_amass_140_02_upright_shift",
+          "purpose": "task",
+          "single_skill": {
+            "status": "passed",
+            "report": "outputs/omniretargeting_g1_mainline_20261020_v1/validation_gate/omni_amass_140_02_upright_shift/approval_record.json",
+            "report_exists": true
+          },
+          "stand_transition": {
+            "status": "passed",
+            "report": "outputs/omniretargeting_g1_mainline_20261020_v1/mainline_runtime_video/trial_98f87c1d254f5392/run_summary.json",
+            "report_exists": true
+          }
+        },
+        "asset_dir_validation_report": false
+      },
+      "frame_mapping": "G1 frame k = AMASS frame 600 + 4k (integer resample 120->30 fps)",
+      "facing_delta_deg": -0.33
+    },
+    {
+      "row": "row2",
+      "title": "Recorded RL policy rollout on G1",
+      "source": {
+        "kind": "MuJoCo rollout recording of the official g1-dance-pipeline key_3_dance_102 PPO policy",
+        "file": "outputs/g1_dance_pipeline_mainline_20261023_v1/dynamic_assets/policy_episode_raw.npz",
+        "sha256": "1ea06db819e0e8f5e45fc4aba0c3875abc2a478cac58b8121fa8106ee511871b",
+        "policy": "external/policy_sources/g1_dance_pipeline/g1-dance-pipeline-f7d36808f8c7e02d51dfda29de87c3f5ee01c4f0/examples/dances/key_3_dance_102/deploy_bundle/exported/policy.onnx",
+        "policy_sha256": "335d1230121a66ea0943053061998acad704aa4ad0643d75369f022112faec3f",
+        "fps": 50.0,
+        "steps": 400,
+        "frames": [
+          262
+        ],
+        "exact_step": [
+          262.1046
+        ],
+        "max_abs_joint_diff_rad_vs_nearest_step": [
+          0.0047
+        ],
+        "skeleton": "G1 kinematic tree (MuJoCo body origins) plus head and foot mesh centres"
+      },
+      "asset": {
+        "asset_id": "sm_f2d704a26ff6",
+        "action_id": "g1_dance_pipeline_key3_dance_102",
+        "metadata": "assets/actions/skills/sm_f2d704a26ff6/metadata.yaml",
+        "qpos": "assets/actions/skills/sm_f2d704a26ff6/qpos.npy",
+        "qpos_sha256": "26726713039fd1aa4b4ab8d6013b26d302ebfda59e7968a8148c6d678e5ea641",
+        "joint_order_rendered": "g1_29",
+        "source_joint_order": "g1_29",
+        "fps": 30.0,
+        "num_frames": 240,
+        "frames": [
+          157
+        ],
+        "time_s": [
+          5.233333
+        ],
+        "registry_validation": {
+          "action_id": "g1_dance_pipeline_key3_dance_102",
+          "purpose": "task",
+          "single_skill": {
+            "status": "passed",
+            "report": "outputs/g1_dance_pipeline_mainline_20261023_v1/candidate_long_tracker_audit.json",
+            "report_exists": true
+          },
+          "stand_transition": {
+            "status": "passed",
+            "report": "outputs/g1_dance_pipeline_mainline_20261023_v1/formal_runtime/trial_a19c2b3ee961e418/run_summary.json",
+            "report_exists": true
+          }
+        },
+        "asset_dir_validation_report": false
+      },
+      "frame_mapping": "G1 frame k = recording step k*399/239 (linspace resample 50->30 fps)"
+    },
+    {
+      "row": "row3",
+      "title": "Generative model output skeleton overlay -> retargeted G1",
+      "source": {
+        "kind": "T2M-GPT text-to-motion output (HumanML3D 22 joints, sample 0)",
+        "file": "outputs/t2mgpt_g1_mainline_20261023_v1/generated/results.npy",
+        "sha256": "7e723c070a65a2c916317d41006391fd7beab8ea09ea8108023278f94a4944fb",
+        "sha256_matches_asset_record": true,
+        "prompt": [
+          "a person raises their right hand and waves above their head"
+        ],
+        "model": "https://github.com/Mael-zys/T2M-GPT",
+        "generator_commit": "b1446f1239f0fce579f922b5b10dd1b1103669cc",
+        "checkpoint_sha256": "297716615cedec3bbbcd7697938fdcede99b1ca72fdf689d415d1e77af4cf9b7",
+        "seed": 42,
+        "fps": 20.0,
+        "frames": [
+          20,
+          26,
+          32,
+          38
+        ],
+        "time_s": [
+          1.0,
+          1.3,
+          1.6,
+          1.9
+        ],
+        "skeleton": "HumanML3D t2m_kinematic_chain",
+        "trajectory": "right wrist (joint 21), raw frames 20-38",
+        "display_transform": "humanml3d[x,y,z] -> [x,-z,y], then rotate z by entry_blend.applied_yaw_rad (-1.349423)"
+      },
+      "asset": {
+        "asset_id": "sm_ebd5090bad43",
+        "action_id": "t2mgpt_wave_right_hand_g1",
+        "metadata": "assets/actions/skills/sm_ebd5090bad43/metadata.yaml",
+        "qpos": "assets/actions/skills/sm_ebd5090bad43/qpos.npy",
+        "qpos_sha256": "cb8eae743f4f759d970a1a5680bee754189fed74d9eaf66f79affcec6e591b8e",
+        "joint_order_rendered": "g1_29",
+        "source_joint_order": "gmt_g1_23",
+        "fps": 30.0,
+        "num_frames": 126,
+        "frames": [
+          30,
+          39,
+          48,
+          57
+        ],
+        "time_s": [
+          1.0,
+          1.3,
+          1.6,
+          1.9
+        ],
+        "registry_validation": {
+          "action_id": "t2mgpt_wave_right_hand_g1",
+          "purpose": "task",
+          "single_skill": {
+            "status": "passed",
+            "report": "outputs/t2mgpt_g1_mainline_20261023_v1/candidate_tracker_audit.json",
+            "report_exists": true
+          },
+          "stand_transition": {
+            "status": "passed",
+            "report": "outputs/t2mgpt_g1_mainline_20261023_v1/formal_runtime/trial_c8423dc3d607d65c/run_summary.json",
+            "report_exists": true
+          }
+        },
+        "asset_dir_validation_report": false
+      },
+      "frame_mapping": "G1 frame k = raw frame f * 125/83, rounded to the stored frame",
+      "frame_offset_ms": [
+        -4.0,
+        -5.2,
+        -6.4,
+        -7.6
+      ],
+      "entry_blend_frames": 30,
+      "facing_delta_deg": 0.1
+    }
+  ],
+  "files": [
+    {
+      "panel": "row1_motion_dataset_skeleton",
+      "row": "row1",
+      "role": "source",
+      "svg": "fig1_assets/row1_motion_dataset_skeleton.svg",
+      "svg_sha256": "938f01fe10996646bc35d41edb73c31dc164ae27a8eb0c741819efed03d8bdb8",
+      "png": "fig1_assets/row1_motion_dataset_skeleton.png",
+      "png_sha256": "40b4c394921786d295ec7b6f9a38705df885813e2ca365fd82e99efdb38995c6",
+      "size_px": [
+        1386,
+        2104
+      ],
+      "caption": "AMASS SMPL-X 身体 22 关节骨架（父子关系取自模型 kintree_table）",
+      "frame_kind": "AMASS 帧",
+      "frames": [
+        696
+      ],
+      "time_s": [
+        5.8
+      ],
+      "frame_note": "= G1 帧 24",
+      "keyframes": [
+        "amass0696"
+      ],
+      "opacity": [
+        1.0
+      ],
+      "camera": {
+        "projection": "orthographic",
+        "azimuth_deg": 238.0688,
+        "elevation_deg": -12.0,
+        "view_offset_from_facing_deg": -30.0,
+        "facing_yaw_deg": 88.0688,
+        "px_per_m": 1000,
+        "ground_anchor_world_m": [
+          -0.19841,
+          0.46753,
+          0.0
+        ],
+        "ground_anchor_px": [
+          693.0,
+          1919.16
+        ]
+      }
+    },
+    {
+      "panel": "row1_motion_dataset_g1",
+      "row": "row1",
+      "role": "g1",
+      "svg": "fig1_assets/row1_motion_dataset_g1.svg",
+      "svg_sha256": "490a20d7c34189a4bb03cebc928db1d303807c25d793a376592ccf0c792d643b",
+      "png": "fig1_assets/row1_motion_dataset_g1.png",
+      "png_sha256": "909dcac6e2d830265f663c7e9f09345d9be34e6485da3301e6bbdae38b435487",
+      "size_px": [
+        1386,
+        2104
+      ],
+      "caption": "重定向后的 G1 关键帧",
+      "frame_kind": "G1 帧",
+      "frames": [
+        24
+      ],
+      "time_s": [
+        0.8
+      ],
+      "frame_note": "= AMASS 帧 696",
+      "keyframes": [
+        "frame024"
+      ],
+      "opacity": [
+        1.0
+      ],
+      "camera": {
+        "projection": "orthographic",
+        "azimuth_deg": 238.0688,
+        "elevation_deg": -12.0,
+        "view_offset_from_facing_deg": -30.0,
+        "facing_yaw_deg": 88.0688,
+        "px_per_m": 1000,
+        "ground_anchor_world_m": [
+          -0.11807,
+          0.12004,
+          0.0
+        ],
+        "ground_anchor_px": [
+          693.0,
+          1919.16
+        ]
+      }
+    },
+    {
+      "panel": "row2_rl_rollout_skeleton",
+      "row": "row2",
+      "role": "source",
+      "svg": "fig1_assets/row2_rl_rollout_skeleton.svg",
+      "svg_sha256": "b3492abb5a357632d421bd33b75070775688d94e75171922bbbcd7e3729e0ef1",
+      "png": "fig1_assets/row2_rl_rollout_skeleton.png",
+      "png_sha256": "7324e195c96865f6849f43d97f969185fac45e57c0bd340368ee9dcfb4b17efe",
+      "size_px": [
+        1386,
+        2104
+      ],
+      "caption": "RL rollout 记录状态的 G1 运动学骨架（MuJoCo 刚体树）",
+      "frame_kind": "G1 帧",
+      "frames": [
+        157
+      ],
+      "time_s": [
+        5.2333
+      ],
+      "frame_note": "= 录制步 262.10（50 Hz）",
+      "keyframes": [
+        "frame157"
+      ],
+      "opacity": [
+        1.0
+      ],
+      "camera": {
+        "projection": "orthographic",
+        "azimuth_deg": 129.4563,
+        "elevation_deg": -12.0,
+        "view_offset_from_facing_deg": -30.0,
+        "facing_yaw_deg": -20.5437,
+        "px_per_m": 1000,
+        "ground_anchor_world_m": [
+          -0.00819,
+          -0.04345,
+          0.0
+        ],
+        "ground_anchor_px": [
+          693.0,
+          1919.16
+        ]
+      }
+    },
+    {
+      "panel": "row2_rl_rollout_g1",
+      "row": "row2",
+      "role": "g1",
+      "svg": "fig1_assets/row2_rl_rollout_g1.svg",
+      "svg_sha256": "76cfe6f969bdb08f0a83d4ff315fc031e0b84ece68dc34dfa96d9174a8d1279f",
+      "png": "fig1_assets/row2_rl_rollout_g1.png",
+      "png_sha256": "d39c91d7da148cf2b7cf695996320544c0b8f1279bed47271bac338fd547a707",
+      "size_px": [
+        1386,
+        2104
+      ],
+      "caption": "RL rollout 记录到的 G1 动作",
+      "frame_kind": "G1 帧",
+      "frames": [
+        157
+      ],
+      "time_s": [
+        5.2333
+      ],
+      "frame_note": "= 录制步 262.10（50 Hz）",
+      "keyframes": [
+        "frame157"
+      ],
+      "opacity": [
+        1.0
+      ],
+      "camera": {
+        "projection": "orthographic",
+        "azimuth_deg": 129.4563,
+        "elevation_deg": -12.0,
+        "view_offset_from_facing_deg": -30.0,
+        "facing_yaw_deg": -20.5437,
+        "px_per_m": 1000,
+        "ground_anchor_world_m": [
+          -0.00819,
+          -0.04345,
+          0.0
+        ],
+        "ground_anchor_px": [
+          693.0,
+          1919.16
+        ]
+      }
+    },
+    {
+      "panel": "row3_generative_skeleton_overlay",
+      "row": "row3",
+      "role": "source",
+      "svg": "fig1_assets/row3_generative_skeleton_overlay.svg",
+      "svg_sha256": "df6042b025a32fd5c0ee88073b9ce112500cbd89c9018ceabc0941f80359d0da",
+      "png": "fig1_assets/row3_generative_skeleton_overlay.png",
+      "png_sha256": "a0cd498ee0be9c70b811e5b1ab31785221b5b313dca8dfb37db816beac748d4e",
+      "size_px": [
+        1386,
+        2104
+      ],
+      "caption": "T2M-GPT 输出 4 个关键帧骨架由浅到深叠画，细线为右手腕轨迹",
+      "frame_kind": "原始帧",
+      "frames": [
+        20,
+        26,
+        32,
+        38
+      ],
+      "time_s": [
+        1.0,
+        1.3,
+        1.6,
+        1.9
+      ],
+      "frame_note": "= G1 帧 30/39/48/57",
+      "keyframes": [
+        "raw020",
+        "raw026",
+        "raw032",
+        "raw038"
+      ],
+      "opacity": [
+        0.25,
+        0.5,
+        0.75,
+        1.0
+      ],
+      "camera": {
+        "projection": "orthographic",
+        "azimuth_deg": 321.6558,
+        "elevation_deg": -12.0,
+        "view_offset_from_facing_deg": -30.0,
+        "facing_yaw_deg": 171.6558,
+        "px_per_m": 1000,
+        "ground_anchor_world_m": [
+          -0.09313,
+          -0.00628,
+          0.0
+        ],
+        "ground_anchor_px": [
+          693.0,
+          1919.16
+        ]
+      }
+    },
+    {
+      "panel": "row3_generative_g1_overlay",
+      "row": "row3",
+      "role": "g1",
+      "svg": "fig1_assets/row3_generative_g1_overlay.svg",
+      "svg_sha256": "658e00aa77ded02adf4421ed789f38295badebd88ecb6637c08f572c62b9c58b",
+      "png": "fig1_assets/row3_generative_g1_overlay.png",
+      "png_sha256": "f29bd479bd46cbb367974885750450a63a689cbb0302176b9439f981bcb6ad36",
+      "size_px": [
+        1386,
+        2104
+      ],
+      "caption": "对应 G1 关键帧由浅到深叠画",
+      "frame_kind": "G1 帧",
+      "frames": [
+        30,
+        39,
+        48,
+        57
+      ],
+      "time_s": [
+        1.0,
+        1.3,
+        1.6,
+        1.9
+      ],
+      "frame_note": "= 原始帧 20/26/32/38",
+      "keyframes": [
+        "frame030",
+        "frame039",
+        "frame048",
+        "frame057"
+      ],
+      "opacity": [
+        0.25,
+        0.5,
+        0.75,
+        1.0
+      ],
+      "camera": {
+        "projection": "orthographic",
+        "azimuth_deg": 321.6558,
+        "elevation_deg": -12.0,
+        "view_offset_from_facing_deg": -30.0,
+        "facing_yaw_deg": 171.6558,
+        "px_per_m": 1000,
+        "ground_anchor_world_m": [
+          -0.07462,
+          -0.00423,
+          0.0
+        ],
+        "ground_anchor_px": [
+          693.0,
+          1919.16
+        ]
+      }
+    },
+    {
+      "panel": "row3_generative_g1_k1_frame030",
+      "row": "row3",
+      "role": "g1",
+      "svg": "fig1_assets/row3_generative_g1_k1_frame030.svg",
+      "svg_sha256": "78f3db13dd12d5b3e7467434e62a69136cb3db7aa41860ceebf47248b7f90112",
+      "png": "fig1_assets/row3_generative_g1_k1_frame030.png",
+      "png_sha256": "5bbbde0e5ef874c03da7895c8dc1c9ee52b43d3a0b03c3dede1cb1d3028a1be2",
+      "size_px": [
+        1386,
+        2104
+      ],
+      "caption": "对应 G1 关键帧 1（单帧）",
+      "frame_kind": "G1 帧",
+      "frames": [
+        30
+      ],
+      "time_s": [
+        1.0
+      ],
+      "frame_note": "= 原始帧 20",
+      "keyframes": [
+        "frame030"
+      ],
+      "opacity": [
+        1.0
+      ],
+      "camera": {
+        "projection": "orthographic",
+        "azimuth_deg": 321.6558,
+        "elevation_deg": -12.0,
+        "view_offset_from_facing_deg": -30.0,
+        "facing_yaw_deg": 171.6558,
+        "px_per_m": 1000,
+        "ground_anchor_world_m": [
+          -0.07462,
+          -0.00423,
+          0.0
+        ],
+        "ground_anchor_px": [
+          693.0,
+          1919.16
+        ]
+      }
+    },
+    {
+      "panel": "row3_generative_g1_k2_frame039",
+      "row": "row3",
+      "role": "g1",
+      "svg": "fig1_assets/row3_generative_g1_k2_frame039.svg",
+      "svg_sha256": "5d5d040620da1012afad3b352018ee4a8b0bd21e1a5fd4366931b69d41befaff",
+      "png": "fig1_assets/row3_generative_g1_k2_frame039.png",
+      "png_sha256": "c6edb026d4b890ce4154838d7ecdb8ecce094b07379a9e8cafb154785aed012b",
+      "size_px": [
+        1386,
+        2104
+      ],
+      "caption": "对应 G1 关键帧 2（单帧）",
+      "frame_kind": "G1 帧",
+      "frames": [
+        39
+      ],
+      "time_s": [
+        1.3
+      ],
+      "frame_note": "= 原始帧 26",
+      "keyframes": [
+        "frame039"
+      ],
+      "opacity": [
+        1.0
+      ],
+      "camera": {
+        "projection": "orthographic",
+        "azimuth_deg": 321.6558,
+        "elevation_deg": -12.0,
+        "view_offset_from_facing_deg": -30.0,
+        "facing_yaw_deg": 171.6558,
+        "px_per_m": 1000,
+        "ground_anchor_world_m": [
+          -0.07462,
+          -0.00423,
+          0.0
+        ],
+        "ground_anchor_px": [
+          693.0,
+          1919.16
+        ]
+      }
+    },
+    {
+      "panel": "row3_generative_g1_k3_frame048",
+      "row": "row3",
+      "role": "g1",
+      "svg": "fig1_assets/row3_generative_g1_k3_frame048.svg",
+      "svg_sha256": "068e0965836721a2b9dfd14772fc38da1ad4060f12ba10e3068666bc6a21dd01",
+      "png": "fig1_assets/row3_generative_g1_k3_frame048.png",
+      "png_sha256": "39dfe1a8093fca81082d1bd538ddb0526ac6d43e190d5616fe0622db1a4d70e0",
+      "size_px": [
+        1386,
+        2104
+      ],
+      "caption": "对应 G1 关键帧 3（单帧）",
+      "frame_kind": "G1 帧",
+      "frames": [
+        48
+      ],
+      "time_s": [
+        1.6
+      ],
+      "frame_note": "= 原始帧 32",
+      "keyframes": [
+        "frame048"
+      ],
+      "opacity": [
+        1.0
+      ],
+      "camera": {
+        "projection": "orthographic",
+        "azimuth_deg": 321.6558,
+        "elevation_deg": -12.0,
+        "view_offset_from_facing_deg": -30.0,
+        "facing_yaw_deg": 171.6558,
+        "px_per_m": 1000,
+        "ground_anchor_world_m": [
+          -0.07462,
+          -0.00423,
+          0.0
+        ],
+        "ground_anchor_px": [
+          693.0,
+          1919.16
+        ]
+      }
+    },
+    {
+      "panel": "row3_generative_g1_k4_frame057",
+      "row": "row3",
+      "role": "g1",
+      "svg": "fig1_assets/row3_generative_g1_k4_frame057.svg",
+      "svg_sha256": "e5f9a83444960261e19b3ad95f3231a2a977adefdf1bde0275106cbc9703e8ff",
+      "png": "fig1_assets/row3_generative_g1_k4_frame057.png",
+      "png_sha256": "5ff8b5ad8cd9ecf37468a59eea6559771188731f772b661fc6dde6e7ae1f7b5d",
+      "size_px": [
+        1386,
+        2104
+      ],
+      "caption": "对应 G1 关键帧 4（单帧）",
+      "frame_kind": "G1 帧",
+      "frames": [
+        57
+      ],
+      "time_s": [
+        1.9
+      ],
+      "frame_note": "= 原始帧 38",
+      "keyframes": [
+        "frame057"
+      ],
+      "opacity": [
+        1.0
+      ],
+      "camera": {
+        "projection": "orthographic",
+        "azimuth_deg": 321.6558,
+        "elevation_deg": -12.0,
+        "view_offset_from_facing_deg": -30.0,
+        "facing_yaw_deg": 171.6558,
+        "px_per_m": 1000,
+        "ground_anchor_world_m": [
+          -0.07462,
+          -0.00423,
+          0.0
+        ],
+        "ground_anchor_px": [
+          693.0,
+          1919.16
+        ]
+      }
+    }
+  ],
+  "right_panel": "Long-Horizon Skill Composition (transition rows) is kept from the current figure; not regenerated."
+}

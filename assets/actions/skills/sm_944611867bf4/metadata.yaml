@@ -1,0 +1,168 @@
+schema_version: skill_asset_v2
+identity:
+  name: isaac_ulc_s6s_simplified_standing_250
+  robot: g1
+  fps: 30.0
+  num_frames: 150
+  dof: 23
+  asset_id: sm_944611867bf4
+  action_id: isaac_ulc_s6s_simplified_standing_250
+source:
+  type: rl_rollout
+  original_asset: ${CHOREO_OUTPUTS}/isaac_g1_ulc_mainline_20261025_v2/paper_raw/standing_S6s_simplified.npz
+  adapter: official IsaacLab paper PPO rollout + named G1 retarget + 4DoF hand IK
+  metadata:
+    source_repository: https://github.com/mturan33/isaac-g1-ulc
+    source_commit: de2b4dbfdd7f5267552c845399a98a015dafd85c
+    source_sha256: ef865aa3487d3309206b00777e0d32918a97b316476331e78ac1cc86a5eb445f
+    source_policy: S6s_simplified
+    source_mode: standing
+    source_start_frame: 250
+    source_frames: 250
+    source_joint_count: 37
+    source_active_body_dof: 23
+    source_fps: 50.0
+    conversion: G1 source joints by name plus 4DoF right-arm hand-position IK to GMT23
+    rest_hand_offset_m:
+    - -0.3314258324015362
+    - -0.042779052323611455
+    - -0.06404778811605549
+    hand_ik_mean_error_m: 0.03309322944442421
+    hand_ik_max_error_m: 0.09475844666470147
+    max_direct_joint_limit_correction_rad: 0.0
+    test_time_gradient_updates: 0
+    detected_type: robot_qpos
+    conversion_path: robot_qpos_normalize
+    robot: g1
+    joint_order: gmt_g1_23
+    source_model: isaac-g1-ulc S6s_simplified PPO
+    root_height_policy: upright
+    ground_normalization_shift_m: 0.0
+    temporal_smoothing:
+      window_frames: 1
+      method: centered_moving_average
+      applied_to: dof_pos
+role:
+  skill_type: full_body
+  recovery_tag: normal
+  target_safe_state: null
+boundaries:
+  default_start_frame: 0
+  default_end_frame: 150
+  entry_window_start: 0
+  entry_window_end: 36
+  exit_window_start: 140
+  exit_window_end: 150
+  entry_window_low_confidence: false
+  exit_window_low_confidence: true
+semantics:
+  description: S6s 策略：站立抬右臂至头侧后横向展开（第二段）
+  text_prompt: G1 standing right-arm reaching from S6s_simplified
+  limitations: Fixed 4.98-second flat-ground source-policy clip; source paper robot
+    has 23 active body joints plus 14 hand joints, not CHOREO native G1 29DoF. Right
+    hand displacement retargeted to GMT23 G1 with 4DoF arm IK and a rest-hand alignment
+    offset. No real-robot or full-episode guarantee. Source reach validation applies
+    to source embodiment; G1 target contact was not physically validated.
+  root_height_policy: upright
+  feature_extraction:
+    config:
+      foot_body_indices:
+      - 6
+      - 14
+      foot_height_margin: 0.05
+      foot_vertical_velocity_threshold: 0.3
+      stable_root_velocity_threshold: 0.25
+      stable_dof_velocity_threshold: 0.9
+      min_stable_window_frames: 5
+      fallback_window_frames: 10
+    contact_columns:
+    - left
+    - right
+    contact_body_indices:
+    - 6
+    - 14
+    entry_window_low_confidence: false
+    exit_window_low_confidence: true
+tracking:
+  primary_tracker: gmt_g1
+  recommended_tracker: gmt_g1
+  tracker_spec: configs/trackers/gmt_g1.yaml
+  playability:
+    status: passed
+    tracker: gmt_g1
+    scope: registered_mainline_flat_ground_engineering_check
+    report: outputs/isaac_g1_ulc_mainline_20261025_v2/registered_runtime/trial_6334e10e4dd9c2b3/run_summary.json
+recovery:
+  enabled: false
+  recommended_reentry_skill: null
+  notes: ''
+trajectory:
+  root_quat_order: xyzw
+  dof_order: gmt_g1_23
+  units: meters_radians
+  qpos_shape:
+  - 150
+  - 30
+  qvel_shape:
+  - 150
+  - 29
+  local_body_pos_shape: null
+arrays:
+  qpos: qpos.npy
+  qvel: qvel.npy
+  features: features.npz
+  tracker_audit: tracker_audit.json
+motion_profile:
+  schema_version: motion_profile_v1
+  extractor_version: motion_profile_extractor_v1
+  threshold_config_version: g1_motion_profile_thresholds_v1
+  frame_count: 150
+  fps: 30.0
+  duration_s: 4.966666666666667
+  root_displacement_xy_m:
+  - 0.11898624151945114
+  - 0.023563619703054428
+  mean_planar_speed_mps: 0.02961224876344204
+  mean_forward_speed_mps: -0.022750943899154663
+  entry_root_velocity_world_mps:
+  - 0.035022057592868805
+  - 0.02084909752011299
+  - -0.011836654506623745
+  exit_root_velocity_world_mps:
+  - 0.02522016130387783
+  - 0.014943422749638557
+  - -0.005424028262495995
+  entry_root_velocity_heading_frame_mps:
+  - -0.036952413618564606
+  - -0.017367323860526085
+  - -0.011836654506623745
+  exit_root_velocity_heading_frame_mps:
+  - -0.025955934077501297
+  - -0.013665653765201569
+  - -0.005424028262495995
+  yaw_delta_rad: -0.07301092147827148
+  yaw_delta_deg: -4.18321765906601
+  root_height_min_m: 0.7129915356636047
+  root_height_max_m: 0.743103563785553
+  root_height_mean_m: 0.7334495782852173
+  entry_root_height_m: 0.7364569902420044
+  exit_root_height_m: 0.7315868139266968
+  entry_contact_mode: unknown
+  exit_contact_mode: unknown
+  entry_support_foot: unknown
+  exit_support_foot: unknown
+  first_swing_foot: null
+  contact_inference_source: features.left_right_foot_contact
+  contact_inference_confidence: 0.0
+  contact_inference_reason: entry=contact_confidence_below_threshold; exit=contact_confidence_below_threshold
+  start_mode: upright
+  end_mode: upright
+  start_mode_reason: root_height_and_tilt_within_upright_thresholds
+  end_mode_reason: root_height_and_tilt_within_upright_thresholds
+quality:
+  runtime_valid: false
+  tracking_error_mean: null
+  tracking_error_max: null
+  foot_slip_score: null
+  safety_status: unknown
+  completion_status: unknown

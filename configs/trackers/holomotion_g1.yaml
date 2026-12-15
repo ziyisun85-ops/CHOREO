@@ -1,0 +1,77 @@
+name: holomotion_g1
+adapter_type: holomotion
+# Automatic selection uses only fingerprint-bound single-action evidence.
+enabled: true
+status: supported
+priority: 30
+tracker_type: general_motion_tracking
+robot: g1
+robot_model: external_baselines/omg/assets/holomotion/g1_29dof/scene_29dof.xml
+checkpoint: external_baselines/omg/models/holomotion/motion_tracking/model.onnx
+checkpoint_sha256: f3fa8cecf98080fe255348fd94627038f90db64246ca7309de15e80ad6bc6f22
+upstream_root: external_baselines/omg
+upstream_revision: 61e196010b332acbace223b2c449e25f454ea0a3
+license: MIT
+# Local isolated CPU environment; candidate status still requires validation.
+runtime_python: external_baselines/environments/holomotion_cpu/bin/python
+runtime_imports: [mujoco, onnxruntime, omg]
+supported_action_categories: [locomotion, expressive, dynamic, contact, recovery]
+dof: 29
+reference_joint_dimension: 29
+observation_dimension: 604
+policy_output_dimension: 29
+controlled_joint_dimension: 29
+actuator_dimension: 29
+control_frequency_hz: 50.0
+reference_frequency_hz: 50.0
+simulation_frequency_hz: 500.0
+reference_type: kinematic_reference_frames
+observation_type: official_holomotion_history_and_future_reference
+action_type: joint_position_target
+action_dimension: 29
+action_scale: 1.0
+input_name: obs
+output_name: actions
+joint_order: g1_29
+root_quaternion_order: wxyz
+root_position_convention: world
+native_joint_names:
+  - left_hip_pitch_joint
+  - left_hip_roll_joint
+  - left_hip_yaw_joint
+  - left_knee_joint
+  - left_ankle_pitch_joint
+  - left_ankle_roll_joint
+  - right_hip_pitch_joint
+  - right_hip_roll_joint
+  - right_hip_yaw_joint
+  - right_knee_joint
+  - right_ankle_pitch_joint
+  - right_ankle_roll_joint
+  - waist_yaw_joint
+  - waist_roll_joint
+  - waist_pitch_joint
+  - left_shoulder_pitch_joint
+  - left_shoulder_roll_joint
+  - left_shoulder_yaw_joint
+  - left_elbow_joint
+  - left_wrist_roll_joint
+  - left_wrist_pitch_joint
+  - left_wrist_yaw_joint
+  - right_shoulder_pitch_joint
+  - right_shoulder_roll_joint
+  - right_shoulder_yaw_joint
+  - right_elbow_joint
+  - right_wrist_roll_joint
+  - right_wrist_pitch_joint
+  - right_wrist_yaw_joint
+pd_gains:
+  stiffness: [40.179238, 99.098428, 40.179238, 99.098428, 28.501246, 28.501246, 40.179238, 99.098428, 40.179238, 99.098428, 28.501246, 28.501246, 40.179238, 28.501246, 28.501246, 14.250623, 14.250623, 14.250623, 14.250623, 14.250623, 16.778327, 16.778327, 14.250623, 14.250623, 14.250623, 14.250623, 14.250623, 16.778327, 16.778327]
+  damping: [2.557890, 6.308802, 2.557890, 6.308802, 1.814446, 1.814446, 2.557890, 6.308802, 2.557890, 6.308802, 1.814446, 1.814446, 2.557890, 1.814446, 1.814446, 0.907223, 0.907223, 0.907223, 0.907223, 0.907223, 1.068142, 1.068142, 0.907223, 0.907223, 0.907223, 0.907223, 0.907223, 1.068142, 1.068142]
+normalization:
+  ang_vel_scale: 1.0
+  dof_pos_scale: 1.0
+  dof_vel_scale: 1.0
+entry_conditions: {allowed_modes: [matched_reference_frame]}
+exit_conditions:
+  fall_detection: {min_root_height: 0.20, max_body_tilt_deg: 120.0}

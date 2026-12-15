@@ -1,0 +1,56 @@
+schema_version: 1
+source_name: mdm_table5_upper_body
+source_type: diffusion_generated
+license: MIT
+model:
+  name: mdm
+  repository: https://github.com/GuyTevet/motion-diffusion-model
+  repo_dir: ${HUMASKILL_MDM_ROOT}/repo
+  checkpoint_path: ${HUMASKILL_MDM_ROOT}/checkpoints/humanml_enc_512_50steps/model000750000.pt
+generation:
+  entrypoint:
+    - ${HUMASKILL_MDM_PYTHON}
+    - scripts/diffusion/generate_mdm_motion.py
+    - --text
+    - "{prompt}"
+    - --motion-length
+    - "{duration}"
+    - --seed
+    - "{seed}"
+    - --out
+    - "{output_dir}/results.npy"
+  prompt: a person stands and moves their right arm
+output:
+  representation: human_joints
+  skeleton: humanml3d_22
+  fps: 20.0
+  raw_output_dir: ${HUMASKILL_MDM_ROOT}/generated/table5
+  raw_output_format: mdm_results_npy
+  skill_name: table5_mdm_upper_body
+  skill_export_path: assets/actions/skills/table5_mdm_upper_body
+role:
+  skill_type: upper_body_gesture
+  recovery_tag: normal
+target_robot: unitree_g1
+retargeting:
+  retarget_profile: upper_body_wave_v1
+  base_pose_skill: stable_stand_bridge
+  base_library_root: assets/actions/skills
+  active_side: right
+  controlled_joints:
+    - right_shoulder_pitch_joint
+    - right_shoulder_roll_joint
+    - right_shoulder_yaw_joint
+    - right_elbow_joint
+  output_fps: 50.0
+  trajectory_smoothing:
+    method: butterworth_zero_phase
+    cutoff_hz: 2.0
+    filter_order: 4
+    entry_ease_s: 0.40
+    terminal_ease_s: 0.40
+    joint_margin_rad: 0.05
+  entry_control:
+    entry_transition_frames: 18
+    action_ramp_steps: 20
+    pd_target_slew_rate_rad_s: 3.0

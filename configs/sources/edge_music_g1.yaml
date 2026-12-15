@@ -1,0 +1,42 @@
+schema_version: 1
+source_name: edge_music_g1
+source_type: diffusion_generated
+license: EDGE MIT; Jukebox and input music retain their upstream terms
+model:
+  name: EDGE
+  type: music-conditioned dance motion generation model
+  repository: https://github.com/Stanford-TML/EDGE
+  source_revision: 17c3428669ed6733edd9d8c66f7dc62060b8e46d
+  repo_dir: external/motion_sources/generation_models/edge/repo
+  converted_checkpoint: external/motion_sources/generation_models/edge/converted/model.safetensors
+  converted_checkpoint_sha256: c2da726c0e8132bfc68bbb70fc66cac3dc3eb9f7d5e7cb60997c5104027ad64f
+  official_checkpoint_sha256_claimed_by_converter: 28ca4ce167bb17c36869b4d021af8762a34c6df034002f61b3bc1c1d0b1b02c7
+generation:
+  automatic_text_task_routing: false
+  input_modality: music_audio
+  prompt: music_audio_path_required
+  default_duration_s: 5.0
+  entrypoint:
+  - external/motion_sources/generation_models/edge/venv/bin/python
+  - scripts/generation/generate_edge_music_motion.py
+  validated_audio:
+  - outputs/edge_g1_mainline_20261026_v1/inputs/mHO5.mp3
+  - outputs/edge_g1_mainline_20261026_v1/inputs/mPO1.mp3
+output:
+  representation: smpl24_world_joints
+  skeleton: smpl24
+  fps: 30.0
+  raw_output_format: edge_music_npz
+  native_shape: [-1, 24, 3]
+  raw_output_dir: outputs/edge_g1_mainline_20261026_v1/generated
+  skill_export_path: assets/actions/skills
+role:
+  skill_type: full_body
+  recovery_tag: normal
+target_robot: unitree_g1
+retargeting:
+  retarget_profile: edge_smpl24_yup_to_humanml22_gmr_g1
+  output_fps: 30.0
+  output_joint_order: gmt_g1_23
+  converter: scripts/generation/retarget_edge_g1.py
+  dropped_joints: smpl_joints_22_23_and_g1_six_wrist_joints

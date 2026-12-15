@@ -1,0 +1,155 @@
+schema_version: skill_asset_v2
+identity:
+  name: fpm_lateral_g1
+  robot: g1
+  fps: 30.0
+  num_frames: 150
+  dof: 23
+  asset_id: sm_5f352159de6d
+  action_id: fpm_lateral_g1
+source:
+  type: rl_rollout
+  original_asset: ${CHOREO_OUTPUTS}/fpm_g1_mainline_20261025_v1/rollouts_flat2/lateral.npz
+  adapter: Watch Your Step FPM official PPO+FPM + RobotMotionNormalizer
+  metadata:
+    official_repository: https://github.com/leggedrobotics/foothold-prediction-model
+    official_commit: 20009c33639a55c100c21e0c4747bec13b22f161
+    policy_sha256: 8e49741d3dbf9d7598e5c149775bc9e2a2efa7c285a7568194caeb92c32e6ef6
+    foot_model_sha256: 1ae7dfcbb88a19070834a1ba5a5257f927637759e623c34fef290ce5482c0bd5
+    policy_mode: lateral
+    source_joint_order: g1_29
+    source_fps: 50.0
+    joint_limit_clamp_max_rad: 1.1034011843102931e-07
+    test_time_gradient_updates: 0
+    detected_type: robot_qpos
+    conversion_path: robot_qpos_normalize
+    robot: g1
+    joint_order: gmt_g1_23
+    source_model: Watch Your Step FPM
+    root_height_policy: upright
+    ground_normalization_shift_m: 0.0
+    temporal_smoothing:
+      window_frames: 1
+      method: centered_moving_average
+      applied_to: dof_pos
+    formal_runtime_passed: true
+    maje_rad: 0.04208902642130852
+    root_pos_error_m: 0.164392352104187
+role:
+  skill_type: locomotion
+  recovery_tag: normal
+  target_safe_state: null
+boundaries:
+  default_start_frame: 0
+  default_end_frame: 150
+  entry_window_start: 0
+  entry_window_end: 17
+  exit_window_start: 20
+  exit_window_end: 150
+  entry_window_low_confidence: false
+  exit_window_low_confidence: false
+semantics:
+  description: Left sidestep from frozen FPM PPO policy
+  text_prompt: G1 FPM policy lateral command
+  limitations: Flat ground, one fixed command and seed; GMT23 conversion of native
+    G1-29 policy rollout.
+  root_height_policy: upright
+  feature_extraction:
+    config:
+      foot_body_indices:
+      - 6
+      - 14
+      foot_height_margin: 0.05
+      foot_vertical_velocity_threshold: 0.3
+      stable_root_velocity_threshold: 0.25
+      stable_dof_velocity_threshold: 0.9
+      min_stable_window_frames: 5
+      fallback_window_frames: 10
+    contact_columns:
+    - left
+    - right
+    contact_body_indices:
+    - 6
+    - 14
+    entry_window_low_confidence: false
+    exit_window_low_confidence: false
+tracking:
+  primary_tracker: gmt_g1
+  recommended_tracker: gmt_g1
+  tracker_spec: configs/trackers/gmt_g1.yaml
+  playability:
+    status: not_run
+recovery:
+  enabled: false
+  recommended_reentry_skill: null
+  notes: ''
+trajectory:
+  root_quat_order: xyzw
+  dof_order: gmt_g1_23
+  units: meters_radians
+  qpos_shape:
+  - 150
+  - 30
+  qvel_shape:
+  - 150
+  - 29
+  local_body_pos_shape: null
+arrays:
+  qpos: qpos.npy
+  qvel: qvel.npy
+  features: features.npz
+  tracker_audit: tracker_audit.json
+motion_profile:
+  schema_version: motion_profile_v1
+  extractor_version: motion_profile_extractor_v1
+  threshold_config_version: g1_motion_profile_thresholds_v1
+  frame_count: 150
+  fps: 30.0
+  duration_s: 4.966666666666667
+  root_displacement_xy_m:
+  - -0.34112855792045593
+  - -0.37501487135887146
+  mean_planar_speed_mps: 0.10488128662109375
+  mean_forward_speed_mps: 0.02545616216957569
+  entry_root_velocity_world_mps:
+  - -0.13893063366413116
+  - 0.007280527148395777
+  - 0.01456507109105587
+  exit_root_velocity_world_mps:
+  - -0.04816202446818352
+  - -0.055900782346725464
+  - 0.0020354297012090683
+  entry_root_velocity_heading_frame_mps:
+  - 0.1308681219816208
+  - 0.04720541089773178
+  - 0.01456507109105587
+  exit_root_velocity_heading_frame_mps:
+  - 0.016018172726035118
+  - 0.07202662527561188
+  - 0.0020354297012090683
+  yaw_delta_rad: -0.09647345542907715
+  yaw_delta_deg: -5.5275218311295795
+  root_height_min_m: 0.7705733776092529
+  root_height_max_m: 0.7948623895645142
+  root_height_mean_m: 0.7802053093910217
+  entry_root_height_m: 0.7855103611946106
+  exit_root_height_m: 0.7794071435928345
+  entry_contact_mode: unknown
+  exit_contact_mode: unknown
+  entry_support_foot: unknown
+  exit_support_foot: unknown
+  first_swing_foot: null
+  contact_inference_source: features.left_right_foot_contact
+  contact_inference_confidence: 0.0
+  contact_inference_reason: entry=contact_confidence_below_threshold; exit=contact_confidence_below_threshold
+  start_mode: upright
+  end_mode: upright
+  start_mode_reason: root_height_and_tilt_within_upright_thresholds
+  end_mode_reason: root_height_and_tilt_within_upright_thresholds
+quality:
+  runtime_valid: false
+  tracking_error_mean: null
+  tracking_error_max: null
+  foot_slip_score: null
+  safety_status: unknown
+  completion_status: unknown

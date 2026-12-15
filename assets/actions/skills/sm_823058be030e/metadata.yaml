@@ -1,0 +1,167 @@
+schema_version: skill_asset_v2
+identity:
+  name: omg_lite_arms_overhead
+  robot: g1
+  fps: 30.0
+  num_frames: 60
+  dof: 29
+  asset_id: sm_823058be030e
+  action_id: omg_lite_arms_overhead
+source:
+  type: text_motion_generated
+  original_asset: ${CHOREO_HOME}/omg_choreo_20261027/generated/arms_overhead.npz
+  adapter: DiffusionMotionAdapter+RobotMotionNormalizer
+  metadata:
+    official_repository: https://github.com/Tsinghua-MARS-Lab/OMG
+    inference_repository: https://github.com/KunYing-Lee/OMG-Lite
+    inference_commit: f8d5be45979b0ddf4e4cdd49b9a512179200d94f
+    checkpoint_sha256: 8bdd19cc6a47131dacb8f29a2a440c6a3a405dfcd335ecfffc3054828bd59fe7
+    native_representation: G1 qpos 36D, 29 joints, 50 FPS
+    joint_limit_clamp_max_rad: 0.0
+    seed: 1235
+    test_time_gradient_updates: 0
+    detected_type: robot_qpos
+    conversion_path: robot_qpos_normalize
+    robot: g1
+    joint_order: g1_29
+    source_model: OMG-Lite 38D
+    root_height_policy: upright
+    ground_normalization_shift_m: 0.0
+    temporal_smoothing:
+      window_frames: 5
+      method: centered_moving_average
+      applied_to: dof_pos
+    temporal_normalization:
+      source_fps: 50.0
+      target_fps: 30.0
+    recorded_video: ${CHOREO_HOME}/omg_choreo_20261027/arms_overhead_execution.mp4
+    recorded_trial: trial_07eeb3235f1248de
+    observed_action_description: "\u7AD9\u7ACB\u65F6\u4E24\u81C2\u4ECE\u524D\u65B9\
+      \u62AC\u81F3\u5934\u9876\uFF0C\u8EAF\u5E72\u4FDD\u6301\u76F4\u7ACB\u3002"
+role:
+  skill_type: upper_body_gesture
+  recovery_tag: normal
+  target_safe_state: null
+boundaries:
+  default_start_frame: 0
+  default_end_frame: 60
+  entry_window_start: 0
+  entry_window_end: 10
+  exit_window_start: 32
+  exit_window_end: 60
+  entry_window_low_confidence: true
+  exit_window_low_confidence: false
+semantics:
+  description: "\u7AD9\u7ACB\u65F6\u4E24\u81C2\u4ECE\u524D\u65B9\u62AC\u81F3\u5934\
+    \u9876\uFF0C\u8EAF\u5E72\u4FDD\u6301\u76F4\u7ACB\u3002"
+  text_prompt: raise both arms above the head while standing
+  limitations: robot_qpos_only; tracker_validation_required
+  root_height_policy: upright
+  feature_extraction:
+    config:
+      foot_body_indices:
+      - 6
+      - 14
+      foot_height_margin: 0.05
+      foot_vertical_velocity_threshold: 0.3
+      stable_root_velocity_threshold: 0.25
+      stable_dof_velocity_threshold: 0.9
+      min_stable_window_frames: 5
+      fallback_window_frames: 10
+    contact_columns:
+    - left
+    - right
+    contact_body_indices:
+    - 6
+    - 14
+    entry_window_low_confidence: true
+    exit_window_low_confidence: false
+  display_name: "\u53CC\u81C2\u4E0A\u4E3E"
+  action_id: omg_lite_arms_overhead
+  semantic_type: skill
+  admission_status: runtime_valid
+  video_reviewed: true
+  validated_scope: single-skill G1 MuJoCo engineering check; not benchmark
+  reviewer_note: Visual comparison of early and late recorded execution frames; no
+    claim of arbitrary prompt quality.
+tracking:
+  primary_tracker: gmt_g1
+  recommended_tracker: gmt_g1
+  tracker_spec: configs/trackers/gmt_g1.yaml
+  playability:
+    status: passed
+    runtime_report: ${CHOREO_HOME}/omg_choreo_20261027/recorded_runtime/trial_07eeb3235f1248de/run_summary.json
+recovery:
+  enabled: false
+  recommended_reentry_skill: null
+  notes: ''
+trajectory:
+  root_quat_order: xyzw
+  dof_order: g1_29
+  units: meters_radians
+  qpos_shape:
+  - 60
+  - 36
+  qvel_shape:
+  - 60
+  - 35
+  local_body_pos_shape: null
+arrays:
+  qpos: qpos.npy
+  qvel: qvel.npy
+  features: features.npz
+  tracker_audit: tracker_audit.json
+motion_profile:
+  schema_version: motion_profile_v1
+  extractor_version: motion_profile_extractor_v1
+  threshold_config_version: g1_motion_profile_thresholds_v1
+  frame_count: 60
+  fps: 30.0
+  duration_s: 1.9666666666666666
+  root_displacement_xy_m:
+  - -0.012550240382552147
+  - -0.05897549167275429
+  mean_planar_speed_mps: 0.030188890174031258
+  mean_forward_speed_mps: 0.027591286227107048
+  entry_root_velocity_world_mps:
+  - -0.007296073250472546
+  - -0.04493170231580734
+  - 0.005692757666110992
+  exit_root_velocity_world_mps:
+  - -0.007598196621984243
+  - 0.00527902040630579
+  - -0.007148830685764551
+  entry_root_velocity_heading_frame_mps:
+  - 0.04543958231806755
+  - -0.0026363537181168795
+  - 0.005692757666110992
+  exit_root_velocity_heading_frame_mps:
+  - -0.004436413757503033
+  - -0.008118854835629463
+  - -0.007148830685764551
+  yaw_delta_rad: -0.017495036125183105
+  yaw_delta_deg: -1.0023917324019014
+  root_height_min_m: 0.7607213854789734
+  root_height_max_m: 0.7765061259269714
+  root_height_mean_m: 0.7696415185928345
+  entry_root_height_m: 0.7608328461647034
+  exit_root_height_m: 0.7731548547744751
+  entry_contact_mode: unknown
+  exit_contact_mode: unknown
+  entry_support_foot: unknown
+  exit_support_foot: unknown
+  first_swing_foot: null
+  contact_inference_source: features.left_right_foot_contact
+  contact_inference_confidence: 0.0
+  contact_inference_reason: entry=contact_confidence_below_threshold; exit=contact_confidence_below_threshold
+  start_mode: upright
+  end_mode: upright
+  start_mode_reason: root_height_and_tilt_within_upright_thresholds
+  end_mode_reason: root_height_and_tilt_within_upright_thresholds
+quality:
+  runtime_valid: false
+  tracking_error_mean: null
+  tracking_error_max: null
+  foot_slip_score: null
+  safety_status: unknown
+  completion_status: unknown

@@ -1,0 +1,14 @@
+schema_version: 1
+protocol: final_93p8_scoring_validation_ablation_v1
+variant: wo_continuity
+label: w/o Continuity
+extends: experiments/main_table/config/transition_scoring_validation_ablation/full_choreo.yaml
+
+component_switches:
+  motion_continuity_score: false
+
+notes: >-
+  Removes weighted motion-to-motion boundary and bridge ranking, including the
+  final profile's score-threshold overrides. Hard compatibility thresholds,
+  controller-state entry matching, bridge validation, candidate construction,
+  all weights, and every other final_93p8_v1 setting remain frozen.

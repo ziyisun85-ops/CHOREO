@@ -1,0 +1,69 @@
+schema_version: 1
+source_name: diffusion_mdm_wave_real
+source_type: diffusion_generated
+license: MIT
+descriptor:
+  source_id: diffusion_mdm_wave_real
+  upstream_location: https://github.com/GuyTevet/motion-diffusion-model
+  version_or_commit: ef8edce6a53c6ab19e53b4d4dcf15bc0bc60a778
+  dependencies:
+    - clip
+    - humanml3d dataset assets
+    - smpl/body-model assets for human-motion generation
+  prompt_inputs:
+    - prompt
+  conditioning_inputs:
+    - motion_length
+    - seed
+    - output_dir
+  body_coverage: upper_body
+  coordinate_conventions: HumanML3D joint xyz positions by frame; pelvis/root inferred from joint 0
+  root_pose_convention: no explicit robot root pose; human root inferred from pelvis trajectory
+  tracker_compatibility:
+    - gmt_g1
+  validation_commands:
+    - python scripts/validation/validate_diffusion_adapter_smoke.py
+    - python scripts/validation/validate_source_adapter_agent.py
+  known_limitations:
+    - validated onboarding path is upper-body focused and preserves a standing base pose
+    - full-body human-motion onboarding remains gated on a verified retarget backend
+model:
+  name: mdm
+  repository: https://github.com/GuyTevet/motion-diffusion-model
+  repo_dir: external/motion_sources/diffusion_models/mdm/repo
+  checkpoint_path: external/motion_sources/diffusion_models/mdm/checkpoints/humanml_enc_512_50steps/model000750000.pt
+generation:
+  entrypoint:
+  - external/motion_sources/diffusion_models/mdm/venv/Scripts/python.exe
+  - scripts/diffusion/generate_mdm_motion.py
+  - --text
+  - a person stands still and waves their right hand
+  - --motion-length
+  - '4.0'
+  - --seed
+  - '10'
+  prompt: a person stands still and waves their right hand
+output:
+  skeleton: humanml3d_22
+  fps: 20.0
+  raw_output_dir: external/motion_sources/diffusion_models/mdm/generated
+  raw_output_format: mdm_results_npy
+  skill_name: mdm_right_hand_reach_forward_small
+  skill_export_path: assets/actions/skills/mdm_right_hand_reach_forward_small
+role:
+  skill_type: upper_body_gesture
+  recovery_tag: normal
+target_robot: unitree_g1
+qpos_conversion: upper_body_wave_v1
+retargeting:
+  retarget_profile: upper_body_wave_v1
+  base_pose_skill: stable_stand_bridge
+  base_library_root: assets/actions/skills
+  active_side: right
+  controlled_joints:
+  - right_shoulder_pitch_joint
+  - right_shoulder_roll_joint
+  - right_shoulder_yaw_joint
+  - right_elbow_joint
+  output_fps: 50.0
+skill_export: upper_body_only_supported

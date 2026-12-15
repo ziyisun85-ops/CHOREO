@@ -1,0 +1,216 @@
+gmt:
+  # Historical 23-DOF resources; excluded by the normal 29-DOF Tracker rule.
+  root: .
+  robot: g1
+  model_path: assets/robots/g1/g1.xml
+  policy_path: assets/trackers/gmt_g1/pretrained.pt
+  device: auto
+
+trackers:
+  profiles_dir: configs/trackers
+  compatibility_matrix: assets/trackers/compatibility_matrix.json
+  default_tracker_id: twist2_g1
+  enabled_tracker_ids: [sonic_g1, twist2_g1, opentrack_g1, mimiclite_g1, hact_g1, holomotion_g1, protomotions_gtp_g1, humanoid_gpt_g1]
+  required_joint_dimension: 29
+
+# Choose a frozen controller path from compatible evidence. Directed switches
+# need bound admission evidence and live continuity checks; --tracker pins one.
+tracker_routing:
+  # Paper Sec. 3.2 / Eq. (2): each instruction runs on exactly one tracker,
+  # chosen offline from frozen 3-trial validation evidence. Eligible set is the
+  # intersection over the instruction's assets of {k : s_ak >= 1}; trackers are
+  # ordered lexicographically by pooled success (desc), mean MPJPE (asc), mean
+  # velocity error (asc), tracker id. No runtime switching, no online updates.
+  # The legacy utility/DP router is still available via `--tracker risk_aware`.
+  enabled: true
+  autonomous: false
+  mode: evidence_lexicographic
+  assignment_evidence: experiments/tracker_assignment/assignment_evidence_v3_group0.json
+  require_asset_evidence: true
+  # Paper configuration: the frozen paper run (outline_transition_nogmt_20261105_v3,
+  # harness.yaml sha256 fe66a390...) used no evidence overlays. The single-action
+  # file assets/trackers/single_action_auto_evidence_20261104.json is not applied
+  # (its wave-asset record is already inside assignment_evidence above); add it
+  # here only for non-paper engineering runs.
+  evidence_overlays: []
+  execution_protocol: one_shot
+  freeze_validation_db: true
+  require_validated_handoff_routes: false
+  validated_handoff_routes: []
+  max_switches_per_sequence: 0
+
+handoff:
+  # Tracker handoff is unused by Eq. (2) (one tracker per instruction); kept
+  # for the legacy `risk_aware` router only.
+  enabled: false
+
+runtime:
+  output_root: outputs
+  stop_on_failure: true
+  keep_single_episode: true
+  require_m0_contract: true
+
+skill:
+  enabled: true
+  library_root: assets/actions/skills
+  # Preserve immutable legacy arrays; use their checked 29-joint representation.
+  joint_order: g1_29
+  tracker_spec: configs/trackers/gmt_g1.yaml
+
+verified_motion_registry:
+  enabled: false
+  registry_path: outputs/benchmarks/g1_motion_capability_v1/verified_motion_candidate_registry_v1.json
+  action_rules: []
+
+sequence:
+  default_task: configs/sequences/demo_walk_kick_crouch_stand.yaml
+  transition: static_transition_config
+  validator: reference_frames_shape_check
+
+reference_contract:
+  status: completed_m0
+  root_reference_mode: absolute_root
+  reanchor_skill_clip: true
+  reanchor_yaw_only: true
+  reference_velocity_policy: derive_like_motion_lib
+  local_body_pos_policy: preserve_not_used_by_runner_obs
+  # Source-aware GMT lookahead: prevalidated legacy Skills retain the loop-phase
+  # behavior used during admission; finite generated motions hold their last
+  # frame to avoid a synthetic end-to-start discontinuity.
+  future_reference_end_behavior: auto
+
+runner_timing:
+  control_dt: 0.02
+  physics_dt: 0.001
+  decimation: 20
+  reference_fps: 30.0
+  reference_time_indexing: motionlib_loop_phase_blend
+  obs_history: 20
+  obs_normalization: explicit_scales_only
+
+fall_detection:
+  enabled: true
+  min_root_height: 0.20
+  max_body_tilt: 120.0
+  consecutive_frames: 5
+
+execution_monitor:
+  enabled: true
+  low_success_margin: 0.30
+  max_seam_velocity: 0.10
+  max_abs_tilt: 1.0
+  max_tracking_maje: 0.20
+  max_target_entry_mismatch: 0.30
+  max_root_height_mismatch: 0.08
+  max_foot_contact_mismatch: 0.25
+  max_foot_slip_speed_mps: 0.20
+  recovery:
+    default_reentry_skill: stable_stand_bridge
+    # N7 executable-recovery design. executable: false keeps the proven
+    # log-only behavior; N8 enables insertion only in dedicated validation
+    # configs. execute=true requires ALL of: a trigger event, a safe recovery
+    # Skill (role-gated, non-placeholder), a compatible robot state,
+    # and remaining attempt budget.
+    # Paper configuration: recovery is log-only (executable: false), as in the
+    # frozen paper run's harness.yaml (set by scripts/tools/run_outline_study.py).
+    executable: false
+    trigger_events:
+      - fall_detected
+      - seam_velocity_exceeded
+      - target_entry_mismatch
+      - foot_contact_mismatch
+      - foot_slip_exceeded
+      - root_height_mismatch
+      - tracking_error_exceeded
+    candidate_roles:
+      skill_types: [stabilization, recovery]
+      recovery_tag: safe_reentry
+    # Preference order: policy-generated stabilization hold first, then the
+    # stand bridge reference. Both target stand_ready.
+    preferred_skills: [rl_stabilize_stand, kick_recover_to_stand, stable_stand_bridge]
+    state_gate:
+      max_roll_pitch: 0.6      # rad; beyond this, tracking a stand reference is unsafe
+      min_root_height: 0.35    # m; below this the robot is effectively down
+      max_root_lin_vel: 1.5    # m/s
+    limits:
+      max_attempts_per_segment: 1
+      max_attempts_per_sequence: 2
+    resume:
+      rematch_next_skill: true
+
+initial_stabilization:
+  enabled: true
+  stand_ready_skill: stable_stand_bridge
+  blend_frames: 30
+  hold_frames: 15
+  preserve_initial_root_height: false
+  reset_to_stand_ready: true
+  action_ramp_frames: 30
+
+transition_planner:
+  enabled: true
+  profile: adaptive_v1
+  interpolation_frames: 24
+  max_inserted_transitions: 5
+  duration_penalty: 0.05
+  # Bridge pool exactly as used by the frozen paper run (same members, same
+  # order; manifest.json bridge_candidates). The curated pool in
+  # execution_runtime/transition_candidate_pool.py also lists idle_stand_sway
+  # (paper Tab. S2), but that action has no admitted asset in configs/skills.yaml,
+  # so it never entered the pool at runtime.
+  transition_library:
+    - at_ease_then_step_back
+    - crouchwalk_bridge
+    - fighting_ready_stance
+    - jolt_then_stand_tall
+    - rl_stabilize_stand
+    - stable_stand_bridge
+    - step_back_right_face_right_diagonal
+  adaptive:
+    bridge_override_max_cost: 0.70
+    reject_hermite_max_cost: 0.60
+    posture_hermite_max_cost: 0.70
+    posture_joint_pose_min_rad: 0.40
+    stand_bridge_skill: stable_stand_bridge
+    stand_bridge_body_frames: 120
+  compatibility:
+    max_joint_pose_error: 0.18
+    max_joint_velocity_error: 0.25
+    max_root_position_error: 0.50
+    max_root_height_error: 0.18
+    max_root_orientation_error: 0.25
+    max_root_linear_velocity_error: 0.40
+    max_root_angular_velocity_error: 0.50
+    max_foot_contact_error: 0.0
+
+matching:
+  mode: pose_search         # "static" | "pose_search"
+  live_state_before_transition: true
+  contact_align: true
+  search_window: 60
+  # Zero preserves exact-minimum matching unless a frozen execution profile
+  # explicitly admits a robustness margin for near-tied phase candidates.
+  near_optimal_score_margin: 0.0
+  score_weights:
+    dof_pos: 1.0
+    root_quat: 0.3
+    velocity: 0.2
+    root_height: 0.8
+
+asset_selection:
+  # Default assets are stored with each action in configs/skills.yaml.
+  strategy: priority
+
+# Paper configuration: identical to the frozen paper run's harness.yaml
+# (outline_transition_nogmt_20261105_v3, sha256 fe66a390...).
+transition_control:
+  preview_bridge_body: true
+  preview_horizon_steps: 20
+  preview_min_source_root_speed_m_s: 0.2
+  preview_max_source_root_speed_m_s: 0.5
+
+platform:
+  verified:
+    - linux
+    - m1_macos
+  windows_status: unverified

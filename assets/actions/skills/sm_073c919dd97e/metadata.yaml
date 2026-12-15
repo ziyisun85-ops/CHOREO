@@ -1,0 +1,157 @@
+schema_version: skill_asset_v2
+identity:
+  name: dance_waltz
+  robot: g1
+  fps: 30.0
+  num_frames: 425
+  dof: 23
+  asset_id: sm_073c919dd97e
+  action_id: dance_waltz
+source:
+  type: qpos_clip
+  original_asset: assets/actions/raw/dance_waltz.pkl
+  adapter: QposClipAdapter
+  metadata:
+    gmt_motion_path: assets\actions\raw\dance_waltz.pkl
+    provenance_status: known
+    temporal_normalization:
+      source_fps: 33.25062034739454
+      target_fps: 30.0
+    trajectory_repair:
+      time_scale: 1.75
+      smoothing_window: 9
+      joint_amplitude: 0.82
+      joint_margin: 0.06
+      sitting_root_floor: 0.55
+      sitting_lower_body_amplitude: 0.65
+      sitting_root_tilt_amplitude: 0.5
+      balance_root_tilt_amplitude: 0.75
+      source_asset_id: sm_a1e2346dab31
+      source_frames: 243
+      cycle_aligned_source_end: 243
+      output_frames: 425
+      preserved_full_discrete_event: true
+      sitting_root_floor_max_shift_m: 0.0
+role:
+  skill_type: locomotion
+  recovery_tag: normal
+  target_safe_state: null
+boundaries:
+  default_start_frame: 0
+  default_end_frame: 425
+  entry_window_start: 0
+  entry_window_end: 59
+  exit_window_start: 331
+  exit_window_end: 425
+  entry_window_low_confidence: false
+  exit_window_low_confidence: false
+semantics:
+  description: waltz-style dance reference imported from local GMT qpos clip assets.
+  source_motion_file: assets/actions/raw/dance_waltz.pkl
+  source_matching_mode: null
+  feature_extraction:
+    config:
+      foot_body_indices:
+      - 6
+      - 14
+      foot_height_margin: 0.05
+      foot_vertical_velocity_threshold: 0.3
+      stable_root_velocity_threshold: 0.25
+      stable_dof_velocity_threshold: 0.9
+      min_stable_window_frames: 5
+      fallback_window_frames: 10
+    contact_columns:
+    - left
+    - right
+    contact_body_indices:
+    - 6
+    - 14
+    entry_window_low_confidence: false
+    exit_window_low_confidence: false
+  semantic_source: unknown
+  semantic_review_status: needs_annotation
+  planner_eligible: false
+  transition_status: unverified
+tracking:
+  primary_tracker: gmt_g1
+  recommended_tracker: gmt_g1
+  tracker_spec: configs/trackers/gmt_g1.yaml
+  playability: {}
+recovery:
+  enabled: false
+  recommended_reentry_skill: null
+  notes: ''
+trajectory:
+  root_quat_order: xyzw
+  dof_order: gmt_g1_23
+  units: meters_radians
+  qpos_shape:
+  - 425
+  - 30
+  qvel_shape:
+  - 425
+  - 29
+  local_body_pos_shape:
+  - 425
+  - 38
+  - 3
+arrays:
+  qpos: qpos.npy
+  qvel: qvel.npy
+  features: features.npz
+  tracker_audit: tracker_audit.json
+  local_body_pos: local_body_pos.npy
+motion_profile:
+  schema_version: motion_profile_v1
+  extractor_version: motion_profile_extractor_v1
+  threshold_config_version: g1_motion_profile_thresholds_v1
+  frame_count: 425
+  fps: 30.0
+  duration_s: 14.133333333333333
+  root_displacement_xy_m:
+  - 0.01460652332752943
+  - -0.07937517017126083
+  mean_planar_speed_mps: 0.12430187314748764
+  mean_forward_speed_mps: -0.0004483032098505646
+  entry_root_velocity_world_mps:
+  - -0.0017206001793965697
+  - -0.0003636650217231363
+  - -0.00021540492889471352
+  exit_root_velocity_world_mps:
+  - 0.005205209832638502
+  - -0.0005614309920929372
+  - 0.0008616761188022792
+  entry_root_velocity_heading_frame_mps:
+  - 0.0017128117615357041
+  - 0.00039880574331618845
+  - -0.00021540492889471352
+  exit_root_velocity_heading_frame_mps:
+  - -0.0052180215716362
+  - 0.00042615761049091816
+  - 0.0008616761188022792
+  yaw_delta_rad: -0.003119230270385742
+  yaw_delta_deg: -0.17871872982255363
+  root_height_min_m: 0.683283269405365
+  root_height_max_m: 0.7969845533370972
+  root_height_mean_m: 0.7800118923187256
+  entry_root_height_m: 0.7907682657241821
+  exit_root_height_m: 0.7881917953491211
+  entry_contact_mode: double_support
+  exit_contact_mode: double_support
+  entry_support_foot: both
+  exit_support_foot: both
+  first_swing_foot: right
+  contact_inference_source: features.left_right_foot_contact
+  contact_inference_confidence: 0.932836651802063
+  contact_inference_reason: reliable_foot_contact_features
+  start_mode: upright
+  end_mode: upright
+  start_mode_reason: root_height_and_tilt_within_upright_thresholds
+  end_mode_reason: root_height_and_tilt_within_upright_thresholds
+quality:
+  runtime_valid: true
+  tracking_error_mean: 0.05462322384119034
+  tracking_error_max: 0.10305356979370117
+  foot_slip_score: 0.7725783807891276
+  safety_status: clear
+  completion_status: completed

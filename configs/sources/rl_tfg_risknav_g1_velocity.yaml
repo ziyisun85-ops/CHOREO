@@ -1,0 +1,41 @@
+schema_version: 1
+mode: real
+upstream_revision: 2aa9628778a3e389843ddbb51fda76c01598804a
+output:
+  skill_name: tfg_risknav_g1_forward_walk
+  library_root: assets/actions/skills
+policy:
+  path: external/policy_sources/tfg_risknav/model_49700.pt
+  format: rsl_rl_pytorch
+  sha256: 85ad37a62f9bc01110f16c15d54b4d4b8ff9aba30fd60a5765144e46621ebc15
+rollout:
+  method: tfg_risknav_g1_velocity_command
+  simulator: mujoco
+  model_path: external/motion_sources/rl_models/holosoma/repo/src/holosoma/holosoma/data/robots/g1/scenes/scene_g1_29dof_wbt_plane.xml
+  robot: g1
+  dof: 29
+  joint_order: g1_29
+  fps: 50.0
+  control_dt: 0.02
+  duration_seconds: 4.0
+  initial_state: stand_ready
+  termination:
+    min_root_height: 0.4
+  entry_control:
+    entry_transition_frames: 18
+    action_ramp_steps: 20
+    pd_target_slew_rate_rad_s: 4.0
+  stand_seconds: 0.5
+  model_sha256: 0555862e648ad9b4a1e4e773fa888a7ea6e3795c79b1ebfd7e36c3976615bb24
+  unitree_deploy_path: external/policy_sources/g1_dance_pipeline/unitree_rl_lab-d7702cf81328560dac2c800861adcc9b1cf33099/deploy/robots/g1_29dof/config/policy/velocity/v0/params/deploy.yaml
+  unitree_deploy_sha256: 64b04c0596a7010f39f8ac6e9ec46dc750141063cdcf2d42c83ecc444e57bc63
+  source_archive_path: external/policy_sources/tfg_risknav/source.tar.gz
+  source_archive_sha256: 65a97cdda213b725ca3d1b75c5863e1aa9079281a560558663f2c5a79c1159c5
+recording:
+  qpos: true
+  qvel: true
+  root_quat_order: xyzw
+  contacts: simulator
+role:
+  skill_type: locomotion
+  recovery_tag: normal

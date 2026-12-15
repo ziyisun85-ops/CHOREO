@@ -1,0 +1,203 @@
+schema_version: skill_asset_v2
+identity:
+  name: openhe_accad_retargeted_c2_-_run_to_stand_stageii
+  robot: g1
+  fps: 30.0
+  num_frames: 160
+  dof: 23
+  asset_id: sm_8ebf681b46c2
+  action_id: openhe_accad_retargeted_c2_-_run_to_stand_stageii
+source:
+  type: diffusion_generated
+  original_asset: G:\Code\Python\HumaSkill\outputs\motion_library_expansion\iteration_5\intake\ACCAD_retargeted\openhe_accad_retargeted_c2_-_run_to_stand_stageii.pkl
+  adapter: OpenHEG1JoblibAdapter+RobotQposClipAdapter
+  metadata:
+    fps: 30.0
+    robot: g1
+    joint_order: gmt_g1_23
+    prompt: Openhe Accad Retargeted C2   Run To Stand Stage II
+    source_dataset: openhe/g1-retargeted-motions
+    source_dataset_revision: ed9c2541c2e6014ce8154ac9feee478351b7eeb6
+    source_original_file_name: openhe_accad_retargeted_c2_-_run_to_stand_stageii.pkl
+    source_clip_id: ../example/motion_data/clustered_motions/cluster_0_run/C2_-_Run_to_stand_stageii.npz
+    source_metadata_json: '{"contact_available": true, "dataset": "openhe/g1-retargeted-motions",
+      "dataset_revision": "ed9c2541c2e6014ce8154ac9feee478351b7eeb6", "fps": 30.0,
+      "original_file_name": "openhe_accad_retargeted_c2_-_run_to_stand_stageii.pkl",
+      "payload_keys": ["contact_mask", "dof", "fps", "pose_aa", "root_rot", "root_trans_offset"],
+      "reorder_map": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17,
+      18, 19, 20, 21, 22], "runtime_joint_order": ["left_hip_pitch_joint", "left_hip_roll_joint",
+      "left_hip_yaw_joint", "left_knee_joint", "left_ankle_pitch_joint", "left_ankle_roll_joint",
+      "right_hip_pitch_joint", "right_hip_roll_joint", "right_hip_yaw_joint", "right_knee_joint",
+      "right_ankle_pitch_joint", "right_ankle_roll_joint", "waist_yaw_joint", "waist_roll_joint",
+      "waist_pitch_joint", "left_shoulder_pitch_joint", "left_shoulder_roll_joint",
+      "left_shoulder_yaw_joint", "left_elbow_joint", "right_shoulder_pitch_joint",
+      "right_shoulder_roll_joint", "right_shoulder_yaw_joint", "right_elbow_joint"],
+      "smpl_joints_available": false, "source_clip_id": "../example/motion_data/clustered_motions/cluster_0_run/C2_-_Run_to_stand_stageii.npz",
+      "source_format": "openhe_g1_joblib_pkl", "source_joint_order": ["left_hip_pitch_joint",
+      "left_hip_roll_joint", "left_hip_yaw_joint", "left_knee_joint", "left_ankle_pitch_joint",
+      "left_ankle_roll_joint", "right_hip_pitch_joint", "right_hip_roll_joint", "right_hip_yaw_joint",
+      "right_knee_joint", "right_ankle_pitch_joint", "right_ankle_roll_joint", "waist_yaw_joint",
+      "waist_roll_joint", "waist_pitch_joint", "left_shoulder_pitch_joint", "left_shoulder_roll_joint",
+      "left_shoulder_yaw_joint", "left_elbow_joint", "right_shoulder_pitch_joint",
+      "right_shoulder_roll_joint", "right_shoulder_yaw_joint", "right_elbow_joint"],
+      "source_path": "G:\\Code\\Python\\HumaSkill\\outputs\\motion_library_expansion\\iteration_5\\intake\\ACCAD_retargeted\\openhe_accad_retargeted_c2_-_run_to_stand_stageii.pkl"}'
+    detected_type: robot_qpos
+    detection_confidence: 0.93
+    conversion_path: robot_qpos_normalize
+    source_model: ''
+    onboarding_agent: true
+    coarse_label: walk
+role:
+  skill_type: locomotion
+  recovery_tag: normal
+  target_safe_state: null
+boundaries:
+  default_start_frame: 0
+  default_end_frame: 160
+  entry_window_start: 0
+  entry_window_end: 10
+  exit_window_start: 84
+  exit_window_end: 160
+  entry_window_low_confidence: true
+  exit_window_low_confidence: false
+semantics:
+  description: walk motion imported from .pkl asset openhe_accad_retargeted_c2_-_run_to_stand_stageii
+    (openhe_qpos).
+  text_prompt: Openhe Accad Retargeted C2   Run To Stand Stage II
+  limitations: robot_qpos_only; tracker_validation_required
+  feature_extraction:
+    config:
+      foot_body_indices:
+      - 6
+      - 14
+      foot_height_margin: 0.05
+      foot_vertical_velocity_threshold: 0.3
+      stable_root_velocity_threshold: 0.25
+      stable_dof_velocity_threshold: 0.9
+      min_stable_window_frames: 5
+      fallback_window_frames: 10
+    contact_columns:
+    - left
+    - right
+    contact_body_indices:
+    - 6
+    - 14
+    entry_window_low_confidence: true
+    exit_window_low_confidence: false
+  semantic_label: walk
+  aliases:
+  - walk
+  action_category: locomotion
+  onboarded_from: G:\Code\Python\HumaSkill\outputs\motion_library_expansion\iteration_5\intake\ACCAD_retargeted\openhe_accad_retargeted_c2_-_run_to_stand_stageii.pkl
+  config_authored_by: deterministic
+  coarse_label: walk
+  semantic: &id001
+    display_name: null
+    variant_tags: []
+    review_status: unreviewed
+  semantic_suggestions: &id002
+    source: motion_profile
+    status: unreviewed
+    rules_version: motion_profile_semantic_suggestions_v1
+    thresholds:
+      slow_max_forward_speed_mps: 0.35
+      fast_min_forward_speed_mps: 0.9
+      turn_min_abs_yaw_deg: 20.0
+      hold_pose_max_forward_speed_mps: 0.08
+      hold_pose_max_yaw_deg: 8.0
+      hold_pose_max_root_height_delta_m: 0.05
+    suggested_variant_tags:
+    - fast
+    - turn_right
+    evidence:
+      mean_forward_speed_mps: 0.9796144366264343
+      entry_support_foot: unknown
+      exit_support_foot: unknown
+      entry_contact_mode: unknown
+      exit_contact_mode: unknown
+      first_swing_foot: null
+      start_mode: upright
+      end_mode: upright
+      yaw_delta_deg: -27.09593929597274
+tracking:
+  primary_tracker: gmt_g1
+  recommended_tracker: gmt_g1
+  tracker_spec: configs/trackers/gmt_g1.yaml
+  playability:
+    status: not_run
+recovery:
+  enabled: false
+  recommended_reentry_skill: null
+  notes: ''
+trajectory:
+  root_quat_order: xyzw
+  dof_order: gmt_g1_23
+  units: meters_radians
+  qpos_shape:
+  - 160
+  - 30
+  qvel_shape:
+  - 160
+  - 29
+  local_body_pos_shape: null
+arrays:
+  qpos: qpos.npy
+  qvel: qvel.npy
+  features: features.npz
+  tracker_audit: tracker_audit.json
+semantic: *id001
+semantic_suggestions: *id002
+motion_profile:
+  schema_version: motion_profile_v1
+  extractor_version: motion_profile_extractor_v1
+  threshold_config_version: g1_motion_profile_thresholds_v1
+  frame_count: 160
+  fps: 30.0
+  duration_s: 5.3
+  root_displacement_xy_m:
+  - 4.135066509246826
+  - -3.808311700820923
+  mean_planar_speed_mps: 1.0110063552856445
+  mean_forward_speed_mps: 0.9796144366264343
+  entry_root_velocity_world_mps:
+  - 1.8009510040283203
+  - -1.8126811981201172
+  - 0.04021354392170906
+  exit_root_velocity_world_mps:
+  - -0.01478260476142168
+  - 0.013578452169895172
+  - -0.0005401874659582973
+  entry_root_velocity_heading_frame_mps:
+  - 2.3069257736206055
+  - -1.0983264446258545
+  - 0.04021354392170906
+  exit_root_velocity_heading_frame_mps:
+  - -0.019872799515724182
+  - -0.002772920299321413
+  - -0.0005401874659582973
+  yaw_delta_rad: -0.47291335463523865
+  yaw_delta_deg: -27.09593929597274
+  root_height_min_m: 0.6071041822433472
+  root_height_max_m: 0.7483351230621338
+  root_height_mean_m: 0.7233487367630005
+  entry_root_height_m: 0.6875548958778381
+  exit_root_height_m: 0.7423203587532043
+  entry_contact_mode: unknown
+  exit_contact_mode: unknown
+  entry_support_foot: unknown
+  exit_support_foot: unknown
+  first_swing_foot: null
+  contact_inference_source: features.left_right_foot_contact
+  contact_inference_confidence: 0.0
+  contact_inference_reason: entry=contact_confidence_below_threshold; exit=contact_confidence_below_threshold
+  start_mode: upright
+  end_mode: upright
+  start_mode_reason: root_height_and_tilt_within_upright_thresholds
+  end_mode_reason: root_height_and_tilt_within_upright_thresholds
+quality:
+  runtime_valid: false
+  tracking_error_mean: null
+  tracking_error_max: null
+  foot_slip_score: null
+  safety_status: unknown
+  completion_status: unknown

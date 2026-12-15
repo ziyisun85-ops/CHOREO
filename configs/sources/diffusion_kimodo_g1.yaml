@@ -1,0 +1,47 @@
+schema_version: 1
+source_name: kimodo_g1_seed_request_generator
+source_type: diffusion_generated
+license: Apache-2.0 code; NVIDIA Open Model checkpoint
+model:
+  name: kimodo
+  repository: https://github.com/nv-tlabs/kimodo
+  source_revision: e1c219c99b4b94ba48be1fb6a1cbc64ecee4c954
+  checkpoint_revision: 5e6f2c7e18c2ab834c8d7983b9dcce701e5c6097
+  checkpoint_sha256: 1a99c6671aa5e0a0af242b84dc2fc397686a2ca418a15a0fb9f38096dab884a0
+  repo_dir: external/motion_sources/diffusion_models/kimodo/repo
+  checkpoint_path: external/motion_sources/diffusion_models/kimodo/checkpoints/Kimodo-G1-SEED-v1/model.safetensors
+generation:
+  default_duration_s: 5.0
+  clear_pythonpath: true
+  entrypoint:
+    - external/motion_sources/diffusion_models/kimodo/venv/bin/python
+    - scripts/diffusion/generate_kimodo_motion.py
+    - --text
+    - "{prompt}"
+    - --duration
+    - "{duration}"
+    - --cycle-count
+    - "{cycle_count}"
+    - --target-angle-deg
+    - "{target_angle_deg}"
+    - --seed
+    - "{seed}"
+    - --out
+    - "{output_dir}/motion.npz"
+  prompt: request supplied at runtime
+output:
+  representation: robot_qpos
+  fps: 30.0
+  raw_output_dir: external/motion_sources/diffusion_models/kimodo/generated
+  raw_output_format: robot_qpos_npz
+  robot: g1
+  joint_order: gmt_g1_23
+  skill_name: kimodo_generated_motion
+  skill_export_path: assets/actions/skills/kimodo_generated_motion
+role:
+  skill_type: full_body
+  recovery_tag: dynamic
+target_robot: unitree_g1
+retargeting:
+  retarget_profile: kimodo_g1_29_to_gmt_23
+  output_fps: 30.0

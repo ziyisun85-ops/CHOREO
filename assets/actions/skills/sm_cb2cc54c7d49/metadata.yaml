@@ -1,0 +1,154 @@
+schema_version: skill_asset_v2
+identity:
+  name: echo_g_speech_104_utt3_g1
+  robot: g1
+  fps: 30.0
+  num_frames: 92
+  dof: 23
+  asset_id: sm_cb2cc54c7d49
+  action_id: echo_g_speech_104_utt3_g1
+source:
+  type: text_motion_generated
+  original_asset: outputs/echo_g_g1_mainline_20261024_v1/converted/seed_000/chinese_12_zhao_2_104_104_utt_0003.npz
+  adapter: DiffusionMotionAdapter+RobotMotionNormalizer
+  metadata:
+    official_repository: https://github.com/Mondo-Robotics/ECHO-G
+    official_commit: 60b85fb932b124b1a2ddd0868f4917a73c383901
+    checkpoint_sha256: 723a2056e4e43b2d1b55681a3604bbd13b076934f6ce159c35ade2df5329d5b7
+    condition_sha256: 05d67433b0f3f8be6e4609a041e151a965d2361132ec7b302b7e9e77173f5468
+    prediction_sha256: bb06ee8004ab1ae05447dc11596bc948c3bf334806212076c9fc16fe378a0c95
+    stem: chinese_12_zhao_2_104_104_utt_0003
+    seed: 0
+    native_representation: G1 physical 39D, including 29 joint angles
+    test_time_gradient_updates: 0
+    detected_type: robot_qpos
+    conversion_path: robot_qpos_normalize
+    robot: g1
+    joint_order: gmt_g1_23
+    source_model: ECHO-G
+    root_height_policy: upright
+    ground_normalization_shift_m: 0.0
+    temporal_smoothing:
+      window_frames: 5
+      method: centered_moving_average
+      applied_to: dof_pos
+role:
+  skill_type: full_body
+  recovery_tag: normal
+  target_safe_state: null
+boundaries:
+  default_start_frame: 0
+  default_end_frame: 92
+  entry_window_start: 0
+  entry_window_end: 10
+  exit_window_start: 13
+  exit_window_end: 92
+  entry_window_low_confidence: true
+  exit_window_low_confidence: false
+semantics:
+  description: Robot qpos generator output normalized into CHOREO Skill; requires
+    tracker validation before planner exposure.
+  text_prompt: "\u53D1 \u73B0 \u5979 \u5F88 \u5E74 \u8F7B \u50CF \u4E2A \u5927 \u5B66\
+    \ \u751F \u4E5F \u8BB8 \u5979 \u662F \u6545 \u610F \u6765 \u8FD9 \u91CC \u8981\
+    \ \u94B1 \u7684"
+  limitations: robot_qpos_only; tracker_validation_required
+  root_height_policy: upright
+  feature_extraction:
+    config:
+      foot_body_indices:
+      - 6
+      - 14
+      foot_height_margin: 0.05
+      foot_vertical_velocity_threshold: 0.3
+      stable_root_velocity_threshold: 0.25
+      stable_dof_velocity_threshold: 0.9
+      min_stable_window_frames: 5
+      fallback_window_frames: 10
+    contact_columns:
+    - left
+    - right
+    contact_body_indices:
+    - 6
+    - 14
+    entry_window_low_confidence: true
+    exit_window_low_confidence: false
+tracking:
+  primary_tracker: gmt_g1
+  recommended_tracker: gmt_g1
+  tracker_spec: configs/trackers/gmt_g1.yaml
+  playability:
+    status: not_run
+recovery:
+  enabled: false
+  recommended_reentry_skill: null
+  notes: ''
+trajectory:
+  root_quat_order: xyzw
+  dof_order: gmt_g1_23
+  units: meters_radians
+  qpos_shape:
+  - 92
+  - 30
+  qvel_shape:
+  - 92
+  - 29
+  local_body_pos_shape: null
+arrays:
+  qpos: qpos.npy
+  qvel: qvel.npy
+  features: features.npz
+  tracker_audit: tracker_audit.json
+motion_profile:
+  schema_version: motion_profile_v1
+  extractor_version: motion_profile_extractor_v1
+  threshold_config_version: g1_motion_profile_thresholds_v1
+  frame_count: 92
+  fps: 30.0
+  duration_s: 3.033333333333333
+  root_displacement_xy_m:
+  - 0.046155523508787155
+  - 0.0440312884747982
+  mean_planar_speed_mps: 0.020359819754958153
+  mean_forward_speed_mps: 0.012551800347864628
+  entry_root_velocity_world_mps:
+  - 0.008260956965386868
+  - 0.00022835470736026764
+  - -0.0365741141140461
+  exit_root_velocity_world_mps:
+  - 0.011964879930019379
+  - 0.020097795873880386
+  - -0.002756802598014474
+  entry_root_velocity_heading_frame_mps:
+  - 0.008216851390898228
+  - 0.0006803731666877866
+  - -0.0365741141140461
+  exit_root_velocity_heading_frame_mps:
+  - 0.010050284676253796
+  - 0.021120624616742134
+  - -0.002756802598014474
+  yaw_delta_rad: -0.10233546793460846
+  yaw_delta_deg: -5.863390407149432
+  root_height_min_m: 0.772758960723877
+  root_height_max_m: 0.7994222640991211
+  root_height_mean_m: 0.7764676213264465
+  entry_root_height_m: 0.7935384511947632
+  exit_root_height_m: 0.7746416926383972
+  entry_contact_mode: unknown
+  exit_contact_mode: unknown
+  entry_support_foot: unknown
+  exit_support_foot: unknown
+  first_swing_foot: null
+  contact_inference_source: features.left_right_foot_contact
+  contact_inference_confidence: 0.0
+  contact_inference_reason: entry=contact_confidence_below_threshold; exit=contact_confidence_below_threshold
+  start_mode: upright
+  end_mode: upright
+  start_mode_reason: root_height_and_tilt_within_upright_thresholds
+  end_mode_reason: root_height_and_tilt_within_upright_thresholds
+quality:
+  runtime_valid: false
+  tracking_error_mean: null
+  tracking_error_max: null
+  foot_slip_score: null
+  safety_status: unknown
+  completion_status: unknown

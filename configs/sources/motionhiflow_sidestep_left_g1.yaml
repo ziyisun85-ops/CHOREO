@@ -1,0 +1,56 @@
+schema_version: 1
+source_name: motionhiflow_sidestep_left_g1
+source_type: text_motion_generated
+license: MotionHiFlow source and published weights MIT; CLIP and HumanML3D dependencies
+  retain their own licenses
+model:
+  name: MotionHiFlow
+  repository: https://github.com/ai-lh/MotionHiFlow
+  source_revision: e0a1605e91438da39da61b7e2bb64c4612824aa6
+  weights_repository: https://huggingface.co/heng-li/MotionHiFlow
+  weights_revision: 953d392d25eab8f64c1d8b11966ef092ae64751d
+  flow_sha256: 05af680153a26c0da511915956b554a41f6d3f1b9a8c865570045677d18a5da9
+  vae_sha256: 2c0ce87bccc03e905f57209cdf44fa0be1a8dbd32fa34e56aac1164423ef5bba
+  repo_dir: ${CHOREO_POLICY_ASSETS}/motionhiflow_20261024_v1/upstream
+  checkpoint_path: ${CHOREO_POLICY_ASSETS}/motionhiflow_20261024_v1/upstream/logs/t2m_tmdit_16d/checkpoints/net_best_fid.tar
+generation:
+  default_duration_s: 4.0
+  entrypoint:
+  - ${CHOREO_POLICY_ASSETS}/motionhiflow_20261024_v1/venv_fast/bin/python
+  - scripts/generation/generate_motionhiflow_humanml3d.py
+  - --repo
+  - ${CHOREO_POLICY_ASSETS}/motionhiflow_20261024_v1/upstream
+  - --prompt
+  - '{prompt}'
+  - --duration
+  - '{duration}'
+  - --seed
+  - '{seed}'
+  - --device
+  - cuda:0
+  - --output
+  - '{output_dir}/results.npy'
+  prompt: A person sidesteps to the left slowly.
+  validated_seed: 20261033
+  validation_scope: one fixed text, 4 seconds and seed; other prompts require separate
+    G1 validation
+output:
+  representation: human_joints
+  skeleton: humanml3d_22
+  fps: 20.0
+  raw_output_dir: ${CHOREO_OUTPUTS}/motionhiflow_g1_mainline_20261024_v1/dynamic_generated/sidestep_left
+  raw_output_format: mdm_results_npy
+  skill_name: motionhiflow_sidestep_left_g1
+  skill_export_path: ${CHOREO_OUTPUTS}/motionhiflow_g1_mainline_20261024_v1/dynamic_skills/motionhiflow_sidestep_left_g1
+role:
+  skill_type: locomotion
+  recovery_tag: normal
+target_robot: unitree_g1
+retargeting:
+  retarget_profile: full_body_humanml3d_gmr_v1
+  base_pose_skill: stable_stand_bridge
+  base_library_root: assets/actions/skills
+  align_heading_to_stand: true
+  active_side: full_body
+  controlled_joints: []
+  output_fps: 30.0

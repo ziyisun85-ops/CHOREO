@@ -1,0 +1,209 @@
+schema_version: skill_asset_v2
+identity:
+  name: falcon_g1_backward
+  robot: g1
+  fps: 30.0
+  num_frames: 120
+  dof: 29
+  asset_id: sm_86fc875949c5
+  action_id: falcon_g1_backward
+source:
+  type: rl_rollout
+  original_asset: external/motion_sources/rl_policies/falcon/source_git/sim2real/models/falcon/g1_29dof.onnx
+  adapter: RLPolicyRolloutAdapter
+  metadata:
+    config_path: ${CHOREO_OUTPUTS}/falcon_g1_mainline_20261025_v1/backward/source.yaml
+    simulator: mujoco
+    initial_state: official_default_pose
+    contacts_source: simulator
+    placeholder: false
+    source_dof: 29
+    source_joint_order: g1_29
+    target_dof: 29
+    target_joint_order: g1_29
+    generator: falcon_g1_ppo
+    policy_repository: https://github.com/LeCAR-Lab/FALCON
+    policy_revision: a967a6d8494f57777cf8d266a644ac8e45833301
+    official_policy_sha256: 8ac8f51875b878a79d9b5782e702b66572697e204ed262e2002b55631f3105d0
+    generation_request:
+      prompt: FALCON G1 backward
+      requested_duration_s: 4.0
+      input_conditions:
+        linear_velocity_x: -0.2
+        linear_velocity_y: 0
+        yaw_rate: 0
+    rollout_diagnostics:
+      name: falcon_g1_backward
+      status: complete
+      command:
+      - -0.2
+      - 0.0
+      - 0.0
+      control_steps: 200
+      warmup:
+        end_root_height: 0.793
+        end_rpy:
+        - 0.0
+        - 0.0
+        - 0.0
+      min_root_height: 0.7263978841967488
+      max_abs_roll: 0.04497485487604486
+      max_abs_pitch: 0.06787997120118397
+      displacement_xy:
+      - -1.0430970596542697
+      - -0.22426423548183094
+      final_yaw: 0.30045548381246745
+      mean_action_abs: 0.4602493110525518
+      max_action_abs: 5.999805927276611
+      contact_fraction:
+      - 0.47
+      - 0.49
+      policy_sha256: 8ac8f51875b878a79d9b5782e702b66572697e204ed262e2002b55631f3105d0
+      model_sha256: 8182b089b4105124c061333dcb51bf0c3b714dd7233631e1dd317c97a2abc7dd
+      config_sha256: d56f9a633b925ce6ca7355a85615610cc9a0246e04aaf5a695e02756641f18af
+      mujoco_version: 3.17.0
+      onnxruntime_version: 1.31.0
+      obs_order:
+      - actions
+      - base_ang_vel
+      - command_ang_vel
+      - command_base_height
+      - command_lin_vel
+      - command_stand
+      - command_waist_dofs
+      - dof_pos
+      - dof_vel
+      - projected_gravity
+      - ref_upper_dof_pos
+      obs_dim: 115
+      history: 5
+      source_commit: a967a6d8494f57777cf8d266a644ac8e45833301
+      headless_no_sdk: true
+      upper_body_ik_enabled: false
+      elastic_band_enabled: false
+      external_force_enabled: false
+      test_time_gradient_updates: 0
+    temporal_normalization:
+      source_fps: 50.0
+      target_fps: 30.0
+role:
+  skill_type: locomotion
+  recovery_tag: normal
+  target_safe_state: null
+boundaries:
+  default_start_frame: 0
+  default_end_frame: null
+  entry_window_start: 0
+  entry_window_end: 10
+  exit_window_start: 110
+  exit_window_end: 120
+  entry_window_low_confidence: true
+  exit_window_low_confidence: true
+semantics:
+  description: RL policy rollout export from external/motion_sources/rl_policies/falcon/source_git/sim2real/models/falcon/g1_29dof.onnx.
+  rl_rollout_config: ${CHOREO_OUTPUTS}/falcon_g1_mainline_20261025_v1/backward/source.yaml
+  placeholder: false
+  feature_extraction:
+    config:
+      foot_body_indices:
+      - 6
+      - 14
+      foot_height_margin: 0.05
+      foot_vertical_velocity_threshold: 0.3
+      stable_root_velocity_threshold: 0.25
+      stable_dof_velocity_threshold: 0.9
+      min_stable_window_frames: 5
+      fallback_window_frames: 10
+    contact_columns:
+    - left
+    - right
+    contact_body_indices:
+    - 6
+    - 14
+    entry_window_low_confidence: true
+    exit_window_low_confidence: true
+tracking:
+  primary_tracker: gmt_g1
+  recommended_tracker: gmt_g1
+  tracker_spec: configs/trackers/gmt_g1.yaml
+  playability:
+    entry_control:
+      entry_transition_frames: 18
+      action_ramp_steps: 20
+      pd_target_slew_rate_rad_s: 4.0
+    reference_sampling:
+      terminal_mode: hold
+recovery:
+  enabled: false
+  recommended_reentry_skill: null
+  notes: ''
+trajectory:
+  root_quat_order: xyzw
+  dof_order: g1_29
+  units: meters_radians
+  qpos_shape:
+  - 120
+  - 36
+  qvel_shape:
+  - 120
+  - 35
+  local_body_pos_shape: null
+arrays:
+  qpos: qpos.npy
+  qvel: qvel.npy
+  features: features.npz
+  tracker_audit: tracker_audit.json
+motion_profile:
+  schema_version: motion_profile_v1
+  extractor_version: motion_profile_extractor_v1
+  threshold_config_version: g1_motion_profile_thresholds_v1
+  frame_count: 120
+  fps: 30.0
+  duration_s: 3.966666666666667
+  root_displacement_xy_m:
+  - -1.0430970191955566
+  - -0.2242642343044281
+  mean_planar_speed_mps: 0.2640920877456665
+  mean_forward_speed_mps: -0.26316186785697937
+  entry_root_velocity_world_mps:
+  - -0.09510601311922073
+  - 0.015722613781690598
+  - -0.08265901356935501
+  exit_root_velocity_world_mps:
+  - -0.1726951152086258
+  - -0.03781065344810486
+  - 0.008792413398623466
+  entry_root_velocity_heading_frame_mps:
+  - -0.09418483078479767
+  - 0.02198066934943199
+  - -0.08265901356935501
+  exit_root_velocity_heading_frame_mps:
+  - -0.17604634165763855
+  - 0.016695380210876465
+  - 0.008792413398623466
+  yaw_delta_rad: 0.2999202013015747
+  yaw_delta_deg: 17.18416172529429
+  root_height_min_m: 0.7269672751426697
+  root_height_max_m: 0.7888299822807312
+  root_height_mean_m: 0.7481922507286072
+  entry_root_height_m: 0.7665194869041443
+  exit_root_height_m: 0.747054934501648
+  entry_contact_mode: unknown
+  exit_contact_mode: unknown
+  entry_support_foot: unknown
+  exit_support_foot: unknown
+  first_swing_foot: null
+  contact_inference_source: features.left_right_foot_contact
+  contact_inference_confidence: 0.0
+  contact_inference_reason: entry=contact_confidence_below_threshold; exit=contact_confidence_below_threshold
+  start_mode: upright
+  end_mode: upright
+  start_mode_reason: root_height_and_tilt_within_upright_thresholds
+  end_mode_reason: root_height_and_tilt_within_upright_thresholds
+quality:
+  runtime_valid: false
+  tracking_error_mean: null
+  tracking_error_max: null
+  foot_slip_score: null
+  safety_status: unknown
+  completion_status: unknown

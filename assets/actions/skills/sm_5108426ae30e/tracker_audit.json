@@ -1,0 +1,55 @@
+{
+  "identity": {
+    "asset_id": "sm_5108426ae30e",
+    "action_id": "stable_stand_bridge"
+  },
+  "gmt_g1": {
+    "status": "runtime_valid",
+    "validation": "scripts/validation/validate_tracker_adapter_parity.py",
+    "reference": "assets/actions/raw/walk_stand.pkl[0:70]",
+    "source": "batch_track_skill",
+    "runtime_metrics": {
+      "clip_completion_status": "completed",
+      "rollout_duration_s": 7.4,
+      "tracking_error_mean": 0.06142248213291168,
+      "tracking_error_max": 0.07866029441356659,
+      "root_height_deviation": 0.007495265454053879,
+      "max_roll": 0.07182200253009796,
+      "max_pitch": 0.12668296694755554,
+      "root_linear_velocity": {
+        "mean": 0.518822431564331,
+        "max": 1.0397740602493286
+      },
+      "foot_slip": {
+        "total": 0.5093413285094357,
+        "max_step": 0.018275872338563204,
+        "mean_step": 0.001376598185160637
+      },
+      "joint_limit_violations": 0,
+      "fell": false,
+      "termination_reason": null,
+      "safety_trigger_status": "clear",
+      "safety_triggers": [],
+      "safety_trigger_errors": [],
+      "safety_trigger_warnings": [],
+      "safety_event_details": [],
+      "first_second_stability": {
+        "num_steps": 50,
+        "min_base_height": 0.7646143436431885,
+        "mean_base_height": 0.7801316976547241,
+        "max_base_height": 0.7921622395515442,
+        "max_abs_roll": 0.02826974354684353,
+        "max_abs_pitch": 0.12617482244968414,
+        "max_qvel_norm": 5.564584255218506,
+        "mean_qvel_norm": 2.8181803226470947,
+        "max_root_velocity_norm": 0.6920916438102722,
+        "mean_root_velocity_norm": 0.3324130177497864,
+        "left_foot_contact_ratio": 0.88,
+        "right_foot_contact_ratio": 0.44,
+        "both_feet_contact_ratio": 0.32,
+        "no_foot_contact_ratio": 0.0
+      }
+    },
+    "failure_reason": null
+  }
+}

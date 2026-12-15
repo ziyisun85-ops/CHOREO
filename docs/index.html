@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CHOREO: From Single Skill to Continuous Humanoid Execution</title>
+<meta name="description" content="CHOREO composes humanoid skills validated one at a time into long-horizon, language-conditioned execution without retraining. The paper reports 95.8% sequence success in simulation and 45/45 zero-shot trials on a physical Unitree G1.">
+<meta property="og:title" content="CHOREO: From Single Skill to Continuous Humanoid Execution">
+<meta property="og:description" content="Every skill as a trajectory any frozen tracker can run. Paper results: 95.8% sequence success in simulation, 45/45 real-robot trials.">
+<meta property="og:image" content="static/images/teaser.png">
+<link rel="stylesheet" href="static/css/style.css">
+</head>
+<body>
+<nav><div class="wrap"><b>CHOREO</b><a href="#abstract">Abstract</a><a href="#method">Method</a><a href="#results">Results</a><a href="#robot">Real robot</a><a href="#code">Code</a><a href="#bibtex">BibTeX</a></div></nav>
+
+<header><div class="wrap">
+<h1><span>CHOREO</span>: From Single Skill to<br>Continuous Humanoid Execution</h1>
+<p class="authors">Ziyi Sun<sup>1,4,*</sup>, Jingwen Chen<sup>1,*</sup>, Yuxi Wang<sup>1,†,‡</sup>, Xiuze Xia<sup>1,†</sup>, Long Cheng<sup>2,3</sup>, Zhaoxiang Zhang<sup>2,3</sup>, Junyu Dong<sup>1</sup></p>
+<p class="aff"><sup>1</sup>Ocean University of China · <sup>2</sup>University of Chinese Academy of Sciences · <sup>3</sup>Institute of Automation, CAS · <sup>4</sup>RoboParty Lab</p>
+<p class="aff"><sup>*</sup>Equal contribution · <sup>†</sup>Corresponding authors · <sup>‡</sup>Project leader</p>
+<div class="btns">
+<a class="btn" href="static/CHOREO_arXiv_2609.22274v2.pdf">📄 Paper</a>
+<a class="btn" href="https://arxiv.org/abs/2609.22274">arXiv</a>
+<a class="btn" href="https://github.com/ziyisun85-ops/CHOREO">⌨ Code</a>
+<a class="btn" href="https://ziyisun85-ops.github.io/Project-choreo/">🌐 Project page</a>
+<a class="btn ghost" href="#bibtex">BibTeX</a>
+</div>
+<figure><img src="static/images/teaser.png" alt="CHOREO teaser">
+<figcaption><b>CHOREO follows long-horizon instructions by composing skills validated one at a time.</b> Left: source adapters convert motion data, RL rollouts, and generated motions into SkillMotion assets. Right: for “wave, hold a horse squat, then turn right,” CHOREO resolves each action to an asset, assigns one frozen tracker to the whole sequence, and builds each transition from the measured robot state.</figcaption></figure>
+<p class="tldr">Skills that succeed alone fail when chained. CHOREO makes them compose — <b>without retraining</b>.</p>
+<div class="stats">
+<div class="stat"><b>95.8%</b><span>sequence success<br>400 instructions · 2,000 trials</span></div>
+<div class="stat"><b>45/45</b><span>zero-shot trials on a<br>physical Unitree G1 (§4.6)</span></div>
+<div class="stat"><b>−42%</b><span>transition length vs.<br>always standing (+2.8 pp SSR)</span></div>
+<div class="stat"><b>3,102</b><span>skills from motion data,<br>RL, and generative models</span></div>
+</div>
+<p style="color:var(--muted);font-size:14px">All results on this page are reported in the paper. The released code reproduces the Eq. (2) tracker assignment and 580 reported simulation values from exported records; see <a href="#code">Code</a> for what else runs from the release.</p>
+</div></header>
+
+<section id="abstract"><div class="wrap">
+<h2>Abstract</h2>
+<p>Motion data, RL policies, and generative models give humanoids thousands of skills, and the best general trackers execute nearly all of them alone. Chained to follow a language instruction, the skills fail far more often: in simulation, even the best of eight trackers reaches only 84.9% sequence success, and their average is 48.9%. This is because validating a skill alone certifies it only for the tracker that ran it and the state it started from, whereas a sequence keeps one tracker and starts each skill wherever the last one ended. Prior work meets these two conditions mostly by training; CHOREO restores them without retraining by treating every skill as a trajectory that any tracker can run. It assigns each instruction the most precise of its best-validated frozen trackers, which ends each skill closer to the next one’s start. It then builds each transition from the measured robot state, escalating to bridges and standing only when needed. On 400 instructions, CHOREO lifts sequence success to 95.8% and beats always standing between skills by 2.8 points with 42% shorter transitions. On a physical Unitree G1, all 45 zero-shot trials of nine five-action instructions succeed.</p>
+</div></section>
+
+<section id="method"><div class="wrap">
+<h2>Method</h2>
+<figure><img src="static/images/overview.png" alt="CHOREO overview">
+<figcaption>Offline, source adapters convert heterogeneous motions into SkillMotion assets, and every candidate tracker is validated on 1,010 of them. Online, the language planner maps the instruction to actions, evidence-guided assignment selects one frozen tracker, and state-aware composition builds each transition from the measured robot state.</figcaption></figure>
+<div class="steps">
+<div class="step"><h3><i>1</i>SkillMotion library</h3><p>Every skill is a 30 Hz, 29-joint G1 trajectory with entry/exit windows, foot contacts, semantics, and provenance — runnable by any tracker.</p></div>
+<div class="step"><h3><i>2</i>Language planning</h3><p>A frozen LLM maps the instruction to canonical action IDs; the runtime resolves each action to a validated asset.</p></div>
+<div class="step"><h3><i>3</i>Evidence-guided assignment</h3><p>Keep trackers that succeeded on every asset, then pick the highest pooled validation success and, among ties, the lowest MPJPE (Eq. 2). One tracker per instruction.</p></div>
+<div class="step"><h3><i>4</i>State-aware composition</h3><p>Each boundary starts from the measured state and escalates only as needed: Hermite → bridge chain (≤ 5) → standing fallback (Eq. 4).</p></div>
+</div>
+</div></section>
+
+<section id="results"><div class="wrap">
+<h2>Results</h2>
+<div class="tabs"><button class="tab on" data-p="p1">Tracker assignment</button><button class="tab" data-p="p2">Transition composition</button></div>
+<div class="pane on" id="p1"><table>
+<tr><th>Tracker / assignment</th><th>L=2</th><th>L=3</th><th>L=5</th><th>L=8</th><th>SSR All (%)</th><th>MPJPE (m)</th></tr>
+<tr><td>SONIC</td><td>91.60</td><td>90.60</td><td>82.20</td><td>69.40</td><td>83.45</td><td>0.0278</td></tr>
+<tr><td>HoloMotion (best fixed)</td><td>89.20</td><td>87.00</td><td>82.00</td><td>81.20</td><td>84.85</td><td>0.0489</td></tr>
+<tr><td>Random eligible</td><td>85.69</td><td>83.21</td><td>72.67</td><td>71.46</td><td>78.26</td><td>0.0619</td></tr>
+<tr><td>Validation success only</td><td>93.60</td><td>92.49</td><td>85.49</td><td>81.07</td><td>88.17</td><td>0.0496</td></tr>
+<tr class="ours"><td>CHOREO (Eq. 2)</td><td>100.00</td><td>97.80</td><td>96.40</td><td>89.00</td><td>95.80</td><td>0.0280</td></tr>
+</table></div>
+<div class="pane" id="p2"><table>
+<tr><th>Method</th><th>L=2</th><th>L=3</th><th>L=5</th><th>L=8</th><th>SSR All (%)</th><th>FR (%) ↓</th></tr>
+<tr><td>Direct Concatenation</td><td>88.40</td><td>87.20</td><td>83.60</td><td>73.00</td><td>83.05</td><td>15.30</td></tr>
+<tr><td>Fixed Hermite</td><td>90.60</td><td>89.40</td><td>88.80</td><td>78.00</td><td>86.70</td><td>12.55</td></tr>
+<tr><td>Motion Matching</td><td>92.20</td><td>86.40</td><td>88.60</td><td>81.20</td><td>87.10</td><td>12.45</td></tr>
+<tr><td>Fixed Stand Bridge</td><td>94.60</td><td>97.00</td><td>96.00</td><td>84.60</td><td>93.05</td><td>6.20</td></tr>
+<tr class="ours"><td>CHOREO</td><td>100.00</td><td>97.80</td><td>96.40</td><td>89.00</td><td>95.80</td><td>3.95</td></tr>
+</table></div>
+<p style="color:var(--muted);font-size:14px">Reported in the paper (simulation). 100 instructions per length, five paired seeds (500 trials per length, 2,000 overall). SSR: sequence success rate. FR: fall rate. Per-episode records in the release: &lt;TODO:paper-results&gt;.</p>
+</div></section>
+
+<section id="robot"><div class="wrap">
+<h2>Real robot: 45 / 45 (reported in the paper)</h2>
+<p>Zero-shot deployment on a physical Unitree G1: nine five-action instructions (six easy, three hard), five trials each. Blue: actions; green: bridges inserted at boundaries.</p>
+<p>The code release contains no logs or videos of these trials and no entry point that reproduces them. Its <code>deploy/</code> directory is a standalone G1 SDK2 deployment example, not the pipeline of this experiment.</p>
+<figure><img src="static/images/real_robot.png" alt="Real Unitree G1 deployment" loading="lazy"></figure>
+</div></section>
+
+<section id="code"><div class="wrap">
+<h2>Code</h2>
+<pre><button class="copy">copy</button>git clone https://github.com/ziyisun85-ops/CHOREO.git &amp;&amp; cd CHOREO
+conda env create -f environment.yml &amp;&amp; conda activate choreo   # Python 3.11–3.13
+
+python demo.py                                            # benchmark-harness contracts (CPU, synthetic inputs)
+python scripts/tools/reproduce_eq2_assignment.py --check  # Eq. (2): 400/400 frozen assignments
+python scripts/tools/recompute_paper_tables.py --check    # 580 reported simulation values
+python -m pytest tests -q</pre>
+<p>These commands need no downloads. The release withholds the motion payloads of 2,967 assets (derived from AMASS, LAFAN1, the GMT motion library, or restricted/copyleft sources), which must be regenerated from the original datasets, and it ships no tracker weights. Running motions therefore needs extra downloads; see the README for the release scope and reproducibility levels.</p>
+</div></section>
+
+<section id="bibtex"><div class="wrap">
+<h2>BibTeX</h2>
+<pre><button class="copy">copy</button>@article{sun2026choreo,
+  title   = {CHOREO: From Single Skill to Continuous Humanoid Execution},
+  author  = {Sun, Ziyi and Chen, Jingwen and Wang, Yuxi and Xia, Xiuze and
+             Cheng, Long and Zhang, Zhaoxiang and Dong, Junyu},
+  journal = {arXiv preprint arXiv:2609.22274},
+  year    = {2026}
+}</pre>
+</div></section>
+
+<footer>© 2026 CHOREO authors · Page source in <a href="https://github.com/ziyisun85-ops/CHOREO/tree/main/docs">docs/</a></footer>
+<script>
+document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{document.querySelectorAll('.tab,.pane').forEach(e=>e.classList.remove('on'));t.classList.add('on');document.getElementById(t.dataset.p).classList.add('on')});
+document.querySelectorAll('.copy').forEach(b=>b.onclick=()=>{const t=b.parentElement.innerText.replace(/^copy\n?/,'');navigator.clipboard.writeText(t);b.textContent='copied';setTimeout(()=>b.textContent='copy',1200)});
+</script>
+</body>
+</html>

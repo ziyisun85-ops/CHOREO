@@ -1,0 +1,19 @@
+schema_version: 1
+protocol: final_93p8_scoring_validation_ablation_v1
+variant: full_choreo
+label: Full CHOREO
+extends: experiments/transition/config/final_93p8_v1.yaml
+
+component_switches:
+  motion_continuity_score: true
+  controller_compatibility_score: true
+  bridge_validation: true
+
+component_mapping:
+  motion_continuity_score: execution_runtime.transition.planner.TransitionPlanner
+  controller_compatibility_score: execution_runtime.matcher.MotionMatcher
+  bridge_validation: execution_runtime.transition.planner.TransitionPlanner._validated_motion
+
+notes: >-
+  Control arm. The effective execution profile is byte-for-byte the canonical
+  final_93p8_v1 YAML; this wrapper only declares the three ablation switches.

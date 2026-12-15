@@ -1,0 +1,67 @@
+# Diffusion motion source: MDM (Motion Diffusion Model), text-to-motion.
+#
+# NOTE on location: kept under configs/sources/ to match the existing RL rollout
+# source configs (configs/sources/rl_rollout_*.yaml). The discovery task suggested
+# configs/motion_sources/; we aligned with the established convention instead.
+#
+# IMPORTANT: MDM generates HumanML3D human-skeleton motion, NOT Unitree G1 qpos.
+# CHOREO only supports one narrow retargeting MVP here: upper-body-only
+# right-hand wave while standing. Full-body SMPL/HumanML3D -> G1 retargeting is
+# still not implemented.
+schema_version: 1
+source_name: diffusion_mdm_wave
+source_type: diffusion_generated
+license: MIT   # MDM code is MIT; depends on CLIP + SMPL (gated) + HumanML3D data licenses
+
+model:
+  name: mdm
+  repository: https://github.com/GuyTevet/motion-diffusion-model
+  # Local clone + checkpoint live under the gitignored external area and are
+  # produced in an ISOLATED env (not the gmt env). Paths may not exist yet.
+  repo_dir: external/motion_sources/diffusion_models/mdm/repo
+  checkpoint_path: external/motion_sources/diffusion_models/mdm/checkpoints/humanml_trans_enc_512/model000200000.pt
+
+generation:
+  # argv template run inside MDM's own environment (see the model README).
+  entrypoint:
+    - python
+    - -m
+    - sample.generate
+    - --model_path
+    - ./checkpoints/humanml_trans_enc_512/model000200000.pt
+    - --num_samples
+    - "1"
+    - --num_repetitions
+    - "1"
+    - --motion_length
+    - "4.0"
+    - --text_prompt
+    - "a person stands still and waves the right hand"
+  prompt: "a person stands still and waves the right hand"
+
+output:
+  skeleton: humanml3d_22          # 22-joint HumanML3D positions, xyz
+  fps: 20.0                        # HumanML3D motions are 20 fps
+  raw_output_dir: external/motion_sources/diffusion_models/mdm/generated
+  raw_output_format: mdm_results_npy   # MDM writes results.npy (dict with 'motion')
+  skill_name: diffusion_wave_right_hand
+  skill_export_path: assets/actions/skills/diffusion_wave_right_hand
+
+role:
+  skill_type: upper_body_gesture
+  recovery_tag: normal
+
+target_robot: unitree_g1
+qpos_conversion: upper_body_wave_v1
+retargeting:
+  retarget_profile: upper_body_wave_v1
+  base_pose_skill: stable_stand_bridge
+  base_library_root: assets/actions/skills
+  active_side: right
+  controlled_joints:
+    - right_shoulder_pitch_joint
+    - right_shoulder_roll_joint
+    - right_shoulder_yaw_joint
+    - right_elbow_joint
+  output_fps: 50.0
+skill_export: upper_body_only_supported

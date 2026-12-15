@@ -1,0 +1,63 @@
+{
+  "benchmark_name": "choreo_language_main_table_v1",
+  "benchmark_version": 1,
+  "status": "formal_frozen",
+  "ontology_actions": 100,
+  "canonical_tasks": 500,
+  "prompt_count": 500,
+  "episodes_per_integrated_method": 500,
+  "attempted_switch_boundaries_per_integrated_method": 1400,
+  "prompt_variants_per_task": 1,
+  "repetitions": 1,
+  "sequence_lengths": [
+    1,
+    2,
+    3,
+    5,
+    8
+  ],
+  "mapping_decision": "OMG is integrated through its verified motion-only interface and frozen semantic evaluator, so it does not require a finite per-action adapter mapping. Other baselines without a verified complete interface retain null mappings and report N/A.",
+  "composite_review_decision": "Retained one-asset transition/composite-labelled clips as indivisible behavior primitives; the evaluator assigns one canonical label and no internal switch boundary.",
+  "registry_snapshot": {
+    "path": "experiments/main_table/config/skills_formal_snapshot.yaml",
+    "total_actions": 2013,
+    "planner_eligible_actions": 1992,
+    "skills_yaml_sha256": "ee80f8286d954a25430ca29bb967ed449477c77377cb21dcf1d0b5b02bd90848"
+  },
+  "validation": {
+    "ontology_actions": 100,
+    "canonical_tasks": 500,
+    "unique_prompts": 500,
+    "canonical_sequences": 400,
+    "max_pair_frequency": 4,
+    "ontology_categories": {
+      "posture": 10,
+      "locomotion": 40,
+      "gesture": 19,
+      "dance": 2,
+      "object": 10,
+      "combat": 15,
+      "dynamic": 4
+    }
+  },
+  "sha256": {
+    "action_ontology.yaml": "820c0886ca1c8ada113b1193dcf1c7af3a2236980769acbef3a19ee35ef6797b",
+    "atomic_prompts.jsonl": "01708b1aec10221783d6dd7e8c7973d87d59cc02ac4f758c6973ca066b253814",
+    "sequence_2_prompts.jsonl": "edcaf0e4c421421c9089ac34218e0f2e4255831ad270e8e6e483a0078ed95499",
+    "sequence_3_prompts.jsonl": "b53c5c6c56289a6fc5e212d52c545a791879a5e7f31aba6e6529e3469e2bf2e8",
+    "sequence_5_prompts.jsonl": "4d209fd3207e732196049fc78c6c2941b7b7ff79def80bb14dcf8a3b610b46aa",
+    "sequence_8_prompts.jsonl": "b4b57c8fdd76b64b7f2ee671cce93df9d68c8faf675ccd81a282f0f6d352456e",
+    "combined_prompt_bank": "b13bf8efa4452c80147369e6abb677918d7e570d6c2e95facc96e1cd31453b87",
+    "method_mappings.json": "8fe0d678ac5ac713462a9978b380b3c00248ceebdef8889aed8e6e6b3627639c",
+    "main_table.yaml": "cef2e02a498c0a24b340bf68f527bbc664210b637bb3885616b6fa52079b93a8",
+    "baseline_readiness.json": "13586f7d8fe7518b8db88a56ffd043ec1e752b9cd5c1e2153d9cd35f48bb0273"
+  },
+  "baseline_manifest_sha256": {
+    "ardy.json": "055c151fc9715fdba919b12080c0958dfa2727d39538ccd31d9e6c71ffd19a5e",
+    "from_w1.json": "983a4a2c3421c718cdeeaf7e92a2ef5d86ebd9ca40c8a7fcdde565d51c779498",
+    "omg.json": "aaa9e7277ced7e9a9e3b664c744c219ebdbf712fe98b6b62e69ba40f836241b5",
+    "sonic.json": "5c462850c0caa6d6c02d7181a5eee2a31ea2e92ad706ecd32da56e356875f884",
+    "textop.json": "bfab5c2e3e6456abb98895dc6bac049561f82f4d00a7b08318b074fd8c605b57",
+    "uniact.json": "83a48e42d1962356655cbdc3e755b227528cd5a24976ce9a8133929f61c21251"
+  }
+}

@@ -1,0 +1,138 @@
+schema_version: 1
+name: final_93p8_v1
+description: >-
+  Canonical single-GMT CHOREO transition mainline. It freezes the admitted
+  contextual asset, transition-pair, reference, matching, monitoring, and
+  tracker contracts. This is not the five-frame transition-only fairness
+  protocol and must not be reported as a multi-tracker result.
+
+release:
+  status: frozen_mainline_candidate
+  frozen_at: 2026-08-25
+  required_validation_tasks: 130
+  validation_output: experiments/transition/outputs_transition_mainline_full130_actionscoped_continuity_cpu_20260825
+  tracker_scope: single_gmt
+  execution_device: cpu
+  minimum_overall_sr: 0.938
+  minimum_eight_action_sr: 0.9375
+
+evidence:
+  previous_complete_result: experiments/transition/outputs_final_93p8_full130_after_009_011_fix_20260823/raw_trials.jsonl
+  historical_incremental_result: experiments/transition/outputs_final_v5_contract_incremental130_v1/raw_trials.jsonl
+  incremental_audit: experiments/transition/outputs_final_v5_contract_incremental130_v1/incremental_merge_audit.json
+  task_manifest: experiments/transition/config/fair_transition_tasks_130.json
+
+registry: experiments/main_table/config/skills_formal_snapshot.yaml
+asset_overrides: experiments/transition/config/asset_quality_overrides_c3_b23_b24_dance_throw_original_c13_c14_c16_c19_c26_v6.json
+
+fall_detection:
+  consecutive_frames: 25
+
+execution_monitor:
+  recovery_executable: false
+
+tracker:
+  require_quality_admission: false
+  tracker_id: gmt_g1
+
+initial_stabilization:
+  # Establish one clean controller state only for the audited high-sensitivity
+  # initial actions below. All other starts retain stand-ready controller state;
+  # every same-tracker semantic/transition segment remains continuous.
+  reset_controller_after_stabilization: true
+  reset_controller_after_stabilization_actions:
+    - c13_-_run_turn_left_135_stageii
+    - c16_-_run_turn_right_135_stageii
+    - crouch_down
+
+asset_selection:
+  contextual_fixed_assets:
+    - action_id: c19_-_run_to_hop_to_walk_stageii
+      previous_action_id: b4_-_stand_to_walk_back_stageii
+      next_action_id: 0012_sitting2_stageii
+      asset_id: sm_6d46a440f4d7
+      validation_scope: full130_after_009_011_fix_20260823_sequence_8_013_audit
+      rationale: Restore the historically passing b4-to-c19-to-sit context while preserving the global sm_f221 c19 override needed by other c19 guards.
+
+reference_contract:
+  # Historical 45/48 execution used GMT loop-phase future observations. This
+  # must be frozen alongside the tracker checkpoint and transition profile.
+  future_reference_end_behavior: wrap
+
+matching:
+  mode: pose_search
+  live_state_before_transition: false
+  contact_align: false
+  # Use the exact weighted optimum by default. A global near-optimal margin
+  # changed unrelated action phases and caused five historical successes to
+  # regress in the pressure gate.
+  near_optimal_score_margin: 0.0
+  score_weights:
+    dof_pos: 1.0
+    root_quat: 0.3
+    velocity: 0.2
+    dof_velocity: 0.5
+    root_height: 0.8
+
+transition_planner:
+  profile: final_93p8_v1
+  interpolation_frames: 24
+  max_inserted_transitions: 5
+  duration_penalty: 0.05
+  adaptive:
+    bridge_override_max_cost: 0.70
+    reject_hermite_max_cost: 0.60
+    posture_hermite_max_cost: 0.70
+    posture_joint_pose_min_rad: 0.40
+    stand_bridge_skill: stable_stand_bridge
+    stand_bridge_body_frames: 120
+    stand_bridge_frame_policy: leading_window
+  # Probe the shortest stable leading-window stand body for the high-dynamic
+  # g15 -> c5 pair instead of the previous 120-frame body.
+  pair_contracts:
+    - from_action_id: g15-_roundhouse_body_right_stageii
+      to_action_id: c5_-_walk_to_run_stageii
+      mode: safe_stand_bridge
+      stand_bridge_body_frames: 24
+      validation_scope: final_93p8_candidate_probe_20260822
+      rationale: Dissipate the kick exit with a bounded 0.8 s stand body and quintic seams.
+    - from_action_id: raise_and_spread_both_arms
+      to_action_id: step_back_right_face_right_diagonal
+      mode: safe_stand_bridge
+      stand_bridge_body_frames: 120
+      validation_scope: final_93p8_candidate_probe_20260822
+      rationale: Reproduce the validated stand reset before the diagonal step-back.
+    - from_action_id: c5_-_walk_to_run_stageii
+      to_action_id: squat_back
+      mode: hermite_interpolation
+      interpolation_frames: 24
+      validation_scope: full130_after_009_011_fix_20260823_sequence_8_013_audit
+      rationale: Reproduce the historical single-segment c5-to-squat_back route and avoid the unstable stable_stand_bridge body exposed in sequence_8_013_v0.
+
+transition_control:
+  preview_bridge_body: true
+  preview_horizon_steps: 20
+  preview_min_source_root_speed_m_s: 0.2
+  preview_max_source_root_speed_m_s: 0.5
+  use_asset_exit_contracts: false
+  # The c9 asset contract forced preview at 1.26 m/s, outside the audited
+  # global 0.2-0.5 m/s band, and worsened jerk/slip at the following seam.
+  asset_exit_contract_allowlist: []
+
+stable_exit:
+  enabled: true
+  # The reverse-spin kick only reproduces its full-success control when the
+  # complete recovery tail is retained; the window start is not an executable
+  # closed-loop exit for this asset.
+  full_motion_predecessor_contexts:
+    g20_-_reverse_spin_cresent_right_stageii:
+      - lean_forward_arms_open
+      - b14_-_walk_turn_right_135_stageii
+  # The quality speed is evidence for deciding whether stable exit is eligible.
+  # Historical 45/48 execution did not resample the selected motion in time.
+  apply_quality_speed: false
+  high_risk_speed: 0.8
+  tracking_error_threshold: 0.11
+  foot_slip_threshold_mps: 0.08
+  minimum_core_frames: 80
+  minimum_exit_window_frames: 24

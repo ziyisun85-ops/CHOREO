@@ -1,0 +1,119 @@
+{
+  "benchmark": "table5_heterogeneous_source_adapter_extended",
+  "branch": "adapter",
+  "generated_at": "2026-08-14T14:53:46+08:00",
+  "definition": {
+    "library_reimport": "all library Skill qpos -> quaternion normalization -> recomputed qvel/features -> fresh Skill save/load",
+    "import_success": "schema_valid && finite && save_load_round_trip",
+    "execution_success": "import_success && frozen_gmt_unitree_g1_mujoco_passed && admitted && !fell",
+    "qpos_execution_sampling": {
+      "size": 256,
+      "seed": 20260812,
+      "frozen_manifest": "configs/benchmarks/table5_qpos_execution_sample_20260812.txt"
+    },
+    "rl_video_sampling": {"size": 5, "seed": 20260813},
+    "diffusion_video_sampling": {"size": 5, "seed": 20260814},
+    "video_success": "target skill segment MP4 exists, decodes at 50 fps, and all five source hashes are unique",
+    "generated_quality_required": true,
+    "missing_quality_is_failure": true,
+    "failures_retained_in_denominator": true,
+    "test_time_gradient_updates": 0
+  },
+  "library_inventory": {
+    "assets": 2969,
+    "sha256": "20e85bad1462ca6a2cb0a6de3345bb110ec872aeb4c59592bdd2b526022a4b8a",
+    "original_source_files_available_locally": 8,
+    "reimport_input": "canonical qpos stored in each Skill"
+  },
+  "executed_cases": 3069,
+  "expected_cases": 3069,
+  "per_source": {
+    "qpos": {
+      "import_samples": 2969,
+      "import_successes": 2969,
+      "import_success_rate": 1.0,
+      "execution_samples": 256,
+      "execution_successes": 253,
+      "execution_success_rate": 0.98828125,
+      "mean_processing_time_ms": 14.384481495116201,
+      "threshold": 0.9,
+      "threshold_passed": true
+    },
+    "rl_policy": {
+      "import_samples": 50,
+      "import_successes": 50,
+      "import_success_rate": 1.0,
+      "execution_samples": 50,
+      "execution_successes": 50,
+      "execution_success_rate": 1.0,
+      "mean_processing_time_ms": 3760.76089824,
+      "video_samples_written": 5,
+      "video_unique_contents": 5,
+      "trajectory_quality_maxima": {
+        "max_abs_position_step_rad": 0.11021000146865845,
+        "max_abs_velocity_rad_s": 3.3063000440597534,
+        "max_abs_acceleration_rad_s2": 51.36210322380066,
+        "max_abs_jerk_rad_s3": 984.5112562179565
+      },
+      "trajectory_quality_passed": true,
+      "threshold": 0.8,
+      "threshold_passed": true
+    },
+    "diffusion": {
+      "import_samples": 50,
+      "import_successes": 50,
+      "import_success_rate": 1.0,
+      "execution_samples": 50,
+      "execution_successes": 50,
+      "execution_success_rate": 1.0,
+      "mean_processing_time_ms": 2979.115426039999,
+      "video_samples_written": 5,
+      "video_unique_contents": 5,
+      "trajectory_quality_maxima": {
+        "max_abs_position_step_rad": 0.11640661954879761,
+        "max_abs_velocity_rad_s": 3.4921985864639282,
+        "max_abs_acceleration_rad_s2": 29.52597141265869,
+        "max_abs_jerk_rad_s3": 387.0958685874939
+      },
+      "trajectory_quality_passed": true,
+      "synthetic_fixture": false,
+      "threshold": 0.8,
+      "threshold_passed": true
+    }
+  },
+  "generated_runtime_diagnostics": {
+    "cases": 100,
+    "reference_joint_limit_violation_values": 0,
+    "minimum_reference_hard_limit_margin_rad": 0.10896342992782593,
+    "tracked_joint_limit_violation_frames": 0,
+    "hard_limit_projection_substeps": 0,
+    "rl_max_pd_target_step_rad": 0.08000004291534424,
+    "diffusion_max_pd_target_step_rad": 0.06000000238418579
+  },
+  "all_thresholds_passed": true,
+  "failures": [
+    {"case_id": "library_sm_5a85361d2912", "stage": "tracker_execution", "reason": "harness_failed_segments:['skill_001_library_reimport_sm_5a85361d2912']"},
+    {"case_id": "library_sm_692fe230a7c5", "stage": "tracker_execution", "reason": "harness_failed_segments:['skill_001_library_reimport_sm_692fe230a7c5']"},
+    {"case_id": "library_sm_f1864574a1b6", "stage": "tracker_execution", "reason": "harness_failed_segments:[]"}
+  ],
+  "videos": [
+    {"source": "rl_policy", "case_id": "rl_velocity_3012", "path": "outputs/source_adapter_benchmark/table5_adapter_extended/videos/rl_policy/rl_velocity_3012/execution.mp4", "bytes": 1044866, "frames": 149, "fps": 50.0, "sha256": "2ef23290727789e36e02ad3a333ec34704b4592e253b920948e272d18046899c"},
+    {"source": "rl_policy", "case_id": "rl_velocity_3018", "path": "outputs/source_adapter_benchmark/table5_adapter_extended/videos/rl_policy/rl_velocity_3018/execution.mp4", "bytes": 1032695, "frames": 149, "fps": 50.0, "sha256": "2e0c25001190d0967463e0495c5ccf0fdc7397f3f9509e659a37a4d298f99381"},
+    {"source": "rl_policy", "case_id": "rl_velocity_3029", "path": "outputs/source_adapter_benchmark/table5_adapter_extended/videos/rl_policy/rl_velocity_3029/execution.mp4", "bytes": 1018921, "frames": 149, "fps": 50.0, "sha256": "5dd30b35cd1064a6a82ff4cda71f63a2ff87fb24056a431664e3227a045c8f97"},
+    {"source": "rl_policy", "case_id": "rl_velocity_3035", "path": "outputs/source_adapter_benchmark/table5_adapter_extended/videos/rl_policy/rl_velocity_3035/execution.mp4", "bytes": 1032752, "frames": 149, "fps": 50.0, "sha256": "8244bab0d96086368edfbf366a1b772bae9d6d4a7ac4f493c3a05af7a1ecb9e0"},
+    {"source": "rl_policy", "case_id": "rl_velocity_3045", "path": "outputs/source_adapter_benchmark/table5_adapter_extended/videos/rl_policy/rl_velocity_3045/execution.mp4", "bytes": 1031627, "frames": 149, "fps": 50.0, "sha256": "5f31799a7cacbb3fd7679ccc85cd90c24cbbf572103e6a41b7bf5ed5afc250ad"},
+    {"source": "diffusion", "case_id": "mdm_right_arm_1022", "path": "outputs/source_adapter_benchmark/table5_adapter_extended/videos/diffusion/mdm_right_arm_1022/execution.mp4", "bytes": 655180, "frames": 199, "fps": 50.0, "sha256": "87e1fc937d9e2a14b0ed55b503c30c14ed09d43f04b782d0df20d696f7bf7d0b"},
+    {"source": "diffusion", "case_id": "mdm_right_arm_1034", "path": "outputs/source_adapter_benchmark/table5_adapter_extended/videos/diffusion/mdm_right_arm_1034/execution.mp4", "bytes": 759305, "frames": 199, "fps": 50.0, "sha256": "9996a32858988b55e070cdbe1c1478d69546688c191800308a85faa5db72af1c"},
+    {"source": "diffusion", "case_id": "mdm_right_arm_1039", "path": "outputs/source_adapter_benchmark/table5_adapter_extended/videos/diffusion/mdm_right_arm_1039/execution.mp4", "bytes": 740030, "frames": 199, "fps": 50.0, "sha256": "2b3d15ff654d1e9b35cb62753366f524f477e1cea7b338b11f755d5c266cdb65"},
+    {"source": "diffusion", "case_id": "mdm_right_arm_1047", "path": "outputs/source_adapter_benchmark/table5_adapter_extended/videos/diffusion/mdm_right_arm_1047/execution.mp4", "bytes": 816685, "frames": 199, "fps": 50.0, "sha256": "166b843701ea2d98c8bb1b135a75b1e3a870f7250f6ca0087cc389490e7400d9"},
+    {"source": "diffusion", "case_id": "mdm_right_arm_1050", "path": "outputs/source_adapter_benchmark/table5_adapter_extended/videos/diffusion/mdm_right_arm_1050/execution.mp4", "bytes": 832806, "frames": 199, "fps": 50.0, "sha256": "2cd042991a6d0f269bf521e6fb11c1c0622a1f3fde9175d1d97761a414908862"}
+  ],
+  "provenance": {
+    "unitree_rl_gym_commit": "276801e46c5d433564f24658bac64f254b7d2d4b",
+    "unitree_policy_sha256": "cf668f75b90d1abf73d2b87612a6e76bccc61ff7e083b63582d3f6aaa3c1759d",
+    "mdm_commit": "ef8edce6a53c6ab19e53b4d4dcf15bc0bc60a778",
+    "mdm_checkpoint_sha256": "0fbdc8547c8f262b8838645586790b55f983d90db3bb7ed58e4b5d49429587ca",
+    "clip_weight_sha256": "40d365715913c9da98579312b702a82c18be219cc2a73407c4526f58eba950af"
+  },
+  "raw_evidence": "outputs/source_adapter_benchmark/table5_adapter_extended"
+}

@@ -1,0 +1,51 @@
+schema_version: 1
+source_name: sopo_humanml3d_g1
+source_type: text_motion_generated
+license: MIT
+model:
+  name: SoPo HumanML3D
+  repository: https://github.com/Xiaofeng-Tan/SoPo
+  source_revision: c496db23b41d7b168603ee4ca8109b7f4a1257aa
+  checkpoint_repository: https://huggingface.co/ModelsWeights/SoPo
+  checkpoint_revision: 0a8b9e2b7f581f027e52488d70d1e0666b654516
+  checkpoint_sha256: b86b22d5df3aa9ef2bb0c49f387450718835d7864667354e186ad35e1db73b2c
+  repo_dir: external/motion_sources/generation_models/sopo/source_git
+  checkpoint_path: external/motion_sources/generation_models/sopo/weights/model_range.pt
+generation:
+  default_duration_s: 4.0
+  entrypoint:
+  - external/motion_sources/generation_models/sopo/venv/bin/python
+  - scripts/generation/generate_sopo_humanml3d.py
+  - --prompt
+  - '{prompt}'
+  - --duration
+  - '{duration}'
+  - --seed
+  - '{seed}'
+  - --device
+  - cuda:0
+  - --output
+  - '{output_dir}/results.npy'
+  prompt: A person stands still and waves their left hand slowly above their head.
+  validated_seeds: [107, 214, 111, 112]
+  validation_scope: Fixed prompt and seed outputs only; every new sample requires semantic and physical review
+output:
+  representation: human_joints
+  skeleton: humanml3d_22
+  fps: 20.0
+  raw_output_dir: outputs/sopo_g1_mainline_20261025_v1/dynamic_generated
+  raw_output_format: mdm_results_npy
+  skill_name: sopo_humanml3d_generated_g1
+  skill_export_path: outputs/sopo_g1_mainline_20261025_v1/dynamic_skills
+role:
+  skill_type: full_body
+  recovery_tag: normal
+target_robot: unitree_g1
+retargeting:
+  retarget_profile: full_body_humanml3d_gmr_v1
+  base_pose_skill: stable_stand_bridge
+  base_library_root: assets/actions/skills
+  align_heading_to_stand: true
+  active_side: full_body
+  controlled_joints: []
+  output_fps: 30.0

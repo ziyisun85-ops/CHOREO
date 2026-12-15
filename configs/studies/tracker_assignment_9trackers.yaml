@@ -1,0 +1,33 @@
+schema_version: 1
+design_revision: adaptive_skill_selection_9trackers_20261028
+assignment_design: independent_validation_rule_comparison
+candidate_rules: [success_then_tracking, runtime_utility]
+historical_draft_reference: docs/paper/AAAI2027_CHEROE.pdf
+historical_draft_equation11_page: 5
+historical_draft_is_current_method: false
+tasks_file: outputs/assignment_launch_20261024_v1/tasks_latest.json
+harness_file: configs/harness.yaml
+lengths: [2, 3, 5, 8]
+sequences_per_length: 100
+rollout_seeds: [11, 23, 37, 53, 71]
+# Same nine distinct backends in both formal result tables. hact_g1 is a
+# separate historical candidate alias; FRoM-W1 uses its actual H-ACT component.
+trackers: [gmt_g1, sonic_g1, mimiclite_g1, twist2_g1, opentrack_g1,
+           from_w1_g1, holomotion_g1, protomotions_gtp_g1, humanoid_gpt_g1]
+random_assignment_seed: 2026102202
+validation_seed: 2026102203
+validation_groups: 5
+validation_counts: [3, 5, 10, 20]
+base_validation_count: 3
+base_validation_group: 0
+episode_timeout_s: 600
+minimum_available_memory_gib: 5
+# 500 sampled prior validation episodes averaged 0.416 MiB; 104,400 offline
+# trials plus 60,000 multiskill trials project ~140 GiB before growth/headroom.
+minimum_start_disk_gib: 180
+minimum_available_disk_gib: 10
+initial_velocity_impulse_mps: 0.03
+tracking_threshold_m: 0.3
+threshold_validation_evidence: null
+fall_rule_evidence: null
+trace_alignment_evidence: null

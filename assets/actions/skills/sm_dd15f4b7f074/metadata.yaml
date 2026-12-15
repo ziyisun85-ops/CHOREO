@@ -1,0 +1,151 @@
+schema_version: skill_asset_v2
+identity:
+  name: rl_stabilize_stand
+  robot: g1
+  fps: 50.0
+  num_frames: 199
+  dof: 23
+  asset_id: sm_dd15f4b7f074
+  action_id: rl_stabilize_stand
+source:
+  type: rl_rollout
+  original_asset: assets/pretrained_checkpoints/pretrained.pt
+  adapter: RLPolicyRolloutAdapter
+  metadata:
+    config_path: configs/sources/rl_rollout_gmt_stand.yaml
+    simulator: mujoco
+    initial_state: stand_ready
+    contacts_source: simulator
+    placeholder: false
+    method: gmt_reference_tracking
+    generator: gmt_tracking_policy
+    reference_skill: stable_stand_bridge
+    reference_mode: hold_start_frame
+    reference_asset: skill:stable_stand_bridge
+    preroll_frames: 45
+    action_ramp_frames: 30
+    qvel_source: mujoco_qvel_direct
+    provenance_status: known
+role:
+  skill_type: stabilization
+  recovery_tag: safe_reentry
+  target_safe_state: stand_ready
+boundaries:
+  default_start_frame: 0
+  default_end_frame: null
+  entry_window_start: 0
+  entry_window_end: 199
+  exit_window_start: 0
+  exit_window_end: 199
+  entry_window_low_confidence: false
+  exit_window_low_confidence: false
+semantics:
+  description: RL policy rollout export from assets/pretrained_checkpoints/pretrained.pt.
+  rl_rollout_config: configs/sources/rl_rollout_gmt_stand.yaml
+  placeholder: false
+  feature_extraction:
+    config:
+      foot_body_indices:
+      - 6
+      - 14
+      foot_height_margin: 0.05
+      foot_vertical_velocity_threshold: 0.3
+      stable_root_velocity_threshold: 0.25
+      stable_dof_velocity_threshold: 0.9
+      min_stable_window_frames: 5
+      fallback_window_frames: 10
+    contact_columns:
+    - left
+    - right
+    contact_body_indices:
+    - 6
+    - 14
+    entry_window_low_confidence: false
+    exit_window_low_confidence: false
+    contacts_source: simulator
+  semantic_source: unknown
+  semantic_review_status: needs_annotation
+  planner_eligible: false
+  transition_status: unverified
+tracking:
+  primary_tracker: gmt_g1
+  recommended_tracker: gmt_g1
+  tracker_spec: configs/trackers/gmt_g1.yaml
+  playability: {}
+recovery:
+  enabled: true
+  recommended_reentry_skill: stand_ready
+  notes: target_safe_state=stand_ready
+trajectory:
+  root_quat_order: xyzw
+  dof_order: gmt_g1_23
+  units: meters_radians
+  qpos_shape:
+  - 199
+  - 30
+  qvel_shape:
+  - 199
+  - 29
+  local_body_pos_shape: null
+arrays:
+  qpos: qpos.npy
+  qvel: qvel.npy
+  features: features.npz
+  tracker_audit: tracker_audit.json
+motion_profile:
+  schema_version: motion_profile_v1
+  extractor_version: motion_profile_extractor_v1
+  threshold_config_version: g1_motion_profile_thresholds_v1
+  frame_count: 199
+  fps: 50.0
+  duration_s: 3.96
+  root_displacement_xy_m:
+  - -0.008677317760884762
+  - 0.0019910354167222977
+  mean_planar_speed_mps: 0.0024626997765153646
+  mean_forward_speed_mps: 0.0022526225075125694
+  entry_root_velocity_world_mps:
+  - -0.005152646452188492
+  - 0.0015937753487378359
+  - -0.0004906592657789588
+  exit_root_velocity_world_mps:
+  - -0.000395860115531832
+  - 0.00039250185363925993
+  - -0.0001334508997388184
+  entry_root_velocity_heading_frame_mps:
+  - 0.005322793498635292
+  - -0.0008723592618480325
+  - -0.0004906592657789588
+  exit_root_velocity_heading_frame_mps:
+  - 0.0004530173318926245
+  - -0.00032486699637956917
+  - -0.0001334508997388184
+  yaw_delta_rad: -0.02266073226928711
+  yaw_delta_deg: -1.298364319706064
+  root_height_min_m: 0.7771135568618774
+  root_height_max_m: 0.779049813747406
+  root_height_mean_m: 0.7777957916259766
+  entry_root_height_m: 0.7790294885635376
+  exit_root_height_m: 0.7771188616752625
+  entry_contact_mode: double_support
+  exit_contact_mode: double_support
+  entry_support_foot: both
+  exit_support_foot: both
+  first_swing_foot: null
+  contact_inference_source: features.left_right_foot_contact
+  contact_inference_confidence: 1.0
+  contact_inference_reason: no_reliable_swing_transition
+  start_mode: upright
+  end_mode: upright
+  start_mode_reason: root_height_and_tilt_within_upright_thresholds
+  end_mode_reason: root_height_and_tilt_within_upright_thresholds
+quality:
+  runtime_valid: true
+  tracking_error_mean: 0.027173928916454315
+  tracking_error_max: 0.038885366171598434
+  foot_slip_score: 0.06826589218576373
+  safety_status: clear
+  completion_status: completed
+  runtime_duration_s: 3.96
+  fell: false
+  failure_reason: null

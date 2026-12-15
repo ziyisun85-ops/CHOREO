@@ -1,0 +1,171 @@
+{
+  "schema_version": 1,
+  "checked_date": "2026-10-08",
+  "scope": "open whole-body humanoid retargeting candidates; catalog inclusion is not execution acceptance",
+  "methods": [
+    {
+      "id": "gmr",
+      "family": "gmr",
+      "name": "GMR",
+      "repository": "https://github.com/stonecyb/GMR",
+      "license": "MIT",
+      "input": "SMPL-X/BVH and configured human skeletons",
+      "targets": [
+        "G1",
+        "H1/H1-2",
+        "T1",
+        "other configured humanoids"
+      ],
+      "local_status": "existing_validated_adapter",
+      "training_required": false,
+      "variants": [
+        "G1-23",
+        "G1-29 native model",
+        "constant ground-clearance variant"
+      ],
+      "evidence": "outputs/reviewed_clip_retarget_alternatives_20261008_v1"
+    },
+    {
+      "id": "holosoma",
+      "family": "omniretarget",
+      "name": "OmniRetarget / Holosoma",
+      "repository": "https://github.com/amazon-far/holosoma",
+      "revision": "d18d6cc50f872c15e904a22ceac22313cec955c8",
+      "license": "Apache-2.0",
+      "input": "world joint positions; optional scene/object/contact evidence",
+      "targets": [
+        "G1",
+        "T1"
+      ],
+      "local_status": "existing_validated_adapter",
+      "training_required": false,
+      "evidence": "outputs/reviewed_clip_retarget_alternatives_20261008_v1",
+      "limitations": [
+        "Current source contacts unknown: foot-sticking disabled; no normal-use acceptance"
+      ]
+    },
+    {
+      "id": "pyroki",
+      "family": "pyroki",
+      "name": "PyRoki humanoid example 10",
+      "repository": "https://github.com/chungmin99/pyroki",
+      "revision": "388e43e1fc0d0ee382968d3dd72970fd62a0450c",
+      "license": "MIT",
+      "input": "SMPL-compatible body keypoints",
+      "targets": [
+        "G1",
+        "H1 (paper, not locally validated)"
+      ],
+      "local_status": "adapter_implemented_validation_pending",
+      "training_required": false,
+      "adapter": "scripts/benchmarks/retarget_open_methods.py",
+      "solver_environment": "external_baselines/environments/pyroki_retargeting",
+      "local_target": "G1-29 native URDF -> named G1-23 reference",
+      "limitations": [
+        "Kinematic optimizer; no physical guarantee",
+        "No source contact constraints in example 10"
+      ]
+    },
+    {
+      "id": "protomotions_pyroki",
+      "family": "pyroki",
+      "name": "ProtoMotions 3 PyRoki G1",
+      "repository": "https://github.com/NVlabs/ProtoMotions",
+      "revision": "7a8417a9f55b1586b0d6e8f46578c5bc9d7ce1f1",
+      "license": "Apache-2.0 (PyRoki dependency MIT)",
+      "input": "18 keypoints and orientations; contact constraint weights",
+      "targets": [
+        "G1",
+        "H1-2"
+      ],
+      "local_status": "adapter_implemented_validation_pending",
+      "training_required": false,
+      "adapter": "scripts/benchmarks/retarget_open_methods.py",
+      "solver_environment": "external_baselines/environments/pyroki_retargeting",
+      "local_target": "G1-29 native URDF -> named G1-23 reference",
+      "limitations": [
+        "Same PyRoki family, not independent algorithm",
+        "Canonical variant uses one nominal scale, no flat-foot surgery, unknown-contact constraints disabled",
+        "Official other weights and max_iterations=800 retained"
+      ]
+    },
+    {
+      "id": "phc_asap",
+      "family": "phc_fit",
+      "name": "PHC / ASAP offline motion fitting",
+      "repository": "https://github.com/LeCAR-Lab/ASAP",
+      "revision": "df5320cc47dd8cad97961bdfabfe402dd62ad999",
+      "license": "MIT",
+      "input": "SMPL poses, licensed SMPL v1.1.0 PKL, robot-specific shape fit",
+      "targets": [
+        "G1",
+        "H1",
+        "custom configured humanoids"
+      ],
+      "local_status": "blocked_source_model",
+      "training_required": false,
+      "actual_physical_trials": 0,
+      "blocking_reasons": [
+        "Licensed SMPL v1.1.0 PKL is not present; uploaded SMPL-X 2020 is a different model",
+        "Canonical body22 -> official SMPL input bridge is not implemented; shape fitting must be isolated from fixed canonical human"
+      ],
+      "next_requirement": "Supply licensed SMPL v1.1.0 and implement a validated SMPL bridge or a clearly labeled canonical-keypoint solver variant; do not run ASAP policy training"
+    },
+    {
+      "id": "spider",
+      "family": "spider",
+      "name": "SPIDER",
+      "repository": "https://github.com/facebookresearch/spider",
+      "revision": "44717007de41cbef7565dff7ff9f4453557a2d3d",
+      "license": "CC-BY-NC-4.0 (source available; non-commercial restriction)",
+      "input": "processed reference/scene and humanoid embodiment configuration",
+      "targets": [
+        "G1",
+        "H1",
+        "T1",
+        "dexterous hands (outside this task)"
+      ],
+      "local_status": "catalogued_not_integrated",
+      "training_required": false,
+      "actual_physical_trials": 0,
+      "blocking_reasons": [
+        "No canonical-human -> SPIDER reference/scene adapter installed",
+        "Separate pinned MuJoCo-Warp dynamics-optimization environment not provisioned; its own controls are not the frozen CHOREO trackers"
+      ],
+      "next_requirement": "Integrate the full humanoid reference/scene path, verify dynamics outputs, then separately test with frozen CHOREO trackers; IK-only output cannot be called full SPIDER"
+    },
+    {
+      "id": "umr",
+      "family": "umr",
+      "name": "Unified Motion Retargeting",
+      "repository": "https://github.com/hanyang9/UMR",
+      "revision": "d1cdaedaf67a827198da71c5fa831f48b2e51f91",
+      "license": "MIT",
+      "input": "SMPL-X or other body surfaces + source/robot correspondence",
+      "targets": [
+        "G1",
+        "other configured MJCF humanoids"
+      ],
+      "local_status": "blocked_frozen_correspondence",
+      "training_required": "Official default pipeline trains correspondence if compatible cached slots missing",
+      "actual_physical_trials": 0,
+      "blocking_reasons": [
+        "No compatible frozen correspondence_slots_final.npz for our fixed SMPL-X-neutral-2020 template and G1",
+        "Inspected pinned repository tree contains no released slots/checkpoint files; default pipeline invokes train slots"
+      ],
+      "next_requirement": "Obtain compatible author-released frozen correspondence and verify template/model hashes; never trigger training under this task"
+    }
+  ],
+  "diagnostic_run": "outputs/open_retarget_integration_20261008_v2",
+  "readiness_results": "outputs/open_retarget_integration_20261008_v2/readiness.json",
+  "policy": {
+    "no_training": true,
+    "no_original_asset_overwrite": true,
+    "no_unknown_contact_to_off": true,
+    "normal_use_requires_real_tracker_and_fidelity_evidence": true
+  },
+  "usage": {
+    "retarget": "JAX_PLATFORMS=cpu OMP_NUM_THREADS=4 MKL_NUM_THREADS=4 OPENBLAS_NUM_THREADS=4 external_baselines/environments/pyroki_retargeting/bin/python scripts/benchmarks/retarget_open_methods.py --protocol canonical_human_rescue_v1 --method pyroki --human-dir outputs/reviewed_canonical_clip_20261008_v1/human --output-dir <fresh-output-directory>",
+    "diagnostic": "OMP_NUM_THREADS=4 MKL_NUM_THREADS=4 OPENBLAS_NUM_THREADS=4 JAX_PLATFORMS=cpu third_party/GMR/.venv/bin/python scripts/benchmarks/validate_open_retarget_methods.py --protocol canonical_human_rescue_v1 --stage prepare|retarget|execute|analyze --output-root <fresh-run-with-acquisition.json>"
+  }
+}

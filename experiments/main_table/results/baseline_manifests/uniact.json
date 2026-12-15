@@ -1,0 +1,158 @@
+{
+  "method": "uniact",
+  "official_paper": "https://arxiv.org/abs/2512.24321",
+  "official_project_page": "https://jnnan.github.io/uniact/",
+  "official_repository": "https://github.com/jnnan/uniact-code",
+  "commit_sha": "00bf400b236705f7bb3a1a6c65a9da69967dd3fb",
+  "license": "No license file or license declaration found in official repository",
+  "environment_name": "table1_uniact",
+  "python_version": ">=3.11",
+  "required_dependencies": [
+    "requirements_qwen.txt",
+    "requirements.txt",
+    "CUDA/cuDNN",
+    "MuJoCo"
+  ],
+  "supported_embodiment": "Unitree G1",
+  "native_input": "natural-language text via motion-generator server",
+  "native_output": "decoded G1 motion and TorchScript tracker reference",
+  "control_frequency_hz": 50,
+  "official_demo_command": "python server.py",
+  "unitree_g1_status": "native",
+  "blocking_reasons": [
+    "The official Google Drive motion-generator index requires model-00001-of-00002.safetensors and model-00002-of-00002.safetensors (7,509,245,952 bytes total), but neither shard is published.",
+    "Official repository provides no license declaration."
+  ],
+  "checkpoint_download_urls": [
+    "https://drive.google.com/drive/folders/1sh1IQdIjvnxx2s2did0vvZVP9DuCpoGE?usp=sharing"
+  ],
+  "checkpoint_repository_revisions": {},
+  "checkpoint_paths": [
+    "external_baselines/uniact/checkpoints/decoder.pt",
+    "external_baselines/uniact/checkpoints/policy.pt",
+    "external_baselines/uniact/checkpoints/motion-genorator/added_tokens.json",
+    "external_baselines/uniact/checkpoints/motion-genorator/chat_template.jinja",
+    "external_baselines/uniact/checkpoints/motion-genorator/config.json",
+    "external_baselines/uniact/checkpoints/motion-genorator/generation_config.json",
+    "external_baselines/uniact/checkpoints/motion-genorator/merges.txt",
+    "external_baselines/uniact/checkpoints/motion-genorator/model.safetensors.index.json",
+    "external_baselines/uniact/checkpoints/motion-genorator/preprocessor_config.json",
+    "external_baselines/uniact/checkpoints/motion-genorator/special_tokens_map.json",
+    "external_baselines/uniact/checkpoints/motion-genorator/tokenizer_config.json",
+    "external_baselines/uniact/checkpoints/motion-genorator/training_args.bin",
+    "external_baselines/uniact/checkpoints/motion-genorator/vocab.json"
+  ],
+  "checkpoint_hashes": {
+    "external_baselines/uniact/checkpoints/decoder.pt": "891011f1f62602daffdcb14d7229fa84d6399ae96b1a3bbb4814700a12e82b50",
+    "external_baselines/uniact/checkpoints/policy.pt": "4fa3ee1475f084274888dd09651d7ddfbe5fbf5471086a923b4c8bc66b34a840",
+    "external_baselines/uniact/checkpoints/motion-genorator/added_tokens.json": "58b54bbe36fc752f79a24a271ef66a0a0830054b4dfad94bde757d851968060b",
+    "external_baselines/uniact/checkpoints/motion-genorator/chat_template.jinja": "a0bc6f6fc7a29a80017a433e8f03a1cc1236e838a944a2d034295a60c4f2fddb",
+    "external_baselines/uniact/checkpoints/motion-genorator/config.json": "ee8848b19342dea65d47a6a42e0dfbd5446869e25e7a93dfb125de7953bc9114",
+    "external_baselines/uniact/checkpoints/motion-genorator/generation_config.json": "9f52f70c70fb78abb97a8866386444cd82ab77666ddfb552b28dff3d8e1b051c",
+    "external_baselines/uniact/checkpoints/motion-genorator/merges.txt": "8831e4f1a044471340f7c0a83d7bd71306a5b867e95fd870f74d0c5308a904d5",
+    "external_baselines/uniact/checkpoints/motion-genorator/model.safetensors.index.json": "709aaeedb9fce8dca08d95042870a8ff133fc43562e9b979d5d04527f8392d4c",
+    "external_baselines/uniact/checkpoints/motion-genorator/preprocessor_config.json": "f466f7819522b589d2840f03cc6a9708285ce326e42b6bd7c352f30c52b43a2d",
+    "external_baselines/uniact/checkpoints/motion-genorator/special_tokens_map.json": "76862e765266b85aa9459767e33cbaf13970f327a0e88d1c65846c2ddd3a1ecd",
+    "external_baselines/uniact/checkpoints/motion-genorator/tokenizer_config.json": "f61efd477c98856608373be8bd3d03bb10f01a2b5d2b281858dd004697eb5d80",
+    "external_baselines/uniact/checkpoints/motion-genorator/training_args.bin": "a3b6d94696dd240ea05756a4aa2a39fdcd11e81d7203532d4971ef1a39fae9c0",
+    "external_baselines/uniact/checkpoints/motion-genorator/vocab.json": "87a257b04b17642a0688c98cd1df89c398bda4fee532d6f88b38a659ecb4ac8d"
+  },
+  "repository_verification_evidence": [
+    "https://jnnan.github.io/uniact/",
+    "https://github.com/jnnan/uniact-code",
+    "https://arxiv.org/abs/2512.24321"
+  ],
+  "local_path": "G:\\Code\\Python\\HumaSkill\\external_baselines\\uniact",
+  "repository_clean_tracked_files": false,
+  "dependency_file_hashes": {
+    "requirements_qwen.txt": "8fd2f1e2d95471b4cc13b711100e088df07384c0db360c670959db6fa9709255",
+    "requirements.txt": "b6bcc3f4f4b0bed54a31e0361aa3b55a03ada7b672055417ea2d2657ba6f2501"
+  },
+  "capability_audit": {
+    "instruction_format": "text, music, trajectory, or human-motion stream",
+    "single_action": true,
+    "multi_action": true,
+    "motion_representation": "FSQ motion tokens decoded to continuous G1 DoF values",
+    "native_tracker": "released G1 TorchScript tracker",
+    "released_action_vocabulary": "open multimodal input; no finite vocabulary published",
+    "released_maximum_sequence_length": "causal streaming; no fixed maximum published",
+    "retarget_requirements": "none for released G1 path",
+    "extra_tracker_requirements": "official policy.pt and companion encoder",
+    "test_time_gradient_updates": 0
+  },
+  "environment_details": {
+    "local_host_os": "Windows",
+    "upstream_os": "Ubuntu 22.04 WSL2",
+    "python": "3.11.15",
+    "pytorch": "2.8.0+cu128",
+    "cuda": "available in isolated environment",
+    "simulator": "MuJoCo 3.3.7 Unitree G1",
+    "system_packages": [],
+    "lock_source": [
+      "requirements_qwen.txt",
+      "requirements.txt"
+    ],
+    "gpu_requirement": "not published"
+  },
+  "environment_created": true,
+  "environment_status": "ready",
+  "environment_provision": {
+    "method": "uniact",
+    "status": "ready",
+    "distro": "Ubuntu-22.04",
+    "environments": [
+      "table1_uniact"
+    ],
+    "prerequisites": [
+      "official motion-generator",
+      "decoder.pt",
+      "policy.pt"
+    ],
+    "command": [
+      "wsl.exe",
+      "-d",
+      "Ubuntu-22.04",
+      "--",
+      "bash",
+      "-lc",
+      "export HTTP_PROXY=http://172.25.0.1:7897 HTTPS_PROXY=http://172.25.0.1:7897 ALL_PROXY=http://172.25.0.1:7897\n\nset -euo pipefail\n\nif ! command -v uv >/dev/null; then\n  curl -LsSf https://astral.sh/uv/install.sh | sh\nfi\nexport PATH=\"$HOME/.local/bin:$HOME/.cargo/bin:$PATH\"\n\nif [ ! -f \"$HOME/.local/share/humaskill-table1/envs/table1_uniact/pyvenv.cfg\" ]; then\n  uv venv --python 3.11 \"$HOME/.local/share/humaskill-table1/envs/table1_uniact\"\nfi\nsource \"$HOME/.local/share/humaskill-table1/envs/table1_uniact/bin/activate\"\nuv pip install -r \"/mnt/g/Code/Python/HumaSkill/external_baselines/uniact/requirements_qwen.txt\"\npython -c \"import torch, mujoco; print(torch.__version__, torch.cuda.is_available())\"\n"
+    ],
+    "choreo_completed_at_start": 1905,
+    "choreo_expected": 2500,
+    "allowed_while_choreo_running": true,
+    "wsl_proxy": "http://172.25.0.1:7897",
+    "stdout": "experiments\\main_table\\logs\\baseline_environments\\uniact\\stdout.log",
+    "stderr": "experiments\\main_table\\logs\\baseline_environments\\uniact\\stderr.log",
+    "exit_code": 0,
+    "started_at": "2026-07-27T21:43:26.947929+09:00",
+    "finished_at": "2026-07-27T21:51:11.984531+09:00"
+  },
+  "official_demo_status": "attempted_integration_blocked",
+  "official_demo_attempt": {
+    "method": "uniact",
+    "command": [
+      "G:\\App\\Miniconda\\python.exe",
+      "server.py"
+    ],
+    "working_directory": "G:\\Code\\Python\\HumaSkill\\external_baselines\\uniact",
+    "environment": "G:\\App\\Miniconda\\python.exe",
+    "exit_code": 1,
+    "timed_out": false,
+    "runtime_seconds": 3.359,
+    "gpu_memory_before_mib": 109,
+    "gpu_memory_peak_mib": 109,
+    "gpu_memory_after_mib": 109,
+    "stdout": "experiments/main_table/logs/official_demos/uniact.stdout.log",
+    "stderr": "experiments/main_table/logs/official_demos/uniact.stderr.log",
+    "generated_outputs": [],
+    "status": "blocked"
+  },
+  "adapter_status": "pending",
+  "adapter_validation": null,
+  "readiness_states": [
+    "source_verified",
+    "repository_downloaded",
+    "environment_ready",
+    "integration_blocked"
+  ]
+}

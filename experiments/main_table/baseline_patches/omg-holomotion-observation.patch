@@ -1,0 +1,161 @@
+diff --git a/src/omg/tracking/holomotion/reference.py b/src/omg/tracking/holomotion/reference.py
+index 58531d5..c5bb61f 100644
+--- a/src/omg/tracking/holomotion/reference.py
++++ b/src/omg/tracking/holomotion/reference.py
+@@ -50,6 +50,29 @@ def quat_rotate_inv_wxyz(q: np.ndarray, v: np.ndarray) -> np.ndarray:
+     return out
+
+
++def yaw_from_quat_wxyz(q: np.ndarray) -> float:
++    qw, qx, qy, qz = normalize_quat_wxyz(q)
++    return math.atan2(
++        2.0 * (qw * qz + qx * qy),
++        1.0 - 2.0 * (qy * qy + qz * qz),
++    )
++
++
++def quat_to_rot6d_wxyz(q: np.ndarray) -> np.ndarray:
++    w, x, y, z = normalize_quat_wxyz(q)
++    return np.asarray(
++        [
++            1.0 - 2.0 * (y * y + z * z),
++            2.0 * (x * y - z * w),
++            2.0 * (x * y + z * w),
++            1.0 - 2.0 * (x * x + z * z),
++            2.0 * (x * z - y * w),
++            2.0 * (y * z + x * w),
++        ],
++        dtype=np.float32,
++    )
++
++
+ def gravity_orientation_wxyz(q: np.ndarray) -> np.ndarray:
+     qw, qx, qy, qz = normalize_quat_wxyz(q)
+     gravity = np.zeros(3, dtype=np.float32)
+@@ -139,6 +162,7 @@ def precompute_reference_features(qpos_g1: np.ndarray, fps: float, onnx_to_g1: n
+     base_linvel = np.stack([quat_rotate_inv_wxyz(root_quat[idx], root_linvel_world[idx]) for idx in range(root_quat.shape[0])])
+     return {
+         "qpos_g1": qpos_g1.astype(np.float32, copy=False),
++        "ref_root_quat_wxyz": root_quat,
+         "ref_dof_pos_onnx": g1_qpos_joint_slice_to_onnx(qpos_g1, onnx_to_g1),
+         "ref_root_height": root_pos[:, 2].astype(np.float32, copy=False),
+         "ref_gravity_projection": np.stack([gravity_orientation_wxyz(q) for q in root_quat], axis=0),
+@@ -209,6 +233,9 @@ def build_holomotion_obs(
+     hist_idx = history_indices(frame_idx, total_frames, context_length)
+     fut_idx = future_indices(frame_idx, total_frames, n_fut_frames)
+     projected_gravity, root_ang_vel, dof_pos, dof_vel = current_robot_obs_terms(data, g1_handles, holomotion_handles)
++    robot_root_quat = normalize_quat_wxyz(data.xquat[g1_handles["pelvis_body_id"]])
++    ref_root_quat = ref_features["ref_root_quat_wxyz"]
++    yaw_error = yaw_from_quat_wxyz(ref_root_quat[frame_idx]) - yaw_from_quat_wxyz(robot_root_quat)
+
+     if context_length == 1:
+         current_terms = [
+@@ -217,6 +244,7 @@ def build_holomotion_obs(
+             ref_features["ref_base_angvel"][frame_idx],
+             ref_features["ref_dof_pos_onnx"][frame_idx],
+             np.array([ref_features["ref_root_height"][frame_idx]], dtype=np.float32),
++            np.array([math.sin(yaw_error), math.cos(yaw_error)], dtype=np.float32),
+             projected_gravity,
+             root_ang_vel,
+             dof_pos,
+@@ -244,11 +272,32 @@ def build_holomotion_obs(
+             ).reshape(-1),
+         ]
+     current = np.concatenate(current_terms, axis=0)
++    future_yaw = np.asarray(
++        [
++            (
++                math.sin(yaw_from_quat_wxyz(ref_root_quat[idx]) - yaw_from_quat_wxyz(ref_root_quat[frame_idx])),
++                math.cos(yaw_from_quat_wxyz(ref_root_quat[idx]) - yaw_from_quat_wxyz(ref_root_quat[frame_idx])),
++            )
++            for idx in fut_idx
++        ],
++        dtype=np.float32,
++    )
++    future_root_ori = np.stack(
++        [
++            quat_to_rot6d_wxyz(
++                quat_mul_wxyz(quat_conj_wxyz(robot_root_quat), ref_root_quat[idx])
++            )
++            for idx in fut_idx
++        ],
++        axis=0,
++    )
+     future = np.concatenate([
+         ref_features["ref_dof_pos_onnx"][fut_idx].reshape(-1),
+         ref_features["ref_root_height"][fut_idx].reshape(-1),
+         ref_features["ref_gravity_projection"][fut_idx].reshape(-1),
+         ref_features["ref_base_linvel"][fut_idx].reshape(-1),
+         ref_features["ref_base_angvel"][fut_idx].reshape(-1),
++        future_yaw.reshape(-1),
++        future_root_ori.reshape(-1),
+     ], axis=0)
+     return np.concatenate([current, future], axis=0).astype(np.float32, copy=False)[None, :]
+diff --git a/src/omg/tracking/holomotion/runtime.py b/src/omg/tracking/holomotion/runtime.py
+index a85cc89..87e3d23 100644
+--- a/src/omg/tracking/holomotion/runtime.py
++++ b/src/omg/tracking/holomotion/runtime.py
+@@ -129,8 +129,8 @@ def infer_holomotion_obs_schema(
+     context_length: int | None = None,
+     n_fut_frames: int | None = None,
+ ) -> tuple[int, int]:
+-    current_dim = 132
+-    future_dim = 39
++    current_dim = 134
++    future_dim = 47
+     if context_length is not None or n_fut_frames is not None:
+         if context_length is None or n_fut_frames is None:
+             raise ValueError("context_length and n_fut_frames must be provided together")
+diff --git a/tests/tracking/test_holomotion_metadata.py b/tests/tracking/test_holomotion_metadata.py
+index ba37208..4d26555 100644
+--- a/tests/tracking/test_holomotion_metadata.py
++++ b/tests/tracking/test_holomotion_metadata.py
+@@ -9,6 +9,10 @@ from omg.tracking.holomotion.runtime import (
+ )
+
+
++CURRENT_DIM = 134
++FUTURE_DIM = 47
++
++
+ class FakeValue:
+     def __init__(self, name, shape, type="tensor(float)"):
+         self.name = name
+@@ -34,7 +38,7 @@ class FakeSession:
+         return FakeMeta()
+
+     def get_inputs(self):
+-        return [FakeValue("obs", [1, 132 + 39 * 3])]
++        return [FakeValue("obs", [1, CURRENT_DIM + FUTURE_DIM * 3])]
+
+     def get_outputs(self):
+         return [FakeValue("actions", [1, 2])]
+@@ -45,16 +49,17 @@ class FakeSession:
+
+
+ def test_infer_n_fut_frames():
+-    assert infer_n_fut_frames(132 + 39 * 5) == 5
++    assert infer_n_fut_frames(604) == 10
++    assert infer_n_fut_frames(CURRENT_DIM + FUTURE_DIM * 5) == 5
+     assert infer_holomotion_obs_schema(
+-        32 * 132 + 10 * 39,
++        32 * CURRENT_DIM + 10 * FUTURE_DIM,
+         context_length=32,
+         n_fut_frames=10,
+     ) == (32, 10)
+     with pytest.raises(ValueError):
+         infer_n_fut_frames(133)
+     with pytest.raises(ValueError):
+-        infer_holomotion_obs_schema(32 * 132 + 10 * 39)
++        infer_holomotion_obs_schema(48 * CURRENT_DIM + FUTURE_DIM)
+
+
+ def test_load_holomotion_metadata_from_fake_session():
+@@ -69,6 +74,6 @@ def test_tracker_session_runs_action_output():
+     session = FakeSession()
+     metadata = load_holomotion_metadata(session)
+     tracker = HoloMotionTrackerSession(session, metadata)
+-    action = tracker.run(np.zeros((1, 132 + 39 * 3), dtype=np.float32))
++    action = tracker.run(np.zeros((1, CURRENT_DIM + FUTURE_DIM * 3), dtype=np.float32))
+     np.testing.assert_allclose(action, [0.25, -0.5])
+     assert tracker.step_idx == 1

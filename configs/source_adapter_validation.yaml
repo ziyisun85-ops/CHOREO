@@ -1,0 +1,37 @@
+version: 1
+
+# Observable semantic contracts used after retargeting.  A contract is only
+# enforced when the requested action name/semantic label selects that family.
+semantic:
+  min_directional_speed_mps: 0.03
+  min_directional_displacement_m: 0.08
+  min_turn_angle_deg: 10.0
+  min_vertical_excursion_m: 0.05
+  min_limb_excursion_rad: 0.15
+  stand_max_planar_speed_mps: 0.30
+  stand_max_turn_angle_deg: 20.0
+
+# Fast reference-only rejection before an expensive Tracker/MuJoCo rollout.
+# Passing this block is not sufficient for admission: physical_execution must
+# still pass the real frozen Tracker and Unitree G1 MuJoCo playback.
+physical_reference:
+  quaternion_norm_tolerance: 0.002
+  max_root_step_m: 0.20
+  max_joint_step_rad: 0.45
+  max_root_speed_mps: 4.0
+  max_root_angular_speed_rad_s: 8.0
+  max_joint_speed_rad_s: 12.0
+  max_joint_acceleration_rad_s2: 300.0
+
+# Deterministic, semantics-preserving conditioning applied to every GMR output
+# before it becomes a Skill candidate.  It never changes action identity or
+# spatial endpoints; it normalizes quaternions, adds joint-limit margin,
+# suppresses isolated acceleration spikes, and time-stretches unsafe speeds.
+physical_refinement:
+  joint_limit_margin_rad: 0.015
+  acceleration_smoothing_trigger_rad_s2: 180.0
+  max_smoothing_passes: 2
+  max_joint_speed_rad_s: 8.0
+  max_root_speed_mps: 3.0
+  max_root_angular_speed_rad_s: 5.0
+  max_time_scale: 2.0

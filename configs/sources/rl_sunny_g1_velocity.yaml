@@ -1,0 +1,40 @@
+schema_version: 1
+mode: real
+upstream_revision: 342e36f47ab074b8317d75c97b38ab56f98bd26c
+output:
+  skill_name: sunny_g1_forward_walk
+  library_root: assets/actions/skills
+policy:
+  path: external/policy_sources/sunny_visuomotor/visuomotor-rl-humanoid-locomotion-342e36f47ab074b8317d75c97b38ab56f98bd26c/weights/g1_deploy_walk_policy.onnx
+  format: onnx
+  sha256: 6cc6c71dc1d900bc240ade207cc7987b786d90503b9c899edc12ab44fcc56d62
+rollout:
+  method: sunny_g1_velocity_command
+  simulator: mujoco
+  model_path: external/motion_sources/rl_models/holosoma/repo/src/holosoma/holosoma/data/robots/g1/scenes/scene_g1_29dof_wbt_plane.xml
+  robot: g1
+  dof: 29
+  joint_order: g1_29
+  fps: 50.0
+  control_dt: 0.02
+  duration_seconds: 4.0
+  initial_state: stand_ready
+  termination:
+    min_root_height: 0.45
+  entry_control:
+    entry_transition_frames: 18
+    action_ramp_steps: 20
+    pd_target_slew_rate_rad_s: 4.0
+  stand_seconds: 2.0
+  upstream_root: external/policy_sources/sunny_visuomotor/visuomotor-rl-humanoid-locomotion-342e36f47ab074b8317d75c97b38ab56f98bd26c
+  scan_mean_path: external/policy_sources/sunny_visuomotor/visuomotor-rl-humanoid-locomotion-342e36f47ab074b8317d75c97b38ab56f98bd26c/weights/g1_deploy_scan_mean.npy
+  scan_mean_sha256: 0ab35d51d848dea3c7d36557a611c85ed03e0ed87bedc9618560d68d4ccdd686
+  model_sha256: 0555862e648ad9b4a1e4e773fa888a7ea6e3795c79b1ebfd7e36c3976615bb24
+recording:
+  qpos: true
+  qvel: true
+  root_quat_order: xyzw
+  contacts: simulator
+role:
+  skill_type: locomotion
+  recovery_tag: normal

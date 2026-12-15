@@ -1,0 +1,57 @@
+schema_version: 1
+source_name: drawmotion_humanml3d_g1
+source_type: text_motion_generated
+license: S-Lab License 1.0, non-commercial use only
+model:
+  name: DrawMotion HumanML3D
+  repository: https://github.com/InvertedForest/DrawMotion
+  source_revision: e7f150290ecd9ac1deb1fc78417e76b6ac80ad92
+  checkpoint_repository: https://huggingface.co/I0u0I/DrawMotion
+  checkpoint_revision: f9bed69f59288251bcb4c82b80d7d1ed981757aa
+  checkpoint_sha256: 811c15377dc8b4c64e7c8e2088573328c1fe5d36e52c980b4014d67a5d2d79df
+  repo_dir: external/motion_sources/generation_models/drawmotion/source_git
+  checkpoint_path: external/motion_sources/generation_models/drawmotion/weights/last_range.ckpt
+generation:
+  default_duration_s: 4.0
+  entrypoint:
+  - external/motion_sources/generation_models/drawmotion/venv/bin/python
+  - scripts/generation/generate_drawmotion_humanml3d.py
+  - --repo
+  - external/motion_sources/generation_models/drawmotion/source_git
+  - --checkpoint
+  - external/motion_sources/generation_models/drawmotion/weights/last_range.ckpt
+  - --clip-weights
+  - external/motion_sources/diffusion_models/mdm/clip_cache/ViT-B-32.pt
+  - --prompt
+  - '{prompt}'
+  - --duration
+  - '{duration}'
+  - --seed
+  - '{seed}'
+  - --device
+  - cuda:0
+  - --output
+  - '{output_dir}/results.npy'
+  prompt: A person stands and bows forward, then straightens up.
+  validated_seeds: [44, 47, 48]
+  validation_scope: Only the paired bow/44, left-wave/47 and right-arm-raise/48 prompts and seeds passed semantic review and frozen GMT/G1 MuJoCo; each new output requires review
+output:
+  representation: human_joints
+  skeleton: humanml3d_22
+  fps: 20.0
+  raw_output_dir: outputs/drawmotion_g1_mainline_20261025_v1/dynamic_generated
+  raw_output_format: mdm_results_npy
+  skill_name: drawmotion_humanml3d_generated_g1
+  skill_export_path: outputs/drawmotion_g1_mainline_20261025_v1/dynamic_skills
+role:
+  skill_type: full_body
+  recovery_tag: normal
+target_robot: unitree_g1
+retargeting:
+  retarget_profile: full_body_humanml3d_gmr_v1
+  base_pose_skill: stable_stand_bridge
+  base_library_root: assets/actions/skills
+  align_heading_to_stand: true
+  active_side: full_body
+  controlled_joints: []
+  output_fps: 30.0

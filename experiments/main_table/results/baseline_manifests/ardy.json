@@ -1,0 +1,157 @@
+{
+  "method": "ardy",
+  "official_paper": "https://research.nvidia.com/labs/sil/projects/ardy/",
+  "official_project_page": "https://research.nvidia.com/labs/sil/projects/ardy/",
+  "official_repository": "https://github.com/nv-tlabs/ardy",
+  "commit_sha": "693f74d13b3d04a0a22ce127ee79c929dd89756b",
+  "license": "Apache-2.0 (code); NVIDIA Open Model License (checkpoint)",
+  "environment_name": "table1_ardy",
+  "python_version": "3.11",
+  "required_dependencies": [
+    "PyTorch >=2.4 with matching CUDA",
+    "pyproject.toml[all]",
+    "CMake >=3.15",
+    "C++17",
+    "gated Meta-Llama-3-8B-Instruct"
+  ],
+  "supported_embodiment": "Unitree G1",
+  "native_input": "streaming natural-language text and optional kinematic constraints",
+  "native_output": "G1 motion NPZ and MuJoCo qpos CSV",
+  "control_frequency_hz": 25,
+  "official_demo_command": "python scripts/generate.py \"A person walks in a circle.\" --model g1 --duration 5.0 --seed 0 --output table1_smoke",
+  "unitree_g1_status": "native generation; paired with SONIC for Table 1 control",
+  "blocking_reasons": [
+    "Text encoder requires gated Meta-Llama-3-8B-Instruct and an HF token; no HF_TOKEN is configured.",
+    "Upstream tested Ubuntu 22.04/RTX 4090 and reports about 14 GiB VRAM for default CUDA text encoding; host has 8 GiB."
+  ],
+  "checkpoint_download_urls": [
+    "https://huggingface.co/nvidia/ARDY-G1-RP-25FPS-Horizon8/resolve/334a8a9cdbafc962dcd304c26f31e6b17a869355/config.yaml",
+    "https://huggingface.co/nvidia/ARDY-G1-RP-25FPS-Horizon8/resolve/334a8a9cdbafc962dcd304c26f31e6b17a869355/denoiser.safetensors",
+    "https://huggingface.co/nvidia/ARDY-G1-RP-25FPS-Horizon8/resolve/334a8a9cdbafc962dcd304c26f31e6b17a869355/tokenizer.safetensors"
+  ],
+  "checkpoint_repository_revisions": {
+    "nvidia/ARDY-G1-RP-25FPS-Horizon8": "334a8a9cdbafc962dcd304c26f31e6b17a869355"
+  },
+  "checkpoint_paths": [
+    "external_baselines/ardy/checkpoints/ARDY-G1-RP-25FPS-Horizon8/config.yaml",
+    "external_baselines/ardy/checkpoints/ARDY-G1-RP-25FPS-Horizon8/denoiser.safetensors",
+    "external_baselines/ardy/checkpoints/ARDY-G1-RP-25FPS-Horizon8/tokenizer.safetensors"
+  ],
+  "checkpoint_hashes": {
+    "external_baselines/ardy/checkpoints/ARDY-G1-RP-25FPS-Horizon8/config.yaml": "991efe4da53b623713f3818825d8e006116b45873c173f5ff6b65dd9cbb49aef",
+    "external_baselines/ardy/checkpoints/ARDY-G1-RP-25FPS-Horizon8/denoiser.safetensors": "d296e312897d793678b91d204565ffd816d050b24e43bd300895fa83b6ad93f8",
+    "external_baselines/ardy/checkpoints/ARDY-G1-RP-25FPS-Horizon8/tokenizer.safetensors": "6f2f75f738b8d6fb1b196d3253c7accc90494b9c12669b35968425fef54c8896"
+  },
+  "repository_verification_evidence": [
+    "https://research.nvidia.com/labs/sil/projects/ardy/",
+    "https://github.com/nv-tlabs/ardy",
+    "https://research.nvidia.com/labs/sil/projects/ardy/"
+  ],
+  "local_path": "G:\\Code\\Python\\HumaSkill\\external_baselines\\ardy",
+  "repository_clean_tracked_files": true,
+  "dependency_file_hashes": {
+    "pyproject.toml": "72a4166b128d8a73bf4147a014383069b01ebeefec1aa5f0ce8fd1d2c9537ae2"
+  },
+  "capability_audit": {
+    "instruction_format": "online free-form text plus optional sparse kinematic constraints",
+    "single_action": true,
+    "multi_action": true,
+    "motion_representation": "explicit global root features plus latent body tokens",
+    "native_tracker": null,
+    "released_action_vocabulary": "open text; no finite vocabulary published",
+    "released_maximum_sequence_length": "autoregressive streaming; Horizon8 predicts 8 frames per step",
+    "retarget_requirements": "G1 checkpoint natively decodes G1 motion",
+    "extra_tracker_requirements": "fixed SONIC controller for this Table 1 method",
+    "test_time_gradient_updates": 0
+  },
+  "environment_details": {
+    "local_host_os": "Windows",
+    "upstream_os": "Ubuntu 22.04",
+    "pytorch": ">=2.4; example cu126",
+    "cuda": "matching PyTorch CUDA",
+    "simulator": "MuJoCo CSV playback",
+    "system_packages": [
+      "CMake >=3.15",
+      "C++17 compiler"
+    ],
+    "lock_source": [
+      "pyproject.toml"
+    ],
+    "gpu_requirement": "RTX 4090 tested; default text encoder about 14 GiB VRAM"
+  },
+  "environment_created": true,
+  "environment_status": "ready",
+  "environment_provision": {
+    "method": "ardy",
+    "status": "ready",
+    "distro": "Ubuntu-22.04",
+    "environments": [
+      "table1_ardy"
+    ],
+    "prerequisites": [
+      "Meta-Llama-3-8B-Instruct access",
+      "ARDY checkpoints"
+    ],
+    "command": [
+      "wsl.exe",
+      "-d",
+      "Ubuntu-22.04",
+      "--",
+      "bash",
+      "-lc",
+      "export HTTP_PROXY=http://172.25.0.1:7897 HTTPS_PROXY=http://172.25.0.1:7897 ALL_PROXY=http://172.25.0.1:7897\n\nset -euo pipefail\n\nif ! command -v uv >/dev/null; then\n  curl -LsSf https://astral.sh/uv/install.sh | sh\nfi\nexport PATH=\"$HOME/.local/bin:$HOME/.cargo/bin:$PATH\"\n\nuv venv --python 3.11 \"$HOME/.local/share/humaskill-table1/envs/table1_ardy\"\nsource \"$HOME/.local/share/humaskill-table1/envs/table1_ardy/bin/activate\"\nuv pip install torch torchvision --index-url https://download.pytorch.org/whl/cu126\nuv pip install -e \"/mnt/g/Code/Python/HumaSkill/external_baselines/ardy[demo]\"\nTEXT_ENCODER_DEVICE=cpu python -c \"import ardy, torch; print(torch.__version__)\"\n"
+    ],
+    "choreo_completed_at_start": 500,
+    "choreo_expected": 500,
+    "allowed_while_choreo_running": true,
+    "wsl_proxy": "http://172.25.0.1:7897",
+    "stdout": "experiments\\main_table\\logs\\baseline_environments\\ardy\\stdout.log",
+    "stderr": "experiments\\main_table\\logs\\baseline_environments\\ardy\\stderr.log",
+    "exit_code": 0,
+    "started_at": "2026-07-28T12:51:06.683117+09:00",
+    "finished_at": "2026-07-28T12:56:37.300358+09:00"
+  },
+  "official_demo_status": "attempted_integration_blocked",
+  "official_demo_attempt": {
+    "method": "ardy",
+    "command": [
+      "/home/winersun/.local/share/humaskill-table1/envs/table1_ardy/bin/python",
+      "scripts/generate.py",
+      "walk",
+      "--model",
+      "ARDY-G1-RP-25FPS-Horizon8",
+      "--duration",
+      "1.0",
+      "--diffusion_steps",
+      "1",
+      "--seed",
+      "0",
+      "--output",
+      "experiments/main_table/outputs/_smoke/ardy/official_minimal",
+      "--checkpoints_dir",
+      "external_baselines/ardy/checkpoints"
+    ],
+    "working_directory": "/mnt/g/Code/Python/HumaSkill/external_baselines/ardy",
+    "environment": "WSL Ubuntu-22.04: table1_ardy",
+    "exit_code": 1,
+    "timed_out": false,
+    "runtime_seconds": 24.8,
+    "gpu_memory_before_mib": 0,
+    "gpu_memory_peak_mib": 0,
+    "gpu_memory_after_mib": 0,
+    "stdout": "experiments/main_table/logs/official_demos/ardy_wsl.stdout.log",
+    "stderr": "experiments/main_table/logs/official_demos/ardy_wsl.stderr.log",
+    "generated_outputs": [],
+    "status": "blocked",
+    "blocker": "Official Meta-Llama-3-8B-Instruct returned 401 GatedRepoError; no authenticated HF token is configured."
+  },
+  "adapter_status": "pending",
+  "adapter_validation": null,
+  "readiness_states": [
+    "source_verified",
+    "repository_downloaded",
+    "environment_ready",
+    "checkpoint_ready",
+    "integration_blocked"
+  ]
+}

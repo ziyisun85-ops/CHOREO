@@ -1,0 +1,49 @@
+{
+  "status": "admitted",
+  "model": "MotionHiFlow",
+  "type": "text_motion_generator",
+  "name": "sidestep_left",
+  "visual_description": "向左侧步移动",
+  "action_id": "motionhiflow_sidestep_left_g1",
+  "asset_id": "sm_704611a748fe",
+  "prompt": "A person sidesteps to the left slowly.",
+  "seed": 20261033,
+  "fps": 30,
+  "frames": 119,
+  "dof": 23,
+  "displacement_forward_m": 0.21689339829281878,
+  "displacement_left_m": 0.7629041668761702,
+  "candidate_audit": "${CHOREO_HOME}/ziyisun/CHOREO/outputs/motionhiflow_g1_mainline_20261024_v1/audit_sidestep_left.json",
+  "registered_trial": {
+    "trial_key": "ef57ebb122d6449a",
+    "action_id": "motionhiflow_sidestep_left_g1",
+    "asset_id": "sm_704611a748fe",
+    "command": [
+      "external/motion_sources/generation_models/g1_motionflow/venv/bin/python",
+      "scripts/run_harness_sequence.py",
+      "--config",
+      "outputs/motionhiflow_g1_mainline_20261024_v1/registered_harness.yaml",
+      "--sequence",
+      "outputs/motionhiflow_g1_mainline_20261024_v1/motionhiflow_sidestep_left_g1_sequence.yaml",
+      "--skills",
+      "configs/skills.yaml",
+      "--tracker",
+      "gmt_g1"
+    ],
+    "returncode": 0,
+    "status": "PASS",
+    "success": true,
+    "segments": 2,
+    "summary": "outputs/motionhiflow_g1_mainline_20261024_v1/registered_runtime/trial_aefa5ea7693155fd/run_summary.json"
+  },
+  "registered_motion_metrics": {
+    "maje": 0.13973215222358704,
+    "foot_sliding_mean_mps": 0.04367702425172735,
+    "root_pos_error": 0.17602509260177612,
+    "max_abs_roll": 0.0945298969745636,
+    "max_abs_pitch": 0.1191604807972908
+  },
+  "formal_video": "${CHOREO_HOME}/ziyisun/CHOREO/outputs/motionhiflow_g1_mainline_20261024_v1/formal_videos/sidestep_left.mp4",
+  "formal_video_sha256": "d573d6f085d0a97f9756f7ea09b9a1819af274c455d4401dcba36fee10584a13",
+  "limitations": "fixed text and seed validated on flat-ground G1 MuJoCo; generated human 22 joints retargeted to GMT-controlled G1 23 joints; not native G1 29DoF or hardware validated"
+}

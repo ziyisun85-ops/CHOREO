@@ -1,0 +1,48 @@
+schema_version: 1
+source_name: motionbricks_walk_boxing_g1
+source_type: style_motion_generated
+license: Apache-2.0 source; NVIDIA Open Model License weights
+model:
+  name: MotionBricks
+  repository: https://github.com/NVlabs/GR00T-WholeBodyControl
+  source_revision: 45c03facbf848e0c743091b7d9c17952096ff908
+  checkpoint_sha256: 0223c352b308ba638a499cc5c92104da36cb1d04cea2f8ce61d54a2489f853f1
+  repo_dir: ${CHOREO_POLICY_ASSETS}/groot_wbc_motionbricks_20261024_v1/upstream
+  checkpoint_path: ${CHOREO_POLICY_ASSETS}/groot_wbc_motionbricks_20261024_v1/upstream/motionbricks/out/motionbricks_pose/version_1/checkpoints/model-step=2000000.ckpt
+generation:
+  entrypoint:
+  - ${CHOREO_POLICY_ASSETS}/groot_wbc_motionbricks_20261024_v1/venv_fast/bin/python
+  - scripts/generation/generate_motionbricks_choreo_motion.py
+  - --source
+  - ${CHOREO_POLICY_ASSETS}/groot_wbc_motionbricks_20261024_v1/upstream
+  - --style
+  - walk_boxing
+  - --seed
+  - '20261024'
+  - --frames
+  - '180'
+  - --output-dir
+  - '{output_dir}'
+  prompt: walk boxing
+  validated_seed: 20261024
+  validated_styles:
+  - walk_boxing
+  validation_scope: fixed G1 style, 180 frames, seed 20261024; other styles/seeds
+    require independent testing
+  clear_pythonpath: true
+output:
+  representation: robot_qpos
+  raw_output_format: robot_qpos_npz
+  robot: g1
+  joint_order: gmt_g1_23
+  fps: 30.0
+  raw_output_dir: ${CHOREO_OUTPUTS}/motionbricks_g1_mainline_20261024_v1/dynamic_profiles/walk_boxing
+  skill_name: motionbricks_walk_boxing_g1_23
+  skill_export_path: ${CHOREO_OUTPUTS}/motionbricks_g1_mainline_20261024_v1/dynamic_imports/motionbricks_walk_boxing_g1_23
+role:
+  skill_type: locomotion
+  recovery_tag: normal
+target_robot: unitree_g1
+retargeting:
+  retarget_profile: robot_qpos_normalize
+  output_fps: 30.0

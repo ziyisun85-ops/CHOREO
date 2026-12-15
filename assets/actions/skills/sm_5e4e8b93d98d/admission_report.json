@@ -1,0 +1,71 @@
+{
+  "status": "admitted",
+  "type": "style_conditioned_motion_generator",
+  "style": "walk_boxing",
+  "asset_id": "sm_5e4e8b93d98d",
+  "action_id": "motionbricks_walk_boxing_g1_29",
+  "visual_description": "向前走并保持拳击防守姿势",
+  "native_dof": 29,
+  "stored_dof": 29,
+  "tracked_dof": 23,
+  "fps": 30,
+  "frames": 180,
+  "source": {
+    "official_repository": "https://github.com/NVlabs/GR00T-WholeBodyControl",
+    "official_commit": "45c03facbf848e0c743091b7d9c17952096ff908",
+    "official_xml": "${CHOREO_HOME}/ziyisun/choreo_policy_assets/groot_wbc_motionbricks_20261024_v1/upstream/motionbricks/assets/skeletons/g1/g1.xml",
+    "checkpoint_sha256": {
+      "G1-clip.ckpt": "84afc7c229473351a24b0a7d79fc47be9dbb81bd12774285f2f60a3c0e9028df",
+      "motionbricks_pose/version_1/checkpoints/model-step=2000000.ckpt": "0223c352b308ba638a499cc5c92104da36cb1d04cea2f8ce61d54a2489f853f1",
+      "motionbricks_root/version_1/checkpoints/model-step=2000000.ckpt": "d7299a9b1f5aca35730c36dfe7ea28075708ac8266bf384fe8e2ef9c9aee69c7",
+      "motionbricks_vqvae/version_1/checkpoints/model-step=2000000.ckpt": "f12a09d46ad390a8e2eecbe7219b2472fcab6b59df0a13f6a40c35cb6da4d99a"
+    },
+    "conditioning_style": "walk_boxing",
+    "seed": 20261025,
+    "native_representation": "MuJoCo qpos 36D, G1 29 joints",
+    "test_time_gradient_updates": 0,
+    "detected_type": "robot_qpos",
+    "conversion_path": "robot_qpos_normalize",
+    "robot": "g1",
+    "joint_order": "g1_29",
+    "source_model": "MotionBricks",
+    "root_height_policy": "upright",
+    "ground_normalization_shift_m": 0.0,
+    "temporal_smoothing": {
+      "window_frames": 5,
+      "method": "centered_moving_average",
+      "applied_to": "dof_pos"
+    }
+  },
+  "candidate_audit": "${CHOREO_HOME}/ziyisun/CHOREO/outputs/motionbricks_g1_mainline_20261024_v1/audit_walk_boxing.json",
+  "registered_trial": {
+    "trial_key": "7e7eb54564265421",
+    "action_id": "motionbricks_walk_boxing_g1_29",
+    "command": [
+      "${CHOREO_HOME}/ziyisun/CHOREO/external/motion_sources/generation_models/g1_motionflow/venv/bin/python",
+      "scripts/run_harness_sequence.py",
+      "--config",
+      "${CHOREO_HOME}/ziyisun/CHOREO/outputs/motionbricks_g1_mainline_20261024_v1/registered_harness.yaml",
+      "--sequence",
+      "${CHOREO_HOME}/ziyisun/CHOREO/outputs/motionbricks_g1_mainline_20261024_v1/motionbricks_walk_boxing_g1_29_sequence.yaml",
+      "--skills",
+      "configs/skills.yaml",
+      "--tracker",
+      "gmt_g1"
+    ],
+    "returncode": 0,
+    "status": "PASS",
+    "summary": "${CHOREO_HOME}/ziyisun/CHOREO/outputs/motionbricks_g1_mainline_20261024_v1/registered_runtime/trial_ab94169c5e67abe0/run_summary.json",
+    "segments": 2
+  },
+  "registered_motion_metrics": {
+    "maje": 0.07476802915334702,
+    "foot_sliding_mean_mps": 0.09291932330954876,
+    "root_pos_error": 0.7536643743515015,
+    "max_abs_roll": 0.11186853051185608,
+    "max_abs_pitch": 0.1422523409128189
+  },
+  "formal_video": "${CHOREO_HOME}/ziyisun/CHOREO/outputs/motionbricks_g1_mainline_20261024_v1/formal_execution_videos/walk_boxing.mp4",
+  "formal_video_sha256": "5b9bdcb98d911b27332ecb39ab53eb4be2f20a2fdd3d5f667c34011115c22141",
+  "limitations": "style-conditioned generated motion; 29 joints stored; frozen GMT tracker controls 23 joints and leaves wrist joints uncontrolled; flat-ground MuJoCo engineering check only"
+}

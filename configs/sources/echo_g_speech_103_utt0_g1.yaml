@@ -1,0 +1,55 @@
+schema_version: 1
+source_name: echo_g_speech_103_utt0_g1
+source_type: text_motion_generated
+license: PolyForm Noncommercial 1.0.0 source; CC BY-NC 4.0 weights/data
+model:
+  name: ECHO-G
+  repository: https://github.com/Mondo-Robotics/ECHO-G
+  source_revision: 60b85fb932b124b1a2ddd0868f4917a73c383901
+  checkpoint_sha256: 723a2056e4e43b2d1b55681a3604bbd13b076934f6ce159c35ade2df5329d5b7
+  repo_dir: external/motion_sources/generation_models/echo_g
+  checkpoint_path: external/motion_sources/generation_models/echo_g_runtime/hf_weight/text_only/best.pt
+generation:
+  entrypoint:
+  - external/motion_sources/generation_models/echo_g_runtime/venv/bin/python
+  - scripts/generation/generate_echo_g_cached_g1_motion.py
+  - --checkpoint
+  - external/motion_sources/generation_models/echo_g_runtime/hf_weight/text_only/best.pt
+  - --condition-dir
+  - external/motion_sources/generation_models/echo_g_runtime/data/condition_30fps
+  - --condition-manifest
+  - external/motion_sources/generation_models/echo_g_runtime/dataset_metadata/audit/condition/frozen_conditions.json
+  - --lengths-csv
+  - external/motion_sources/generation_models/echo_g_runtime/dataset_metadata/audit/condition/per_clip_condition_motion_audit.csv
+  - --stem
+  - chinese_12_zhao_2_103_103_utt_0000
+  - --seed
+  - '0'
+  - --output-dir
+  - '{output_dir}'
+  - --device
+  - cuda:1
+  prompt: 在 我 大 学 里 工 作 的 时 候 差 不 多 十 年 多 前 社 区 治 安 不 是 很 好 我 们
+  validated_seeds:
+  - 0
+  - 1
+  validation_scope: released frozen text condition only; fixed utterance; arbitrary
+    new text or audio requires separate official encoders and validation
+  validated_seed: 0
+  independently_tested_alternate_seed: 1
+output:
+  representation: robot_qpos
+  raw_output_format: robot_qpos_npz
+  robot: g1
+  joint_order: gmt_g1_23
+  fps: 30.0
+  raw_output_dir: outputs/echo_g_g1_mainline_20261024_v1/dynamic_profiles/echo_g_speech_103_utt0_g1
+  skill_name: echo_g_speech_103_utt0_g1
+  skill_export_path: assets/actions/skills/echo_g_speech_103_utt0_g1
+role:
+  skill_type: upper_body_gesture
+  recovery_tag: normal
+target_robot: unitree_g1
+retargeting:
+  retarget_profile: robot_qpos_normalize
+  output_fps: 30.0

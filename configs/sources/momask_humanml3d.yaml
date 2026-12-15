@@ -1,0 +1,55 @@
+schema_version: 1
+source_name: momask_humanml3d
+source_type: text_motion_generated
+license: MIT
+model:
+  name: MoMask
+  repository: https://github.com/EricGuo5513/momask-codes
+  source_revision: 94a6636c9c463b7a9414c3401a6f1b67e6c51824
+  checkpoint_sha256: 80776600ae3398ca9cebe250b42fe3cd5c25d0b950fc8f57118673bec1ec860e
+  repo_dir: external/motion_sources/generation_models/momask/momask-codes-94a6636c9c463b7a9414c3401a6f1b67e6c51824
+  checkpoint_path: external/motion_sources/generation_models/momask/checkpoints/t2m/t2m_nlayer8_nhead6_ld384_ff1024_cdp0.1_rvq6ns/model/latest.tar
+generation:
+  default_duration_s: 3.0
+  entrypoint:
+    - external/motion_sources/generation_models/momask/venv/bin/python
+    - scripts/generation/generate_momask_humanml3d.py
+    - --repo
+    - external/motion_sources/generation_models/momask/momask-codes-94a6636c9c463b7a9414c3401a6f1b67e6c51824
+    - --checkpoint-root
+    - external/motion_sources/generation_models/momask/checkpoints
+    - --clip-repo
+    - external/motion_sources/diffusion_models/mdm/clip_repo
+    - --clip-weights
+    - external/motion_sources/diffusion_models/mdm/clip_cache/ViT-B-32.pt
+    - --prompt
+    - "{prompt}"
+    - --duration
+    - "{duration}"
+    - --seed
+    - "{seed}"
+    - --device
+    - cpu
+    - --output
+    - "{output_dir}/results.npy"
+  prompt: request supplied at runtime
+output:
+  representation: human_joints
+  skeleton: humanml3d_22
+  fps: 20.0
+  raw_output_dir: external/motion_sources/generation_models/momask/generated
+  raw_output_format: mdm_results_npy
+  skill_name: momask_wave_right_hand_g1
+  skill_export_path: assets/actions/skills/momask_wave_right_hand_g1
+role:
+  skill_type: upper_body_gesture
+  recovery_tag: normal
+target_robot: unitree_g1
+retargeting:
+  retarget_profile: full_body_humanml3d_gmr_v1
+  base_pose_skill: stable_stand_bridge
+  base_library_root: assets/actions/skills
+  align_heading_to_stand: true
+  active_side: full_body
+  controlled_joints: []
+  output_fps: 30.0

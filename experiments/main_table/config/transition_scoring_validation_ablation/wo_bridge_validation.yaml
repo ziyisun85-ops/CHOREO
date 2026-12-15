@@ -1,0 +1,14 @@
+schema_version: 1
+protocol: final_93p8_scoring_validation_ablation_v1
+variant: wo_bridge_validation
+label: w/o Bridge Validation
+extends: experiments/main_table/config/transition_scoring_validation_ablation/full_choreo.yaml
+
+component_switches:
+  bridge_validation: false
+
+notes: >-
+  Keeps the same complete curated candidate construction and transition scoring
+  but bypasses rejection_reason plus single_skill/stand_transition admission.
+  Unregistered or unreadable candidates still fail closed because no executable
+  frozen motion exists. Every other final_93p8_v1 setting remains frozen.

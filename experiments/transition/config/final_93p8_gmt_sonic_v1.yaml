@@ -1,0 +1,129 @@
+schema_version: 1
+name: final_93p8_gmt_sonic_v1
+description: >-
+  GMT+SONIC Tracker-aware promotion candidate for the frozen final_93p8_v1
+  CHOREO mainline. The base motion, transition, monitoring, and asset contracts
+  remain final_93p8_v1; only the pre-execution Tracker assignment may differ.
+
+release:
+  status: mainline_promotion_candidate
+  authorized_at: 2026-09-05
+  required_validation_tasks: 130
+  task_manifest: experiments/transition/config/fair_transition_tasks_130.json
+  baseline_protocol: final_93p8_v1
+  baseline_output: experiments/transition/outputs_final_93p8_stable_exit_strategy_full130_cpu_20260826
+  execution_device: cpu
+  tracker_scope: frozen_gmt_sonic
+
+tracker:
+  default_tracker_id: gmt_g1
+  candidate_tracker_ids:
+    - gmt_g1
+    - sonic_g1
+  enabled_tracker_ids:
+    - gmt_g1
+    - sonic_g1
+
+tracker_routing:
+  enabled: true
+  mode: sequence_risk_aware
+  execution_protocol: one_shot
+  assignment_timing: pre_execution_per_sequence
+  online_outcome_updates: false
+  pairwise_handoff_stage: target_bridge
+  validated_handoff_routes:
+    - source_asset_id: sm_79b964d7da9a
+      target_asset_id: sm_abe41a77c6d2
+      source_tracker_id: gmt_g1
+      target_tracker_id: sonic_g1
+      pairwise_validation: experiments/transition/outputs/multi_tracker_v1_pairwise_frozenasset2_full_20260828/pairwise_validation.json
+      pairwise_validation_sha256: 717bf73a67097883bcdb7ca1b2f673a2263c8493f062e7ecb881c9febcf8a2dd
+  enabled_pairwise_validation: experiments/transition/outputs/multi_tracker_v1_pairwise_frozenasset2_full_20260828/pairwise_validation.json
+  enabled_pairwise_validation_sha256: 717bf73a67097883bcdb7ca1b2f673a2263c8493f062e7ecb881c9febcf8a2dd
+  enabled_pairwise_manifest_sha256: fc2caa50dc5bfe423809e467b077f2adb05cc66596433ab9094b2a8602adbd74
+  require_validated_handoff_routes: true
+  freeze_validation_db: true
+  success_lcb_z: 1.645
+  prior_strength: 5.0
+  min_validation_trials: 3
+  min_switch_gain: 0.05
+  max_switches_per_sequence: 3
+  min_dwell_segments: 1
+  preferred_tracker_bonus: 0.01
+  unseen_asset_penalty: 0.35
+  utility_weights:
+    success: 1.0
+    completion: 0.25
+    fall: 0.50
+    tracking: 0.10
+    slip: 0.10
+    joint_limit: 0.10
+    uncertainty: 0.25
+  metric_scales:
+    tracking_error: 0.20
+    foot_slip: 0.20
+    joint_limit: 0.001
+  handoff_weights:
+    switch: 0.05
+    state: 0.20
+    contact: 0.10
+    pair_failure: 0.10
+    high_dynamic: 0.15
+    uncertainty: 0.05
+
+handoff:
+  enabled: true
+  prewarm_steps: 3
+  warm_start_history_steps: 3
+  same_tracker_warm_start: true
+  same_tracker_warm_start_history_steps: 3
+  max_delay_steps: 15
+  ramp_steps: 3
+  max_ramp_steps: 30
+  max_target_delta_per_step: 0.10
+  ramp_schedule: linear
+  safety_gate:
+    min_root_height: 0.35
+    max_root_tilt_rad: 0.60
+    max_root_angular_velocity: 2.50
+    max_action_disagreement: 0.60
+    min_joint_limit_margin: 0.03
+
+runtime:
+  minimum_free_disk_bytes: 67108864
+  save_reference_frames: true
+
+acceptance:
+  expected_tasks: 130
+  expected_by_length:
+    2: 20
+    3: 26
+    5: 36
+    8: 48
+  minimum_successes_overall: 125
+  minimum_successes_by_length:
+    2: 20
+    3: 26
+    5: 32
+    8: 47
+  maximum_falls: 5
+  minimum_distinct_actual_trackers: 2
+  minimum_sonic_requested_skill_segments: 1
+  minimum_quality_admitted_cross_tracker_switches: 1
+  maximum_resource_failures: 0
+  maximum_runtime_failures: 0
+  maximum_scope_exclusions: 0
+
+evidence:
+  base_final_profile_sha256: 9d79bc4dbd4a8e110863c9ee58258a79cdf8912450f9ddc75f8f7bc20737ec2e
+  task_manifest_sha256: 6ec04c641fa5c14cb29e7d29a6cfd22f51407326c01a12cecc56f1606090c0aa
+  formal_registry_sha256: 4a8e96026f940035e22e19bb7c8197adcce971838cf30d20dadbade2c028fbdf
+  asset_overrides_sha256: 91fc4c1836249efe15ab89b2cb4a2fac091f5d62e8fb2c1e4e33c8da0b24e249
+  harness_sha256: b7760fbfa757ef8d4d4183a4f5c594c95b96ed7e306a32dd6d15cec3c532bdf5
+  transitions_sha256: 7169d7820f82fe7bba7c1c764bf45579aa5eb7e54fbc2c7e1090d4730535df72
+  robot_model_sha256: 7013cd256c89796b2844613d24dda2a13410df7cd32ddd4d59b1741f85094304
+  gmt_checkpoint_sha256: bf965da77571a5bb0dbb291b349b387a258c1b34cb86173cc7502f9ec2015755
+  gmt_profile_sha256: 401ce28ee8441fd875b17406d672a7adcb8ae176b7c30da8aab12f6c13dce18d
+  sonic_profile_sha256: 56f99db713f5c01ba4b18e5401e469f516aa3ac0111c874ac899012bcbe0c7b2
+  sonic_encoder_sha256: 013ab0287236aa2721e13f1e936d699db982302d0de0bfcdae76d5c3245362d3
+  sonic_decoder_sha256: c7241a123eaa36b5d64bad19540efde93cac1ad443bd4572fd12ca99898118ed

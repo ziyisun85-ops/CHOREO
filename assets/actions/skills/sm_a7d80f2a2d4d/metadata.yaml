@@ -1,0 +1,315 @@
+schema_version: skill_asset_v2
+identity:
+  name: sm_a7d80f2a2d4d
+  robot: g1
+  fps: 30.0
+  num_frames: 300
+  dof: 23
+  asset_id: sm_a7d80f2a2d4d
+  action_id: hmt_student_dance2_subject3
+source:
+  type: manual_clip
+  original_asset: outputs/humanoid_motion_tracking_g1_mainline_20261027_v1/gmt_dance2_subject3.npz
+  adapter: RobotQposParser+RobotMotionNormalizer+G1QposAdmission
+  metadata:
+    source_hash: aac19c26582ebb8f173fe8e3efa18776faec6d2d584c46cc58b1afce53677d6f
+    input_format: npz
+    detected_layout: root_translation(3) + root_quaternion_xyzw(4) + dof_positions_gmt_g1_23(23)
+    joint_order: gmt_g1_23
+    qvel_source: derived
+    fps: 50.0
+    timestamp_start: 0.0
+    timestamp_end: 9.979999542236328
+    conversion_warnings: []
+    coordinate_assumptions: root position meters, root quaternion xyzw, dof radians,
+      gmt_g1_23 order
+    source_metadata:
+      fps: 50.0
+      robot: g1
+      joint_order: gmt_g1_23
+      prompt: G1 tracks dance2_subject3 reference with a frozen RL student policy
+      source_model: humanoid-motion-tracking distilled G1 RL student
+    detected_type: robot_qpos
+    robot: g1
+    prompt: G1 tracks dance2_subject3 reference with a frozen RL student policy
+    source_model: native_g1_qpos
+    conversion_path: robot_qpos_normalize
+    root_height_policy: upright
+    ground_normalization_shift_m: 0.0
+    temporal_smoothing:
+      window_frames: 5
+      method: centered_moving_average
+      applied_to: dof_pos
+    admission_path: native_g1_qpos
+    timestamps_count: 500
+    temporal_normalization:
+      source_fps: 50.0
+      target_fps: 30.0
+    runtime_metrics:
+      clip_completion_status: completed
+      rollout_duration_s: 9.98
+      tracking_error_mean: 0.06782654672861099
+      tracking_error_max: 0.08675773441791534
+      root_height_deviation: 0.0037597876507788897
+      max_roll: 0.0670241042971611
+      max_pitch: 0.1263551563024521
+      root_linear_velocity:
+        mean: 0.04788583889603615
+        max: 0.7690937519073486
+      foot_slip:
+        total: 0.15163547538031708
+        max_step: 0.016802730184281245
+        mean_step: 0.00030387870817698813
+      joint_limit_violations: 0
+      fell: false
+      termination_reason: null
+      safety_trigger_status: clear
+      safety_triggers: []
+      safety_trigger_errors: []
+      safety_trigger_warnings: []
+      safety_event_details: []
+      first_second_stability:
+        num_steps: 50
+        min_base_height: 0.780403196811676
+        mean_base_height: 0.7840455770492554
+        max_base_height: 0.7890638709068298
+        max_abs_roll: 0.04235634207725525
+        max_abs_pitch: 0.061097316443920135
+        max_qvel_norm: 6.372864246368408
+        mean_qvel_norm: 2.085967540740967
+        max_root_velocity_norm: 0.22399383783340454
+        mean_root_velocity_norm: 0.08120913803577423
+        left_foot_contact_ratio: 0.92
+        right_foot_contact_ratio: 0.98
+        both_feet_contact_ratio: 0.92
+        no_foot_contact_ratio: 0.02
+    admission_history:
+    - status: converted
+      changed_at: '2026-10-27T03:51:41+00:00'
+      reason: null
+    - status: representation_valid
+      changed_at: '2026-10-27T03:51:41+00:00'
+      reason: null
+    - status: runtime_valid
+      changed_at: '2026-10-27T03:51:45+00:00'
+      reason: null
+    origin_model: humanoid-motion-tracking distilled G1 student
+    origin_model_type: reinforcement_learning_policy
+    origin_source: https://github.com/hooneyskywalker0127/humanoid-motion-tracking
+    origin_source_commit: d4781db5bc8028392382edc2c3437f25c8b4d392
+    origin_policy_sha256: 622c8f76e880269116e1bf4437263fdfce85cb53da6ab3c4546bfa3c04286a3a
+    reference_source: https://huggingface.co/datasets/lvhaidong/LAFAN1_Retargeting_Dataset
+    reference_revision: ce1572906efe6157840e8474d5a0d7aa87481e74
+    reference_csv_sha256: 487bcfa3710811acf6fcb2b6c916a79cec8e84fb5494b9b04361c0800852d83a
+    reference_start_seconds: 0
+    generation_method: Frozen 260-observation student tracking an external G1 motion
+      reference; outputs 29 joint position targets at 50 Hz
+    reference_limit: Public retargeted G1 CSV replaces unreleased author training
+      reference NPZ
+    promotion:
+      asset_id: sm_a7d80f2a2d4d
+      action_id: hmt_student_dance2_subject3
+      display_name: G1 student policy arms-open dance
+      semantic_type: skill
+      aliases:
+      - hmt_student_dance2_subject3
+      description: Frozen G1 distilled RL student executing arms-open dance on public
+        G1 LAFAN1 reference, 10 seconds
+      reviewer_note: 'Visual and metric review: arms-open dance; native MuJoCo no
+        fall, admission runtime_valid, individual normal CHOREO Runtime PASS 2/2,
+        combined three-action candidate PASS 9/9. Exact author reference NPZ unavailable;
+        uses pinned public retargeted G1 CSV.'
+      source_hash: aac19c26582ebb8f173fe8e3efa18776faec6d2d584c46cc58b1afce53677d6f
+      source_reference: outputs/humanoid_motion_tracking_g1_mainline_20261027_v1/gmt_dance2_subject3.npz
+      side: null
+      direction: null
+      entry_metadata: {}
+      exit_metadata: {}
+      pending_asset_path: outputs/humanoid_motion_tracking_g1_mainline_20261027_v1/candidate_pending/sm_a7d80f2a2d4d
+      pending_report_path: outputs/humanoid_motion_tracking_g1_mainline_20261027_v1/admission_dance2_subject3/sm_a7d80f2a2d4d/admission_report.json
+      registry_path: ${CHOREO_OUTPUTS}/humanoid_motion_tracking_g1_mainline_20261027_v1/outputs/humanoid_motion_tracking_g1_mainline_20261027_v1/verified_motion_registry.json
+role:
+  skill_type: full_body
+  recovery_tag: normal
+  target_safe_state: null
+boundaries:
+  default_start_frame: 0
+  default_end_frame: 300
+  entry_window_start: 0
+  entry_window_end: 10
+  exit_window_start: 290
+  exit_window_end: 300
+  entry_window_low_confidence: true
+  exit_window_low_confidence: true
+semantics:
+  description: Frozen G1 distilled RL student executing arms-open dance on public
+    G1 LAFAN1 reference, 10 seconds
+  text_prompt: G1 tracks dance2_subject3 reference with a frozen RL student policy
+  limitations: robot_qpos_only; tracker_validation_required
+  root_height_policy: upright
+  feature_extraction:
+    config:
+      foot_body_indices:
+      - 6
+      - 14
+      foot_height_margin: 0.05
+      foot_vertical_velocity_threshold: 0.3
+      stable_root_velocity_threshold: 0.25
+      stable_dof_velocity_threshold: 0.9
+      min_stable_window_frames: 5
+      fallback_window_frames: 10
+    contact_columns:
+    - left
+    - right
+    contact_body_indices:
+    - 6
+    - 14
+    entry_window_low_confidence: true
+    exit_window_low_confidence: true
+  admission_status: registry_admitted
+  admission_input_format: npz
+  asset_id: sm_a7d80f2a2d4d
+  action_id: hmt_student_dance2_subject3
+  display_name: G1 student policy arms-open dance
+  semantic_type: skill
+  aliases:
+  - hmt_student_dance2_subject3
+  reviewer_note: 'Visual and metric review: arms-open dance; native MuJoCo no fall,
+    admission runtime_valid, individual normal CHOREO Runtime PASS 2/2, combined three-action
+    candidate PASS 9/9. Exact author reference NPZ unavailable; uses pinned public
+    retargeted G1 CSV.'
+  side: null
+  direction: null
+  entry_metadata: {}
+  exit_metadata: {}
+  promotion:
+    asset_id: sm_a7d80f2a2d4d
+    action_id: hmt_student_dance2_subject3
+    display_name: G1 student policy arms-open dance
+    semantic_type: skill
+    aliases:
+    - hmt_student_dance2_subject3
+    description: Frozen G1 distilled RL student executing arms-open dance on public
+      G1 LAFAN1 reference, 10 seconds
+    reviewer_note: 'Visual and metric review: arms-open dance; native MuJoCo no fall,
+      admission runtime_valid, individual normal CHOREO Runtime PASS 2/2, combined
+      three-action candidate PASS 9/9. Exact author reference NPZ unavailable; uses
+      pinned public retargeted G1 CSV.'
+    source_hash: aac19c26582ebb8f173fe8e3efa18776faec6d2d584c46cc58b1afce53677d6f
+    source_reference: outputs/humanoid_motion_tracking_g1_mainline_20261027_v1/gmt_dance2_subject3.npz
+    side: null
+    direction: null
+    entry_metadata: {}
+    exit_metadata: {}
+    pending_asset_path: outputs/humanoid_motion_tracking_g1_mainline_20261027_v1/candidate_pending/sm_a7d80f2a2d4d
+    pending_report_path: outputs/humanoid_motion_tracking_g1_mainline_20261027_v1/admission_dance2_subject3/sm_a7d80f2a2d4d/admission_report.json
+    registry_path: ${CHOREO_OUTPUTS}/humanoid_motion_tracking_g1_mainline_20261027_v1/outputs/humanoid_motion_tracking_g1_mainline_20261027_v1/verified_motion_registry.json
+  semantic: &id001
+    display_name: null
+    variant_tags: []
+    review_status: unreviewed
+  semantic_suggestions: &id002
+    source: motion_profile
+    status: unreviewed
+    rules_version: motion_profile_semantic_suggestions_v1
+    thresholds:
+      slow_max_forward_speed_mps: 0.35
+      fast_min_forward_speed_mps: 0.9
+      turn_min_abs_yaw_deg: 20.0
+      hold_pose_max_forward_speed_mps: 0.08
+      hold_pose_max_yaw_deg: 8.0
+      hold_pose_max_root_height_delta_m: 0.05
+    suggested_variant_tags:
+    - turn_left
+    evidence:
+      mean_forward_speed_mps: 0.017299605533480644
+      entry_support_foot: unknown
+      exit_support_foot: unknown
+      entry_contact_mode: unknown
+      exit_contact_mode: unknown
+      first_swing_foot: null
+      start_mode: upright
+      end_mode: upright
+      yaw_delta_deg: 25.70359669592918
+tracking:
+  primary_tracker: gmt_g1
+  recommended_tracker: gmt_g1
+  tracker_spec: configs/trackers/gmt_g1.yaml
+  playability:
+    status: not_run
+recovery:
+  enabled: false
+  recommended_reentry_skill: null
+  notes: ''
+trajectory:
+  root_quat_order: xyzw
+  dof_order: gmt_g1_23
+  units: meters_radians
+  qpos_shape:
+  - 300
+  - 30
+  qvel_shape:
+  - 300
+  - 29
+  local_body_pos_shape: null
+arrays:
+  qpos: qpos.npy
+  qvel: qvel.npy
+  features: features.npz
+  tracker_audit: tracker_audit.json
+semantic: *id001
+semantic_suggestions: *id002
+motion_profile:
+  schema_version: motion_profile_v1
+  extractor_version: motion_profile_extractor_v1
+  threshold_config_version: g1_motion_profile_thresholds_v1
+  frame_count: 300
+  fps: 30.0
+  duration_s: 9.966666666666667
+  root_displacement_xy_m:
+  - 0.22872547805309296
+  - -0.06895414739847183
+  mean_planar_speed_mps: 0.0516817532479763
+  mean_forward_speed_mps: 0.017299605533480644
+  entry_root_velocity_world_mps:
+  - 0.022059429436922073
+  - 0.08229589462280273
+  - -0.005781167186796665
+  exit_root_velocity_world_mps:
+  - 0.2964971661567688
+  - -0.28474321961402893
+  - -0.05269290879368782
+  entry_root_velocity_heading_frame_mps:
+  - 0.02349371276795864
+  - 0.08188647031784058
+  - -0.005781167186796665
+  exit_root_velocity_heading_frame_mps:
+  - 0.16439978778362274
+  - -0.3759500980377197
+  - -0.05269290879368782
+  yaw_delta_rad: 0.44861239194869995
+  yaw_delta_deg: 25.70359669592918
+  root_height_min_m: 0.7453598380088806
+  root_height_max_m: 0.7910630106925964
+  root_height_mean_m: 0.7788447737693787
+  entry_root_height_m: 0.7847718000411987
+  exit_root_height_m: 0.7575263977050781
+  entry_contact_mode: unknown
+  exit_contact_mode: unknown
+  entry_support_foot: unknown
+  exit_support_foot: unknown
+  first_swing_foot: null
+  contact_inference_source: features.left_right_foot_contact
+  contact_inference_confidence: 0.0
+  contact_inference_reason: entry=contact_confidence_below_threshold; exit=contact_confidence_below_threshold
+  start_mode: upright
+  end_mode: upright
+  start_mode_reason: root_height_and_tilt_within_upright_thresholds
+  end_mode_reason: root_height_and_tilt_within_upright_thresholds
+quality:
+  runtime_valid: true
+  tracking_error_mean: 0.06782654672861099
+  tracking_error_max: 0.08675773441791534
+  foot_slip_score: 0.15163547538031708
+  safety_status: clear
+  completion_status: completed

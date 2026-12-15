@@ -1,0 +1,302 @@
+schema_version: skill_asset_v2
+identity:
+  name: sm_de322959f7c4
+  robot: g1
+  fps: 30.0
+  num_frames: 300
+  dof: 23
+  asset_id: sm_de322959f7c4
+  action_id: handoff_g1_squat_hold
+source:
+  type: manual_clip
+  original_asset: outputs/handoff_g1_mainline_20261027_v1/squat_v3_gmt23.npz
+  adapter: RobotQposParser+RobotMotionNormalizer+G1QposAdmission
+  metadata:
+    source_hash: d98ba0f48dbdaf3acb98ddccf1e692dc469b52c378290a776634b59a7dbcbac5
+    input_format: npz
+    detected_layout: root_translation(3) + root_quaternion_xyzw(4) + dof_positions_gmt_g1_23(23)
+    joint_order: gmt_g1_23
+    qvel_source: derived
+    fps: 50.0
+    timestamp_start: 0.0
+    timestamp_end: 9.979999542236328
+    conversion_warnings: []
+    coordinate_assumptions: root position meters, root quaternion xyzw, dof radians,
+      gmt_g1_23 order
+    source_metadata:
+      fps: 50.0
+      robot: g1
+      joint_order: gmt_g1_23
+      prompt: G1 lower into a squat and hold
+      source_model: HANDOFF 3-teacher MoE G1 frozen RL policy
+    detected_type: robot_qpos
+    robot: g1
+    prompt: G1 lower into a squat and hold
+    source_model: native_g1_qpos
+    conversion_path: robot_qpos_normalize
+    root_height_policy: upright
+    ground_normalization_shift_m: 0.0
+    temporal_smoothing:
+      window_frames: 5
+      method: centered_moving_average
+      applied_to: dof_pos
+    admission_path: native_g1_qpos
+    timestamps_count: 500
+    temporal_normalization:
+      source_fps: 50.0
+      target_fps: 30.0
+    runtime_metrics:
+      clip_completion_status: completed
+      rollout_duration_s: 9.98
+      tracking_error_mean: 0.07210832834243774
+      tracking_error_max: 0.08814097195863724
+      root_height_deviation: 0.008105071261525154
+      max_roll: 0.05467730015516281
+      max_pitch: 0.16106873750686646
+      root_linear_velocity:
+        mean: 0.02669568359851837
+        max: 0.27029839158058167
+      foot_slip:
+        total: 0.06440713107707552
+        max_step: 0.002016805694438517
+        mean_step: 0.0001290724069680872
+      joint_limit_violations: 0
+      fell: false
+      termination_reason: null
+      safety_trigger_status: clear
+      safety_triggers: []
+      safety_trigger_errors: []
+      safety_trigger_warnings: []
+      safety_event_details: []
+      first_second_stability:
+        num_steps: 50
+        min_base_height: 0.6642482876777649
+        mean_base_height: 0.6878907084465027
+        max_base_height: 0.7560327649116516
+        max_abs_roll: 0.039574094116687775
+        max_abs_pitch: 0.11081674695014954
+        max_qvel_norm: 3.897519826889038
+        mean_qvel_norm: 1.7925670146942139
+        max_root_velocity_norm: 0.27029839158058167
+        mean_root_velocity_norm: 0.13037997484207153
+        left_foot_contact_ratio: 1.0
+        right_foot_contact_ratio: 1.0
+        both_feet_contact_ratio: 1.0
+        no_foot_contact_ratio: 0.0
+    admission_history:
+    - status: converted
+      changed_at: '2026-10-27T02:14:21+00:00'
+      reason: null
+    - status: representation_valid
+      changed_at: '2026-10-27T02:14:21+00:00'
+      reason: null
+    - status: runtime_valid
+      changed_at: '2026-10-27T02:14:25+00:00'
+      reason: null
+    promotion:
+      asset_id: sm_de322959f7c4
+      action_id: handoff_g1_squat_hold
+      display_name: HANDOFF G1 squat hold
+      semantic_type: skill
+      aliases:
+      - squat with HANDOFF
+      description: Frozen HANDOFF ONNX policy executed this G1 motion in MuJoCo
+      reviewer_note: Verified against frozen HANDOFF command and 29DoF executed qpos;
+        semantic metrics and normal CHOREO Runtime are recorded in assessment.json.
+      source_hash: d98ba0f48dbdaf3acb98ddccf1e692dc469b52c378290a776634b59a7dbcbac5
+      source_reference: outputs/handoff_g1_mainline_20261027_v1/squat_v3_gmt23.npz
+      side: null
+      direction: null
+      entry_metadata: {}
+      exit_metadata: {}
+      pending_asset_path: outputs/handoff_g1_mainline_20261027_v1/candidate_pending/sm_de322959f7c4
+      pending_report_path: outputs/handoff_g1_mainline_20261027_v1/admission/sm_de322959f7c4/admission_report.json
+      registry_path: ${CHOREO_OUTPUTS}/handoff_g1_mainline_20261027_v1/outputs/handoff_g1_mainline_20261027_v1/verified_motion_registry.json
+    origin_model: HANDOFF 3-teacher MoE G1
+    origin_model_type: reinforcement_learning_policy
+    origin_source: https://github.com/lzyang2000/HANDOFF
+    origin_source_commit: 6454ae8811f31ed722e561cb0ca7c1e432ac7ca8
+    origin_policy_sha256: 0c0f7975a50234a2d20935bfec6fbc7aa88b6401d8654bb4feb3aff7d2329333
+    generation_method: frozen ONNX policy rollout under task command in G1 MuJoCo;
+      projection to GMT23
+role:
+  skill_type: full_body
+  recovery_tag: normal
+  target_safe_state: null
+boundaries:
+  default_start_frame: 0
+  default_end_frame: 300
+  entry_window_start: 0
+  entry_window_end: 10
+  exit_window_start: 15
+  exit_window_end: 300
+  entry_window_low_confidence: true
+  exit_window_low_confidence: false
+semantics:
+  description: Frozen HANDOFF ONNX policy executed this G1 motion in MuJoCo
+  text_prompt: G1 lower into a squat and hold
+  limitations: robot_qpos_only; tracker_validation_required
+  root_height_policy: upright
+  feature_extraction:
+    config:
+      foot_body_indices:
+      - 6
+      - 14
+      foot_height_margin: 0.05
+      foot_vertical_velocity_threshold: 0.3
+      stable_root_velocity_threshold: 0.25
+      stable_dof_velocity_threshold: 0.9
+      min_stable_window_frames: 5
+      fallback_window_frames: 10
+    contact_columns:
+    - left
+    - right
+    contact_body_indices:
+    - 6
+    - 14
+    entry_window_low_confidence: true
+    exit_window_low_confidence: false
+  admission_status: registry_admitted
+  admission_input_format: npz
+  asset_id: sm_de322959f7c4
+  action_id: handoff_g1_squat_hold
+  display_name: HANDOFF G1 squat hold
+  semantic_type: skill
+  aliases:
+  - squat with HANDOFF
+  reviewer_note: Verified against frozen HANDOFF command and 29DoF executed qpos;
+    semantic metrics and normal CHOREO Runtime are recorded in assessment.json.
+  side: null
+  direction: null
+  entry_metadata: {}
+  exit_metadata: {}
+  promotion:
+    asset_id: sm_de322959f7c4
+    action_id: handoff_g1_squat_hold
+    display_name: HANDOFF G1 squat hold
+    semantic_type: skill
+    aliases:
+    - squat with HANDOFF
+    description: Frozen HANDOFF ONNX policy executed this G1 motion in MuJoCo
+    reviewer_note: Verified against frozen HANDOFF command and 29DoF executed qpos;
+      semantic metrics and normal CHOREO Runtime are recorded in assessment.json.
+    source_hash: d98ba0f48dbdaf3acb98ddccf1e692dc469b52c378290a776634b59a7dbcbac5
+    source_reference: outputs/handoff_g1_mainline_20261027_v1/squat_v3_gmt23.npz
+    side: null
+    direction: null
+    entry_metadata: {}
+    exit_metadata: {}
+    pending_asset_path: outputs/handoff_g1_mainline_20261027_v1/candidate_pending/sm_de322959f7c4
+    pending_report_path: outputs/handoff_g1_mainline_20261027_v1/admission/sm_de322959f7c4/admission_report.json
+    registry_path: ${CHOREO_OUTPUTS}/handoff_g1_mainline_20261027_v1/outputs/handoff_g1_mainline_20261027_v1/verified_motion_registry.json
+  semantic_source: official_command_and_measured_rollout
+  semantic_verification_mode: agent_video_and_qpos_metrics
+  transition_status: tested_five_action_sequence_with_monitor_warnings
+  semantic: &id001
+    display_name: null
+    variant_tags: []
+    review_status: unreviewed
+  semantic_suggestions: &id002
+    source: motion_profile
+    status: unreviewed
+    rules_version: motion_profile_semantic_suggestions_v1
+    thresholds:
+      slow_max_forward_speed_mps: 0.35
+      fast_min_forward_speed_mps: 0.9
+      turn_min_abs_yaw_deg: 20.0
+      hold_pose_max_forward_speed_mps: 0.08
+      hold_pose_max_yaw_deg: 8.0
+      hold_pose_max_root_height_delta_m: 0.05
+    suggested_variant_tags: []
+    evidence:
+      mean_forward_speed_mps: -0.00893427524715662
+      entry_support_foot: unknown
+      exit_support_foot: unknown
+      entry_contact_mode: unknown
+      exit_contact_mode: unknown
+      first_swing_foot: null
+      start_mode: upright
+      end_mode: upright
+      yaw_delta_deg: 1.9014476118599757
+tracking:
+  primary_tracker: gmt_g1
+  recommended_tracker: gmt_g1
+  tracker_spec: configs/trackers/gmt_g1.yaml
+  playability:
+    status: not_run
+recovery:
+  enabled: false
+  recommended_reentry_skill: null
+  notes: ''
+trajectory:
+  root_quat_order: xyzw
+  dof_order: gmt_g1_23
+  units: meters_radians
+  qpos_shape:
+  - 300
+  - 30
+  qvel_shape:
+  - 300
+  - 29
+  local_body_pos_shape: null
+arrays:
+  qpos: qpos.npy
+  qvel: qvel.npy
+  features: features.npz
+  tracker_audit: tracker_audit.json
+semantic: *id001
+semantic_suggestions: *id002
+motion_profile:
+  schema_version: motion_profile_v1
+  extractor_version: motion_profile_extractor_v1
+  threshold_config_version: g1_motion_profile_thresholds_v1
+  frame_count: 300
+  fps: 30.0
+  duration_s: 9.966666666666667
+  root_displacement_xy_m:
+  - -0.09900683164596558
+  - 0.04819166287779808
+  mean_planar_speed_mps: 0.022431768476963043
+  mean_forward_speed_mps: -0.00893427524715662
+  entry_root_velocity_world_mps:
+  - -0.05787801742553711
+  - 0.06721552461385727
+  - -0.1292179375886917
+  exit_root_velocity_world_mps:
+  - 0.0032550585456192493
+  - 0.0010030567646026611
+  - 5.270306246529799e-06
+  entry_root_velocity_heading_frame_mps:
+  - -0.05576369911432266
+  - 0.06891249120235443
+  - -0.1292179375886917
+  exit_root_velocity_heading_frame_mps:
+  - 0.0032870422583073378
+  - 0.0008926261216402054
+  - 5.270306246529799e-06
+  yaw_delta_rad: 0.033186521381139755
+  yaw_delta_deg: 1.9014476118599757
+  root_height_min_m: 0.6612034440040588
+  root_height_max_m: 0.7578436136245728
+  root_height_mean_m: 0.6730161309242249
+  entry_root_height_m: 0.7401394844055176
+  exit_root_height_m: 0.6725372672080994
+  entry_contact_mode: unknown
+  exit_contact_mode: unknown
+  entry_support_foot: unknown
+  exit_support_foot: unknown
+  first_swing_foot: null
+  contact_inference_source: features.left_right_foot_contact
+  contact_inference_confidence: 0.0
+  contact_inference_reason: entry=contact_confidence_below_threshold; exit=contact_confidence_below_threshold
+  start_mode: upright
+  end_mode: upright
+  start_mode_reason: root_height_and_tilt_within_upright_thresholds
+  end_mode_reason: root_height_and_tilt_within_upright_thresholds
+quality:
+  runtime_valid: true
+  tracking_error_mean: 0.07210832834243774
+  tracking_error_max: 0.08814097195863724
+  foot_slip_score: 0.06440713107707552
+  safety_status: clear
+  completion_status: completed

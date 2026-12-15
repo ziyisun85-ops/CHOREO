@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "method_execution_result.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "method",
+    "prompt",
+    "task_id",
+    "predicted_action_ids",
+    "executed_action_ids",
+    "asset_ids",
+    "semantic_events",
+    "action_events",
+    "transition_events",
+    "runtime_events",
+    "fall_events",
+    "termination_reason",
+    "simulated_time_s",
+    "wall_time_s",
+    "frame_log",
+    "method_log"
+  ],
+  "properties": {
+    "method": {"type": "string", "minLength": 1},
+    "prompt": {"type": "string", "minLength": 1},
+    "task_id": {"type": "string"},
+    "predicted_action_ids": {"type": "array", "items": {"type": "string"}},
+    "executed_action_ids": {"type": "array", "items": {"type": "string"}},
+    "asset_ids": {"type": "array", "items": {"type": "string"}},
+    "semantic_events": {"type": "array", "items": {"type": "object"}},
+    "action_events": {"type": "array", "items": {"type": "object"}},
+    "transition_events": {"type": "array", "items": {"type": "object"}},
+    "runtime_events": {"type": "array", "items": {"type": "object"}},
+    "fall_events": {"type": "array", "items": {"type": "object"}},
+    "termination_reason": {"type": ["string", "null"]},
+    "simulated_time_s": {"type": "number", "minimum": 0},
+    "wall_time_s": {"type": "number", "minimum": 0},
+    "frame_log": {"type": "array", "items": {"type": "object"}},
+    "method_log": {"type": "object"}
+  }
+}

@@ -1,0 +1,157 @@
+schema_version: skill_asset_v2
+identity:
+  name: g1_footstep_backward
+  robot: g1
+  fps: 30.0
+  num_frames: 270
+  dof: 23
+  asset_id: sm_214481b33f46
+  action_id: g1_footstep_backward
+source:
+  type: rl_rollout
+  original_asset: ${CHOREO_OUTPUTS}/g1_rl_footsteptracking_20261025_v1/rollouts/f4a90f4c426c785e/policy_episode_raw.npz
+  adapter: G1_RL_FootstepTracking official PPO + RobotMotionNormalizer
+  metadata:
+    official_repository: https://github.com/CYH-SWU/G1_RL_FootstepTracking
+    official_commit: fe7ff4f4e398be2349b4af1e158dc16582f601b1
+    policy_sha256: 34792602315799b432672a87e5444fa9e1d9b15df95d754f21c720dde4d91eca
+    normalizer_sha256: e6c683d810974fc352ef3ec4ec18d84f83192bf434ea3d8938cd73b7e417495c
+    policy_mode: BACKWARD
+    source_joint_order: g1_29
+    source_fps: 66.66666412353516
+    joint_limit_clamp_max_rad: 0.0
+    test_time_gradient_updates: 0
+    detected_type: robot_qpos
+    conversion_path: robot_qpos_normalize
+    robot: g1
+    joint_order: gmt_g1_23
+    source_model: G1_RL_FootstepTracking
+    root_height_policy: upright
+    ground_normalization_shift_m: 0.0
+    temporal_smoothing:
+      window_frames: 1
+      method: centered_moving_average
+      applied_to: dof_pos
+role:
+  skill_type: locomotion
+  recovery_tag: normal
+  target_safe_state: null
+boundaries:
+  default_start_frame: 0
+  default_end_frame: 270
+  entry_window_start: 0
+  entry_window_end: 10
+  exit_window_start: 221
+  exit_window_end: 270
+  entry_window_low_confidence: true
+  exit_window_low_confidence: false
+semantics:
+  description: "\u8FDE\u7EED\u5C0F\u6B65\u540E\u9000\uFF0C\u7EA6 0.97 \u7C73"
+  text_prompt: G1 backward footstep tracking
+  limitations: Fixed 9-second seed 20261025 flat-ground MuJoCo PPO rollout; 29-DoF
+    G1 source projected to frozen GMT 23 joints. Public teacher uses 58 privileged
+    simulator observation values; direct hardware deployment and long-horizon reliability
+    are unverified.
+  root_height_policy: upright
+  feature_extraction:
+    config:
+      foot_body_indices:
+      - 6
+      - 14
+      foot_height_margin: 0.05
+      foot_vertical_velocity_threshold: 0.3
+      stable_root_velocity_threshold: 0.25
+      stable_dof_velocity_threshold: 0.9
+      min_stable_window_frames: 5
+      fallback_window_frames: 10
+    contact_columns:
+    - left
+    - right
+    contact_body_indices:
+    - 6
+    - 14
+    entry_window_low_confidence: true
+    exit_window_low_confidence: false
+tracking:
+  primary_tracker: gmt_g1
+  recommended_tracker: gmt_g1
+  tracker_spec: configs/trackers/gmt_g1.yaml
+  playability:
+    status: passed
+    tracker: gmt_g1
+    scope: fixed_clip_flat_ground_mainline_engineering_check
+    report: outputs/g1_rl_footsteptracking_20261025_v1/registered_runtime/trial_0e4e95cdc3f67322/run_summary.json
+recovery:
+  enabled: false
+  recommended_reentry_skill: null
+  notes: ''
+trajectory:
+  root_quat_order: xyzw
+  dof_order: gmt_g1_23
+  units: meters_radians
+  qpos_shape:
+  - 270
+  - 30
+  qvel_shape:
+  - 270
+  - 29
+  local_body_pos_shape: null
+arrays:
+  qpos: qpos.npy
+  qvel: qvel.npy
+  features: features.npz
+  tracker_audit: tracker_audit.json
+motion_profile:
+  schema_version: motion_profile_v1
+  extractor_version: motion_profile_extractor_v1
+  threshold_config_version: g1_motion_profile_thresholds_v1
+  frame_count: 270
+  fps: 30.0
+  duration_s: 8.966666666666667
+  root_displacement_xy_m:
+  - -0.9685600399971008
+  - -0.04829557240009308
+  mean_planar_speed_mps: 0.1087641716003418
+  mean_forward_speed_mps: -0.10718543082475662
+  entry_root_velocity_world_mps:
+  - 0.006727968342602253
+  - -0.004963389597833157
+  - 0.07890908420085907
+  exit_root_velocity_world_mps:
+  - -0.09386046975851059
+  - -0.004571550525724888
+  - 0.0204633716493845
+  entry_root_velocity_heading_frame_mps:
+  - 0.006720868404954672
+  - -0.004969372879713774
+  - 0.07890908420085907
+  exit_root_velocity_heading_frame_mps:
+  - -0.09356604516506195
+  - -0.00875316932797432
+  - 0.0204633716493845
+  yaw_delta_rad: -0.04054969921708107
+  yaw_delta_deg: -2.3233266256636838
+  root_height_min_m: 0.7080699801445007
+  root_height_max_m: 0.7876601815223694
+  root_height_mean_m: 0.7313675284385681
+  entry_root_height_m: 0.746229350566864
+  exit_root_height_m: 0.7315137982368469
+  entry_contact_mode: unknown
+  exit_contact_mode: unknown
+  entry_support_foot: unknown
+  exit_support_foot: unknown
+  first_swing_foot: null
+  contact_inference_source: features.left_right_foot_contact
+  contact_inference_confidence: 0.0
+  contact_inference_reason: entry=contact_confidence_below_threshold; exit=contact_confidence_below_threshold
+  start_mode: upright
+  end_mode: upright
+  start_mode_reason: root_height_and_tilt_within_upright_thresholds
+  end_mode_reason: root_height_and_tilt_within_upright_thresholds
+quality:
+  runtime_valid: false
+  tracking_error_mean: null
+  tracking_error_max: null
+  foot_slip_score: null
+  safety_status: unknown
+  completion_status: unknown

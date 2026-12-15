@@ -1,0 +1,53 @@
+schema_version: 1
+source_name: animatecanvas_humanml3d_g1
+source_type: text_motion_generated
+license: AnimateCanvas source MIT; public checkpoint model card does not specify a license
+model:
+  name: AnimateCanvas / MotionCanvas 0.46B
+  repository: https://github.com/ZeyuLing/AnimateCanvas
+  source_revision: e59d68184ab8cb7852f598d688183f62303ae45e
+  checkpoint_repository: https://huggingface.co/ZeyuLing/Motius-AnimateCanvas-0.46B
+  checkpoint_revision: 6ef7830c5872b747a938251958c588e5e291107e
+  checkpoint_sha256: 33c98ff00f59d38091400651f1b8ebc956b2a09b4650b85626e7d8fac5156c19
+  repo_dir: external/motion_sources/generation_models/animatecanvas/repo
+  checkpoint_path: external/motion_sources/generation_models/animatecanvas/hf_checkpoint
+generation:
+  default_duration_s: 4.0
+  entrypoint:
+  - external/motion_sources/generation_models/animatecanvas/venv/bin/python
+  - scripts/generation/generate_animatecanvas_humanml3d.py
+  - --prompt
+  - '{prompt}'
+  - --duration
+  - '{duration}'
+  - --seed
+  - '{seed}'
+  - --output
+  - '{output_dir}/results.npy'
+  - --device
+  - cuda:0
+  - --serialization-python
+  - ${CONDA_ROOT}/envs/tangshengyi_env/bin/python
+  prompt: A person stands and waves their right hand.
+  validated_seeds: [20261026, 20261030]
+  validation_scope: Two fixed left/right arm-wave prompts passed candidate GMT/G1 Runtime; eight distinct prompts tested; every new sample needs semantic and physical review
+output:
+  representation: human_joints
+  skeleton: humanml3d_22
+  fps: 30.0
+  raw_output_dir: outputs/animatecanvas_g1_mainline_20261025_v1/dynamic_generated
+  raw_output_format: mdm_results_npy
+  skill_name: animatecanvas_humanml3d_generated_g1
+  skill_export_path: outputs/animatecanvas_g1_mainline_20261025_v1/dynamic_skills
+role:
+  skill_type: full_body
+  recovery_tag: normal
+target_robot: unitree_g1
+retargeting:
+  retarget_profile: full_body_humanml3d_gmr_v1
+  base_pose_skill: stable_stand_bridge
+  base_library_root: assets/actions/skills
+  align_heading_to_stand: true
+  active_side: full_body
+  controlled_joints: []
+  output_fps: 30.0

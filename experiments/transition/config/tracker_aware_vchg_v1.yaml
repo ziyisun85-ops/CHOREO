@@ -1,0 +1,125 @@
+schema_version: 1
+name: tracker_aware_vchg_v1
+
+tracker:
+  default_tracker_id: gmt_g1
+  # Candidate profiles are available only to bounded pairwise optimisation.
+  # They are deliberately separate from `enabled_tracker_ids`: no candidate
+  # may participate in non-forced integration routing until every directed
+  # pairwise physical and quality gate has passed.
+  candidate_tracker_ids:
+    - gmt_g1
+    - sonic_g1
+    - twist2_g1
+    - opentrack_g1
+    # These official frozen profiles are pairwise-only candidates.  Their
+    # resources are preflighted and logged before any rollout; neither can
+    # enter enabled routing or the allowlist without all directed-pair gates.
+    - holomotion_g1
+    - hact_g1
+  enabled_tracker_ids:
+    - gmt_g1
+    - sonic_g1
+
+tracker_routing:
+  enabled: true
+  mode: sequence_risk_aware
+  execution_protocol: one_shot
+  # Pairwise validation hands the bridge to the target controller before the
+  # requested target skill.  This is a real cross-tracker closed-loop segment,
+  # and gives the frozen target policy a bounded stabilization window instead
+  # of injecting it directly into the dynamic skill body.
+  pairwise_handoff_stage: target_bridge
+  # Only exact asset pairs that passed every directed physical and quality
+  # check against the same frozen runtime asset map may override the
+  # conservative scorer during integration.  All other segments retain its
+  # GMT choice; this is a safety allowlist, not a task-ID or evaluator lookup.
+  validated_handoff_routes:
+    - source_asset_id: sm_79b964d7da9a
+      target_asset_id: sm_abe41a77c6d2
+      source_tracker_id: gmt_g1
+      target_tracker_id: sonic_g1
+      pairwise_validation: experiments/transition/outputs/multi_tracker_v1_pairwise_frozenasset2_full_20260828/pairwise_validation.json
+  # This artifact must cover every directed pair in enabled_tracker_ids.  A
+  # later expansion to three or more enabled profiles must replace it with a
+  # complete validation for that exact set before any paired superiority run.
+  enabled_pairwise_validation: experiments/transition/outputs/multi_tracker_v1_pairwise_frozenasset2_full_20260828/pairwise_validation.json
+  # A routing score is not evidence of a safe policy handoff.  Fail closed by
+  # retaining the current controller for every scored cross-tracker boundary
+  # that is not an exact directed route in the allowlist above.
+  require_validated_handoff_routes: true
+  freeze_validation_db: true
+  success_lcb_z: 1.645
+  prior_strength: 5.0
+  min_validation_trials: 3
+  min_switch_gain: 0.05
+  max_switches_per_sequence: 3
+  min_dwell_segments: 1
+  preferred_tracker_bonus: 0.01
+  unseen_asset_penalty: 0.35
+  utility_weights:
+    success: 1.0
+    completion: 0.25
+    fall: 0.50
+    tracking: 0.10
+    slip: 0.10
+    joint_limit: 0.10
+    uncertainty: 0.25
+  metric_scales:
+    tracking_error: 0.20
+    foot_slip: 0.20
+    joint_limit: 0.001
+  handoff_weights:
+    switch: 0.05
+    state: 0.20
+    contact: 0.10
+    pair_failure: 0.10
+    high_dynamic: 0.15
+    uncertainty: 0.05
+
+handoff:
+  enabled: true
+  prewarm_steps: 3
+  warm_start_history_steps: 3
+  # External workers reconstruct a native policy controller for each Runtime
+  # segment.  Re-seed only its real last joint target when that same tracker
+  # continues into the next segment; this preserves closed-loop controller
+  # continuity without fabricating historical robot observations.
+  same_tracker_warm_start: true
+  same_tracker_warm_start_history_steps: 3
+  max_delay_steps: 15
+  ramp_steps: 3
+  # Large cross-policy target deltas are accepted only when their linear
+  # per-control-step change remains below this frozen bound.
+  max_ramp_steps: 30
+  max_target_delta_per_step: 0.10
+  ramp_schedule: linear
+  safety_gate:
+    min_root_height: 0.35
+    max_root_tilt_rad: 0.60
+    max_root_angular_velocity: 2.50
+    max_action_disagreement: 0.60
+    min_joint_limit_margin: 0.03
+
+runtime:
+  minimum_free_disk_bytes: 67108864
+  save_reference_frames: false
+
+# The comparison is intentionally stricter than a route-admission smoke.  It
+# is inactive until enough trackers are physically admitted into
+# enabled_tracker_ids; the formal single-GMT mainline is never modified.
+paired_superiority:
+  control_tracker_id: gmt_g1
+  task_manifest: experiments/transition/config/fair_transition_tasks_130.json
+  bootstrap_iterations: 10000
+  bootstrap_seed: 20260726
+  alpha: 0.05
+  minimum_distinct_actual_trackers: 3
+  minimum_actual_cross_tracker_switches: 5
+  require_actual_switch_per_sequence_length: true
+  require_no_task_regressions: true
+  require_no_added_falls: true
+  require_noninferior_sr_per_sequence_length: true
+  require_improvement_per_sequence_length: true
+  minimum_strict_task_improvements: 5
+  maximum_task_regressions: 0

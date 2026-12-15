@@ -1,0 +1,53 @@
+schema_version: 1
+source_name: motiondiffuse_humanml3d
+source_type: diffusion_generated
+license: S-Lab License 1.0; non-commercial use only
+model:
+  name: MotionDiffuse
+  repository: https://github.com/MotrixLab/MotionDiffuse
+  source_revision: aba848edd22133919ca96b67f4908399c67685b1
+  checkpoint_sha256: 60a8b95aa5d190a95a6b3c20515301f72d70646b7a0d7f927c7167b968fa1222
+  repo_dir: external/motion_sources/diffusion_models/motiondiffuse/repo
+  checkpoint_path: external/motion_sources/diffusion_models/motiondiffuse/hf_download/checkpoints/t2m/t2m_motiondiffuse/model/latest.tar
+generation:
+  default_duration_s: 3.0
+  entrypoint:
+    - external/motion_sources/diffusion_models/motiondiffuse/venv_run/bin/python
+    - scripts/generation/generate_motiondiffuse_humanml3d.py
+    - --repo
+    - external/motion_sources/diffusion_models/motiondiffuse/repo
+    - --checkpoint-root
+    - external/motion_sources/diffusion_models/motiondiffuse/hf_download/checkpoints
+    - --clip-weights
+    - external/motion_sources/diffusion_models/mdm/clip_cache/ViT-B-32.pt
+    - --prompt
+    - "{prompt}"
+    - --duration
+    - "{duration}"
+    - --seed
+    - "{seed}"
+    - --device
+    - cuda:0
+    - --output
+    - "{output_dir}/results.npy"
+  prompt: request supplied at runtime
+output:
+  representation: human_joints
+  skeleton: humanml3d_22
+  fps: 20.0
+  raw_output_dir: external/motion_sources/diffusion_models/motiondiffuse/generated
+  raw_output_format: mdm_results_npy
+  skill_name: motiondiffuse_generated_motion
+  skill_export_path: assets/actions/skills/motiondiffuse_generated_motion
+role:
+  skill_type: upper_body_gesture
+  recovery_tag: normal
+target_robot: unitree_g1
+retargeting:
+  retarget_profile: full_body_humanml3d_gmr_v1
+  base_pose_skill: stable_stand_bridge
+  base_library_root: assets/actions/skills
+  align_heading_to_stand: true
+  active_side: full_body
+  controlled_joints: []
+  output_fps: 30.0

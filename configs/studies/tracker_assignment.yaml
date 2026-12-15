@@ -1,0 +1,31 @@
+schema_version: 1
+design_revision: adaptive_skill_selection_20261024
+assignment_design: independent_validation_rule_comparison
+# Order is the preregistered simplicity preference for an exact held-out tie.
+candidate_rules: [success_then_tracking, runtime_utility]
+historical_draft_reference: docs/paper/AAAI2027_CHEROE.pdf
+historical_draft_equation11_page: 5
+historical_draft_is_current_method: false
+# Latest paired plans retain the original 100 skills and add 16 registered skills.
+tasks_file: outputs/assignment_launch_20261024_v1/tasks_latest.json
+harness_file: configs/harness.yaml
+lengths: [2, 3, 5, 8]
+sequences_per_length: 100
+rollout_seeds: [11, 23, 37, 53, 71]
+trackers: [gmt_g1, sonic_g1, from_w1_g1, holomotion_g1]
+random_assignment_seed: 2026102202
+validation_seed: 2026102203
+validation_groups: 5
+validation_counts: [3, 5, 10, 20]
+base_validation_count: 3
+base_validation_group: 0
+episode_timeout_s: 600
+minimum_available_memory_gib: 5
+initial_velocity_impulse_mps: 0.03
+tracking_threshold_m: 0.3
+# Independent validation collects evidence. Formal tests require these artifacts.
+threshold_validation_evidence: null
+fall_rule_evidence: null
+trace_alignment_evidence: null
+# Evidence entries use {path: ..., sha256: ...}; they are immutable run inputs.
+# fall evidence must define tilt/height/illegal contacts and confirm all adapters.

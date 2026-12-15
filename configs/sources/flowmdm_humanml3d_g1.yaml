@@ -1,0 +1,57 @@
+schema_version: 1
+source_name: flowmdm_humanml3d_g1
+source_type: diffusion_generated
+license: Academic or non-profit organization noncommercial research use only
+model:
+  name: FlowMDM
+  repository: https://github.com/BarqueroGerman/FlowMDM
+  source_revision: e81c67fa02c5284b4b32a757c575c9b9fcaaa82a
+  inference_port: https://github.com/ZeyuLing/Motius
+  inference_port_revision: 8ace07573153067079358e6da34e4377bc951001
+  checkpoint_sha256: d1c214df1ae98501b99bdfd6c60d564353bdf43ab2689a04225f20ffeaa4b944
+  repo_dir: external/motion_sources/generation_models/motius_hymotion/repo
+  checkpoint_path: external/motion_sources/generation_models/flowmdm/weights/humanml/model000500000.pt
+generation:
+  default_duration_s: 4.0
+  entrypoint:
+  - external/motion_sources/generation_models/motius_hymotion/venv/bin/python
+  - scripts/generation/generate_flowmdm_humanml3d.py
+  - --motius-repo
+  - external/motion_sources/generation_models/motius_hymotion/repo
+  - --clip-repo
+  - external/motion_sources/diffusion_models/mdm/clip_repo
+  - --artifact
+  - external/motion_sources/generation_models/flowmdm/weights/humanml
+  - --prompt
+  - '{prompt}'
+  - --duration
+  - '{duration}'
+  - --seed
+  - '{seed}'
+  - --device
+  - cuda:0
+  - --output
+  - '{output_dir}/results.npy'
+  prompt: a person squats down and stands up
+  validated_seeds: [44, 45, 48]
+  validation_scope: only fixed walk, squat, and bow samples have G1 evidence; new outputs require their own audit
+output:
+  representation: human_joints
+  skeleton: humanml3d_22
+  fps: 20.0
+  raw_output_dir: outputs/flowmdm_g1_mainline_20261025_v1/dynamic_generated
+  raw_output_format: mdm_results_npy
+  skill_name: flowmdm_humanml3d_generated_g1
+  skill_export_path: outputs/flowmdm_g1_mainline_20261025_v1/dynamic_skills
+role:
+  skill_type: full_body
+  recovery_tag: normal
+target_robot: unitree_g1
+retargeting:
+  retarget_profile: full_body_humanml3d_gmr_v1
+  base_pose_skill: stable_stand_bridge
+  base_library_root: assets/actions/skills
+  align_heading_to_stand: true
+  active_side: full_body
+  controlled_joints: []
+  output_fps: 30.0

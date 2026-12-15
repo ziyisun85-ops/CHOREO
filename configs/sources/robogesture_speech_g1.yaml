@@ -1,0 +1,53 @@
+schema_version: 1
+source_name: robogesture_speech_g1
+source_type: diffusion_generated  # CHOREO's internal generated-motion source class
+license: RoboGesture MIT; Mimi CC-BY-4.0; bundled robot assets retain upstream licenses
+model:
+  name: RoboGesture
+  type: audio-conditioned gesture generation model
+  repository: https://github.com/GalaxyGeneralRobotics/RoboGesture
+  source_revision: 2913f1d92751de79a777c4b7b7326266d8c0e32d
+  repo_dir: external/motion_sources/robogesture
+  checkpoint_path: external/motion_sources/robogesture/checkpoints/motion/model.pt
+  checkpoint_sha256: 313edbd16c166a8dd37b5a4d60e09979be5d502d5b1f9d000d26922019f12427
+  mimi_path: external/motion_sources/robogesture_weights/mimi
+  mimi_revision: 89091b3e466eb6a9d11e537bf26b144f194978f7
+  mimi_sha256: bac7e85083dcded655d24eaadde7e6eea34c0da1b35fa2d284e641bd2b942a5e
+generation:
+  automatic_text_task_routing: false
+  input_modality: speech_wav
+  prompt: speech_audio_wav_required  # Legacy source-config schema field; not a text condition.
+  default_duration_s: 4.0
+  entrypoint:
+  - external/motion_sources/robogesture/.venv/bin/robogesture
+  - infer
+  - '{audio_wav}'
+  - --output
+  - '{output_dir}/generated.npz'
+  validated_audio:
+  - outputs/robogesture_g1_mainline_20261026_v1/inputs/speech_01.wav
+  - outputs/robogesture_g1_mainline_20261026_v1/inputs/speech_11.wav
+  - external/motion_sources/robogesture/examples/sample_14.wav
+output:
+  representation: robot_qpos
+  skeleton: g1_brainco_53
+  fps: 30.0
+  raw_output_format: robot_qpos_npz
+  native_shape: [-1, 60]
+  raw_output_dir: outputs/robogesture_g1_mainline_20261026_v1/generated
+  skill_name: robogesture_speech_subtle_forward_g1
+  skill_export_path: assets/actions/skills
+role:
+  skill_type: upper_body_gesture
+  recovery_tag: normal
+target_robot: unitree_g1
+retargeting:
+  retarget_profile: robogesture_upper_body_on_validated_g1_stand
+  base_pose_skill: rl_stabilize_stand
+  base_library_root: assets/actions/skills
+  active_side: both
+  controlled_joints: [waist, left_shoulder_elbow, right_shoulder_elbow]
+  output_fps: 30.0
+  output_joint_order: gmt_g1_23
+  converter: scripts/generation/import_robogesture_g1_candidate.py
+  dropped_joints: six_wrist_joints_and_24_hand_joints

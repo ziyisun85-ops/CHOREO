@@ -1,0 +1,54 @@
+schema_version: 1
+source_name: unimumo_humanml3d_g1
+source_type: text_motion_generated
+license: Official source/checkpoint release terms not declared at audited revision; inference port has separate dependencies
+model:
+  name: UniMuMo
+  repository: https://github.com/hanyangclarence/UniMuMo
+  source_revision: a75ddac791ff6806b5bd511d1ce887a1980e20d5
+  inference_port: https://github.com/ZeyuLing/Motius
+  inference_port_revision: 8ace07573153067079358e6da34e4377bc951001
+  checkpoint_repository: https://huggingface.co/ZeyuLing/Motius-UniMuMo
+  checkpoint_revision: 74a855ba146dad96dc81e66595a6e286901172f6
+  repo_dir: external/motion_sources/generation_models/unimumo/repo
+  checkpoint_path: external/motion_sources/generation_models/unimumo/weights_range
+generation:
+  default_duration_s: 4.0
+  entrypoint:
+  - external/motion_sources/generation_models/unimumo/venv_isolated/bin/python
+  - scripts/generation/generate_unimumo_humanml3d.py
+  - --artifact
+  - external/motion_sources/generation_models/unimumo/weights_range
+  - --prompt
+  - '{prompt}'
+  - --duration
+  - '{duration}'
+  - --seed
+  - '{seed}'
+  - --device
+  - cuda:0
+  - --output
+  - '{output_dir}/results.npy'
+  prompt: a person raises one arm upward then lowers it while standing still
+  validated_seeds: [201, 202]
+  validation_scope: Two fixed prompt/seed pairs passed frozen GMT/G1 Runtime; every new sample needs semantic and physical audit
+output:
+  representation: human_joints
+  skeleton: humanml3d_22
+  fps: 20.0
+  raw_output_dir: outputs/unimumo_g1_mainline_20261025_v1/dynamic_generated
+  raw_output_format: mdm_results_npy
+  skill_name: unimumo_humanml3d_generated_g1
+  skill_export_path: outputs/unimumo_g1_mainline_20261025_v1/dynamic_skills
+role:
+  skill_type: upper_body_gesture
+  recovery_tag: normal
+target_robot: unitree_g1
+retargeting:
+  retarget_profile: full_body_humanml3d_gmr_v1
+  base_pose_skill: stable_stand_bridge
+  base_library_root: assets/actions/skills
+  align_heading_to_stand: true
+  active_side: full_body
+  controlled_joints: []
+  output_fps: 30.0

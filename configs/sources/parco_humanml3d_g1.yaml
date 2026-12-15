@@ -1,0 +1,63 @@
+schema_version: 1
+source_name: parco_humanml3d_g1
+source_type: text_motion_generated
+license: Apache-2.0
+model:
+  name: ParCo HumanML3D text-to-motion
+  repository: https://github.com/qrzou/ParCo
+  source_revision: 0fa4af0d61167fd51e638fcfdc2c01902e4b9df6
+  checkpoint_repository: https://drive.google.com/file/d/1jmuX3xDEku3e_ldnTUm192eQRS3EEw99/view
+  checkpoint_sha256: 391db962340fae5846a7a0f9a2182c4bc22de2e72f8a1b65f4d88894f3a7f32b
+  vae_sha256: 43873a3a5c968df22e668ddd60753a862a4fbcf32f2d73192b119f5977e8eaf3
+  repo_dir: external/motion_sources/generation_models/parco/repo
+  checkpoint_root: external/motion_sources/generation_models/parco/weights
+  checkpoint_path: external/motion_sources/generation_models/parco/weights/ParCo_official_HumanML3D/VQVAE-ParCo-t2m-default/00000-Trans-ParCo-default/net_best_fid.pth
+generation:
+  default_duration_s: 4.0
+  entrypoint:
+  - external/motion_sources/generation_models/parco/venv/bin/python
+  - scripts/generation/generate_parco_humanml3d.py
+  - --repo
+  - external/motion_sources/generation_models/parco/repo
+  - --weights-root
+  - external/motion_sources/generation_models/parco/weights
+  - --clip-weights
+  - external/motion_sources/diffusion_models/mdm/clip_cache/ViT-B-32.pt
+  - --mean
+  - external/motion_sources/generation_models/t2mgpt/checkpoints/meta/mean.npy
+  - --std
+  - external/motion_sources/generation_models/t2mgpt/checkpoints/meta/std.npy
+  - --prompt
+  - '{prompt}'
+  - --seed
+  - '{seed}'
+  - --device
+  - cuda:0
+  - --output
+  - '{output_dir}/results.npy'
+  prompt: a person raises the right arm and then lowers it while standing still
+  validated_seeds:
+  - 201
+  validation_scope: Sixteen fixed text/seed trials; three observed G1 gestures passed
+    semantic and formal frozen GMT/G1 MuJoCo checks; prompt deviations and failures
+    recorded; each new output needs review
+output:
+  representation: human_joints
+  skeleton: humanml3d_22
+  fps: 20.0
+  raw_output_dir: outputs/parco_g1_mainline_20261026_v1/dynamic_generated
+  raw_output_format: mdm_results_npy
+  skill_name: parco_humanml3d_generated_g1
+  skill_export_path: outputs/parco_g1_mainline_20261026_v1/dynamic_skills
+role:
+  skill_type: full_body
+  recovery_tag: normal
+target_robot: unitree_g1
+retargeting:
+  retarget_profile: full_body_humanml3d_gmr_v1
+  base_pose_skill: stable_stand_bridge
+  base_library_root: assets/actions/skills
+  align_heading_to_stand: true
+  active_side: full_body
+  controlled_joints: []
+  output_fps: 30.0

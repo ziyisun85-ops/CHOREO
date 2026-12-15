@@ -1,0 +1,53 @@
+schema_version: 1
+source_name: t2mgpt_humanml3d
+source_type: text_motion_generated
+license: Apache-2.0
+model:
+  name: T2M-GPT
+  repository: https://github.com/Mael-zys/T2M-GPT
+  source_revision: b1446f1239f0fce579f922b5b10dd1b1103669cc
+  checkpoint_sha256: 297716615cedec3bbbcd7697938fdcede99b1ca72fdf689d415d1e77af4cf9b7
+  repo_dir: external/motion_sources/generation_models/t2mgpt/T2M-GPT-b1446f1239f0fce579f922b5b10dd1b1103669cc
+  checkpoint_path: external/motion_sources/generation_models/t2mgpt/checkpoints/VQTransformer_corruption05/net_best_fid.pth
+generation:
+  default_duration_s: 3.0
+  entrypoint:
+  - external/motion_sources/generation_models/t2mgpt/venv/bin/python
+  - scripts/generation/generate_t2mgpt_humanml3d.py
+  - --repo
+  - external/motion_sources/generation_models/t2mgpt/T2M-GPT-b1446f1239f0fce579f922b5b10dd1b1103669cc
+  - --checkpoint-root
+  - external/motion_sources/generation_models/t2mgpt/checkpoints
+  - --clip-repo
+  - external/motion_sources/diffusion_models/mdm/clip_repo
+  - --clip-weights
+  - external/motion_sources/diffusion_models/mdm/clip_cache/ViT-B-32.pt
+  - --prompt
+  - '{prompt}'
+  - --seed
+  - '{seed}'
+  - --device
+  - cpu
+  - --output
+  - '{output_dir}/results.npy'
+  prompt: request supplied at runtime
+output:
+  representation: human_joints
+  skeleton: humanml3d_22
+  fps: 20.0
+  raw_output_dir: external/motion_sources/generation_models/t2mgpt/generated
+  raw_output_format: mdm_results_npy
+  skill_name: t2mgpt_wave_right_hand_g1
+  skill_export_path: assets/actions/skills/t2mgpt_wave_right_hand_g1
+role:
+  skill_type: upper_body_gesture
+  recovery_tag: normal
+target_robot: unitree_g1
+retargeting:
+  retarget_profile: full_body_humanml3d_gmr_v1
+  base_pose_skill: stable_stand_bridge
+  base_library_root: assets/actions/skills
+  align_heading_to_stand: true
+  active_side: full_body
+  controlled_joints: []
+  output_fps: 30.0

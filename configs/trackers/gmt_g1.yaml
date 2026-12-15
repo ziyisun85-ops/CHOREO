@@ -1,0 +1,120 @@
+name: gmt_g1
+adapter_type: gmt
+enabled: true
+status: supported
+priority: 100
+tracker_type: general_motion_tracking
+robot: g1
+robot_model: assets/robots/g1/g1.xml
+checkpoint: assets/trackers/gmt_g1/pretrained.pt
+checkpoint_sha256: bf965da77571a5bb0dbb291b349b387a258c1b34cb86173cc7502f9ec2015755
+upstream_root: G:/Code/Python/Paper-Reproduction/GMT/humanoid-general-motion-tracking
+upstream_revision: 2a590de25a1eb08e47491977a738549c22f16e1f
+license: Apache-2.0
+supported_action_categories: [locomotion, expressive, dynamic, contact, recovery, unknown]
+dof: 23
+reference_joint_dimension: 23
+observation_dimension: 2154
+policy_output_dimension: 23
+controlled_joint_dimension: 23
+actuator_dimension: 23
+control_frequency_hz: 50.0
+reference_frequency_hz: 50.0
+simulation_frequency_hz: 1000.0
+reference_type: kinematic_reference_frames
+observation_type: proprio_history20_mimic_future20
+action_type: joint_position_target
+action_dimension: 23
+action_scale: 0.5
+joint_order: gmt_g1_23
+root_quaternion_order: wxyz
+root_position_convention: world
+native_joint_names:
+  - left_hip_pitch_joint
+  - left_hip_roll_joint
+  - left_hip_yaw_joint
+  - left_knee_joint
+  - left_ankle_pitch_joint
+  - left_ankle_roll_joint
+  - right_hip_pitch_joint
+  - right_hip_roll_joint
+  - right_hip_yaw_joint
+  - right_knee_joint
+  - right_ankle_pitch_joint
+  - right_ankle_roll_joint
+  - waist_yaw_joint
+  - waist_roll_joint
+  - waist_pitch_joint
+  - left_shoulder_pitch_joint
+  - left_shoulder_roll_joint
+  - left_shoulder_yaw_joint
+  - left_elbow_joint
+  - right_shoulder_pitch_joint
+  - right_shoulder_roll_joint
+  - right_shoulder_yaw_joint
+  - right_elbow_joint
+pd_gains:
+  stiffness:
+    - 100
+    - 100
+    - 100
+    - 150
+    - 40
+    - 40
+    - 100
+    - 100
+    - 100
+    - 150
+    - 40
+    - 40
+    - 150
+    - 150
+    - 150
+    - 40
+    - 40
+    - 40
+    - 40
+    - 40
+    - 40
+    - 40
+    - 40
+  damping:
+    - 2
+    - 2
+    - 2
+    - 4
+    - 2
+    - 2
+    - 2
+    - 2
+    - 2
+    - 4
+    - 2
+    - 2
+    - 4
+    - 4
+    - 4
+    - 5
+    - 5
+    - 5
+    - 5
+    - 5
+    - 5
+    - 5
+    - 5
+normalization:
+  ang_vel_scale: 0.25
+  dof_pos_scale: 1.0
+  dof_vel_scale: 0.05
+entry_conditions:
+  allowed_modes:
+    - matched_reference_frame
+    - near_stand_ready
+  max_root_height_diff: 0.08
+  max_roll_pitch: 0.15
+  max_root_lin_vel: 0.25
+  max_dof_vel_norm: 2.5
+exit_conditions:
+  fall_detection:
+    min_root_height: 0.20
+    max_body_tilt_deg: 120.0

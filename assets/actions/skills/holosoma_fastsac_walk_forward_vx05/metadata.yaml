@@ -1,0 +1,224 @@
+schema_version: skill_asset_v2
+identity:
+  name: holosoma_fastsac_walk_forward_vx05
+  robot: g1
+  fps: 30.0
+  num_frames: 162
+  dof: 23
+  asset_id: holosoma_fastsac_walk_forward_vx05
+  action_id: holosoma_fastsac_walk_forward_vx05
+source:
+  type: rl_rollout
+  original_asset: outputs/holosoma_g1_mainline_20261020_v1/fastsac_vx05_g1_23.npz
+  adapter: HoloSoma frozen ONNX MuJoCo rollout + convert_holosoma_rollout + G1QposAdmission
+  metadata:
+    source_hash: 9178dc1437a8cb4cff86ee316708a3019cb6c4a0bb67ee0087e7ce56449b5237
+    input_format: npz
+    detected_layout: root_translation(3) + root_quaternion_xyzw(4) + dof_positions_gmt_g1_23(23)
+    joint_order: gmt_g1_23
+    qvel_source: derived
+    fps: 50.0
+    timestamp_start: 0.0
+    timestamp_end: 5.380000114440918
+    conversion_warnings: []
+    coordinate_assumptions: root position meters, root quaternion xyzw, dof radians,
+      gmt_g1_23 order
+    source_metadata:
+      fps: 50.0
+      robot: g1
+      joint_order: gmt_g1_23
+      source_model: amazon-far/holosoma/fastsac_g1_29dof
+      velocity_command_mps: 0.5
+    detected_type: robot_qpos
+    robot: g1
+    source_model: native_g1_qpos
+    velocity_command_mps: 0.5
+    conversion_path: robot_qpos_normalize
+    root_height_policy: upright
+    ground_normalization_shift_m: 0.0
+    temporal_smoothing:
+      window_frames: 5
+      method: centered_moving_average
+      applied_to: dof_pos
+    admission_path: native_g1_qpos
+    timestamps_count: 270
+    temporal_normalization:
+      source_fps: 50.0
+      target_fps: 30.0
+    runtime_metrics:
+      clip_completion_status: completed
+      rollout_duration_s: 5.38
+      tracking_error_mean: 0.05623490363359451
+      tracking_error_max: 0.08291469514369965
+      root_height_deviation: 0.009446054697036743
+      max_roll: 0.05676433444023132
+      max_pitch: 0.04097111523151398
+      root_linear_velocity:
+        mean: 0.3777194023132324
+        max: 0.5406617522239685
+      foot_slip:
+        total: 0.30262056377978297
+        max_step: 0.008210591593524441
+        mean_step: 0.0011249835084750296
+      joint_limit_violations: 0
+      fell: false
+      termination_reason: null
+      safety_trigger_status: clear
+      safety_triggers: []
+      safety_trigger_errors: []
+      safety_trigger_warnings: []
+      safety_event_details: []
+      first_second_stability:
+        num_steps: 50
+        min_base_height: 0.7534498572349548
+        mean_base_height: 0.7664269804954529
+        max_base_height: 0.7795584797859192
+        max_abs_roll: 0.04909821227192879
+        max_abs_pitch: 0.04097111523151398
+        max_qvel_norm: 5.859857559204102
+        mean_qvel_norm: 2.6257262229919434
+        max_root_velocity_norm: 0.4940468966960907
+        mean_root_velocity_norm: 0.23783861100673676
+        left_foot_contact_ratio: 0.8
+        right_foot_contact_ratio: 0.72
+        both_feet_contact_ratio: 0.52
+        no_foot_contact_ratio: 0.0
+    admission_history:
+    - status: converted
+      changed_at: '2026-10-20T05:40:47+00:00'
+      reason: null
+    - status: representation_valid
+      changed_at: '2026-10-20T05:40:47+00:00'
+      reason: null
+    - status: runtime_valid
+      changed_at: '2026-10-20T05:40:49+00:00'
+      reason: null
+    repository: https://github.com/amazon-far/holosoma
+    repository_commit: c7f3d6d090b3a939ff9f532e94d9575957bc6781
+    policy_algorithm: fastsac
+    checkpoint_sha256: 8346fd90778439395922a8c7256f24125ae84b8dea949128bac9e23c02bc7717
+    native_rollout: outputs/holosoma_g1_mainline_20261020_v1/fastsac_vx0.5_stand80_gantry1_native.csv
+    native_rollout_sha256: 67e966c680fe6b1e30e71f32690237e7ad53c465083894bbfb8daca078a6b27c
+    start_frame: 80
+    gantry_removed_before_retained_frames: true
+    test_time_gradient_updates: 0
+role:
+  skill_type: locomotion
+  recovery_tag: normal
+  target_safe_state: null
+boundaries:
+  default_start_frame: 0
+  default_end_frame: 162
+  entry_window_start: 0
+  entry_window_end: 10
+  exit_window_start: 152
+  exit_window_end: 162
+  entry_window_low_confidence: true
+  exit_window_low_confidence: true
+semantics:
+  description: Robot qpos generator output normalized into CHOREO Skill; requires
+    tracker validation before planner exposure.
+  text_prompt: null
+  limitations: robot_qpos_only; tracker_validation_required
+  root_height_policy: upright
+  feature_extraction:
+    config:
+      foot_body_indices:
+      - 6
+      - 14
+      foot_height_margin: 0.05
+      foot_vertical_velocity_threshold: 0.3
+      stable_root_velocity_threshold: 0.25
+      stable_dof_velocity_threshold: 0.9
+      min_stable_window_frames: 5
+      fallback_window_frames: 10
+    contact_columns:
+    - left
+    - right
+    contact_body_indices:
+    - 6
+    - 14
+    entry_window_low_confidence: true
+    exit_window_low_confidence: true
+  admission_status: runtime_valid
+  admission_input_format: npz
+tracking:
+  primary_tracker: gmt_g1
+  recommended_tracker: gmt_g1
+  tracker_spec: configs/trackers/gmt_g1.yaml
+  playability:
+    status: not_run
+recovery:
+  enabled: false
+  recommended_reentry_skill: null
+  notes: ''
+trajectory:
+  root_quat_order: xyzw
+  dof_order: gmt_g1_23
+  units: meters_radians
+  qpos_shape:
+  - 162
+  - 30
+  qvel_shape:
+  - 162
+  - 29
+  local_body_pos_shape: null
+arrays:
+  qpos: qpos.npy
+  qvel: qvel.npy
+  features: features.npz
+  tracker_audit: tracker_audit.json
+motion_profile:
+  schema_version: motion_profile_v1
+  extractor_version: motion_profile_extractor_v1
+  threshold_config_version: g1_motion_profile_thresholds_v1
+  frame_count: 162
+  fps: 30.0
+  duration_s: 5.366666666666666
+  root_displacement_xy_m:
+  - 2.0629165172576904
+  - 0.1881175935268402
+  mean_planar_speed_mps: 0.387285441160202
+  mean_forward_speed_mps: 0.3794795870780945
+  entry_root_velocity_world_mps:
+  - 0.0853024274110794
+  - 0.06649834662675858
+  - 0.03160274773836136
+  exit_root_velocity_world_mps:
+  - 0.25929102301597595
+  - 0.11879204213619232
+  - 0.0029358421452343464
+  entry_root_velocity_heading_frame_mps:
+  - 0.08996433019638062
+  - 0.059767819941043854
+  - 0.03160274773836136
+  exit_root_velocity_heading_frame_mps:
+  - 0.27481523156166077
+  - 0.07628124207258224
+  - 0.0029358421452343464
+  yaw_delta_rad: 0.09732934832572937
+  yaw_delta_deg: 5.576560881822978
+  root_height_min_m: 0.7461685538291931
+  root_height_max_m: 0.7919719815254211
+  root_height_mean_m: 0.7760339975357056
+  entry_root_height_m: 0.7648510336875916
+  exit_root_height_m: 0.7674633264541626
+  entry_contact_mode: unknown
+  exit_contact_mode: unknown
+  entry_support_foot: unknown
+  exit_support_foot: unknown
+  first_swing_foot: null
+  contact_inference_source: features.left_right_foot_contact
+  contact_inference_confidence: 0.0
+  contact_inference_reason: entry=contact_confidence_below_threshold; exit=contact_confidence_below_threshold
+  start_mode: upright
+  end_mode: upright
+  start_mode_reason: root_height_and_tilt_within_upright_thresholds
+  end_mode_reason: root_height_and_tilt_within_upright_thresholds
+quality:
+  runtime_valid: true
+  tracking_error_mean: 0.05623490363359451
+  tracking_error_max: 0.08291469514369965
+  foot_slip_score: 0.30262056377978297
+  safety_status: clear
+  completion_status: completed

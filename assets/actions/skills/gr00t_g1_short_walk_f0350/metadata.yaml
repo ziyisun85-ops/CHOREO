@@ -1,0 +1,247 @@
+schema_version: skill_asset_v2
+identity:
+  name: gr00t_g1_short_walk_f0350
+  robot: g1
+  fps: 30.0
+  num_frames: 30
+  dof: 23
+  asset_id: gr00t_g1_short_walk_f0350
+  action_id: gr00t_g1_short_walk_f0350
+source:
+  type: diffusion_generated
+  original_asset: outputs/isaac_gr00t_g1_mainline_20261020_v1/g1_model_episode0_frame0350_wbc_rollout_warmup50.npz
+  adapter: GR00T N1.6 frozen VLA diffusion inference + frozen pinned Decoupled WBC Balance/Walk G1 MuJoCo
+    rollout + G1QposAdmission
+  metadata:
+    source_hash: c31f50a26f3d1b3e3a9de98b84fbf0c8c5504b4b361dd0710aeaea7f03987bf1
+    input_format: npz
+    detected_layout: root_translation(3) + root_quaternion_xyzw(4) + dof_positions_gmt_g1_23(23)
+    joint_order: gmt_g1_23
+    qvel_source: derived
+    fps: 50.0
+    timestamp_start: 0.0
+    timestamp_end: 0.9800000190734863
+    conversion_warnings: []
+    coordinate_assumptions: root position meters, root quaternion xyzw, dof radians, gmt_g1_23 order
+    source_metadata:
+      fps: 50.0
+      source: gr00t_model_plus_official_decoupled_wbc
+    detected_type: robot_qpos
+    source: gr00t_model_plus_official_decoupled_wbc
+    conversion_path: robot_qpos_normalize
+    robot: g1
+    source_model: native_g1_qpos
+    root_height_policy: upright
+    ground_normalization_shift_m: 0.0
+    temporal_smoothing:
+      window_frames: 5
+      method: centered_moving_average
+      applied_to: dof_pos
+    admission_path: native_g1_qpos
+    timestamps_count: 50
+    temporal_normalization:
+      source_fps: 50.0
+      target_fps: 30.0
+    runtime_metrics:
+      clip_completion_status: completed
+      rollout_duration_s: 0.98
+      tracking_error_mean: 0.04382925480604172
+      tracking_error_max: 0.06754626333713531
+      root_height_deviation: 0.004756748676300049
+      max_roll: 0.06013521924614906
+      max_pitch: 0.07604144513607025
+      root_linear_velocity:
+        mean: 0.23823142051696777
+        max: 0.40138375759124756
+      foot_slip:
+        total: 0.07549357968309778
+        max_step: 0.007113815488992259
+        mean_step: 0.0015406852996550566
+      joint_limit_violations: 0
+      fell: false
+      termination_reason: null
+      safety_trigger_status: clear
+      safety_triggers: []
+      safety_trigger_errors: []
+      safety_trigger_warnings: []
+      safety_event_details: []
+      first_second_stability:
+        num_steps: 49
+        min_base_height: 0.7351242899894714
+        mean_base_height: 0.7442247867584229
+        max_base_height: 0.7554829716682434
+        max_abs_roll: 0.06013521924614906
+        max_abs_pitch: 0.07604144513607025
+        max_qvel_norm: 5.610724925994873
+        mean_qvel_norm: 2.7012906074523926
+        max_root_velocity_norm: 0.40138375759124756
+        mean_root_velocity_norm: 0.23823142051696777
+        left_foot_contact_ratio: 0.8163265306122449
+        right_foot_contact_ratio: 0.6530612244897959
+        both_feet_contact_ratio: 0.46938775510204084
+        no_foot_contact_ratio: 0.0
+    admission_history:
+    - status: converted
+      changed_at: '2026-10-20T09:06:18+00:00'
+      reason: null
+    - status: representation_valid
+      changed_at: '2026-10-20T09:06:18+00:00'
+      reason: null
+    - status: runtime_valid
+      changed_at: '2026-10-20T09:06:19+00:00'
+      reason: null
+    model_name: Isaac GR00T N1.6 G1 PnPAppleToPlate
+    model_class: vision-language-action generative model
+    repository: https://github.com/NVIDIA/Isaac-GR00T
+    repository_commit: 5dc80c4afd726b34faad1d8f7e007a13b34e4c88
+    checkpoint: https://huggingface.co/nvidia/GR00T-N1.6-G1-PnPAppleToPlate
+    checkpoint_revision: 897d0313a190f46a2cccaeb34077752a0db4b0de
+    checkpoint_shard1_sha256: 5de38ca2e4d397e26c4aea4aa331091582f24c250b5c80f61bf5e0a2a6b17036
+    checkpoint_shard2_sha256: 69e72d1efee93de5e4ddbfe3ade8c91c80feb7a73500b28467fe4c44a9b9a99e
+    controller_repository: https://github.com/NVlabs/GR00T-WholeBodyControl
+    controller_commit: 3966393ed7a37612af16c9b77e7aaed91231c407
+    controller_balance_onnx_sha256: f645da599d4ca3d29ed273c8f4712620bb680d34977469ca3aeabe5bb9631c18
+    controller_walk_onnx_sha256: 7c82255b6905ffcc4468fa7f8ddcf7b70db168cf1042107ccab887cb6a8e5407
+    input_episode: 0
+    input_frame: 350
+    prompt: pick up the apple, walk left, and place the apple on the plate
+    generated_action_frames: 30
+    generated_action_dim: 35
+    wbc_warmup_control_steps_excluded: 50
+    generated_rollout_control_steps: 50
+    native_robot_body_dof: 29
+    native_finger_dof: 14
+    stored_gmt_dof: 23
+    omitted_from_gmt_skill:
+    - six_wrist_joints
+    - fourteen_finger_joints
+    test_time_gradient_updates: 0
+    admission_report: outputs/isaac_gr00t_g1_mainline_20261020_v1/admission/gr00t_g1_short_walk_f0350/admission_report.json
+    native_preview: outputs/isaac_gr00t_g1_mainline_20261020_v1/gr00t_g1_frame0350_native_preview.mp4
+    object_interaction_verified: false
+    wbc_integration_note: Official frozen Balance/Walk ONNX and code with simple MuJoCo wrapper and official
+      G1 XML from SIMPLE; 30-frame command stretched to 50 control steps.
+    mainline_run_summary: outputs/isaac_gr00t_g1_mainline_20261020_v1/mainline_runtime/trial_3c567447934abb46/run_summary.json
+    mainline_action_maje_rad: 0.05832391232252121
+role:
+  skill_type: locomotion
+  recovery_tag: normal
+  target_safe_state: null
+boundaries:
+  default_start_frame: 0
+  default_end_frame: 30
+  entry_window_start: 0
+  entry_window_end: 6
+  exit_window_start: 20
+  exit_window_end: 30
+  entry_window_low_confidence: false
+  exit_window_low_confidence: true
+semantics:
+  description: G1 takes a short forward walk of about 0.33 m over about one second with arms near the
+    observed pose.
+  text_prompt: pick up the apple, walk left, and place the apple on the plate
+  limitations: The model output is conditioned on an episode image and observed 43-joint state. This SkillMotion
+    stores only GMT 23 joints; six wrists and fourteen fingers are omitted. No apple or plate interaction
+    was verified. Planner hidden.
+  root_height_policy: upright
+  feature_extraction:
+    config:
+      foot_body_indices:
+      - 6
+      - 14
+      foot_height_margin: 0.05
+      foot_vertical_velocity_threshold: 0.3
+      stable_root_velocity_threshold: 0.25
+      stable_dof_velocity_threshold: 0.9
+      min_stable_window_frames: 5
+      fallback_window_frames: 10
+    contact_columns:
+    - left
+    - right
+    contact_body_indices:
+    - 6
+    - 14
+    entry_window_low_confidence: false
+    exit_window_low_confidence: true
+  admission_status: runtime_valid
+  admission_input_format: npz
+tracking:
+  primary_tracker: gmt_g1
+  recommended_tracker: gmt_g1
+  tracker_spec: configs/trackers/gmt_g1.yaml
+  playability:
+    status: not_run
+recovery:
+  enabled: false
+  recommended_reentry_skill: null
+  notes: ''
+trajectory:
+  root_quat_order: xyzw
+  dof_order: gmt_g1_23
+  units: meters_radians
+  qpos_shape:
+  - 30
+  - 30
+  qvel_shape:
+  - 30
+  - 29
+  local_body_pos_shape: null
+arrays:
+  qpos: qpos.npy
+  qvel: qvel.npy
+  features: features.npz
+  tracker_audit: tracker_audit.json
+motion_profile:
+  schema_version: motion_profile_v1
+  extractor_version: motion_profile_extractor_v1
+  threshold_config_version: g1_motion_profile_thresholds_v1
+  frame_count: 30
+  fps: 30.0
+  duration_s: 0.9666666666666667
+  root_displacement_xy_m:
+  - -0.02213948778808117
+  - 0.3301067054271698
+  mean_planar_speed_mps: 0.2932429611682892
+  mean_forward_speed_mps: 0.2919377088546753
+  entry_root_velocity_world_mps:
+  - -0.014504140242934227
+  - 0.18560461699962616
+  - 0.0008484440040774643
+  exit_root_velocity_world_mps:
+  - 0.01861482486128807
+  - 0.24855037033557892
+  - 0.014358553104102612
+  entry_root_velocity_heading_frame_mps:
+  - 0.1855032742023468
+  - -0.012603914365172386
+  - 0.0008484440040774643
+  exit_root_velocity_heading_frame_mps:
+  - 0.2444811761379242
+  - -0.048197194933891296
+  - 0.014358553104102612
+  yaw_delta_rad: -0.03864455223083496
+  yaw_delta_deg: -2.2141697439997134
+  root_height_min_m: 0.7414430975914001
+  root_height_max_m: 0.7519228458404541
+  root_height_mean_m: 0.745466947555542
+  entry_root_height_m: 0.7466815114021301
+  exit_root_height_m: 0.7481701374053955
+  entry_contact_mode: unknown
+  exit_contact_mode: unknown
+  entry_support_foot: unknown
+  exit_support_foot: unknown
+  first_swing_foot: null
+  contact_inference_source: features.left_right_foot_contact
+  contact_inference_confidence: 0.0
+  contact_inference_reason: entry=contact_confidence_below_threshold; exit=contact_confidence_below_threshold
+  start_mode: upright
+  end_mode: upright
+  start_mode_reason: root_height_and_tilt_within_upright_thresholds
+  end_mode_reason: root_height_and_tilt_within_upright_thresholds
+quality:
+  runtime_valid: true
+  tracking_error_mean: 0.04382925480604172
+  tracking_error_max: 0.06754626333713531
+  foot_slip_score: 0.07549357968309778
+  safety_status: clear
+  completion_status: completed

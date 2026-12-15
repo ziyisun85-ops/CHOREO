@@ -1,0 +1,74 @@
+schema_version: 1
+source_name: finextrol_walk_circle_left_leg
+source_type: text_motion_generated
+license: FineXtrol Apache-2.0 source; published Google Drive weights and dependencies
+  retain their terms
+model:
+  name: FineXtrol
+  repository: https://github.com/Keming-Shen/FineXtrol
+  source_revision: 43ac4e80d2117b2b6b9683552ef86297ebd2ff42
+  weights_repository: https://drive.google.com/drive/folders/1x1ntepPSO1OaePnRuoPUUp3x-tmlUg2m
+  checkpoint_sha256: 4dc6c4e73b50cd50e0a9fe70a7f7b1ad23f4f411de2cd854e26e5f12df327a8a
+  detailed_t5_sha256: 3252d18668b7b04c07c75a611c8245fa4fbed862630e72fbbd957b61b08264ea
+  repo_dir: ${CHOREO_POLICY_ASSETS}/finextrol_20261024_v1/upstream
+  checkpoint_path: ${CHOREO_POLICY_ASSETS}/finextrol_20261024_v1/upstream/save/0613_random_FineXtrol_bs256/model001275090.pt
+generation:
+  default_duration_s: 4.0
+  clear_pythonpath: true
+  entrypoint:
+  - /usr/bin/env
+  - CUDA_VISIBLE_DEVICES=4
+  - OMP_NUM_THREADS=4
+  - MKL_NUM_THREADS=4
+  - OPENBLAS_NUM_THREADS=4
+  - ${CHOREO_POLICY_ASSETS}/finextrol_20261024_v1/venv/bin/python
+  - scripts/generation/generate_finextrol_humanml3d.py
+  - --repo
+  - ${CHOREO_POLICY_ASSETS}/finextrol_20261024_v1/upstream
+  - --model_path
+  - ${CHOREO_POLICY_ASSETS}/finextrol_20261024_v1/upstream/save/0613_random_FineXtrol_bs256/model001275090.pt
+  - --output_dir
+  - '{output_dir}'
+  - --dataset
+  - detailed_text
+  - --device
+  - '0'
+  - --seed
+  - '{seed}'
+  - --motion_length
+  - '{duration}'
+  - --num_samples
+  - '1'
+  - --num_repetitions
+  - '1'
+  - --text_prompt
+  - '{prompt}'
+  - --detailed_text_prompt
+  - <SEP> <Motionless> <SEP> Move your left leg back slightly. <SEP> <Motionless>
+    <SEP> Move your left leg forward.
+  prompt: A person walks in a clockwise circle.
+  detailed_text_prompt: <SEP> <Motionless> <SEP> Move your left leg back slightly.
+    <SEP> <Motionless> <SEP> Move your left leg forward.
+  validated_seed: 101
+  validation_scope: fixed prompt, detailed temporal control, 4 seconds and seed; other
+    prompts require separate G1 validation
+output:
+  representation: human_joints
+  skeleton: humanml3d_22
+  fps: 20.0
+  raw_output_dir: ${CHOREO_OUTPUTS}/finextrol_g1_mainline_20261024_v1/dynamic_generated/walk_circle_left_leg
+  raw_output_format: mdm_results_npy
+  skill_name: finextrol_walk_circle_left_leg
+  skill_export_path: ${CHOREO_OUTPUTS}/finextrol_g1_mainline_20261024_v1/dynamic_skills/walk_circle_left_leg
+role:
+  skill_type: locomotion
+  recovery_tag: normal
+target_robot: unitree_g1
+retargeting:
+  retarget_profile: full_body_humanml3d_gmr_v1
+  base_pose_skill: stable_stand_bridge
+  base_library_root: assets/actions/skills
+  align_heading_to_stand: true
+  active_side: full_body
+  controlled_joints: []
+  output_fps: 30.0

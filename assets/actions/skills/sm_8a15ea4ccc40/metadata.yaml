@@ -1,0 +1,200 @@
+schema_version: skill_asset_v2
+identity:
+  name: openhe_accad_retargeted_a5-_pick_up_box_stageii
+  robot: g1
+  fps: 30.0
+  num_frames: 180
+  dof: 23
+  asset_id: sm_8a15ea4ccc40
+  action_id: openhe_accad_retargeted_a5-_pick_up_box_stageii
+source:
+  type: diffusion_generated
+  original_asset: G:\Code\Python\HumaSkill\outputs\motion_library_expansion\iteration_5\intake\ACCAD_retargeted\openhe_accad_retargeted_a5-_pick_up_box_stageii.pkl
+  adapter: OpenHEG1JoblibAdapter+RobotQposClipAdapter
+  metadata:
+    fps: 30.0
+    robot: g1
+    joint_order: gmt_g1_23
+    prompt: Openhe Accad Retargeted A5  Pick Up Bo X Stage II
+    source_dataset: openhe/g1-retargeted-motions
+    source_dataset_revision: ed9c2541c2e6014ce8154ac9feee478351b7eeb6
+    source_original_file_name: openhe_accad_retargeted_a5-_pick_up_box_stageii.pkl
+    source_clip_id: ../example/motion_data/clustered_motions/cluster_1_crouch/A5-_Pick_up_box_stageii.npz
+    source_metadata_json: '{"contact_available": true, "dataset": "openhe/g1-retargeted-motions",
+      "dataset_revision": "ed9c2541c2e6014ce8154ac9feee478351b7eeb6", "fps": 30.0,
+      "original_file_name": "openhe_accad_retargeted_a5-_pick_up_box_stageii.pkl",
+      "payload_keys": ["contact_mask", "dof", "fps", "pose_aa", "root_rot", "root_trans_offset"],
+      "reorder_map": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17,
+      18, 19, 20, 21, 22], "runtime_joint_order": ["left_hip_pitch_joint", "left_hip_roll_joint",
+      "left_hip_yaw_joint", "left_knee_joint", "left_ankle_pitch_joint", "left_ankle_roll_joint",
+      "right_hip_pitch_joint", "right_hip_roll_joint", "right_hip_yaw_joint", "right_knee_joint",
+      "right_ankle_pitch_joint", "right_ankle_roll_joint", "waist_yaw_joint", "waist_roll_joint",
+      "waist_pitch_joint", "left_shoulder_pitch_joint", "left_shoulder_roll_joint",
+      "left_shoulder_yaw_joint", "left_elbow_joint", "right_shoulder_pitch_joint",
+      "right_shoulder_roll_joint", "right_shoulder_yaw_joint", "right_elbow_joint"],
+      "smpl_joints_available": false, "source_clip_id": "../example/motion_data/clustered_motions/cluster_1_crouch/A5-_Pick_up_box_stageii.npz",
+      "source_format": "openhe_g1_joblib_pkl", "source_joint_order": ["left_hip_pitch_joint",
+      "left_hip_roll_joint", "left_hip_yaw_joint", "left_knee_joint", "left_ankle_pitch_joint",
+      "left_ankle_roll_joint", "right_hip_pitch_joint", "right_hip_roll_joint", "right_hip_yaw_joint",
+      "right_knee_joint", "right_ankle_pitch_joint", "right_ankle_roll_joint", "waist_yaw_joint",
+      "waist_roll_joint", "waist_pitch_joint", "left_shoulder_pitch_joint", "left_shoulder_roll_joint",
+      "left_shoulder_yaw_joint", "left_elbow_joint", "right_shoulder_pitch_joint",
+      "right_shoulder_roll_joint", "right_shoulder_yaw_joint", "right_elbow_joint"],
+      "source_path": "G:\\Code\\Python\\HumaSkill\\outputs\\motion_library_expansion\\iteration_5\\intake\\ACCAD_retargeted\\openhe_accad_retargeted_a5-_pick_up_box_stageii.pkl"}'
+    detected_type: robot_qpos
+    detection_confidence: 0.93
+    conversion_path: robot_qpos_normalize
+    source_model: ''
+    onboarding_agent: true
+    coarse_label: unknown
+role:
+  skill_type: full_body
+  recovery_tag: normal
+  target_safe_state: null
+boundaries:
+  default_start_frame: 0
+  default_end_frame: 180
+  entry_window_start: 0
+  entry_window_end: 26
+  exit_window_start: 153
+  exit_window_end: 180
+  entry_window_low_confidence: false
+  exit_window_low_confidence: false
+semantics:
+  description: unknown motion imported from .pkl asset openhe_accad_retargeted_a5-_pick_up_box_stageii
+    (openhe_qpos).
+  text_prompt: Openhe Accad Retargeted A5  Pick Up Bo X Stage II
+  limitations: robot_qpos_only; tracker_validation_required
+  feature_extraction:
+    config:
+      foot_body_indices:
+      - 6
+      - 14
+      foot_height_margin: 0.05
+      foot_vertical_velocity_threshold: 0.3
+      stable_root_velocity_threshold: 0.25
+      stable_dof_velocity_threshold: 0.9
+      min_stable_window_frames: 5
+      fallback_window_frames: 10
+    contact_columns:
+    - left
+    - right
+    contact_body_indices:
+    - 6
+    - 14
+    entry_window_low_confidence: false
+    exit_window_low_confidence: false
+  semantic_label: openhe_accad_retargeted_a5-_pick_up_box_stageii
+  aliases: []
+  action_category: full_body_expressive
+  onboarded_from: G:\Code\Python\HumaSkill\outputs\motion_library_expansion\iteration_5\intake\ACCAD_retargeted\openhe_accad_retargeted_a5-_pick_up_box_stageii.pkl
+  config_authored_by: deterministic
+  coarse_label: unknown
+  semantic: &id001
+    display_name: null
+    variant_tags: []
+    review_status: unreviewed
+  semantic_suggestions: &id002
+    source: motion_profile
+    status: unreviewed
+    rules_version: motion_profile_semantic_suggestions_v1
+    thresholds:
+      slow_max_forward_speed_mps: 0.35
+      fast_min_forward_speed_mps: 0.9
+      turn_min_abs_yaw_deg: 20.0
+      hold_pose_max_forward_speed_mps: 0.08
+      hold_pose_max_yaw_deg: 8.0
+      hold_pose_max_root_height_delta_m: 0.05
+    suggested_variant_tags: []
+    evidence:
+      mean_forward_speed_mps: -0.0005077070672996342
+      entry_support_foot: unknown
+      exit_support_foot: unknown
+      entry_contact_mode: unknown
+      exit_contact_mode: unknown
+      first_swing_foot: null
+      start_mode: upright
+      end_mode: upright
+      yaw_delta_deg: -0.4180622187181405
+tracking:
+  primary_tracker: gmt_g1
+  recommended_tracker: gmt_g1
+  tracker_spec: configs/trackers/gmt_g1.yaml
+  playability:
+    status: not_run
+recovery:
+  enabled: false
+  recommended_reentry_skill: null
+  notes: ''
+trajectory:
+  root_quat_order: xyzw
+  dof_order: gmt_g1_23
+  units: meters_radians
+  qpos_shape:
+  - 180
+  - 30
+  qvel_shape:
+  - 180
+  - 29
+  local_body_pos_shape: null
+arrays:
+  qpos: qpos.npy
+  qvel: qvel.npy
+  features: features.npz
+  tracker_audit: tracker_audit.json
+semantic: *id001
+semantic_suggestions: *id002
+motion_profile:
+  schema_version: motion_profile_v1
+  extractor_version: motion_profile_extractor_v1
+  threshold_config_version: g1_motion_profile_thresholds_v1
+  frame_count: 180
+  fps: 30.0
+  duration_s: 5.966666666666667
+  root_displacement_xy_m:
+  - -0.007636904716491699
+  - -0.0038570165634155273
+  mean_planar_speed_mps: 0.03963349759578705
+  mean_forward_speed_mps: -0.0005077070672996342
+  entry_root_velocity_world_mps:
+  - -0.0024003605358302593
+  - 0.004588327836245298
+  - 0.00982810277491808
+  exit_root_velocity_world_mps:
+  - 0.002145277801901102
+  - 0.005383767187595367
+  - -0.0005005848943255842
+  entry_root_velocity_heading_frame_mps:
+  - 0.00452421186491847
+  - 0.0025191560853272676
+  - 0.00982810277491808
+  exit_root_velocity_heading_frame_mps:
+  - 0.005465465597808361
+  - -0.0019272167701274157
+  - -0.0005005848943255842
+  yaw_delta_rad: -0.007296562194824219
+  yaw_delta_deg: -0.4180622187181405
+  root_height_min_m: 0.24124880135059357
+  root_height_max_m: 0.7725660800933838
+  root_height_mean_m: 0.6130428910255432
+  entry_root_height_m: 0.7662283182144165
+  exit_root_height_m: 0.7689355611801147
+  entry_contact_mode: unknown
+  exit_contact_mode: unknown
+  entry_support_foot: unknown
+  exit_support_foot: unknown
+  first_swing_foot: null
+  contact_inference_source: features.left_right_foot_contact
+  contact_inference_confidence: 0.0
+  contact_inference_reason: entry=contact_confidence_below_threshold; exit=contact_confidence_below_threshold
+  start_mode: upright
+  end_mode: upright
+  start_mode_reason: root_height_and_tilt_within_upright_thresholds
+  end_mode_reason: root_height_and_tilt_within_upright_thresholds
+quality:
+  runtime_valid: false
+  tracking_error_mean: null
+  tracking_error_max: null
+  foot_slip_score: null
+  safety_status: unknown
+  completion_status: unknown

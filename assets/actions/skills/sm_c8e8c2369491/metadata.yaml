@@ -1,0 +1,290 @@
+schema_version: skill_asset_v2
+identity:
+  name: sm_c8e8c2369491
+  robot: g1
+  fps: 30.0
+  num_frames: 150
+  dof: 23
+  asset_id: sm_c8e8c2369491
+  action_id: ardy_g1_zigzag
+source:
+  type: manual_clip
+  original_asset: outputs/ardy_g1_mainline_20261027_v1/zigzag_limited_gmt23.npz
+  adapter: RobotQposParser+RobotMotionNormalizer+G1QposAdmission
+  metadata:
+    source_hash: bb414c0d2efffd98ca52bea014318e04033ffa844768c0c1b785b18f5adf1281
+    input_format: npz
+    detected_layout: root_translation(3) + root_quaternion_xyzw(4) + dof_positions_gmt_g1_23(23)
+    joint_order: gmt_g1_23
+    qvel_source: derived
+    fps: 25.0
+    timestamp_start: 0.0
+    timestamp_end: 4.960000038146973
+    conversion_warnings: []
+    coordinate_assumptions: root position meters, root quaternion xyzw, dof radians,
+      gmt_g1_23 order
+    source_metadata:
+      fps: 25.0
+      robot: g1
+      joint_order: gmt_g1_23
+      prompt: zigzag
+      source_model: ARDY G1 Root2D constraint generation
+    detected_type: robot_qpos
+    robot: g1
+    prompt: zigzag
+    source_model: native_g1_qpos
+    conversion_path: robot_qpos_normalize
+    root_height_policy: upright
+    ground_normalization_shift_m: 0.0
+    temporal_smoothing:
+      window_frames: 5
+      method: centered_moving_average
+      applied_to: dof_pos
+    admission_path: native_g1_qpos
+    timestamps_count: 125
+    temporal_normalization:
+      source_fps: 25.0
+      target_fps: 30.0
+    runtime_metrics:
+      clip_completion_status: completed
+      rollout_duration_s: 4.98
+      tracking_error_mean: 0.09173297137022018
+      tracking_error_max: 0.1329449713230133
+      root_height_deviation: 0.01779402233660221
+      max_roll: 0.21549347043037415
+      max_pitch: 0.3954209089279175
+      root_linear_velocity:
+        mean: 0.6490968465805054
+        max: 1.3606386184692383
+      foot_slip:
+        total: 1.1618075788392161
+        max_step: 0.03286331333220005
+        mean_step: 0.0046658938909205465
+      joint_limit_violations: 0
+      fell: false
+      termination_reason: null
+      safety_trigger_status: clear
+      safety_triggers: []
+      safety_trigger_errors: []
+      safety_trigger_warnings: []
+      safety_event_details: []
+      first_second_stability:
+        num_steps: 50
+        min_base_height: 0.683171808719635
+        mean_base_height: 0.7046375274658203
+        max_base_height: 0.7177606821060181
+        max_abs_roll: 0.08427856117486954
+        max_abs_pitch: 0.3954209089279175
+        max_qvel_norm: 6.413127422332764
+        mean_qvel_norm: 2.8403992652893066
+        max_root_velocity_norm: 0.5133751034736633
+        mean_root_velocity_norm: 0.2744191884994507
+        left_foot_contact_ratio: 0.94
+        right_foot_contact_ratio: 0.76
+        both_feet_contact_ratio: 0.7
+        no_foot_contact_ratio: 0.0
+    admission_history:
+    - status: converted
+      changed_at: '2026-10-27T02:44:03+00:00'
+      reason: null
+    - status: representation_valid
+      changed_at: '2026-10-27T02:44:03+00:00'
+      reason: null
+    - status: runtime_valid
+      changed_at: '2026-10-27T02:44:06+00:00'
+      reason: null
+    promotion:
+      asset_id: sm_c8e8c2369491
+      action_id: ardy_g1_zigzag
+      display_name: ARDY G1 constrained zigzag
+      semantic_type: skill
+      aliases:
+      - ardy_g1_zigzag
+      description: ARDY G1 Root2D constraint-only zigzag
+      reviewer_note: User-provided semantic metadata.
+      source_hash: bb414c0d2efffd98ca52bea014318e04033ffa844768c0c1b785b18f5adf1281
+      source_reference: outputs/ardy_g1_mainline_20261027_v1/zigzag_limited_gmt23.npz
+      side: null
+      direction: null
+      entry_metadata: {}
+      exit_metadata: {}
+      pending_asset_path: outputs/ardy_g1_mainline_20261027_v1/candidate_pending/sm_c8e8c2369491
+      pending_report_path: outputs/ardy_g1_mainline_20261027_v1/admission/sm_c8e8c2369491/admission_report.json
+      registry_path: ${CHOREO_OUTPUTS}/ardy_g1_mainline_20261027_v1/verified_motion_registry.json
+role:
+  skill_type: full_body
+  recovery_tag: normal
+  target_safe_state: null
+boundaries:
+  default_start_frame: 0
+  default_end_frame: 150
+  entry_window_start: 0
+  entry_window_end: 10
+  exit_window_start: 123
+  exit_window_end: 150
+  entry_window_low_confidence: true
+  exit_window_low_confidence: false
+semantics:
+  description: ARDY G1 Root2D constraint-only zigzag
+  text_prompt: zigzag
+  limitations: robot_qpos_only; tracker_validation_required
+  root_height_policy: upright
+  feature_extraction:
+    config:
+      foot_body_indices:
+      - 6
+      - 14
+      foot_height_margin: 0.05
+      foot_vertical_velocity_threshold: 0.3
+      stable_root_velocity_threshold: 0.25
+      stable_dof_velocity_threshold: 0.9
+      min_stable_window_frames: 5
+      fallback_window_frames: 10
+    contact_columns:
+    - left
+    - right
+    contact_body_indices:
+    - 6
+    - 14
+    entry_window_low_confidence: true
+    exit_window_low_confidence: false
+  admission_status: registry_admitted
+  admission_input_format: npz
+  asset_id: sm_c8e8c2369491
+  action_id: ardy_g1_zigzag
+  display_name: ARDY G1 constrained zigzag
+  semantic_type: skill
+  aliases:
+  - ardy_g1_zigzag
+  reviewer_note: User-provided semantic metadata.
+  side: null
+  direction: null
+  entry_metadata: {}
+  exit_metadata: {}
+  promotion:
+    asset_id: sm_c8e8c2369491
+    action_id: ardy_g1_zigzag
+    display_name: ARDY G1 constrained zigzag
+    semantic_type: skill
+    aliases:
+    - ardy_g1_zigzag
+    description: ARDY G1 Root2D constraint-only zigzag
+    reviewer_note: User-provided semantic metadata.
+    source_hash: bb414c0d2efffd98ca52bea014318e04033ffa844768c0c1b785b18f5adf1281
+    source_reference: outputs/ardy_g1_mainline_20261027_v1/zigzag_limited_gmt23.npz
+    side: null
+    direction: null
+    entry_metadata: {}
+    exit_metadata: {}
+    pending_asset_path: outputs/ardy_g1_mainline_20261027_v1/candidate_pending/sm_c8e8c2369491
+    pending_report_path: outputs/ardy_g1_mainline_20261027_v1/admission/sm_c8e8c2369491/admission_report.json
+    registry_path: ${CHOREO_OUTPUTS}/ardy_g1_mainline_20261027_v1/verified_motion_registry.json
+  semantic: &id001
+    display_name: null
+    variant_tags: []
+    review_status: unreviewed
+  semantic_suggestions: &id002
+    source: motion_profile
+    status: unreviewed
+    rules_version: motion_profile_semantic_suggestions_v1
+    thresholds:
+      slow_max_forward_speed_mps: 0.35
+      fast_min_forward_speed_mps: 0.9
+      turn_min_abs_yaw_deg: 20.0
+      hold_pose_max_forward_speed_mps: 0.08
+      hold_pose_max_yaw_deg: 8.0
+      hold_pose_max_root_height_delta_m: 0.05
+    suggested_variant_tags:
+    - slow
+    evidence:
+      mean_forward_speed_mps: 0.16921748220920563
+      entry_support_foot: unknown
+      exit_support_foot: unknown
+      entry_contact_mode: unknown
+      exit_contact_mode: unknown
+      first_swing_foot: null
+      start_mode: upright
+      end_mode: upright
+      yaw_delta_deg: 2.816950373396029
+tracking:
+  primary_tracker: gmt_g1
+  recommended_tracker: gmt_g1
+  tracker_spec: configs/trackers/gmt_g1.yaml
+  playability:
+    status: not_run
+recovery:
+  enabled: false
+  recommended_reentry_skill: null
+  notes: ''
+trajectory:
+  root_quat_order: xyzw
+  dof_order: gmt_g1_23
+  units: meters_radians
+  qpos_shape:
+  - 150
+  - 30
+  qvel_shape:
+  - 150
+  - 29
+  local_body_pos_shape: null
+arrays:
+  qpos: qpos.npy
+  qvel: qvel.npy
+  features: features.npz
+  tracker_audit: tracker_audit.json
+semantic: *id001
+semantic_suggestions: *id002
+motion_profile:
+  schema_version: motion_profile_v1
+  extractor_version: motion_profile_extractor_v1
+  threshold_config_version: g1_motion_profile_thresholds_v1
+  frame_count: 150
+  fps: 30.0
+  duration_s: 4.966666666666667
+  root_displacement_xy_m:
+  - 0.8842217326164246
+  - -0.010575875639915466
+  mean_planar_speed_mps: 0.22093802690505981
+  mean_forward_speed_mps: 0.16921748220920563
+  entry_root_velocity_world_mps:
+  - 0.11742730438709259
+  - 0.14664342999458313
+  - -0.008089486509561539
+  exit_root_velocity_world_mps:
+  - 0.08539767563343048
+  - 0.09444809705018997
+  - 0.004269643686711788
+  entry_root_velocity_heading_frame_mps:
+  - 0.11319985240697861
+  - 0.14986109733581543
+  - -0.008089486509561539
+  exit_root_velocity_heading_frame_mps:
+  - 0.08318674564361572
+  - 0.09638728201389313
+  - 0.004269643686711788
+  yaw_delta_rad: 0.04916505888104439
+  yaw_delta_deg: 2.816950373396029
+  root_height_min_m: 0.6895868182182312
+  root_height_max_m: 0.7332084774971008
+  root_height_mean_m: 0.7138561606407166
+  entry_root_height_m: 0.710055947303772
+  exit_root_height_m: 0.7202444076538086
+  entry_contact_mode: unknown
+  exit_contact_mode: unknown
+  entry_support_foot: unknown
+  exit_support_foot: unknown
+  first_swing_foot: null
+  contact_inference_source: features.left_right_foot_contact
+  contact_inference_confidence: 0.0
+  contact_inference_reason: entry=contact_confidence_below_threshold; exit=contact_confidence_below_threshold
+  start_mode: upright
+  end_mode: upright
+  start_mode_reason: root_height_and_tilt_within_upright_thresholds
+  end_mode_reason: root_height_and_tilt_within_upright_thresholds
+quality:
+  runtime_valid: true
+  tracking_error_mean: 0.09173297137022018
+  tracking_error_max: 0.1329449713230133
+  foot_slip_score: 1.1618075788392161
+  safety_status: clear
+  completion_status: completed

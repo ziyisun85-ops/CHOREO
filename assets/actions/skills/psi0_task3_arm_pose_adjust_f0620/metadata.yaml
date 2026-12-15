@@ -1,0 +1,243 @@
+schema_version: skill_asset_v2
+identity:
+  name: psi0_task3_arm_pose_adjust_f0620
+  robot: g1
+  fps: 30.0
+  num_frames: 30
+  dof: 23
+  asset_id: psi0_task3_arm_pose_adjust_f0620
+  action_id: psi0_task3_arm_pose_adjust_f0620
+source:
+  type: diffusion_generated
+  original_asset: outputs/psi0_g1_mainline_20261020_v1/task3_model_episode0_frame0620_amo_rollout_warmup50.npz
+  adapter: Psi0 frozen VLA flow-matching inference + official AMO G1 MuJoCo rollout
+    + G1QposAdmission
+  metadata:
+    source_hash: a68f6f43ba80a4b6c4b4182fa72db41a4cb627969ebe28964199d1cb7ea8bd18
+    input_format: npz
+    detected_layout: root_translation(3) + root_quaternion_xyzw(4) + dof_positions_gmt_g1_23(23)
+    joint_order: gmt_g1_23
+    qvel_source: derived
+    fps: 50.0
+    timestamp_start: 0.0
+    timestamp_end: 0.9800000190734863
+    conversion_warnings: []
+    coordinate_assumptions: root position meters, root quaternion xyzw, dof radians,
+      gmt_g1_23 order
+    source_metadata:
+      fps: 50.0
+      source: model
+    detected_type: robot_qpos
+    source: model
+    conversion_path: robot_qpos_normalize
+    robot: g1
+    source_model: native_g1_qpos
+    root_height_policy: upright
+    ground_normalization_shift_m: 0.0
+    temporal_smoothing:
+      window_frames: 5
+      method: centered_moving_average
+      applied_to: dof_pos
+    admission_path: native_g1_qpos
+    timestamps_count: 50
+    temporal_normalization:
+      source_fps: 50.0
+      target_fps: 30.0
+    runtime_metrics:
+      clip_completion_status: completed
+      rollout_duration_s: 0.98
+      tracking_error_mean: 0.03397015109658241
+      tracking_error_max: 0.043240513652563095
+      root_height_deviation: 0.003804172854870558
+      max_roll: 0.016520800068974495
+      max_pitch: 0.039792101830244064
+      root_linear_velocity:
+        mean: 0.04741038754582405
+        max: 0.09951144456863403
+      foot_slip:
+        total: 0.010704743788664928
+        max_step: 0.0002894912540796213
+        mean_step: 0.00021846415895234545
+      joint_limit_violations: 0
+      fell: false
+      termination_reason: null
+      safety_trigger_status: clear
+      safety_triggers: []
+      safety_trigger_errors: []
+      safety_trigger_warnings: []
+      safety_event_details: []
+      first_second_stability:
+        num_steps: 49
+        min_base_height: 0.747416615486145
+        mean_base_height: 0.7525054812431335
+        max_base_height: 0.7685330510139465
+        max_abs_roll: 0.016520800068974495
+        max_abs_pitch: 0.039792101830244064
+        max_qvel_norm: 2.574387311935425
+        mean_qvel_norm: 1.0000311136245728
+        max_root_velocity_norm: 0.09951144456863403
+        mean_root_velocity_norm: 0.04741038754582405
+        left_foot_contact_ratio: 1.0
+        right_foot_contact_ratio: 1.0
+        both_feet_contact_ratio: 1.0
+        no_foot_contact_ratio: 0.0
+    admission_history:
+    - status: converted
+      changed_at: '2026-10-20T08:08:36+00:00'
+      reason: null
+    - status: representation_valid
+      changed_at: '2026-10-20T08:08:36+00:00'
+      reason: null
+    - status: runtime_valid
+      changed_at: '2026-10-20T08:08:37+00:00'
+      reason: null
+    model_name: Psi0 / Ψ₀
+    model_class: vision-language-action generative model
+    architecture: Qwen3-VL-2B + flow-matching action expert
+    repository: https://github.com/physical-superintelligence-lab/Psi0
+    repository_commit: cda3fdfafe47cb6fa75400d013de1bd36e3cea05
+    controller_repository: https://github.com/physical-superintelligence-lab/SIMPLE
+    controller_commit: 6d10628794d9c7de4596b4f2afb2c054a637c2bc
+    checkpoint_sha256: 9a78f7d9a1b9572cfcc007d27fb8b718530969e3e1390b9d34c1b330cf2d9b68
+    amo_checkpoint_sha256: 6d867ed2dd2261d0f02a5e81d2b7f92802be30f3d36570fb7c4b18707649ef3f
+    dataset_zip_sha256: 6495588a1afb784da352f4916a0c424c972cade3b7105dbb65f1f992dfa7ca7d
+    input_episode: 0
+    input_frame: 620
+    prompt: g1/pick_bottle_and_turn_and_pour_into_cup
+    generated_action_shape:
+    - 30
+    - 36
+    amo_warmup_control_steps_excluded: 50
+    generated_rollout_control_steps: 50
+    native_robot_dof: 29
+    stored_gmt_dof: 23
+    omitted_from_gmt_skill:
+    - six_wrist_joints
+    - fourteen_finger_joints
+    initial_root_yaw_assumption_rad: -1.4639999866485596
+    test_time_gradient_updates: 0
+    admission_report: outputs/psi0_g1_mainline_20261020_v1/admission/psi0_task3_arm_pose_adjust_f0620/admission_report.json
+    mainline_run_summary: outputs/psi0_g1_mainline_20261020_v1/corrected_runtime/trial_ca9d509dc1a877f0/run_summary.json
+    object_interaction_verified: false
+role:
+  skill_type: upper_body_gesture
+  recovery_tag: normal
+  target_safe_state: null
+boundaries:
+  default_start_frame: 0
+  default_end_frame: 30
+  entry_window_start: 0
+  entry_window_end: 10
+  exit_window_start: 4
+  exit_window_end: 30
+  entry_window_low_confidence: true
+  exit_window_low_confidence: false
+semantics:
+  description: Standing G1 adjusts both arms at the shoulders and elbows; a short
+    upper-body pose change generated from a bottle-pour prompt.
+  text_prompt: g1/pick_bottle_and_turn_and_pour_into_cup
+  limitations: 'The formal GMT SkillMotion stores 23 body joints only: six wrists
+    and fourteen finger joints visible in the native preview are omitted. No bottle/cup
+    interaction; planner hidden.'
+  root_height_policy: upright
+  feature_extraction:
+    config:
+      foot_body_indices:
+      - 6
+      - 14
+      foot_height_margin: 0.05
+      foot_vertical_velocity_threshold: 0.3
+      stable_root_velocity_threshold: 0.25
+      stable_dof_velocity_threshold: 0.9
+      min_stable_window_frames: 5
+      fallback_window_frames: 10
+    contact_columns:
+    - left
+    - right
+    contact_body_indices:
+    - 6
+    - 14
+    entry_window_low_confidence: true
+    exit_window_low_confidence: false
+  admission_status: runtime_valid
+  admission_input_format: npz
+tracking:
+  primary_tracker: gmt_g1
+  recommended_tracker: gmt_g1
+  tracker_spec: configs/trackers/gmt_g1.yaml
+  playability:
+    status: not_run
+recovery:
+  enabled: false
+  recommended_reentry_skill: null
+  notes: ''
+trajectory:
+  root_quat_order: xyzw
+  dof_order: gmt_g1_23
+  units: meters_radians
+  qpos_shape:
+  - 30
+  - 30
+  qvel_shape:
+  - 30
+  - 29
+  local_body_pos_shape: null
+arrays:
+  qpos: qpos.npy
+  qvel: qvel.npy
+  features: features.npz
+  tracker_audit: tracker_audit.json
+motion_profile:
+  schema_version: motion_profile_v1
+  extractor_version: motion_profile_extractor_v1
+  threshold_config_version: g1_motion_profile_thresholds_v1
+  frame_count: 30
+  fps: 30.0
+  duration_s: 0.9666666666666667
+  root_displacement_xy_m:
+  - -0.0047961943782866
+  - 0.046880077570676804
+  mean_planar_speed_mps: 0.05654401704668999
+  mean_forward_speed_mps: -0.03795081004500389
+  entry_root_velocity_world_mps:
+  - -0.018722278997302055
+  - 0.08710262924432755
+  - -0.025294531136751175
+  exit_root_velocity_world_mps:
+  - 0.021611854434013367
+  - -0.023788081482052803
+  - -0.0030933681409806013
+  entry_root_velocity_heading_frame_mps:
+  - -0.08835544437170029
+  - -0.011350700631737709
+  - -0.025294531136751175
+  exit_root_velocity_heading_frame_mps:
+  - 0.02549251914024353
+  - 0.01957203634083271
+  - -0.0030933681409806013
+  yaw_delta_rad: 0.01179516315460205
+  yaw_delta_deg: 0.6758130674269116
+  root_height_min_m: 0.7505263090133667
+  root_height_max_m: 0.769668459892273
+  root_height_mean_m: 0.7563442587852478
+  entry_root_height_m: 0.7664982080459595
+  exit_root_height_m: 0.7530133128166199
+  entry_contact_mode: unknown
+  exit_contact_mode: unknown
+  entry_support_foot: unknown
+  exit_support_foot: unknown
+  first_swing_foot: null
+  contact_inference_source: features.left_right_foot_contact
+  contact_inference_confidence: 0.0
+  contact_inference_reason: entry=contact_confidence_below_threshold; exit=contact_confidence_below_threshold
+  start_mode: upright
+  end_mode: upright
+  start_mode_reason: root_height_and_tilt_within_upright_thresholds
+  end_mode_reason: root_height_and_tilt_within_upright_thresholds
+quality:
+  runtime_valid: true
+  tracking_error_mean: 0.03397015109658241
+  tracking_error_max: 0.043240513652563095
+  foot_slip_score: 0.010704743788664928
+  safety_status: clear
+  completion_status: completed

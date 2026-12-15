@@ -1,0 +1,78 @@
+schema_version: 1
+mode: offline
+control_hz: 50
+runtime:
+  device: cpu
+
+# Template, NOT a verified description of the user's physical robot.
+hardware:
+  # Photo supplied for this deployment shows "G1 EDU-RX". The suffix does not
+  # establish the active low-level joint set or firmware contract.
+  nameplate_model: G1 EDU-RX
+  model: g1_29dof_unlocked_waist_template
+  serial: null
+  firmware: null
+  joint_mapping_verified: false
+  imu_frame_verified: false
+  wrist_reference_verified: false
+  wrist_reference_29: null  # 29 named-joint entry references; six wrist values are used for GMT expansion
+  sdk_revision: null
+  interface: null
+  domain_id: 0
+  # Fill with the actual calibrated hardware envelope, in SDK serial-PR order.
+  joint_lower_rad: null
+  joint_upper_rad: null
+  max_torque_nm: null
+  max_kp: null
+  max_kd: null
+
+trackers:
+  gmt_g1: configs/trackers/gmt_g1.yaml
+  sonic_g1: configs/trackers/sonic_g1.yaml
+
+# Read-only provenance; this is NOT hardware admission.
+simulation_routing_config: experiments/transition/config/final_93p8_gmt_sonic_v1.yaml
+
+# Each offline replay switch needs an exact directed asset-pair entry:
+# {source_tracker: gmt_g1, target_tracker: sonic_g1,
+#  source_asset: sm_SOURCE, target_asset: sm_TARGET}
+# Do not import simulation allowlists as real-robot approvals.
+offline_routes: []
+handoff_ramp_steps: 10
+
+# Offline inspection limits only. Hardware limits remain unset above.
+safety:
+  max_state_age_s: 0.10
+  max_tilt_rad: 0.45
+  max_joint_speed_rad_s: 12.0
+  max_target_error_rad: 0.35
+  max_target_step_rad: 0.10
+  max_inference_s: 0.020
+
+# Explicit wrist HOLD during GMT; q captured on entry, not filled with zero.
+# These gains are placeholders for offline analysis only.
+gmt_wrist_hold:
+  kp: 5.0
+  kd: 0.5
+
+# Copy this file to a machine-specific config; never mark these verified by script.
+live:
+  publish_hz: 500
+  remote_verified: false
+  stop_behavior_verified: false
+  limits_verified: false
+  review_notes: null
+  hold_kp: null             # 29 calibrated startup posture gains
+  hold_kd: null
+  stop_kd: null             # 29 calibrated fault damping gains, kp always zero
+  gain_ramp_s: null
+  command_timeout_s: null
+  startup_timeout_s: null
+  arm_timeout_s: null
+  stop_duration_s: null
+  max_temperature_c: null
+  entry_tolerance_rad: null
+  max_loop_lag_s: null
+  arm_mask: null            # uint16, official remote button bits; see README
+  deadman_mask: null
+  stop_mask: null

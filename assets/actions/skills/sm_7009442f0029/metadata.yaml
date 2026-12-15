@@ -1,0 +1,194 @@
+schema_version: skill_asset_v2
+identity:
+  name: robogesture_speech_both_arms_extend_g1
+  robot: g1
+  fps: 30.0
+  num_frames: 120
+  dof: 23
+  asset_id: sm_7009442f0029
+  action_id: robogesture_speech_both_arms_extend_g1
+source:
+  type: diffusion_generated
+  original_asset: ${CHOREO_OUTPUTS}/robogesture_g1_mainline_20261026_v1/generated/speech_11.npz
+  adapter: DiffusionMotionAdapter+RobotMotionNormalizer
+  metadata:
+    model_name: RoboGesture
+    model_type: audio-conditioned gesture generation model
+    official_repository: https://github.com/GalaxyGeneralRobotics/RoboGesture
+    source_sha256: 834d5938bc9c4dfe3395096f83e60fd3e6f81dabc7207556b057e758c3a0312c
+    audio_sha256: 31700d42e20c2fb45167a817142dcc3e045ec8cfa23b5e55a0518a4c959fd210
+    stand_anchor_sha256: 395dbc7bf41d554f92cec2540d48ee11276c1035d0680d5fc7094cc3053065d6
+    conversion: official waist and shoulder/elbow angles; validated CHOREO standing
+      root and legs
+    dropped_source_joints:
+    - left_wrist_roll_joint
+    - left_wrist_pitch_joint
+    - left_wrist_yaw_joint
+    - left_thumb_metacarpal_joint
+    - left_thumb_proximal_joint
+    - left_thumb_distal_joint
+    - left_thumb_tip_joint
+    - left_index_proximal_joint
+    - left_index_distal_joint
+    - left_middle_proximal_joint
+    - left_middle_distal_joint
+    - left_ring_proximal_joint
+    - left_ring_distal_joint
+    - left_pinky_proximal_joint
+    - left_pinky_distal_joint
+    - right_wrist_roll_joint
+    - right_wrist_pitch_joint
+    - right_wrist_yaw_joint
+    - right_thumb_metacarpal_joint
+    - right_thumb_proximal_joint
+    - right_thumb_distal_joint
+    - right_thumb_tip_joint
+    - right_index_proximal_joint
+    - right_index_distal_joint
+    - right_middle_proximal_joint
+    - right_middle_distal_joint
+    - right_ring_proximal_joint
+    - right_ring_distal_joint
+    - right_pinky_proximal_joint
+    - right_pinky_distal_joint
+    test_time_gradient_updates: 0
+    detected_type: robot_qpos
+    conversion_path: robot_qpos_normalize
+    robot: g1
+    joint_order: gmt_g1_23
+    source_model: RoboGesture
+    root_height_policy: upright
+    ground_normalization_shift_m: 0.0
+    temporal_smoothing:
+      window_frames: 5
+      method: centered_moving_average
+      applied_to: dof_pos
+    official_commit: 2913f1d92751de79a777c4b7b7326266d8c0e32d
+    motion_checkpoint_sha256: 313edbd16c166a8dd37b5a4d60e09979be5d502d5b1f9d000d26922019f12427
+    mimi_model_sha256: bac7e85083dcded655d24eaadde7e6eea34c0da1b35fa2d284e641bd2b942a5e
+    input_audio: ${CHOREO_OUTPUTS}/robogesture_g1_mainline_20261026_v1/generated/speech_11.wav
+    official_python310_rerun: ${CHOREO_OUTPUTS}/robogesture_g1_mainline_20261026_v1/generated_official_py310/speech_11.npz
+    generated_frames: 120
+    collision_corrected_frames: 106
+    native_output: '30 FPS fixed-base 60D qpos: zero root/legs, 41 upper-body and
+      hand joints'
+    mainline_output: 30 FPS GMT G1 23 joints; six wrists and 24 hand joints omitted
+role:
+  skill_type: upper_body_gesture
+  recovery_tag: normal
+  target_safe_state: null
+boundaries:
+  default_start_frame: 0
+  default_end_frame: 120
+  entry_window_start: 0
+  entry_window_end: 43
+  exit_window_start: 110
+  exit_window_end: 120
+  entry_window_low_confidence: false
+  exit_window_low_confidence: true
+semantics:
+  description: Standing G1 moves both arms forward and extends them during speech.
+  text_prompt: robogesture speech 11 g1
+  limitations: Speech-specific simulation result; standing lower body comes from validated
+    CHOREO asset sm_dd15f4b7f074. No hand/wrist tracking, native 29DoF execution,
+    or real-robot test.
+  root_height_policy: upright
+  feature_extraction:
+    config:
+      foot_body_indices:
+      - 6
+      - 14
+      foot_height_margin: 0.05
+      foot_vertical_velocity_threshold: 0.3
+      stable_root_velocity_threshold: 0.25
+      stable_dof_velocity_threshold: 0.9
+      min_stable_window_frames: 5
+      fallback_window_frames: 10
+    contact_columns:
+    - left
+    - right
+    contact_body_indices:
+    - 6
+    - 14
+    entry_window_low_confidence: false
+    exit_window_low_confidence: true
+tracking:
+  primary_tracker: gmt_g1
+  recommended_tracker: gmt_g1
+  tracker_spec: configs/trackers/gmt_g1.yaml
+  playability:
+    status: not_run
+recovery:
+  enabled: false
+  recommended_reentry_skill: null
+  notes: ''
+trajectory:
+  root_quat_order: xyzw
+  dof_order: gmt_g1_23
+  units: meters_radians
+  qpos_shape:
+  - 120
+  - 30
+  qvel_shape:
+  - 120
+  - 29
+  local_body_pos_shape: null
+arrays:
+  qpos: qpos.npy
+  qvel: qvel.npy
+  features: features.npz
+  tracker_audit: tracker_audit.json
+motion_profile:
+  schema_version: motion_profile_v1
+  extractor_version: motion_profile_extractor_v1
+  threshold_config_version: g1_motion_profile_thresholds_v1
+  frame_count: 120
+  fps: 30.0
+  duration_s: 3.966666666666667
+  root_displacement_xy_m:
+  - 0.0
+  - 0.0
+  mean_planar_speed_mps: 0.0
+  mean_forward_speed_mps: 0.0
+  entry_root_velocity_world_mps:
+  - 0.0
+  - 0.0
+  - 0.0
+  exit_root_velocity_world_mps:
+  - 0.0
+  - 0.0
+  - 0.0
+  entry_root_velocity_heading_frame_mps:
+  - 0.0
+  - 0.0
+  - 0.0
+  exit_root_velocity_heading_frame_mps:
+  - 0.0
+  - 0.0
+  - 0.0
+  yaw_delta_rad: 0.0
+  yaw_delta_deg: 0.0
+  root_height_min_m: 0.7771551609039307
+  root_height_max_m: 0.7771551609039307
+  root_height_mean_m: 0.7771550416946411
+  entry_root_height_m: 0.7771551609039307
+  exit_root_height_m: 0.7771551609039307
+  entry_contact_mode: unknown
+  exit_contact_mode: unknown
+  entry_support_foot: unknown
+  exit_support_foot: unknown
+  first_swing_foot: null
+  contact_inference_source: features.left_right_foot_contact
+  contact_inference_confidence: 0.0
+  contact_inference_reason: entry=contact_confidence_below_threshold; exit=contact_confidence_below_threshold
+  start_mode: upright
+  end_mode: upright
+  start_mode_reason: root_height_and_tilt_within_upright_thresholds
+  end_mode_reason: root_height_and_tilt_within_upright_thresholds
+quality:
+  runtime_valid: false
+  tracking_error_mean: null
+  tracking_error_max: null
+  foot_slip_score: null
+  safety_status: unknown
+  completion_status: unknown

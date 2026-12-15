@@ -1,0 +1,14 @@
+schema_version: 1
+protocol: final_93p8_scoring_validation_ablation_v1
+variant: wo_compatibility
+label: w/o Compatibility
+extends: experiments/main_table/config/transition_scoring_validation_ablation/full_choreo.yaml
+
+component_switches:
+  controller_compatibility_score: false
+
+notes: >-
+  Disables MotionMatcher's live robot-state-to-motion-entry weighted score by
+  selecting the frozen default entry frame through its existing static path.
+  Motion-continuity scoring, hard transition compatibility thresholds, bridge
+  validation, all weights, and every other final_93p8_v1 setting remain frozen.

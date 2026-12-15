@@ -1,0 +1,57 @@
+schema_version: 1
+source_name: mogeflow_humanml3d_g1
+source_type: text_motion_generated
+license: MoGeFlow source MIT; checkpoint terms follow the official release
+model:
+  name: MoGeFlow
+  repository: https://github.com/PengchengFang-cs/MoGeFlow
+  source_revision: e22b679c1a131949e955b7273bb3bf15e1ab7526
+  checkpoint_repository: https://huggingface.co/AmberJar/CodeFlow-HumanML3D
+  checkpoint_revision: 09154c86800effea28ce388c9b4d302d8303bcd0
+  checkpoint_sha256: be2e8c2312a3fccbaceb8b8de8c108e3a1ac234f5c66f8b30b525d82bf12d206
+  repo_dir: external/motion_sources/generation_models/mogeflow/repo
+  checkpoint_path: external/motion_sources/generation_models/mogeflow/weights/codeflow/codeflow_hml3d_best_top3_ema.pt
+generation:
+  default_duration_s: 4.0
+  entrypoint:
+  - external/motion_sources/generation_models/mogeflow/venv_isolated/bin/python
+  - scripts/generation/generate_mogeflow_humanml3d.py
+  - --repo
+  - external/motion_sources/generation_models/mogeflow/repo
+  - --artifact
+  - external/motion_sources/generation_models/mogeflow/weights
+  - --clip-weights
+  - external/motion_sources/diffusion_models/mdm/clip_cache/ViT-B-32.pt
+  - --prompt
+  - '{prompt}'
+  - --duration
+  - '{duration}'
+  - --seed
+  - '{seed}'
+  - --device
+  - cuda:0
+  - --output
+  - '{output_dir}/results.npy'
+  prompt: a person waves the right hand while standing
+  validated_seeds: [43, 45, 46, 47, 48]
+  validation_scope: Five fixed prompt and seed pairs passed GMT G1; every new sample requires its own semantic and physical audit
+output:
+  representation: human_joints
+  skeleton: humanml3d_22
+  fps: 20.0
+  raw_output_dir: outputs/mogeflow_g1_mainline_20261025_v1/dynamic_generated
+  raw_output_format: mdm_results_npy
+  skill_name: mogeflow_humanml3d_generated_g1
+  skill_export_path: outputs/mogeflow_g1_mainline_20261025_v1/dynamic_skills
+role:
+  skill_type: full_body
+  recovery_tag: normal
+target_robot: unitree_g1
+retargeting:
+  retarget_profile: full_body_humanml3d_gmr_v1
+  base_pose_skill: stable_stand_bridge
+  base_library_root: assets/actions/skills
+  align_heading_to_stand: true
+  active_side: full_body
+  controlled_joints: []
+  output_fps: 30.0

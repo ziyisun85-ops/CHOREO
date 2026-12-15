@@ -1,0 +1,121 @@
+{
+  "asset_id": "sm_9bf08d6fdd41",
+  "source_path": "outputs/unimate_g1_mainline_20261027_v1/projection/unitree_g1_29dof-squat-rep_1-0/gmt23_ground_aligned.npz",
+  "source_hash": "1d2fd7e6291ce3ec364a466aa2aa8bae8136934270e6941c6e3b93966c30e94e",
+  "input_format": "npz",
+  "qpos_layout": "root_translation(3) + root_quaternion_xyzw(4) + dof_positions_gmt_g1_23(23)",
+  "qpos_dim": 30,
+  "qvel_dim": 29,
+  "fps": 30.0,
+  "duration_s": 1.9666666984558105,
+  "conversion_warnings": [],
+  "validation_metrics": {
+    "clip_completion_status": "completed",
+    "rollout_duration_s": 1.98,
+    "tracking_error_mean": 0.0543522909283638,
+    "tracking_error_max": 0.07345449179410934,
+    "root_height_deviation": 0.029348382726311684,
+    "max_roll": 0.04548123478889465,
+    "max_pitch": 0.09120333939790726,
+    "root_linear_velocity": {
+      "mean": 0.3985365629196167,
+      "max": 1.0871222019195557
+    },
+    "foot_slip": {
+      "total": 0.07123475143907854,
+      "max_step": 0.004708395339548588,
+      "mean_step": 0.0007195429438290761
+    },
+    "joint_limit_violations": 0,
+    "fell": false,
+    "termination_reason": null,
+    "safety_trigger_status": "triggered",
+    "safety_triggers": [
+      "low_success_margin"
+    ],
+    "safety_trigger_errors": [],
+    "safety_trigger_warnings": [
+      "low_success_margin"
+    ],
+    "safety_event_details": [
+      {
+        "event_type": "low_success_margin",
+        "severity": "warning",
+        "metric": "success_margin",
+        "value": 0.2442179799079895,
+        "threshold": 0.3,
+        "message": "segment success margin is below warning threshold"
+      }
+    ],
+    "first_second_stability": {
+      "num_steps": 50,
+      "min_base_height": 0.49186354875564575,
+      "mean_base_height": 0.7149879336357117,
+      "max_base_height": 0.8020405769348145,
+      "max_abs_roll": 0.028357623144984245,
+      "max_abs_pitch": 0.09120333939790726,
+      "max_qvel_norm": 5.298706531524658,
+      "mean_qvel_norm": 3.8144173622131348,
+      "max_root_velocity_norm": 0.7223883271217346,
+      "mean_root_velocity_norm": 0.36725762486457825,
+      "left_foot_contact_ratio": 0.98,
+      "right_foot_contact_ratio": 0.96,
+      "both_feet_contact_ratio": 0.96,
+      "no_foot_contact_ratio": 0.02
+    }
+  },
+  "video_path": null,
+  "current_status": "registry_admitted",
+  "status_history": [
+    {
+      "status": "converted",
+      "changed_at": "2026-10-27T05:14:35+00:00",
+      "reason": null
+    },
+    {
+      "status": "representation_valid",
+      "changed_at": "2026-10-27T05:14:35+00:00",
+      "reason": null
+    },
+    {
+      "status": "runtime_valid",
+      "changed_at": "2026-10-27T05:14:36+00:00",
+      "reason": null
+    },
+    {
+      "status": "semantic_verified",
+      "changed_at": "2026-10-27T05:21:27+00:00",
+      "reason": null
+    },
+    {
+      "status": "registry_admitted",
+      "changed_at": "2026-10-27T05:21:27+00:00",
+      "reason": null
+    }
+  ],
+  "failure_reason": null,
+  "quarantine_reason": null,
+  "conversion_metadata": {
+    "source_hash": "1d2fd7e6291ce3ec364a466aa2aa8bae8136934270e6941c6e3b93966c30e94e",
+    "input_format": "npz",
+    "detected_layout": "root_translation(3) + root_quaternion_xyzw(4) + dof_positions_gmt_g1_23(23)",
+    "joint_order": "gmt_g1_23",
+    "qvel_source": "derived",
+    "fps": 30.0,
+    "timestamp_start": 0.0,
+    "timestamp_end": 1.9666666984558105,
+    "conversion_warnings": [],
+    "coordinate_assumptions": "root position meters, root quaternion xyzw, dof radians, gmt_g1_23 order",
+    "source_metadata": {
+      "fps": 30.0,
+      "robot": "g1",
+      "joint_order": "gmt_g1_23",
+      "source_model": "UniMate G1 29DoF projection"
+    },
+    "detected_type": "robot_qpos"
+  },
+  "motion_profile": {},
+  "auto_planner_gate": {},
+  "report_path": "outputs/unimate_g1_mainline_20261027_v1/admission/squat_rep1/sm_9bf08d6fdd41/admission_report.json",
+  "pending_skill_path": "outputs/unimate_g1_mainline_20261027_v1/candidate_assets/pending/sm_9bf08d6fdd41"
+}

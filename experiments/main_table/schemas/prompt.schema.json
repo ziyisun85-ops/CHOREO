@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "prompt.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "task_id",
+    "canonical_task_id",
+    "sequence_length",
+    "prompt_variant_id",
+    "prompt",
+    "gold_action_ids"
+  ],
+  "properties": {
+    "task_id": {"type": "string", "minLength": 1},
+    "canonical_task_id": {"type": "string", "minLength": 1},
+    "sequence_length": {"enum": [1, 2, 3, 5, 8]},
+    "prompt_variant_id": {"type": "integer", "minimum": 0, "maximum": 2},
+    "prompt": {"type": "string", "minLength": 1},
+    "gold_action_ids": {
+      "type": "array",
+      "minItems": 1,
+      "items": {"type": "string", "minLength": 1}
+    }
+  }
+}
