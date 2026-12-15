@@ -4,7 +4,13 @@
 
 **Ziyi Sun**<sup>1,4,\*</sup> · **Jingwen Chen**<sup>1,\*</sup> · **Yuxi Wang**<sup>1,†,‡</sup> · **Xiuze Xia**<sup>1,†</sup> · **Long Cheng**<sup>2,3</sup> · **Zhaoxiang Zhang**<sup>2,3</sup> · **Junyu Dong**<sup>1</sup>
 
-<sup>1</sup>Ocean University of China &nbsp; <sup>2</sup>University of Chinese Academy of Sciences &nbsp; <sup>3</sup>Institute of Automation, CAS &nbsp; <sup>4</sup>RoboParty Lab<br>
+<p>
+  <sup>1</sup>&nbsp;<picture><source media="(prefers-color-scheme: dark)" srcset="docs/static/logos/ouc_dark.svg"><img src="docs/static/logos/ouc.svg" alt="Ocean University of China" title="Ocean University of China" width="158" align="absmiddle"></picture>&nbsp;&nbsp;&nbsp;&nbsp;
+  <sup>2</sup>&nbsp;<picture><source media="(prefers-color-scheme: dark)" srcset="docs/static/logos/ucas_dark.png"><img src="docs/static/logos/ucas.png" alt="University of Chinese Academy of Sciences" title="University of Chinese Academy of Sciences" width="156" align="absmiddle"></picture>&nbsp;&nbsp;&nbsp;&nbsp;
+  <sup>3</sup>&nbsp;<picture><source media="(prefers-color-scheme: dark)" srcset="docs/static/logos/casia_dark.png"><img src="docs/static/logos/casia.png" alt="Institute of Automation, CAS" title="Institute of Automation, CAS" width="144" align="absmiddle"></picture>&nbsp;&nbsp;&nbsp;&nbsp;
+  <sup>4</sup>&nbsp;<picture><source media="(prefers-color-scheme: dark)" srcset="docs/static/logos/roboparty_dark.svg"><img src="docs/static/logos/roboparty.svg" alt="RoboParty Lab" title="RoboParty Lab" width="158" align="absmiddle"></picture>
+</p>
+
 <sup>\*</sup>Equal contribution &nbsp; <sup>†</sup>Corresponding authors &nbsp; <sup>‡</sup>Project leader
 
 [![arXiv](https://img.shields.io/badge/arXiv-2609.22274-b31b1b.svg?logo=arxiv)](https://arxiv.org/abs/2609.22274)
